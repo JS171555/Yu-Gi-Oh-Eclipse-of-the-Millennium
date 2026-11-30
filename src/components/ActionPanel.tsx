@@ -7,7 +7,7 @@ import { MonsterActions } from './MonsterActions';
 import { PlayBuilder } from './PlayBuilder';
 
 /** Janela não modal: acompanha a última carta focada sem bloquear os cliques no campo. */
-export function ActionPanel({ game }: { game: GameState }) {
+export function ActionPanel({ game, embedded = false }: { game: GameState; embedded?: boolean }) {
   const focus = useUiStore((s) => s.focus);
   const selection = useUiStore((s) => s.selection);
   const panelOpen = useUiStore((s) => s.panelOpen);
@@ -53,10 +53,9 @@ export function ActionPanel({ game }: { game: GameState }) {
     else if (focus?.kind === 'spell') title = 'Carta de magia ou equipamento';
   }
 
-  return (
-    <div className="card-modal-backdrop" data-testid="action-modal-backdrop">
+  const panel = (
       <section
-        className={`card-modal panel ${fxClass ?? ''}`}
+        className={`card-modal panel ${embedded ? 'card-modal-embedded' : ''} ${fxClass ?? ''}`}
         role="dialog"
         aria-labelledby="card-modal-title"
         aria-live="polite"
@@ -79,7 +78,9 @@ export function ActionPanel({ game }: { game: GameState }) {
         </header>
         <div className="card-modal-content">{body}</div>
       </section>
-    </div>
+  );
+  return embedded ? <div className="card-panel-slot">{panel}</div> : (
+    <div className="card-modal-backdrop" data-testid="action-modal-backdrop">{panel}</div>
   );
 }
 

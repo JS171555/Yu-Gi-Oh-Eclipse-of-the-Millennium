@@ -9,11 +9,11 @@ import { FieldSide } from './FieldSide';
 import { Hand } from './Hand';
 import { ResultOverlay } from './ResultOverlay';
 
-/** Arena responsiva em viewport fixa: oponente acima, jogador abaixo e detalhes em modal. */
+/** Em tablets/desktop, separa campo e cartas do painel de informações do duelo. */
 export function Arena() {
   const game = useGameStore((s) => s.game);
   const toast = useUiStore((s) => s.toast);
-  const desktop = useMediaQuery('(min-width: 1024px)');
+  const tabletLayout = useMediaQuery('(min-width: 768px)');
   const showResult = useDelayedResult();
   useEventFx();
   useOpponentTurn();
@@ -34,23 +34,45 @@ export function Arena() {
   );
 
   return (
-    <div className="game-arena arena-vars bg-desert flex justify-center gap-2 p-2 sm:gap-3 sm:p-3 lg:gap-4 lg:p-3" data-testid="arena">
-      <main className="arena-main flex min-h-0 min-w-0 max-w-[1600px] flex-1 flex-col justify-between gap-1.5 lg:gap-1">
-        <DuelistBar game={game} owner="opponent" />
-        <FieldSide game={game} owner="opponent" />
-        <CenterStrip game={game} />
-        <FieldSide game={game} owner="player" />
-        <DuelistBar game={game} owner="player">
-          {endTurn}
-        </DuelistBar>
-        <Hand game={game} />
-      </main>
-      {desktop ? (
-        <aside className="game-sidebar panel hidden h-fit max-h-full w-56 shrink-0 overflow-y-auto p-3 lg:block xl:w-64" aria-label="Registro do duelo">
-          <EventLog />
-        </aside>
-      ) : null}
-      <ActionPanel game={game} />
+    <div className={`game-arena arena-vars bg-desert flex justify-center gap-2 p-2 sm:gap-3 sm:p-3 lg:gap-4 lg:p-3 ${tabletLayout ? 'arena-wide' : ''}`} data-testid="arena">
+      {tabletLayout ? (
+        <div className="arena-wide-layout" data-testid="wide-game-layout">
+          <main className="arena-board" aria-label="Campo de batalha e cartas">
+            <FieldSide game={game} owner="opponent" />
+            <FieldSide game={game} owner="player" />
+            <Hand game={game} />
+          </main>
+          <aside className="arena-sidebar" aria-label="Informações e controles do duelo">
+            <section className="arena-health-stack" aria-label="Pontos de vida dos duelistas">
+              <DuelistBar game={game} owner="opponent" />
+              <DuelistBar game={game} owner="player" />
+            </section>
+            <section className="arena-controls panel" aria-label="Controles da partida">
+              <h2 className="mb-2 font-display text-xs font-bold uppercase tracking-[0.12em] text-gold">Controles do turno</h2>
+              {endTurn}
+            </section>
+            <CenterStrip game={game} />
+            <ActionPanel game={game} embedded />
+            <div className="arena-log-region panel min-h-0 flex-1 overflow-y-auto p-3">
+              <EventLog />
+            </div>
+          </aside>
+        </div>
+      ) : (
+        <>
+          <main className="arena-main flex min-h-0 min-w-0 max-w-[1600px] flex-1 flex-col justify-between gap-1.5 lg:gap-1">
+            <DuelistBar game={game} owner="opponent" />
+            <FieldSide game={game} owner="opponent" />
+            <CenterStrip game={game} />
+            <FieldSide game={game} owner="player" />
+            <DuelistBar game={game} owner="player">
+              {endTurn}
+            </DuelistBar>
+            <Hand game={game} />
+          </main>
+          <ActionPanel game={game} />
+        </>
+      )}
       {toast ? (
         <div key={toast.id} className="fx-shake fixed left-1/2 top-3 z-[80] w-[min(92vw,420px)] -translate-x-1/2 rounded-lg border border-crimson bg-night/95 px-4 py-2 text-center text-sm text-red-200 shadow-xl" role="alert" data-testid="toast">
           {toast.text}
