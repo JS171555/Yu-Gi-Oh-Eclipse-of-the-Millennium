@@ -7,7 +7,7 @@ import { MonsterActions } from './MonsterActions';
 import { PlayBuilder } from './PlayBuilder';
 
 /** Janela não modal: acompanha a última carta focada sem bloquear os cliques no campo. */
-export function ActionPanel({ game, embedded = false }: { game: GameState; embedded?: boolean }) {
+export function ActionPanel({ game, embedded = false, mobile = false }: { game: GameState; embedded?: boolean; mobile?: boolean }) {
   const focus = useUiStore((s) => s.focus);
   const selection = useUiStore((s) => s.selection);
   const panelOpen = useUiStore((s) => s.panelOpen);
@@ -27,7 +27,16 @@ export function ActionPanel({ game, embedded = false }: { game: GameState; embed
     return () => document.removeEventListener('keydown', onKeyDown);
   }, [open, dismissPanel]);
 
-  if (!open) return null;
+  if (!open) {
+    return mobile ? (
+      <div className="card-panel-slot mobile-panel-slot">
+        <div className="mobile-info-empty" aria-live="polite">
+          <span className="font-display text-xs font-bold uppercase tracking-[0.12em] text-gold">Detalhes da carta</span>
+          <span className="mt-1 text-xs text-sand/70">Toque em uma carta para consultar as informações.</span>
+        </div>
+      </div>
+    ) : null;
+  }
 
   let title = 'Detalhes da carta';
   let body: React.ReactNode = null;
@@ -55,7 +64,7 @@ export function ActionPanel({ game, embedded = false }: { game: GameState; embed
 
   const panel = (
       <section
-        className={`card-modal panel ${embedded ? 'card-modal-embedded' : ''} ${fxClass ?? ''}`}
+        className={`card-modal panel ${embedded ? 'card-modal-embedded' : ''} ${mobile ? 'card-modal-mobile' : ''} ${fxClass ?? ''}`}
         role="dialog"
         aria-labelledby="card-modal-title"
         aria-live="polite"
@@ -79,7 +88,7 @@ export function ActionPanel({ game, embedded = false }: { game: GameState; embed
         <div className="card-modal-content">{body}</div>
       </section>
   );
-  return embedded ? <div className="card-panel-slot">{panel}</div> : (
+  return embedded ? <div className={`card-panel-slot ${mobile ? 'mobile-panel-slot' : ''}`}>{panel}</div> : (
     <div className="card-modal-backdrop" data-testid="action-modal-backdrop">{panel}</div>
   );
 }

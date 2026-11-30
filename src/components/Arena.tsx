@@ -34,7 +34,7 @@ export function Arena() {
   );
 
   return (
-    <div className={`game-arena arena-vars bg-desert flex justify-center gap-2 p-2 sm:gap-3 sm:p-3 lg:gap-4 lg:p-3 ${tabletLayout ? 'arena-wide' : ''}`} data-testid="arena">
+    <div className={`game-arena arena-vars bg-desert flex justify-center gap-2 p-2 sm:gap-3 sm:p-3 lg:gap-4 lg:p-3 ${tabletLayout ? 'arena-wide' : 'arena-mobile'}`} data-testid="arena">
       {tabletLayout ? (
         <div className="arena-wide-layout" data-testid="wide-game-layout">
           <main className="arena-board" aria-label="Campo de batalha e cartas">
@@ -59,19 +59,23 @@ export function Arena() {
           </aside>
         </div>
       ) : (
-        <>
-          <main className="arena-main flex min-h-0 min-w-0 max-w-[1600px] flex-1 flex-col justify-between gap-1.5 lg:gap-1">
-            <DuelistBar game={game} owner="opponent" />
+        <div className="mobile-game-layout" data-testid="mobile-game-layout">
+          <DuelistBar game={game} owner="opponent" />
+          <main className="mobile-field-stack" aria-label="Campo de batalha">
             <FieldSide game={game} owner="opponent" />
             <CenterStrip game={game} />
             <FieldSide game={game} owner="player" />
+          </main>
+          <section className="mobile-info-area" aria-label="Informações da carta selecionada">
+            <ActionPanel game={game} embedded mobile />
+          </section>
+          <footer className="mobile-bottom-dock" aria-label="Sua mão e controles">
             <DuelistBar game={game} owner="player">
               {endTurn}
             </DuelistBar>
             <Hand game={game} />
-          </main>
-          <ActionPanel game={game} />
-        </>
+          </footer>
+        </div>
       )}
       {toast ? (
         <div key={toast.id} className="fx-shake fixed left-1/2 top-3 z-[80] w-[min(92vw,420px)] -translate-x-1/2 rounded-lg border border-crimson bg-night/95 px-4 py-2 text-center text-sm text-red-200 shadow-xl" role="alert" data-testid="toast">
