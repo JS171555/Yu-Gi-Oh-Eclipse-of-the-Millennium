@@ -671,3 +671,20 @@ button:focus-visible {
   .mobile-info-empty { padding: 4px; }
   .mobile-bottom-dock .hand-zone { padding-top: 2px; }
 }
+
+@media (min-width: 1280px) {
+  .arena-wide-layout {
+    grid-template-columns: clamp(280px, 24vw, 380px) minmax(0, 1fr) clamp(280px, 24vw, 380px);
+    grid-template-areas: 'sidebar board spacer';
+  }
+  .arena-wide-layout::after {
+    content: '';
+    grid-area: spacer;
+  }
+  .arena-sidebar { grid-area: sidebar; }
+  .arena-board {
+    grid-area: board;
+    justify-self: center;
+    width: 100%;
+  }
+}
