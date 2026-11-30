@@ -273,7 +273,7 @@ button:focus-visible {
   inset: 0;
   z-index: 60;
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   justify-content: center;
   padding: max(env(safe-area-inset-top), 8px) 8px max(env(safe-area-inset-bottom), 8px);
   pointer-events: none;
@@ -438,7 +438,7 @@ button:focus-visible {
 @media (min-width: 640px) {
   .arena-vars { --slot-w: min(15vw, 13dvh, 132px); }
   .card-modal-backdrop {
-    align-items: flex-start;
+    align-items: center;
     padding: 24px;
   }
   .card-modal {
