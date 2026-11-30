@@ -8,7 +8,6 @@ import { CardDetail } from './CardDetail';
 export function MonsterActions({ game, slot, compact }: { game: GameState; slot: number; compact: boolean }) {
   const attackerSlot = useUiStore((s) => s.attackerSlot);
   const setAttacker = useUiStore((s) => s.setAttacker);
-  const dismissPanel = useUiStore((s) => s.dismissPanel);
   const m = game.players.player.monsters[slot];
   if (!m) return null;
   const attackReason = attackBlockReason(game, 'player', slot);
@@ -25,10 +24,7 @@ export function MonsterActions({ game, slot, compact }: { game: GameState; slot:
           disabled={!canAttack && !attacking}
           onClick={() => {
             if (attacking) setAttacker(null);
-            else {
-              setAttacker(slot);
-              dismissPanel();
-            }
+            else setAttacker(slot);
           }}
         >
           {attacking ? 'Cancelar ataque' : 'Atacar'}

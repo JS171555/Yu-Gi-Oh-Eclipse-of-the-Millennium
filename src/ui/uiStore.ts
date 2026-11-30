@@ -102,7 +102,7 @@ export const useUiStore = create<UiStore>((set, get) => ({
 
   toggleFieldTarget: (slot) => {
     const { fieldTarget } = get();
-    set({ fieldTarget: fieldTarget === slot ? null : slot, panelOpen: true, posChoice: 'attack', starIndex: 0 });
+    set({ fieldTarget: fieldTarget === slot ? null : slot, focus: { kind: 'own', slot }, panelOpen: true, posChoice: 'attack', starIndex: 0 });
   },
 
   clearSelection: () => set({ selection: [], fieldTarget: null, posChoice: 'attack', starIndex: 0 }),

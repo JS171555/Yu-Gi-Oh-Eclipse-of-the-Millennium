@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import { db } from '../data';
 import { effectiveStats } from '../engine/fieldEngine';
 import { STRONG_AGAINST } from '../engine/guardianStars';
@@ -16,7 +15,6 @@ interface Props {
 }
 
 export function CardDetail({ cardId, game, monster, compact }: Props) {
-  const [expanded, setExpanded] = useState(false);
   const card = db.getCard(cardId);
   const stats = monster ? effectiveStats(monster, game.terrain) : { atk: card.atk, def: card.def };
   const isMonster = card.kind === 'monster';
@@ -62,14 +60,9 @@ export function CardDetail({ cardId, game, monster, compact }: Props) {
             {monster.curseLevels > 0 ? ` · Enfraquecido (−${monster.curseLevels * 500})` : ''}
           </p>
         ) : null}
-        <button
-          type="button"
-          onClick={() => setExpanded((v) => !v)}
-          className={`mt-1 block w-full text-left text-xs italic text-sand/75 ${expanded || !compact ? '' : 'line-clamp-2'}`}
-          aria-expanded={expanded}
-        >
+        <p className="mt-1 break-words text-xs leading-tight text-sand/75">
           {card.description}
-        </button>
+        </p>
       </div>
     </div>
   );
