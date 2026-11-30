@@ -31,7 +31,7 @@ export function FieldSide({ game, owner }: Props) {
     </div>
   );
   return (
-    <div className="flex flex-col gap-1.5">
+    <div className="field-side flex flex-col gap-1.5">
       {owner === 'opponent' ? spells : monsters}
       {owner === 'opponent' ? monsters : spells}
     </div>

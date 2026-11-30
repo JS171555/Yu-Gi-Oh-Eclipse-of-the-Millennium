@@ -8,6 +8,7 @@ import { CardDetail } from './CardDetail';
 export function MonsterActions({ game, slot, compact }: { game: GameState; slot: number; compact: boolean }) {
   const attackerSlot = useUiStore((s) => s.attackerSlot);
   const setAttacker = useUiStore((s) => s.setAttacker);
+  const dismissPanel = useUiStore((s) => s.dismissPanel);
   const m = game.players.player.monsters[slot];
   if (!m) return null;
   const attackReason = attackBlockReason(game, 'player', slot);
@@ -22,7 +23,13 @@ export function MonsterActions({ game, slot, compact }: { game: GameState; slot:
           type="button"
           className={attacking ? 'btn-ghost is-on flex-1 py-2 text-sm' : 'btn-gold flex-1 py-2 text-sm'}
           disabled={!canAttack && !attacking}
-          onClick={() => setAttacker(attacking ? null : slot)}
+          onClick={() => {
+            if (attacking) setAttacker(null);
+            else {
+              setAttacker(slot);
+              dismissPanel();
+            }
+          }}
         >
           {attacking ? 'Cancelar ataque' : 'Atacar'}
         </button>

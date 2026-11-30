@@ -14,7 +14,7 @@ export function Hand({ game }: { game: GameState }) {
   const firstFresh = hand.length - freshDraw.count;
 
   return (
-    <section className="flex justify-center -space-x-3 px-1 pb-1 pt-4 sm:space-x-1" aria-label="Sua mão" data-testid="hand">
+    <section className="hand-zone flex justify-center -space-x-3 px-1 pb-1 pt-4 sm:space-x-1" aria-label="Sua mão" data-testid="hand">
       {hand.map((id, i) => {
         const order = selection.indexOf(i);
         const fresh = freshDraw.count > 0 && i >= firstFresh;

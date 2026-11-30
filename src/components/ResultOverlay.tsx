@@ -9,7 +9,7 @@ export function ResultOverlay({ game, onRestart }: { game: GameState; onRestart:
   const reason = WIN_REASON_PT[game.winReason][won ? 'win' : 'lose'];
   return (
     <div
-      className="overlay-in fixed inset-0 z-50 grid place-items-center bg-black/80 px-4 backdrop-blur-sm"
+      className="overlay-in fixed inset-0 z-[70] grid place-items-center bg-black/80 px-4 backdrop-blur-sm"
       role="dialog"
       aria-modal="true"
       aria-label={won ? 'Vitória' : 'Derrota'}

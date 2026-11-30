@@ -9,7 +9,7 @@ import { FieldSide } from './FieldSide';
 import { Hand } from './Hand';
 import { ResultOverlay } from './ResultOverlay';
 
-/** Arena de duelo: oponente em cima, jogador embaixo, painel de ações ao lado (desktop) ou acima da mão (celular). */
+/** Arena responsiva em viewport fixa: oponente acima, jogador abaixo e detalhes em modal. */
 export function Arena() {
   const game = useGameStore((s) => s.game);
   const toast = useUiStore((s) => s.toast);
@@ -24,7 +24,7 @@ export function Arena() {
   const endTurn = (
     <button
       type="button"
-      className="btn-gold shrink-0 px-3 py-2 text-xs sm:px-5 sm:text-sm"
+      className="btn-gold shrink-0 px-2 py-1.5 text-[10px] sm:px-4 sm:py-2 sm:text-xs"
       disabled={!myTurn}
       onClick={() => dispatchPlayer({ type: 'endTurn' })}
       data-testid="end-turn"
@@ -34,8 +34,8 @@ export function Arena() {
   );
 
   return (
-    <div className="arena-vars bg-desert flex min-h-dvh justify-center gap-4 overflow-x-hidden p-2 sm:p-4" data-testid="arena">
-      <main className="flex w-full max-w-[760px] flex-col gap-2">
+    <div className="game-arena arena-vars bg-desert flex justify-center gap-2 p-2 sm:gap-3 sm:p-3 lg:gap-4 lg:p-3" data-testid="arena">
+      <main className="arena-main flex min-h-0 min-w-0 max-w-[1600px] flex-1 flex-col justify-between gap-1.5 lg:gap-1">
         <DuelistBar game={game} owner="opponent" />
         <FieldSide game={game} owner="opponent" />
         <CenterStrip game={game} />
@@ -43,17 +43,16 @@ export function Arena() {
         <DuelistBar game={game} owner="player">
           {endTurn}
         </DuelistBar>
-        {desktop ? null : <ActionPanel game={game} compact />}
         <Hand game={game} />
       </main>
       {desktop ? (
-        <aside className="sticky top-4 hidden h-fit w-80 shrink-0 flex-col gap-3 lg:flex" aria-label="Painel lateral">
-          <ActionPanel game={game} compact={false} />
+        <aside className="game-sidebar panel hidden h-fit max-h-full w-56 shrink-0 overflow-y-auto p-3 lg:block xl:w-64" aria-label="Registro do duelo">
           <EventLog />
         </aside>
       ) : null}
+      <ActionPanel game={game} />
       {toast ? (
-        <div key={toast.id} className="fx-shake fixed left-1/2 top-3 z-50 w-[min(92vw,420px)] -translate-x-1/2 rounded-lg border border-crimson bg-night/95 px-4 py-2 text-center text-sm text-red-200 shadow-xl" role="alert" data-testid="toast">
+        <div key={toast.id} className="fx-shake fixed left-1/2 top-3 z-[80] w-[min(92vw,420px)] -translate-x-1/2 rounded-lg border border-crimson bg-night/95 px-4 py-2 text-center text-sm text-red-200 shadow-xl" role="alert" data-testid="toast">
           {toast.text}
         </div>
       ) : null}
@@ -65,9 +64,9 @@ export function Arena() {
 function EventLog() {
   const log = useUiStore((s) => s.log);
   return (
-    <section className="panel scroll-thin max-h-72 overflow-y-auto p-3 text-xs" aria-label="Registro do duelo" data-testid="event-log">
-      <h3 className="mb-1 font-display text-sm text-gold">Registro</h3>
-      <ul className="flex flex-col-reverse gap-1">
+    <section className="scroll-thin text-xs" aria-label="Registro do duelo" data-testid="event-log">
+      <h3 className="mb-2 font-display text-sm text-gold">Registro do duelo</h3>
+      <ul className="flex flex-col-reverse gap-1.5">
         {[...log].reverse().map((m, i) => (
           <li key={`${log.length - i}`} className={i === 0 ? 'text-sand' : 'text-sand/60'}>
             {m}

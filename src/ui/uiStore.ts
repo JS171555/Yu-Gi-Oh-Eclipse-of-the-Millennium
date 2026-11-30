@@ -51,6 +51,7 @@ export interface UiStore {
   setPosChoice: (p: PosChoice) => void;
   setStarIndex: (i: 0 | 1) => void;
   closePanel: () => void;
+  dismissPanel: () => void;
   showToast: (text: string) => void;
   showBanner: (text: string) => void;
   pushLog: (messages: string[]) => void;
@@ -101,7 +102,7 @@ export const useUiStore = create<UiStore>((set, get) => ({
 
   toggleFieldTarget: (slot) => {
     const { fieldTarget } = get();
-    set({ fieldTarget: fieldTarget === slot ? null : slot, posChoice: 'attack', starIndex: 0 });
+    set({ fieldTarget: fieldTarget === slot ? null : slot, panelOpen: true, posChoice: 'attack', starIndex: 0 });
   },
 
   clearSelection: () => set({ selection: [], fieldTarget: null, posChoice: 'attack', starIndex: 0 }),
@@ -110,6 +111,7 @@ export const useUiStore = create<UiStore>((set, get) => ({
   setPosChoice: (posChoice) => set({ posChoice }),
   setStarIndex: (starIndex) => set({ starIndex }),
   closePanel: () => set({ panelOpen: false, focus: null, attackerSlot: null }),
+  dismissPanel: () => set({ panelOpen: false, focus: null }),
 
   showToast: (text) => {
     const id = next();

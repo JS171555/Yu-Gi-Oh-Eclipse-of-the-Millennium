@@ -19,6 +19,7 @@ export function PlayBuilder({ game }: { game: GameState }) {
   const toggleHand = useUiStore((s) => s.toggleHand);
   const clearSelection = useUiStore((s) => s.clearSelection);
   const toggleFieldTarget = useUiStore((s) => s.toggleFieldTarget);
+  const dismissPanel = useUiStore((s) => s.dismissPanel);
 
   const hand = game.players.player.hand;
   const sel = selection.filter((i) => i < hand.length);
@@ -99,6 +100,11 @@ export function PlayBuilder({ game }: { game: GameState }) {
         <p className="text-xs text-sand/80" role="status">
           Toque em um dos seus monstros no campo para equipar {first.name}.
         </p>
+        {game.players.player.monsters.some(Boolean) ? (
+          <button type="button" className="btn-ghost w-full py-2 text-sm" onClick={dismissPanel}>
+            Escolher monstro no campo
+          </button>
+        ) : null}
         {blocked}
       </div>
     );
@@ -115,6 +121,11 @@ export function PlayBuilder({ game }: { game: GameState }) {
   return (
     <div className="space-y-2" data-testid="play-builder">
       {chips}
+      {fieldTarget === null && game.players.player.monsters.some(Boolean) && cards.some((card) => card.kind === 'monster' || card.kind === 'equip') ? (
+        <button type="button" className="btn-ghost w-full py-2 text-xs sm:text-sm" onClick={dismissPanel}>
+          Adicionar monstro do campo à jogada
+        </button>
+      ) : null}
       {preview.chain && preview.chain.steps.length > 0 ? (
         <ol className="space-y-0.5 text-xs" data-testid="fusion-steps">
           {preview.chain.steps.map((s, i) => (
