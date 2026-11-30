@@ -1,0 +1,62 @@
+import { useState } from 'react';
+import { db } from '../data';
+import type { GuardianStarName } from '../types/card';
+import { STAR_INFO, attrClass, cardIcon } from '../ui/labels';
+
+export interface CardViewProps {
+  /** null = carta de verso (oculta). */
+  cardId: number | null;
+  faceDown?: boolean;
+  /** Estrela guardiã escolhida (mostrada em cartas de campo). */
+  star?: GuardianStarName;
+  /** ATK/DEF efetivos (com equips/terreno); omitido = valores base. */
+  stats?: { atk: number; def: number };
+  className?: string;
+}
+
+const ART_BASE: string | undefined = import.meta.env?.VITE_CARD_ART_BASE;
+
+function Art({ cardId, Icon }: { cardId: number; Icon: ReturnType<typeof cardIcon> }) {
+  const [failed, setFailed] = useState(false);
+  if (ART_BASE && !failed) {
+    return <img src={`${ART_BASE}/${cardId}.jpg`} alt="" loading="lazy" onError={() => setFailed(true)} />;
+  }
+  return <Icon aria-hidden strokeWidth={1.6} />;
+}
+
+/** Carta de proporção tradicional que escala por container query (funciona em qualquer tamanho). */
+export function CardView({ cardId, faceDown = false, star, stats, className = '' }: CardViewProps) {
+  if (cardId === null || faceDown) {
+    return (
+      <div className={`card-wrap ${className}`} aria-label="Carta virada para baixo">
+        <div className="fm-card-back" />
+      </div>
+    );
+  }
+  const card = db.getCard(cardId);
+  const Icon = cardIcon(card);
+  const isMonster = card.kind === 'monster';
+  const atk = stats?.atk ?? card.atk;
+  const def = stats?.def ?? card.def;
+  const tone = (now: number, base: number) => (now > base ? 'up' : now < base ? 'down' : '');
+  return (
+    <div className={`card-wrap ${className}`} aria-label={card.name}>
+      <div className={`fm-card kind-${card.kind} ${attrClass(card)}`}>
+        <div className="fm-card-name">{card.name}</div>
+        <div className="fm-card-art">
+          <Art cardId={card.id} Icon={Icon} />
+        </div>
+        <div className="fm-card-meta">
+          <span>{isMonster ? `★${card.level}` : card.kind === 'magic' ? 'MAGIA' : card.kind === 'equip' ? 'EQUIP' : card.kind === 'ritual' ? 'RITUAL' : 'TRAP'}</span>
+          <span>{isMonster ? card.type : ''}</span>
+        </div>
+        {isMonster ? (
+          <div className="fm-card-stats">
+            <span className={tone(atk, card.atk)}>{atk}</span>/<span className={tone(def, card.def)}>{def}</span>
+          </div>
+        ) : null}
+        {star ? <span className="fm-card-star" title={STAR_INFO[star].pt}>{STAR_INFO[star].glyph}</span> : null}
+      </div>
+    </div>
+  );
+}

@@ -1,0 +1,66 @@
+import { useEffect, useState } from 'react';
+import { useGameStore } from '../store/gameStore';
+import { runEventFx } from './eventFx';
+import { useUiStore } from './uiStore';
+
+export function useMediaQuery(query: string): boolean {
+  const get = () => (typeof window !== 'undefined' && typeof window.matchMedia === 'function' ? window.matchMedia(query).matches : false);
+  const [matches, setMatches] = useState(get);
+  useEffect(() => {
+    const mql = window.matchMedia(query);
+    const onChange = () => setMatches(mql.matches);
+    onChange();
+    mql.addEventListener('change', onChange);
+    return () => mql.removeEventListener('change', onChange);
+  }, [query]);
+  return matches;
+}
+
+/** Converte cada lote de eventos do motor em mensagens e animações. */
+export function useEventFx(): void {
+  const lastEvents = useGameStore((s) => s.lastEvents);
+  useEffect(() => {
+    const { game, prevGame } = useGameStore.getState();
+    if (game) runEventFx(lastEvents, game, prevGame);
+  }, [lastEvents]);
+}
+
+const FIRST_STEP_DELAY = 1100;
+const STEP_DELAY = 1150;
+
+/**
+ * Faz a IA jogar o turno do oponente ação por ação, com pausas para as animações.
+ * A decisão e as regras vêm do motor/IA; aqui só há o ritmo.
+ */
+export function useOpponentTurn(): void {
+  const game = useGameStore((s) => s.game);
+  const lastActor = useGameStore((s) => s.lastEvents);
+  useEffect(() => {
+    if (!game || game.winner || game.active !== 'opponent') return;
+    // Primeira ação do turno espera o banner; as seguintes, a animação anterior.
+    const justStarted = lastActor.some((e) => e.type === 'turn-start');
+    const timer = setTimeout(() => useGameStore.getState().stepOpponent(), justStarted ? FIRST_STEP_DELAY : STEP_DELAY);
+    return () => clearTimeout(timer);
+  }, [game, lastActor]);
+
+  // Ao iniciar o turno do jogador, limpa qualquer seleção residual.
+  const active = game?.active;
+  useEffect(() => {
+    if (active === 'player') useUiStore.getState().clearSelection();
+  }, [active]);
+}
+
+/** Mostra o resultado só depois de a última animação terminar. */
+export function useDelayedResult(delayMs = 1500): boolean {
+  const winner = useGameStore((s) => s.game?.winner ?? null);
+  const [show, setShow] = useState(false);
+  useEffect(() => {
+    if (!winner) {
+      setShow(false);
+      return;
+    }
+    const t = setTimeout(() => setShow(true), delayMs);
+    return () => clearTimeout(t);
+  }, [winner, delayMs]);
+  return show;
+}

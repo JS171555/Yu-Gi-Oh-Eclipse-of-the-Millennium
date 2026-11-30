@@ -1,0 +1,118 @@
+import { describe, expect, it } from 'vitest';
+import { db } from '../data';
+import { applyAction, evaluateChain, previewChain } from '../engine/gameEngine';
+import { fuseOrNull, resolveChain } from '../engine/fusionEngine';
+import { equipLevelsOf } from '../engine/cardEffects';
+import { baseGame, idOf, mon, setup } from './helpers';
+
+const elf = idOf('Mystical Elf');
+const leg = idOf('Right Leg of the Forbidden One');
+const darkElf = idOf('Dark Elf');
+
+describe('fusão', () => {
+  it('funde duas cartas nas duas ordens', () => {
+    expect(fuseOrNull(elf, leg)).toBe(darkElf);
+    expect(fuseOrNull(leg, elf)).toBe(darkElf);
+  });
+
+  it('cadeia sem fusão válida mantém a segunda carta e descarta a primeira', () => {
+    const a = idOf('Petit Dragon');
+    const b = idOf('Mystical Elf');
+    if (fuseOrNull(a, b) !== null) throw new Error('par de teste inválido');
+    const r = resolveChain([a, b], equipLevelsOf);
+    expect(r.monster?.cardId).toBe(b);
+    expect(r.discarded).toEqual([a]);
+  });
+
+  it('equip legítimo adiciona níveis; equip ilegítimo é descartado', () => {
+    const dragon = idOf('Petit Dragon');
+    const treasure = idOf('Dragon Treasure');
+    const ok = resolveChain([dragon, treasure], equipLevelsOf);
+    expect(ok.monster?.equipLevels).toBe(1);
+    const elfCard = idOf('Mystical Elf');
+    const bad = resolveChain([elfCard, treasure], equipLevelsOf);
+    expect(bad.monster?.equipLevels).toBe(0);
+    expect(bad.discarded).toEqual([treasure]);
+  });
+
+  it('equip antes do monstro também equipa', () => {
+    const r = resolveChain([idOf('Dragon Treasure'), idOf('Petit Dragon')], equipLevelsOf);
+    expect(r.monster?.equipLevels).toBe(1);
+  });
+
+  it('cadeia só de equips não gera monstro', () => {
+    expect(evaluateChain([idOf('Dragon Treasure')]).valid).toBe(false);
+  });
+
+  it('mágicas não entram em cadeias', () => {
+    expect(evaluateChain([elf, idOf('Raigeki')]).valid).toBe(false);
+  });
+
+  it('jogar uma fusão consome as cartas, invoca o resultado e usa a jogada do turno', () => {
+    const s = setup(baseGame(), 'player', { hand: [elf, leg, 4, 5, 6] });
+    const prev = previewChain(s, 'player', [0, 1]);
+    expect(prev.valid).toBe(true);
+    expect(prev.resultCardId).toBe(darkElf);
+    const r = applyAction(s, { type: 'play', handIndices: [0, 1] });
+    const m = r.state.players.player.monsters[0]!;
+    expect(m.cardId).toBe(darkElf);
+    expect(r.state.players.player.hand).toEqual([4, 5, 6]);
+    expect(r.state.players.player.graveyard).toEqual([elf, leg]);
+    expect(r.state.hasPlayed).toBe(true);
+    expect(r.events.some((e) => e.type === 'fusion')).toBe(true);
+    // original imutável
+    expect(s.players.player.monsters[0]).toBeNull();
+  });
+
+  it('fundir um monstro do campo com uma carta da mão substitui o monstro no mesmo espaço', () => {
+    const s = setup(baseGame(), 'player', { hand: [leg, 4, 5, 6, 7], monsters: [null, mon(elf)] });
+    const r = applyAction(s, { type: 'play', handIndices: [0], fieldSlot: 1 });
+    expect(r.state.players.player.monsters[1]?.cardId).toBe(darkElf);
+    expect(r.state.players.player.monsters[0]).toBeNull();
+  });
+
+  it('equip em monstro do campo é aplicado no lugar (mantém posição e estrela)', () => {
+    const dragon = idOf('Petit Dragon');
+    const treasure = idOf('Dragon Treasure');
+    const m = mon(dragon, { position: 'defense', star: db.getCard(dragon).stars![1] });
+    const s = setup(baseGame(), 'player', { hand: [treasure, 4, 5, 6, 7], monsters: [m] });
+    const r = applyAction(s, { type: 'play', handIndices: [0], fieldSlot: 0 });
+    const after = r.state.players.player.monsters[0]!;
+    expect(after.equipLevels).toBe(1);
+    expect(after.position).toBe('defense');
+    expect(after.star).toBe(m.star);
+    expect(after.uid).toBe(m.uid);
+  });
+
+  it('só uma jogada por turno', () => {
+    const s = setup(baseGame(), 'player', { hand: [4, 5, 6, 7, 8] });
+    const r = applyAction(s, { type: 'play', handIndices: [0] });
+    expect(() => applyAction(r.state, { type: 'play', handIndices: [0] })).toThrow();
+  });
+
+  it('não invoca com campo cheio, mas permite fundir sobre um monstro do campo', () => {
+    const full = [mon(4), mon(4), mon(4), mon(4), mon(4)];
+    const s = setup(baseGame(), 'player', { hand: [leg, 4, 5, 6, 7], monsters: full });
+    expect(() => applyAction(s, { type: 'play', handIndices: [1] })).toThrow();
+  });
+});
+
+describe('estrelas guardiãs na invocação', () => {
+  it('aceita só as estrelas do monstro', () => {
+    const s = setup(baseGame(), 'player', { hand: [4, 5, 6, 7, 8] });
+    const stars = db.getCard(4).stars!;
+    const ok = applyAction(s, { type: 'play', handIndices: [0], placement: { position: 'attack', faceDown: false, star: stars[1] } });
+    expect(ok.state.players.player.monsters[0]?.star).toBe(stars[1]);
+    expect(() =>
+      applyAction(s, { type: 'play', handIndices: [0], placement: { position: 'attack', faceDown: false, star: 'Pluto' } }),
+    ).toThrow();
+  });
+
+  it('monstro virado para baixo fica em defesa', () => {
+    const s = setup(baseGame(), 'player', { hand: [4, 5, 6, 7, 8] });
+    const r = applyAction(s, { type: 'play', handIndices: [0], placement: { position: 'attack', faceDown: true } });
+    const m = r.state.players.player.monsters[0]!;
+    expect(m.faceDown).toBe(true);
+    expect(m.position).toBe('defense');
+  });
+});

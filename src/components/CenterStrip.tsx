@@ -1,0 +1,28 @@
+import type { GameState } from '../types/game';
+import { PHASE_PT, TERRAIN_PT } from '../ui/labels';
+import { useUiStore } from '../ui/uiStore';
+
+/** Centro do duelo: terreno, fase/turno, mensagens de eventos e banner de turno. */
+export function CenterStrip({ game }: { game: GameState }) {
+  const log = useUiStore((s) => s.log);
+  const banner = useUiStore((s) => s.banner);
+  const last = log[log.length - 1];
+  return (
+    <div className="panel relative flex min-h-9 items-center justify-between gap-2 px-2 py-1 text-xs sm:text-sm" data-testid="center-strip">
+      <span className="shrink-0 font-display text-gold" data-testid="turn-info">
+        Turno {game.turn} · {game.active === 'player' ? 'Você' : game.players.opponent.name.split(' ')[0]}
+      </span>
+      <span className="min-w-0 flex-1 truncate text-center text-sand" aria-live="polite" data-testid="last-message" key={`msg-${log.length}`}>
+        {last ?? PHASE_PT[game.phase]}
+      </span>
+      <span className="shrink-0 rounded bg-black/40 px-1.5 py-0.5 text-[11px] text-sand/80" data-testid="terrain-info">
+        {game.terrain ? `Terreno: ${TERRAIN_PT[game.terrain]}` : 'Sem terreno'}
+      </span>
+      {banner ? (
+        <div key={`banner-${banner.id}`} className="banner pointer-events-none absolute inset-x-0 -top-12 z-40 mx-auto w-max rounded-lg border border-gold bg-night/95 px-6 py-2 font-display text-lg font-bold text-gold shadow-lg" role="status">
+          {banner.text}
+        </div>
+      ) : null}
+    </div>
+  );
+}

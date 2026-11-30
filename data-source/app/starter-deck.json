@@ -1,0 +1,12 @@
+{
+  "_comment": "Deck inicial do jogador. Escolha de design deste app (os dados originais não definem o deck do jogador, que no jogo depende do progresso). Só usa cartas reais do catálogo, respeita o limite de 3 cópias e é validado nos testes.",
+  "name": "Deck Inicial do Duelista",
+  "cards": [
+    [200, 3], [296, 2], [298, 2], [561, 2], [603, 1], [168, 1],
+    [138, 2], [280, 2], [172, 1], [214, 1], [299, 1],
+    [180, 2], [282, 2], [189, 2], [253, 2], [628, 1], [433, 1], [122, 2],
+    [315, 2], [301, 1], [323, 1],
+    [332, 1], [333, 1],
+    [337, 1], [339, 1], [346, 1], [348, 1]
+  ]
+}
