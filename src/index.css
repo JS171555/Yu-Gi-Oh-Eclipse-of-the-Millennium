@@ -276,13 +276,13 @@ button:focus-visible {
   align-items: flex-end;
   justify-content: center;
   padding: max(env(safe-area-inset-top), 8px) 8px max(env(safe-area-inset-bottom), 8px);
-  background: rgba(5, 4, 10, 0.78);
-  backdrop-filter: blur(10px);
+  background: rgba(5, 4, 10, 0.34);
+  backdrop-filter: blur(1.5px) saturate(0.82);
 }
 .card-modal {
   box-sizing: border-box;
   width: min(100%, 760px);
-  max-height: 90dvh;
+  max-height: min(74dvh, 720px);
   overflow-y: auto;
   overscroll-behavior: contain;
   padding: clamp(14px, 3vw, 24px);
@@ -415,10 +415,15 @@ button:focus-visible {
 
 @media (min-width: 640px) {
   .arena-vars { --slot-w: min(15vw, 13dvh, 132px); }
-  .card-modal-backdrop { align-items: center; padding: 24px; }
+  .card-modal-backdrop {
+    align-items: center;
+    padding: 24px;
+    background: rgba(5, 4, 10, 0.3);
+    backdrop-filter: blur(2px) saturate(0.82);
+  }
   .card-modal {
     width: min(90vw, 860px);
-    max-height: 86dvh;
+    max-height: 78dvh;
     border-radius: 16px;
   }
 }
