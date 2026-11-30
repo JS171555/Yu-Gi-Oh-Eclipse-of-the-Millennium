@@ -14,6 +14,7 @@ export function Arena() {
   const game = useGameStore((s) => s.game);
   const toast = useUiStore((s) => s.toast);
   const tabletLayout = useMediaQuery('(min-width: 768px)');
+  const desktopLayout = useMediaQuery('(min-width: 1280px)');
   const showResult = useDelayedResult();
   useEventFx();
   useOpponentTurn();
@@ -36,28 +37,55 @@ export function Arena() {
   return (
     <div className={`game-arena arena-vars bg-desert flex justify-center gap-2 p-2 sm:gap-3 sm:p-3 lg:gap-4 lg:p-3 ${tabletLayout ? 'arena-wide' : 'arena-mobile'}`} data-testid="arena">
       {tabletLayout ? (
-        <div className="arena-wide-layout" data-testid="wide-game-layout">
-          <main className="arena-board" aria-label="Campo de batalha e cartas">
-            <FieldSide game={game} owner="opponent" />
-            <FieldSide game={game} owner="player" />
-            <Hand game={game} />
-          </main>
-          <aside className="arena-sidebar" aria-label="Informações e controles do duelo">
-            <section className="arena-health-stack" aria-label="Pontos de vida dos duelistas">
-              <DuelistBar game={game} owner="opponent" />
-              <DuelistBar game={game} owner="player" />
-            </section>
-            <section className="arena-controls panel" aria-label="Controles da partida">
-              <h2 className="mb-2 font-display text-xs font-bold uppercase tracking-[0.12em] text-gold">Controles do turno</h2>
-              {endTurn}
-            </section>
-            <CenterStrip game={game} />
-            <ActionPanel game={game} embedded />
-            <div className="arena-log-region panel min-h-0 flex-1 overflow-y-auto p-3">
-              <EventLog />
-            </div>
-          </aside>
-        </div>
+        desktopLayout ? (
+          <div className="arena-wide-layout arena-desktop-layout" data-testid="wide-game-layout">
+            <aside className="arena-card-info" aria-label="Detalhes da carta selecionada">
+              <ActionPanel game={game} embedded />
+            </aside>
+            <main className="arena-board" aria-label="Campo de batalha e cartas">
+              <FieldSide game={game} owner="opponent" />
+              <FieldSide game={game} owner="player" />
+              <Hand game={game} />
+            </main>
+            <aside className="arena-sidebar" aria-label="Informações e controles do duelo">
+              <section className="arena-health-stack" aria-label="Pontos de vida dos duelistas">
+                <DuelistBar game={game} owner="opponent" />
+                <DuelistBar game={game} owner="player" />
+              </section>
+              <section className="arena-controls panel" aria-label="Controles da partida">
+                <h2 className="mb-2 font-display text-xs font-bold uppercase tracking-[0.12em] text-gold">Controles do turno</h2>
+                {endTurn}
+              </section>
+              <CenterStrip game={game} />
+              <div className="arena-log-region panel min-h-0 flex-1 overflow-y-auto p-3">
+                <EventLog />
+              </div>
+            </aside>
+          </div>
+        ) : (
+          <div className="arena-wide-layout" data-testid="wide-game-layout">
+            <main className="arena-board" aria-label="Campo de batalha e cartas">
+              <FieldSide game={game} owner="opponent" />
+              <FieldSide game={game} owner="player" />
+              <Hand game={game} />
+            </main>
+            <aside className="arena-sidebar" aria-label="Informações e controles do duelo">
+              <section className="arena-health-stack" aria-label="Pontos de vida dos duelistas">
+                <DuelistBar game={game} owner="opponent" />
+                <DuelistBar game={game} owner="player" />
+              </section>
+              <section className="arena-controls panel" aria-label="Controles da partida">
+                <h2 className="mb-2 font-display text-xs font-bold uppercase tracking-[0.12em] text-gold">Controles do turno</h2>
+                {endTurn}
+              </section>
+              <CenterStrip game={game} />
+              <ActionPanel game={game} embedded />
+              <div className="arena-log-region panel min-h-0 flex-1 overflow-y-auto p-3">
+                <EventLog />
+              </div>
+            </aside>
+          </div>
+        )
       ) : (
         <div className="mobile-game-layout" data-testid="mobile-game-layout">
           <DuelistBar game={game} owner="opponent" />
