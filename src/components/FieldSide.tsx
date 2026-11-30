@@ -13,7 +13,6 @@ const range = (n: number) => Array.from({ length: n }, (_, i) => i);
 
 const ROW = 'mx-auto grid grid-cols-5 gap-[min(1.4vw,8px)]';
 const ROW_STYLE = { width: 'calc(var(--slot-w) * 5 + min(1.4vw, 8px) * 4)' } as const;
-const SPELL_STYLE = { width: 'calc((var(--slot-w) * 5 + min(1.4vw, 8px) * 4) * 0.78)' } as const;
 
 /** Um lado do campo. O oponente tem as mágicas no topo; o jogador, embaixo (o centro fica no meio). */
 export function FieldSide({ game, owner }: Props) {
@@ -25,7 +24,7 @@ export function FieldSide({ game, owner }: Props) {
     </div>
   );
   const spells = (
-    <div className={ROW} style={SPELL_STYLE} data-testid={`${owner}-spells`}>
+    <div className={ROW} style={ROW_STYLE} data-testid={`${owner}-spells`}>
       {range(SPELL_SLOTS).map((i) => (
         <SpellSlot key={i} game={game} owner={owner} slot={i} />
       ))}

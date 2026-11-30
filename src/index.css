@@ -114,13 +114,14 @@ button:focus-visible {
 /* ---------- Campo ---------- */
 .slot {
   position: relative;
-  aspect-ratio: 59 / 86;
+  box-sizing: border-box;
+  min-width: 0;
+  aspect-ratio: 1;
   border-radius: 6px;
   border: 1px dashed rgba(217, 178, 90, 0.28);
   background: rgba(0, 0, 0, 0.28);
 }
 .slot-spell {
-  aspect-ratio: 59 / 60;
   opacity: 0.95;
 }
 .slot.is-target {
@@ -140,6 +141,10 @@ button:focus-visible {
   width: 100%;
   aspect-ratio: 59 / 86;
   position: relative;
+}
+.slot .card-wrap {
+  width: 68.6%;
+  margin-inline: auto;
 }
 .fm-card {
   position: absolute;
@@ -243,7 +248,7 @@ button:focus-visible {
   transform: rotate(45deg);
   opacity: 0.8;
 }
-.is-defense .card-wrap { transform: rotate(90deg) scale(0.686); }
+.is-defense .card-wrap { transform: rotate(90deg); }
 .is-selected .fm-card {
   box-shadow: 0 0 0 1.5cqw var(--color-gold), 0 0 6cqw rgba(217, 178, 90, 0.9);
 }
@@ -359,6 +364,6 @@ button:focus-visible {
 }
 
 .arena-vars {
-  --slot-w: clamp(52px, min(17vw, 11.5dvh), 104px);
+  --slot-w: clamp(0px, min(17vw, 11.5dvh), 104px);
 }
 .hand-w { width: calc(var(--slot-w) * 1.15); }
