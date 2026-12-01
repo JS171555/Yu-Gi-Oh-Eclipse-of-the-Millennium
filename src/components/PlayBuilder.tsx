@@ -4,7 +4,7 @@ import { previewChain } from '../engine/gameEngine';
 import { playBlockReason } from '../engine/queries';
 import type { GameState } from '../types/game';
 import { dispatchPlayer } from '../ui/actions';
-import { Layers, Sparkles } from '../ui/icons';
+import { ArrowUp, RefreshCw } from '../ui/icons';
 import { useUiStore } from '../ui/uiStore';
 import { PlacementPicker, buildPlacement } from './PlacementPicker';
 
@@ -136,9 +136,9 @@ export function PlayBuilder({ game }: { game: GameState }) {
         onClick={() => dispatchPlayer({ type: 'play', handIndices: sel, fieldSlot: fieldTarget ?? undefined, placement })}
       >
         {verb === 'Invocar' ? (
-          <span className="flex justify-center"><Sparkles aria-hidden="true" className="h-5 w-5" /></span>
+          <span className="flex justify-center"><ArrowUp aria-hidden="true" className="h-5 w-5" /></span>
         ) : verb === 'Fundir e invocar' ? (
-          <span className="flex justify-center"><Layers aria-hidden="true" className="h-5 w-5" /></span>
+          <span className="flex justify-center"><RefreshCw aria-hidden="true" className="h-5 w-5" /></span>
         ) : verb}
       </button>
     </div>
