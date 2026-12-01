@@ -773,8 +773,6 @@ button:focus-visible {
     min-height: 0;
     align-items: stretch;
   }
-  .mobile-game-layout [data-testid="opponent-deck"],
-  .mobile-bottom-dock [data-testid="player-deck"] { display: none; }
   .mobile-panel-slot { width: 100%; min-width: 0; }
   .card-modal-mobile {
     width: 100%;
