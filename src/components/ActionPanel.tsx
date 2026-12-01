@@ -62,7 +62,7 @@ export function ActionPanel({ game, embedded = false, mobile = false }: { game: 
       data-testid="action-panel"
     >
       <header className="card-modal-header">
-        <span className="sr-only">{title}</span>
+        <h2 className="card-modal-title">{title}</h2>
         <button
           type="button"
           aria-label="Fechar detalhes"
@@ -70,7 +70,7 @@ export function ActionPanel({ game, embedded = false, mobile = false }: { game: 
           onClick={dismissPanel}
           data-testid="close-action-modal"
         >
-          <X className="h-4 w-4" />
+          <X className="h-5 w-5" />
         </button>
       </header>
       <div className="card-modal-content">{body}</div>

@@ -98,17 +98,27 @@ export function PlayBuilder({ game }: { game: GameState }) {
   const fused = preview.chain?.steps.some((s) => s.kind === 'fusion') ?? false;
   const verb = preview.inPlace ? 'Equipar' : fused ? 'Fundir e invocar' : 'Invocar';
   const placement = result && !preview.inPlace ? buildPlacement(result, posChoice, starIndex) : undefined;
+  const resultIsSelectedCard = Boolean(
+    cards.length === 1 && fieldTarget === null && !fused && result?.id === first.id,
+  );
+  const resultRepeatsSelection = Boolean(
+    resultIsSelectedCard && resultStats?.atk === first.atk && resultStats?.def === first.def,
+  );
 
   return (
     <div className="play-builder" data-testid="play-builder">
       {chips}
       {result && resultStats ? (
-        <div className="play-result" data-testid="fusion-result">
-          <span aria-hidden="true">→</span>
-          <p>
-            <b>{result.name}</b> · ATK {resultStats.atk} / DEF {resultStats.def}
-          </p>
-        </div>
+        resultRepeatsSelection ? null : (
+          <div className="play-result" data-testid="fusion-result">
+            <span aria-hidden="true">→</span>
+            <p>
+              {resultIsSelectedCard
+                ? <>No terreno: ATK {resultStats.atk} / DEF {resultStats.def}</>
+                : <><b>{result.name}</b> · ATK {resultStats.atk} / DEF {resultStats.def}</>}
+            </p>
+          </div>
+        )
       ) : (
         <p className="play-blocked" role="alert">{preview.reason}</p>
       )}
