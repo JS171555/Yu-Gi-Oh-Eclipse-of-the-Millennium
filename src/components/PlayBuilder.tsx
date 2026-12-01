@@ -4,6 +4,7 @@ import { previewChain } from '../engine/gameEngine';
 import { playBlockReason } from '../engine/queries';
 import type { GameState } from '../types/game';
 import { dispatchPlayer } from '../ui/actions';
+import { Layers, Sparkles } from '../ui/icons';
 import { useUiStore } from '../ui/uiStore';
 import { PlacementPicker, buildPlacement } from './PlacementPicker';
 
@@ -129,10 +130,16 @@ export function PlayBuilder({ game }: { game: GameState }) {
       <button
         type="button"
         disabled={!preview.valid}
+        aria-label={verb === 'Invocar' || verb === 'Fundir e invocar' ? verb : undefined}
+        title={verb === 'Invocar' || verb === 'Fundir e invocar' ? verb : undefined}
         className={`${preview.fallbackPlay ? 'btn-discard' : 'btn-gold'} w-full py-2 text-sm`}
         onClick={() => dispatchPlayer({ type: 'play', handIndices: sel, fieldSlot: fieldTarget ?? undefined, placement })}
       >
-        {verb}
+        {verb === 'Invocar' ? (
+          <span className="flex justify-center"><Sparkles aria-hidden="true" className="h-5 w-5" /></span>
+        ) : verb === 'Fundir e invocar' ? (
+          <span className="flex justify-center"><Layers aria-hidden="true" className="h-5 w-5" /></span>
+        ) : verb}
       </button>
     </div>
   );

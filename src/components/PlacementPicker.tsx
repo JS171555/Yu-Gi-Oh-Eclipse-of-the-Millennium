@@ -5,16 +5,15 @@ import { STAR_INFO } from '../ui/labels';
 import { useUiStore, type PosChoice } from '../ui/uiStore';
 
 const POS: { id: PosChoice; label: string }[] = [
-  { id: 'attack', label: 'Ataque' },
-  { id: 'defense', label: 'Defesa' },
+  { id: 'attack-facedown', label: 'Ataque oculto' },
   { id: 'facedown', label: 'Defesa oculta' },
 ];
 
 /** Converte as escolhas visuais no pedido de posicionamento enviado ao motor. */
 export function buildPlacement(card: Card, pos: PosChoice, starIndex: 0 | 1): Placement {
   return {
-    position: pos === 'attack' ? 'attack' : 'defense',
-    faceDown: pos === 'facedown',
+    position: pos === 'defense' || pos === 'facedown' ? 'defense' : 'attack',
+    faceDown: pos === 'facedown' || pos === 'attack-facedown',
     star: card.stars ? card.stars[starIndex] : undefined,
   };
 }

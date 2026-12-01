@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { buildPlacement } from '../components/PlacementPicker';
 import { db } from '../data';
 import { applyAction, evaluateChain, previewChain } from '../engine/gameEngine';
 import { fuseOrNull, resolveChain } from '../engine/fusionEngine';
@@ -161,9 +162,20 @@ describe('estrelas guardiãs na invocação', () => {
 
   it('monstro virado para baixo fica em defesa', () => {
     const s = setup(baseGame(), 'player', { hand: [4, 5, 6, 7, 8] });
-    const r = applyAction(s, { type: 'play', handIndices: [0], placement: { position: 'attack', faceDown: true } });
+    const placement = buildPlacement(db.getCard(4), 'facedown', 0);
+    const r = applyAction(s, { type: 'play', handIndices: [0], placement });
     const m = r.state.players.player.monsters[0]!;
     expect(m.faceDown).toBe(true);
     expect(m.position).toBe('defense');
+  });
+
+  it('invoca em ataque oculto sem expor a identidade no estado da carta', () => {
+    const s = setup(baseGame(), 'player', { hand: [4, 5, 6, 7, 8] });
+    const placement = buildPlacement(db.getCard(4), 'attack-facedown', 0);
+    expect(placement).toMatchObject({ position: 'attack', faceDown: true });
+    const r = applyAction(s, { type: 'play', handIndices: [0], placement });
+    const m = r.state.players.player.monsters[0]!;
+    expect(m.faceDown).toBe(true);
+    expect(m.position).toBe('attack');
   });
 });

@@ -175,7 +175,7 @@ function newMonster(state: GameState, cm: ChainMonster, pl: Required<Pick<Placem
     uid: state.nextUid++,
     cardId: cm.cardId,
     faceDown: pl.faceDown,
-    position: pl.faceDown ? 'defense' : pl.position,
+    position: pl.position,
     star: pl.star,
     equipLevels: cm.equipLevels,
     equipCardIds: [...cm.equipCardIds],
@@ -190,7 +190,7 @@ function resolvePlacement(card: Card, pl: Placement | undefined): Required<Pick<
   const star = pl?.star ?? stars[0];
   if (!stars.includes(star)) throw new RuleError(`${card.name} não possui a estrela ${star}`);
   const faceDown = pl?.faceDown ?? false;
-  return { faceDown, position: faceDown ? 'defense' : (pl?.position ?? 'attack'), star };
+  return { faceDown, position: pl?.position ?? (faceDown ? 'defense' : 'attack'), star };
 }
 
 function assertMainPhase(state: GameState): void {

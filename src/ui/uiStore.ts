@@ -9,7 +9,7 @@ export type Focus =
   | { kind: 'foe'; slot: number }
   | { kind: 'spell'; owner: PlayerId; slot: number };
 
-export type PosChoice = 'attack' | 'defense' | 'facedown';
+export type PosChoice = 'attack' | 'defense' | 'facedown' | 'attack-facedown';
 
 export interface Ghost {
   id: number;
