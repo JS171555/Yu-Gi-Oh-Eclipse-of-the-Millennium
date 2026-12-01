@@ -714,7 +714,7 @@ button:focus-visible {
   }
   .mobile-game-layout {
     display: grid;
-    grid-template-rows: auto minmax(0, 1fr) auto auto;
+    grid-template-rows: auto minmax(min-content, 1fr) auto auto;
     gap: clamp(2px, 0.4dvh, 4px);
     width: 100%;
     height: 100%;
@@ -724,7 +724,7 @@ button:focus-visible {
   .mobile-field-stack {
     position: relative;
     min-width: 0;
-    min-height: 0;
+    min-height: min-content;
     overflow: hidden;
     container-name: mobile-field;
     container-type: size;
@@ -828,13 +828,9 @@ button:focus-visible {
   .mobile-bottom-dock .hand-card:hover:not(:disabled) { transform: translateY(-2px); }
 }
 
-@container mobile-field (max-height: 300px) {
-  .mobile-field-units { --field-slot-w: min(17vw, 14cqh, 65px); }
-}
-
 @media (max-width: 767px) and (max-height: 480px) {
   .mobile-game-layout {
-    grid-template-rows: auto minmax(0, 1fr) auto auto;
+    grid-template-rows: auto minmax(min-content, 1fr) auto auto;
   }
   .mobile-field-stack .center-strip { min-height: 22px; padding-block: 2px; }
   .mobile-info-area { min-height: min-content; }
@@ -883,12 +879,12 @@ button:focus-visible {
 /* Retrato mobile: o conjunto fica centrado, e o campo adversário cede antes da faixa jogador/turno. */
 @media (max-width: 767px) and (orientation: portrait) {
   .mobile-game-layout {
-    grid-template-rows: auto minmax(0, 1fr) auto auto;
+    grid-template-rows: auto minmax(min-content, 1fr) auto auto;
     align-content: stretch;
   }
   .mobile-field-stack {
     height: auto;
-    min-height: 0;
+    min-height: min-content;
     align-self: stretch;
   }
   .mobile-info-area { min-height: min-content; }
