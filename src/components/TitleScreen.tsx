@@ -15,7 +15,7 @@ export function TitleScreen({ onStart }: { onStart: () => void }) {
           </linearGradient>
         </defs>
         <circle cx="400" cy="120" r="70" fill="#d9b25a" opacity="0.18" />
-        <polygon points="400,40 560,300 240,300" fill="url(#pyr)" />
+        <polygon points="400,40 560,300 240,300" fill="url(#pyr)" stroke="#d9b25a" strokeOpacity="0.5" />
         <polygon points="640,150 760,300 520,300" fill="url(#pyr)" opacity="0.6" />
         <polygon points="150,170 270,300 30,300" fill="url(#pyr)" opacity="0.6" />
         <rect x="0" y="290" width="800" height="10" fill="#d9b25a" opacity="0.25" />
@@ -31,7 +31,7 @@ export function TitleScreen({ onStart }: { onStart: () => void }) {
 
         <section className="panel w-full p-4 text-left" aria-label="Seu primeiro desafio">
           <div className="flex items-center gap-3">
-            <div className="grid h-14 w-14 shrink-0 place-items-center rounded-full bg-lapis/80 text-gold shadow-[0_0_24px_rgba(217,178,90,0.18)]">
+            <div className="grid h-14 w-14 shrink-0 place-items-center rounded-full border-2 border-gold bg-lapis text-gold">
               <Crown className="h-7 w-7" aria-hidden />
             </div>
             <div>

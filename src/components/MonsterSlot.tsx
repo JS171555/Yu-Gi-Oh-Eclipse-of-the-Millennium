@@ -62,7 +62,7 @@ export function MonsterSlot({ game, owner, slot }: Props) {
         >
           <CardView cardId={m.cardId} faceDown={m.faceDown} star={m.faceDown ? undefined : m.star} stats={stats} />
           {m.equipLevels !== 0 || m.curseLevels !== 0 ? (
-            <span className="absolute -right-1 -top-1 z-10 rounded-full bg-lapis/90 px-1 text-[10px] font-bold text-gold shadow-[0_3px_10px_rgba(0,0,0,0.36),0_0_12px_rgba(217,178,90,0.16)]">
+            <span className="absolute -right-1 -top-1 z-10 rounded-full bg-lapis px-1 text-[10px] font-bold text-gold ring-1 ring-gold">
               {m.equipLevels - m.curseLevels > 0 ? '+' : ''}
               {(m.equipLevels - m.curseLevels) * 500}
             </span>
