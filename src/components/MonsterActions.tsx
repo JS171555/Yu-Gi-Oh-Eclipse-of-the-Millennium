@@ -1,6 +1,7 @@
 import { attackBlockReason, positionBlockReason } from '../engine/queries';
 import type { GameState } from '../types/game';
 import { dispatchPlayer } from '../ui/actions';
+import { Shield, Sword, Swords } from '../ui/icons';
 import { useUiStore } from '../ui/uiStore';
 import { CardDetail } from './CardDetail';
 
@@ -14,36 +15,32 @@ export function MonsterActions({ game, slot, compact }: { game: GameState; slot:
   const posReason = positionBlockReason(game, 'player', slot);
   const attacking = attackerSlot === slot;
   const canAttack = attackReason === null;
+  const nextPosition = m.position === 'attack' ? 'defense' : 'attack';
   return (
     <div className="space-y-2" data-testid="monster-actions">
       <CardDetail cardId={m.cardId} game={game} monster={m} compact={compact} />
       <div className="flex gap-2">
         <button
           type="button"
-          className={attacking ? 'btn-ghost is-on flex-1 py-2 text-sm' : 'btn-gold flex-1 py-2 text-sm'}
+          className={attacking ? 'btn-ghost is-on inline-flex min-w-0 flex-1 items-center justify-center py-2 text-sm' : 'btn-gold inline-flex min-w-0 flex-1 items-center justify-center py-2 text-sm'}
           disabled={!canAttack && !attacking}
+          aria-label={attacking ? 'Cancelar ataque' : 'Atacar'}
           onClick={() => {
             if (attacking) setAttacker(null);
             else setAttacker(slot);
           }}
         >
-          {attacking ? 'Cancelar ataque' : 'Atacar'}
+          {attacking ? 'Cancelar ataque' : <Swords className="h-5 w-5" aria-hidden="true" />}
         </button>
         <button
           type="button"
-          className="btn-ghost px-3 py-2 text-sm"
-          disabled={posReason !== null || (!m.faceDown && m.position === 'attack')}
-          onClick={() => dispatchPlayer({ type: 'setPosition', slot, position: 'attack' })}
+          className="btn-ghost inline-flex min-w-0 flex-1 items-center justify-center py-2 text-sm"
+          disabled={posReason !== null}
+          aria-label={nextPosition === 'attack' ? 'Mudar para ataque' : 'Mudar para defesa'}
+          title={nextPosition === 'attack' ? 'Mudar para ataque' : 'Mudar para defesa'}
+          onClick={() => dispatchPlayer({ type: 'setPosition', slot, position: nextPosition })}
         >
-          Ataque
-        </button>
-        <button
-          type="button"
-          className="btn-ghost px-3 py-2 text-sm"
-          disabled={posReason !== null || (!m.faceDown && m.position === 'defense')}
-          onClick={() => dispatchPlayer({ type: 'setPosition', slot, position: 'defense' })}
-        >
-          Defesa
+          {nextPosition === 'attack' ? <Sword className="h-5 w-5" aria-hidden="true" /> : <Shield className="h-5 w-5" aria-hidden="true" />}
         </button>
       </div>
       {attacking ? (
