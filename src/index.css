@@ -953,6 +953,10 @@ button:focus-visible {
 }
 
 /* Em campo baixo, só a zona verde do oponente fica atrás; a faixa vermelha do jogador permanece no fluxo e acima dela. */
+@keyframes opponentFieldOverlayTopDown {
+  from { clip-path: inset(0 0 0 0); }
+  to { clip-path: inset(50% 0 0 0); }
+}
 @container mobile-field (max-height: 300px) {
   .mobile-field-units {
     display: flex;
@@ -971,6 +975,9 @@ button:focus-visible {
     flex-direction: column;
     justify-content: flex-end;
     overflow: hidden;
+  }
+  .mobile-opponent-field > .field-side--opponent {
+    animation: opponentFieldOverlayTopDown 420ms cubic-bezier(0.2, 0.72, 0.24, 1) both;
   }
   .mobile-field-units > .center-strip {
     flex: 0 0 auto;
