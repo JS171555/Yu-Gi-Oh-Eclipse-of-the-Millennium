@@ -9,7 +9,7 @@ import { FieldSide } from './FieldSide';
 import { Hand } from './Hand';
 import { ResultOverlay } from './ResultOverlay';
 
-/** Em tablets/desktop, separa campo e cartas do painel de informações do duelo. */
+/** Mantém campo, mão e controles visíveis em todas as larguras de tela. */
 export function Arena() {
   const game = useGameStore((s) => s.game);
   const toast = useUiStore((s) => s.toast);
@@ -51,20 +51,16 @@ export function Arena() {
               <div className="field-divider" aria-hidden="true" />
               <FieldSide game={game} owner="player" />
               <Hand game={game} />
+              <DuelistBar game={game} owner="player" />
             </main>
             <aside className="arena-sidebar" aria-label="Informações e controles do duelo">
-              <section className="arena-health-stack" aria-label="Pontos de vida dos duelistas">
+              <section className="arena-health-stack" aria-label="Pontos de vida do oponente">
                 <DuelistBar game={game} owner="opponent" />
-                <DuelistBar game={game} owner="player" />
               </section>
               <section className="arena-controls panel" aria-label="Controles da partida">
-                <h2 className="mb-2 font-display text-xs font-bold uppercase tracking-[0.12em] text-gold">Controles do turno</h2>
                 {endTurn}
               </section>
               <CenterStrip game={game} />
-              <div className="arena-log-region panel min-h-0 flex-1 overflow-y-auto p-3">
-                <EventLog />
-              </div>
             </aside>
           </div>
         ) : (
@@ -78,21 +74,17 @@ export function Arena() {
               <div className="field-divider" aria-hidden="true" />
               <FieldSide game={game} owner="player" />
               <Hand game={game} />
+              <DuelistBar game={game} owner="player" />
             </main>
             <aside className="arena-sidebar" aria-label="Informações e controles do duelo">
-              <section className="arena-health-stack" aria-label="Pontos de vida dos duelistas">
+              <section className="arena-health-stack" aria-label="Pontos de vida do oponente">
                 <DuelistBar game={game} owner="opponent" />
-                <DuelistBar game={game} owner="player" />
               </section>
               <section className="arena-controls panel" aria-label="Controles da partida">
-                <h2 className="mb-2 font-display text-xs font-bold uppercase tracking-[0.12em] text-gold">Controles do turno</h2>
                 {endTurn}
               </section>
               <CenterStrip game={game} />
               <ActionPanel game={game} embedded />
-              <div className="arena-log-region panel min-h-0 flex-1 overflow-y-auto p-3">
-                <EventLog />
-              </div>
             </aside>
           </div>
         )
@@ -108,14 +100,14 @@ export function Arena() {
             <CenterStrip game={game} />
             <FieldSide game={game} owner="player" />
           </main>
-          <section className="mobile-info-area" aria-label="Informações da carta selecionada">
+          <section className="mobile-info-area" aria-label="Detalhes da carta selecionada">
             <ActionPanel game={game} embedded mobile />
           </section>
           <footer className="mobile-bottom-dock" aria-label="Sua mão e controles">
+            <Hand game={game} />
             <DuelistBar game={game} owner="player">
               {endTurn}
             </DuelistBar>
-            <Hand game={game} />
           </footer>
         </div>
       )}
@@ -126,21 +118,5 @@ export function Arena() {
       ) : null}
       {showResult ? <ResultOverlay game={game} onRestart={startNewDuel} /> : null}
     </div>
-  );
-}
-
-function EventLog() {
-  const log = useUiStore((s) => s.log);
-  return (
-    <section className="scroll-thin text-xs" aria-label="Registro do duelo" data-testid="event-log">
-      <h3 className="mb-2 font-display text-sm text-gold">Registro do duelo</h3>
-      <ul className="flex flex-col-reverse gap-1.5">
-        {[...log].reverse().map((m, i) => (
-          <li key={`${log.length - i}`} className={i === 0 ? 'text-sand' : 'text-sand/60'}>
-            {m}
-          </li>
-        ))}
-      </ul>
-    </section>
   );
 }

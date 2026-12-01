@@ -301,10 +301,78 @@ button:focus-visible {
   min-height: 0;
   padding-top: 8px;
 }
+.card-modal { position: relative; }
+.card-modal-header {
+  position: absolute;
+  z-index: 2;
+  top: 5px;
+  right: 5px;
+  padding: 0;
+  border: 0;
+}
+.card-modal-header button { width: 26px; height: 26px; }
+.card-modal-content { padding-top: 0; }
+.card-detail {
+  display: grid;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    'copy stats'
+    'copy star'
+    'state state';
+  align-items: center;
+  gap: 2px 8px;
+}
+.card-detail-art { grid-area: art; width: 52px; }
+.card-detail.has-art {
+  grid-template-columns: 52px minmax(0, 1fr) auto;
+  grid-template-areas:
+    'art copy stats'
+    'art copy star'
+    'state state state';
+}
+.card-detail-copy { min-width: 0; grid-area: copy; padding-right: 30px; }
+.card-detail-name {
+  overflow: hidden;
+  margin: 0;
+  color: var(--color-gold);
+  font: 700 13px/1.15 var(--font-display);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.card-detail-kind { margin: 1px 0 0; color: rgba(236, 220, 174, 0.7); font-size: 10px; line-height: 1.15; }
+.card-detail-stats { grid-area: stats; margin: 0; font: 700 12px/1.2 var(--font-display); white-space: nowrap; }
+.card-detail-stats > span { color: rgba(236, 220, 174, 0.55); }
+.card-detail-stats small { margin-left: 4px; color: rgba(236, 220, 174, 0.62); font: 9px/1 var(--font-body); }
+.card-detail-star { grid-area: star; color: var(--color-gold); font-size: 10px; white-space: nowrap; }
+.card-detail-state {
+  display: -webkit-box;
+  grid-area: state;
+  overflow: hidden;
+  margin: 1px 0 0;
+  color: rgba(236, 220, 174, 0.72);
+  font-size: 10px;
+  line-height: 1.15;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+.card-detail-hidden { margin: 0; padding-right: 30px; color: rgba(236, 220, 174, 0.8); font-size: 11px; }
 .card-modal-selection {
   display: grid;
-  gap: 8px;
+  gap: 5px;
 }
+.play-builder { display: grid; min-width: 0; gap: 5px; }
+.play-selection-summary { display: flex; min-width: 0; flex-wrap: wrap; align-items: center; gap: 4px 7px; color: rgba(236, 220, 174, 0.7); font-size: 10px; }
+.play-target-chip { max-width: 100%; overflow: hidden; padding: 2px 5px; font-size: 10px; text-overflow: ellipsis; white-space: nowrap; }
+.play-clear-selection { color: rgba(236, 220, 174, 0.68); font-size: 10px; text-decoration: underline; }
+.play-result { display: flex; min-width: 0; align-items: center; gap: 6px; border-radius: 5px; background: rgba(0, 0, 0, 0.25); padding: 4px 6px; color: var(--color-sand); font-size: 11px; line-height: 1.2; }
+.play-result > span { flex: 0 0 auto; color: var(--color-gold); }
+.play-result p { min-width: 0; margin: 0; overflow-wrap: anywhere; }
+.play-ritual-info { display: grid; gap: 3px; font-size: 10px; line-height: 1.2; }
+.play-ritual-info > p { margin: 0; }
+.play-ritual-materials { display: flex; flex-wrap: wrap; gap: 2px 7px; }
+.play-hint, .play-blocked { margin: 0; font-size: 10px; line-height: 1.2; }
+.play-actions { display: flex; gap: 5px; }
 .card-modal-actions {
   min-width: 0;
   border-top: 1px solid rgba(217, 178, 90, 0.2);
@@ -314,16 +382,13 @@ button:focus-visible {
   margin-block-end: 4px;
 }
 .card-modal [data-testid="card-detail"] {
-  gap: 0;
+  gap: 2px 8px;
 }
 .card-modal [data-testid="card-detail"] h3 {
   font-size: clamp(12px, 1.8dvh, 16px);
 }
 .card-modal [data-testid="card-detail"] p {
   line-height: 1.15;
-}
-.game-sidebar {
-  max-height: calc(100dvh - 2rem);
 }
 .hand-card.is-selected { transform: translateY(-14px) scale(1.04); z-index: 5; }
 .hand-card:hover:not(:disabled) { transform: translateY(-8px); }
@@ -410,8 +475,6 @@ button:focus-visible {
 .thinking-dot { animation: dots 1.2s infinite; }
 .thinking-dot:nth-child(2) { animation-delay: 0.2s; }
 .thinking-dot:nth-child(3) { animation-delay: 0.4s; }
-
-.scroll-thin { scrollbar-width: thin; scrollbar-color: rgba(217, 178, 90, 0.4) transparent; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
@@ -538,6 +601,7 @@ button:focus-visible {
   .arena-board .field-side { gap: clamp(4px, 0.8vw, 10px); }
   .arena-board .hand-zone { max-width: 100%; }
   .arena-board .hand-w { width: calc(var(--slot-w) * 1.08); }
+  .arena-board > [data-testid="player-bar"] { width: min(100%, 900px); }
   .arena-sidebar {
     display: flex;
     min-width: 0;
@@ -565,7 +629,6 @@ button:focus-visible {
     text-align: left;
   }
   .arena-sidebar .center-strip > [data-testid="terrain-info"] { margin-left: auto; }
-  .arena-log-region { scrollbar-width: thin; }
   .card-panel-slot { min-width: 0; }
   .card-modal-embedded {
     width: 100%;
@@ -590,7 +653,7 @@ button:focus-visible {
   }
   .mobile-game-layout {
     display: grid;
-    grid-template-rows: auto minmax(0, 1fr) minmax(clamp(88px, 15dvh, 128px), auto) auto;
+    grid-template-rows: auto minmax(0, 1fr) auto auto;
     gap: clamp(2px, 0.5dvh, 5px);
     width: 100%;
     height: 100%;
@@ -616,9 +679,11 @@ button:focus-visible {
   .mobile-info-area {
     display: flex;
     min-width: 0;
-    min-height: clamp(88px, 15dvh, 128px);
+    min-height: 0;
     align-items: stretch;
   }
+  .mobile-game-layout [data-testid="opponent-deck"],
+  .mobile-bottom-dock [data-testid="player-deck"] { display: none; }
   .mobile-panel-slot { width: 100%; min-width: 0; }
   .card-modal-mobile {
     width: 100%;
@@ -629,52 +694,67 @@ button:focus-visible {
     pointer-events: auto;
   }
   .card-modal-mobile .card-modal-header { gap: 4px; padding-bottom: 4px; }
-  .card-modal-mobile .card-modal-header h2 { font-size: clamp(13px, 2dvh, 18px); }
-  .card-modal-mobile .card-modal-header button { width: 30px; height: 30px; }
-  .card-modal-mobile .card-modal-content { padding-top: 4px; }
+  .card-modal-mobile .card-modal-header button { width: 24px; height: 24px; }
   .card-modal-mobile .card-modal-selection { gap: 4px; }
   .card-modal-mobile .card-modal-actions { padding-top: 4px; }
   .card-modal-mobile .space-y-2 > :not(:last-child) { margin-block-end: 2px; }
-  .card-modal-mobile [data-testid="card-detail"] h3 { font-size: clamp(11px, 1.7dvh, 14px); }
-  .card-modal-mobile [data-testid="card-detail"] p { font-size: clamp(9px, 1.55dvh, 12px); }
-  .mobile-info-empty {
-    display: flex;
-    width: 100%;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    border: 1px solid rgba(217, 178, 90, 0.32);
-    border-radius: 10px;
-    background: linear-gradient(180deg, rgba(28, 22, 44, 0.82), rgba(14, 11, 24, 0.82));
-    padding: 8px;
-    text-align: center;
-  }
+  .card-modal-mobile .play-builder { gap: 3px; }
+  .card-modal-mobile .play-builder .btn-gold,
+  .card-modal-mobile .play-builder .btn-ghost { padding-block: 4px; font-size: 10px; }
+  .card-modal-mobile [data-testid="placement-picker"] { gap: 3px; }
+  .card-modal-mobile [data-testid="placement-picker"] > div { gap: 3px; }
+  .card-modal-mobile [data-testid="placement-picker"] button { padding-block: 3px; font-size: 9px; line-height: 1.1; }
   .mobile-bottom-dock {
     display: flex;
     min-width: 0;
     flex-direction: column;
     gap: 2px;
+    padding-bottom: max(2px, env(safe-area-inset-bottom, 0px));
   }
   .mobile-bottom-dock .duelist-bar { padding-block: 3px !important; }
   .mobile-bottom-dock .hand-zone {
+    display: grid;
+    grid-template-columns: repeat(var(--hand-count, 5), minmax(0, 1fr));
+    align-items: end;
+    justify-items: center;
     flex: 0 0 auto;
-    padding: 4px 0 max(2px, env(safe-area-inset-bottom, 0px));
+    width: 100%;
+    gap: 2px;
+    padding: 4px 0 2px;
   }
+  .mobile-bottom-dock .hand-zone > * { width: 100%; min-width: 0; margin-left: 0 !important; }
+  .mobile-bottom-dock .hand-w { width: min(calc(var(--slot-w) * 1.15), 100%); }
+  .mobile-bottom-dock .hand-card.is-selected { transform: translateY(-2px) scale(1.01); }
+  .mobile-bottom-dock .hand-card:hover:not(:disabled) { transform: translateY(-2px); }
 }
 
 @media (max-width: 767px) and (max-height: 480px) {
   .mobile-game-layout {
-    grid-template-rows: auto minmax(0, 1fr) minmax(68px, auto) auto;
+    grid-template-rows: auto minmax(0, 1fr) auto auto;
   }
   .mobile-field-stack .center-strip { min-height: 22px; padding-block: 2px; }
-  .mobile-info-area { min-height: 68px; }
-  .mobile-info-empty { padding: 4px; }
+  .mobile-info-area { min-height: 0; }
   .mobile-bottom-dock .hand-zone { padding-top: 2px; }
+}
+
+@media (max-width: 767px) and (orientation: landscape) {
+  .mobile-game-layout {
+    grid-template-columns: minmax(0, 1fr) minmax(168px, 34vw);
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    grid-template-areas:
+      'opponent opponent'
+      'field info'
+      'dock dock';
+  }
+  .mobile-game-layout > [data-testid="opponent-bar"] { grid-area: opponent; }
+  .mobile-field-stack { grid-area: field; }
+  .mobile-info-area { grid-area: info; }
+  .mobile-bottom-dock { grid-area: dock; }
 }
 
 @media (min-width: 1280px) {
   .arena-wide-layout {
-    grid-template-columns: clamp(280px, 24vw, 380px) minmax(0, 1fr) clamp(280px, 24vw, 380px);
+    grid-template-columns: clamp(200px, 16vw, 260px) minmax(0, 1fr) clamp(230px, 20vw, 300px);
     grid-template-areas: 'cardinfo board sidebar';
   }
   .arena-card-info { grid-area: cardinfo; min-width: 0; min-height: 0; }
