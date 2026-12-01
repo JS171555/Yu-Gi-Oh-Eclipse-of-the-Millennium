@@ -14,6 +14,7 @@ import { ResultOverlay } from './ResultOverlay';
 export function Arena() {
   const game = useGameStore((s) => s.game);
   const toast = useUiStore((s) => s.toast);
+  const banner = useUiStore((s) => s.banner);
   const tabletLayout = useMediaQuery('(min-width: 768px)');
   const desktopLayout = useMediaQuery('(min-width: 1280px)');
   const showResult = useDelayedResult();
@@ -22,6 +23,7 @@ export function Arena() {
 
   if (!game) return null;
   const myTurn = game.active === 'player' && !game.winner;
+  const isTurnBanner = banner?.text === 'Seu turno' || banner?.text.startsWith('Turno de ') === true;
 
   const endTurn = (
     <button
@@ -77,7 +79,7 @@ export function Arena() {
               data-terrain={game.terrain ?? 'none'}
             >
               <FieldSide game={game} owner="opponent" />
-              <CenterStrip game={game} bannerAnchor="board-player-bar" />
+              <CenterStrip game={game} />
               <FieldSide game={game} owner="player" />
               <Hand game={game} />
               <DuelistBar game={game} owner="player" />
@@ -105,7 +107,7 @@ export function Arena() {
               <div className="mobile-opponent-field">
                 <FieldSide game={game} owner="opponent" />
               </div>
-              <CenterStrip game={game} bannerAnchor="mobile-field" />
+              <CenterStrip game={game} />
               <FieldSide game={game} owner="player" />
             </div>
           </main>
@@ -120,6 +122,13 @@ export function Arena() {
           </footer>
         </div>
       )}
+      {banner && isTurnBanner ? (
+        <div className="turn-banner-anchor">
+          <div key={`banner-${banner.id}`} className="banner pointer-events-none mx-auto w-max rounded-lg border border-gold bg-night/95 px-6 py-2 text-center font-display text-lg font-bold text-gold shadow-lg" role="status">
+            {banner.text}
+          </div>
+        </div>
+      ) : null}
       {toast ? (
         <div key={toast.id} className="fx-shake fixed left-1/2 top-3 z-[80] w-[min(92vw,420px)] -translate-x-1/2 rounded-lg border border-crimson bg-night/95 px-4 py-2 text-center text-sm text-red-200 shadow-xl" role="alert" data-testid="toast">
           {toast.text}

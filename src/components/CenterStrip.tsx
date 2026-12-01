@@ -2,8 +2,8 @@ import type { GameState } from '../types/game';
 import { PHASE_PT, TERRAIN_PT } from '../ui/labels';
 import { useUiStore } from '../ui/uiStore';
 
-/** Centro do duelo: terreno, fase/turno, mensagens de eventos e banner de turno. */
-export function CenterStrip({ game, bannerAnchor = 'board' }: { game: GameState; bannerAnchor?: 'board' | 'board-player-bar' | 'mobile-field' }) {
+/** Centro do duelo: terreno, fase/turno e mensagens de eventos. */
+export function CenterStrip({ game }: { game: GameState }) {
   const log = useUiStore((s) => s.log);
   const banner = useUiStore((s) => s.banner);
   const attackerSlot = useUiStore((s) => s.attackerSlot);
@@ -35,13 +35,6 @@ export function CenterStrip({ game, bannerAnchor = 'board' }: { game: GameState;
         </div>
       ) : null}
     </div>
-    {banner && isTurnBanner ? (
-      <div className={`turn-banner-anchor turn-banner-anchor--${bannerAnchor}`}>
-        <div key={`banner-${banner.id}`} className="banner pointer-events-none mx-auto w-max rounded-lg border border-gold bg-night/95 px-6 py-2 text-center font-display text-lg font-bold text-gold shadow-lg" role="status">
-          {banner.text}
-        </div>
-      </div>
-    ) : null}
     </>
   );
 }

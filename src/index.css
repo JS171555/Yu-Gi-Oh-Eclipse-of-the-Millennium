@@ -35,6 +35,7 @@ body {
 }
 
 .game-arena {
+  position: relative;
   box-sizing: border-box;
   width: 100%;
   height: 100vh;
@@ -568,9 +569,10 @@ button:focus-visible {
 .banner { animation: bannerIn 1.6s ease-in-out forwards; }
 .turn-banner-anchor {
   position: absolute;
-  inset-inline: 0;
+  inset: 0;
   z-index: 40;
   display: flex;
+  align-items: center;
   justify-content: center;
   pointer-events: none;
 }
@@ -703,7 +705,6 @@ button:focus-visible {
     margin-inline: auto;
   }
   .arena-board {
-    position: relative;
     display: flex;
     min-width: 0;
     min-height: 0;
@@ -724,8 +725,6 @@ button:focus-visible {
   }
   .arena-board .hand-zone { max-width: 100%; }
   .arena-board > .hand-zone { margin-top: auto; }
-  .arena-board > .turn-banner-anchor--board { bottom: calc(var(--slot-w) * 1.65 + 18px); }
-  .arena-board > .turn-banner-anchor--board-player-bar { bottom: calc(var(--slot-w) * 1.65 + 60px); }
   .arena-board .hand-w { width: calc(var(--slot-w) * 1.08); }
   .arena-board > [data-testid="player-bar"] { width: min(100%, 900px); }
   .arena-sidebar {
@@ -804,7 +803,6 @@ button:focus-visible {
     grid-template-rows: minmax(0, 1fr) auto auto auto minmax(0, 1fr);
     align-items: center;
   }
-  .mobile-field-units > .turn-banner-anchor--mobile-field { bottom: clamp(4px, 0.8dvh, 10px); }
   .mobile-field-units > .mobile-opponent-field {
     grid-row: 2;
     position: relative;
