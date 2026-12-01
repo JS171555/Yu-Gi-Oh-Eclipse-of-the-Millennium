@@ -121,9 +121,8 @@ export function evaluateChain(ids: readonly number[], start?: ChainMonster): Pla
   const failedMonsterPair = chain.steps.some(
     (step) => step.kind === 'none' && db.getCard(step.inputs[0]).kind === 'monster' && db.getCard(step.inputs[1]).kind === 'monster',
   );
-  const onlyFailedCombinations = chain.steps.length > 0 && chain.steps.every((step) => step.kind === 'none') && failedMonsterPair;
-  if (hasMultipleMaterials && (chain.monster === null || onlyFailedCombinations)) {
-    return { valid: true, reason: 'Nenhuma fusão válida — os materiais serão descartados.', chain, discardOnly: true };
+  if (hasMultipleMaterials && failedMonsterPair) {
+    return { valid: true, reason: 'Combinação incompatível — as cartas anteriores serão descartadas e a última permanecerá na mão.', chain, discardOnly: true };
   }
   if (chain.monster === null) return { valid: false, reason: 'A combinação não gera um monstro', chain };
   const inPlace =
@@ -143,7 +142,20 @@ export function previewChain(state: GameState, who: PlayerId, handIndices: reado
   }
   const start = chainStart(state, who, fieldSlot);
   if (start === 'invalid') return { valid: false, reason: 'Não há monstro nesse espaço do campo' };
-  return evaluateChain(handIndices.map((i) => hand[i] as number), start);
+  const ids = handIndices.map((i) => hand[i] as number);
+  const cards = ids.map((id) => db.getCard(id));
+  if (cards.some((card) => !isSupported(card))) return { valid: false, reason: 'Carta não suportada' };
+  // Magias comuns não participam de fusões nem se comportam como equipamentos.
+  // Em tentativa conjunta incompatível, as seleções anteriores são descartadas
+  // e a última fica na mão para poder ser usada em uma jogada própria.
+  if (ids.length > 1 && cards.some((card) => card.kind === 'magic')) {
+    return {
+      valid: true,
+      reason: 'Magia incompatível — as cartas anteriores serão descartadas e a última permanecerá na mão.',
+      discardOnly: true,
+    };
+  }
+  return evaluateChain(ids, start);
 }
 
 // ---------------------------------------------------------------------------
@@ -336,8 +348,8 @@ function doPlay(state: GameState, who: PlayerId, a: Extract<GameAction, { type: 
   const ids = a.handIndices.map((i) => hand[i] as number);
   const first = db.getCard(ids[0] as number);
 
-  const removeFromHand = () => {
-    [...a.handIndices].sort((x, y) => y - x).forEach((i) => hand.splice(i, 1));
+  const removeFromHand = (exceptIndex?: number) => {
+    [...a.handIndices].filter((i) => i !== exceptIndex).sort((x, y) => y - x).forEach((i) => hand.splice(i, 1));
   };
 
   // Carta única que não é monstro: mágica, ritual ou equip sem cadeia.
@@ -373,8 +385,10 @@ function doPlay(state: GameState, who: PlayerId, a: Extract<GameAction, { type: 
   const preview = previewChain(state, who, a.handIndices, a.fieldSlot);
   if (preview.discardOnly) {
     const fieldMaterial = a.fieldSlot === undefined ? null : p.monsters[a.fieldSlot];
-    removeFromHand();
-    p.graveyard.push(...ids);
+    const lastHandIndex = a.handIndices[a.handIndices.length - 1];
+    const discardedIds = ids.slice(0, -1);
+    removeFromHand(lastHandIndex);
+    p.graveyard.push(...discardedIds);
     if (fieldMaterial && a.fieldSlot !== undefined) {
       p.graveyard.push(fieldMaterial.cardId, ...fieldMaterial.equipCardIds);
       p.monsters[a.fieldSlot] = null;

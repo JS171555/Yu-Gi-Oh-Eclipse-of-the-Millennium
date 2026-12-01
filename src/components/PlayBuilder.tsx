@@ -109,7 +109,7 @@ export function PlayBuilder({ game }: { game: GameState }) {
     <div className="play-builder" data-testid="play-builder">
       {chips}
       {preview.discardOnly ? (
-        <p className="play-discard-warning" role="status">Nenhuma fusão válida. Ao confirmar, todas as cartas selecionadas serão enviadas ao cemitério.</p>
+        <p className="play-discard-warning" role="status">Combinação incompatível. Ao confirmar, as cartas anteriores serão descartadas e a última seleção permanecerá na mão.</p>
       ) : result && resultStats ? (
         resultRepeatsSelection ? null : (
           <div className="play-result" data-testid="fusion-result">
