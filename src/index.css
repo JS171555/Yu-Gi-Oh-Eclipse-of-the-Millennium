@@ -608,6 +608,9 @@ button:focus-visible {
     display: flex;
     min-width: 0;
     min-height: 0;
+    height: fit-content;
+    max-height: 100%;
+    align-self: center;
     flex-direction: column;
     align-items: center;
     justify-content: flex-start;
@@ -777,6 +780,26 @@ button:focus-visible {
   .mobile-bottom-dock .hand-w { width: min(calc(var(--slot-w) * 1.15), 100%); }
   .mobile-bottom-dock .hand-card.is-selected { transform: translateY(-2px) scale(1.01); }
   .mobile-bottom-dock .hand-card:hover:not(:disabled) { transform: translateY(-2px); }
+}
+
+@media (min-height: 720px) and (max-width: 767px) {
+  .mobile-game-layout {
+    grid-template-rows: auto auto auto auto;
+    align-content: space-between;
+  }
+  .mobile-field-stack {
+    height: fit-content;
+    align-self: center;
+    container-type: normal;
+  }
+  .mobile-field-units {
+    height: auto;
+    grid-template-rows: auto auto auto;
+    align-content: start;
+  }
+  .mobile-field-units > .field-side--opponent { grid-row: 1; align-self: stretch; }
+  .mobile-field-units > .center-strip { grid-row: 2; }
+  .mobile-field-units > .field-side--player { grid-row: 3; }
 }
 
 @container mobile-field (max-height: 300px) {
