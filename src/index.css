@@ -1031,6 +1031,8 @@ button:focus-visible {
   max-height: 88dvh;
   object-fit: contain;
   object-position: center bottom;
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 72%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 0%, #000 72%, transparent 100%);
   opacity: 0;
   transform: translateX(-125%);
   filter: drop-shadow(0 12px 26px rgba(0, 0, 0, 0.65));
@@ -1192,8 +1194,6 @@ button:focus-visible {
 }
 @keyframes simon-arrive {
   0% { opacity: 0; transform: translateX(-125%); }
-  70% { opacity: 1; }
-  86% { transform: translateX(3%); }
   100% { opacity: 1; transform: translateX(0); }
 }
 @keyframes simon-caret {
@@ -1249,8 +1249,6 @@ button:focus-visible {
   .simon-intro__continue { font-size: 8px; }
   @keyframes simon-arrive-mobile {
     0% { opacity: 0; transform: translate(-50%, 0) translateX(-115vw); }
-    70% { opacity: 1; }
-    86% { transform: translate(-50%, 0) translateX(3vw); }
     100% { opacity: 1; transform: translate(-50%, 0) translateX(0); }
   }
 }
