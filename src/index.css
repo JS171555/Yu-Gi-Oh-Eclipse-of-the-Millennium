@@ -943,16 +943,46 @@ button:focus-visible {
 }
 
 @media (min-width: 1280px) {
-  .arena-wide-layout {
-    grid-template-columns: clamp(200px, 16vw, 260px) minmax(0, 1fr) clamp(230px, 20vw, 300px);
-    grid-template-areas: 'cardinfo board sidebar';
+  .game-arena.arena-wide { --slot-w: min(9vw, 12dvh, 136px); }
+  .arena-wide-layout.arena-desktop-layout {
+    grid-template-columns: clamp(180px, 16vw, 280px) minmax(0, 1fr) clamp(290px, 23vw, 360px);
+    grid-template-areas: 'opponent board sidebar';
+    gap: clamp(12px, 1.2vw, 20px);
   }
-  .arena-card-info { grid-area: cardinfo; min-width: 0; min-height: 0; }
-  .arena-sidebar { grid-area: sidebar; }
+  .arena-opponent-column {
+    grid-area: opponent;
+    min-width: 0;
+    padding-top: clamp(2px, 0.45vh, 8px);
+  }
+  .arena-opponent-column .duelist-bar,
+  .arena-player-info .duelist-bar { width: 100%; }
+  .arena-card-info {
+    min-width: 0;
+    min-height: 0;
+    flex: 0 1 auto;
+  }
+  .arena-sidebar { grid-area: sidebar; gap: clamp(8px, 0.9vw, 14px); }
+  .arena-player-info { min-width: 0; }
+  .arena-sidebar .arena-controls { flex: 0 0 auto; }
+  .arena-sidebar .center-strip { flex: 0 0 auto; }
+  .arena-sidebar .arena-log-region { min-height: 72px; }
   .arena-board {
     grid-area: board;
-    justify-self: center;
+    justify-self: stretch;
     width: 100%;
+    gap: clamp(12px, 2vh, 24px);
+    padding-inline: clamp(2px, 0.4vw, 8px);
+  }
+  .arena-board .field-side { flex: 0 0 auto; }
+  .arena-board > .hand-zone { margin-top: 0; }
+  .arena-board .hand-zone {
+    flex: 0 0 auto;
+    width: 100%;
+    padding-block: clamp(8px, 1.2vh, 16px);
+    border: 1px solid rgba(217, 178, 90, 0.24);
+    border-radius: 12px;
+    background: linear-gradient(180deg, rgba(28, 22, 44, 0.52), rgba(14, 11, 24, 0.32));
+    box-shadow: inset 0 0 20px rgba(217, 178, 90, 0.035);
   }
 }
 

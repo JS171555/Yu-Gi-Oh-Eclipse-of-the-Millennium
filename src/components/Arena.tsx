@@ -39,8 +39,8 @@ export function Arena() {
       {tabletLayout ? (
         desktopLayout ? (
           <div className="arena-wide-layout arena-desktop-layout" data-testid="wide-game-layout">
-            <aside className="arena-card-info" aria-label="Detalhes da carta selecionada">
-              <ActionPanel game={game} embedded />
+            <aside className="arena-opponent-column" aria-label="Informações do oponente">
+              <DuelistBar game={game} owner="opponent" />
             </aside>
             <main
               className="arena-board duel-board-surface"
@@ -51,14 +51,16 @@ export function Arena() {
               <CenterStrip game={game} />
               <FieldSide game={game} owner="player" />
               <Hand game={game} />
-              <DuelistBar game={game} owner="player" />
             </main>
             <aside className="arena-sidebar" aria-label="Informações e controles do duelo">
-              <section className="arena-health-stack" aria-label="Pontos de vida do oponente">
-                <DuelistBar game={game} owner="opponent" />
+              <section className="arena-card-info" aria-label="Detalhes da carta selecionada">
+                <ActionPanel game={game} embedded />
               </section>
               <section className="arena-controls panel" aria-label="Controles da partida">
                 {endTurn}
+              </section>
+              <section className="arena-player-info" aria-label="Informações do jogador">
+                <DuelistBar game={game} owner="player" />
               </section>
             </aside>
           </div>
