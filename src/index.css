@@ -322,9 +322,6 @@ button:focus-visible {
 .card-modal [data-testid="card-detail"] p {
   line-height: 1.15;
 }
-.game-sidebar {
-  max-height: calc(100dvh - 2rem);
-}
 .hand-card.is-selected { transform: translateY(-14px) scale(1.04); z-index: 5; }
 .hand-card:hover:not(:disabled) { transform: translateY(-8px); }
 
@@ -360,6 +357,65 @@ button:focus-visible {
   transition: width 0.7s ease;
 }
 .lp-fill.low { background: linear-gradient(90deg, #6e1424, #d6425a); }
+
+.duelist-bar {
+  box-sizing: border-box;
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 9px;
+}
+.duelist-bar.is-active {
+  border-color: rgba(246, 221, 150, 0.8);
+  box-shadow: inset 0 0 0 1px rgba(217, 178, 90, 0.22), 0 0 12px rgba(217, 178, 90, 0.16);
+}
+.duelist-summary { position: relative; flex: 1 1 auto; min-width: 0; }
+.duelist-heading {
+  display: flex;
+  min-width: 0;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+.duelist-name {
+  overflow: hidden;
+  color: var(--color-sand);
+  font-family: var(--font-display);
+  font-size: clamp(12px, 1.5dvh, 16px);
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.duelist-lp {
+  flex: 0 0 auto;
+  font-family: var(--font-display);
+  font-size: clamp(13px, 1.7dvh, 18px);
+  font-variant-numeric: tabular-nums;
+  font-weight: 800;
+  line-height: 1;
+}
+.duelist-lp > span { color: var(--color-gold-dim); font-size: 10px; }
+.duelist-bar .lp-track { height: 5px; margin-top: 4px; }
+.duelist-indicators {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 8px;
+  margin-top: 4px;
+  overflow: hidden;
+  color: rgba(236, 220, 174, 0.78);
+  font-size: 10px;
+  line-height: 1.1;
+  white-space: nowrap;
+}
+.duelist-deck { display: inline-flex; flex: 0 0 auto; align-items: center; gap: 3px; }
+.duelist-deck svg { width: 12px; height: 12px; }
+.duelist-status { overflow: hidden; color: rgba(236, 220, 174, 0.56); text-overflow: ellipsis; }
+.duelist-status.is-current { color: var(--color-gold); font-weight: 700; }
+.duelist-thinking { display: inline-flex; flex: 0 0 auto; gap: 2px; }
+.duelist-thinking i { width: 4px; height: 4px; border-radius: 50%; background: var(--color-gold); }
+.duelist-action { flex: 0 0 auto; padding: 6px 10px; font-size: 10px; }
 
 /* ---------- Animações ---------- */
 @keyframes summon { 0% { transform: scale(0.4) translateY(-20px); opacity: 0; filter: brightness(3); } 60% { transform: scale(1.12); opacity: 1; } 100% { transform: scale(1); filter: none; } }
@@ -491,26 +547,21 @@ button:focus-visible {
   .card-modal [data-testid="fusion-steps"] { font-size: 10px; }
   .arena-vars { --slot-w: min(17vw, 9dvh, 70px); }
   .game-arena { gap: 4px !important; padding: 4px !important; }
-  .arena-main { gap: 2px !important; }
   .field-side { gap: 2px !important; }
   .duelist-bar { padding-block: 2px !important; }
-  .duelist-avatar {
-    width: clamp(26px, 7dvh, 38px) !important;
-    height: clamp(26px, 7dvh, 38px) !important;
-  }
   .center-strip { min-height: 28px !important; padding-block: 2px !important; }
   .hand-zone { padding-top: 4px !important; padding-bottom: 0 !important; }
 }
 
 @media (max-height: 360px) {
   .arena-vars { --slot-w: min(17vw, 8dvh, 70px); }
-  .duelist-avatar { display: none !important; }
 }
 
 @media (max-width: 360px) {
   .center-strip { font-size: 10px; }
 }
 
+/* ---------- Layout responsivo do duelo ---------- */
 @media (min-width: 768px) {
   .game-arena.arena-wide {
     display: block;
@@ -519,7 +570,7 @@ button:focus-visible {
   }
   .arena-wide-layout {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) clamp(280px, 30vw, 440px);
+    grid-template-columns: minmax(0, 1fr) clamp(248px, 30vw, 400px);
     gap: clamp(10px, 1.3vw, 20px);
     width: 100%;
     height: 100%;
@@ -533,26 +584,25 @@ button:focus-visible {
     flex-direction: column;
     align-items: center;
     justify-content: space-between;
-    padding: clamp(4px, 0.8vw, 12px) 0;
+    gap: clamp(4px, 0.8vh, 10px);
+    padding: clamp(8px, 1vw, 14px);
   }
-  .arena-board .field-side { gap: clamp(4px, 0.8vw, 10px); }
+  .arena-board .field-side { gap: clamp(4px, 0.7vh, 9px); }
   .arena-board .hand-zone { max-width: 100%; }
   .arena-board .hand-w { width: calc(var(--slot-w) * 1.08); }
+  .arena-board > [data-testid="player-bar"] {
+    width: min(100%, 900px);
+    flex: 0 0 auto;
+  }
   .arena-sidebar {
     display: flex;
     min-width: 0;
     min-height: 0;
     flex-direction: column;
-    gap: clamp(6px, 0.8vw, 12px);
+    gap: clamp(8px, 1vh, 14px);
   }
-  .arena-health-stack {
-    display: flex;
-    flex-direction: column;
-    gap: clamp(6px, 0.7vw, 10px);
-  }
-  .arena-sidebar .duelist-bar { width: 100%; }
-  .arena-controls { padding: clamp(8px, 0.9vw, 12px); }
-  .arena-controls .btn-gold { width: 100%; padding: 8px 12px; font-size: 12px; }
+  .arena-sidebar > .duelist-bar,
+  .arena-sidebar > .center-strip { flex: 0 0 auto; }
   .arena-sidebar .center-strip {
     flex-wrap: wrap;
     justify-content: flex-start;
@@ -565,10 +615,12 @@ button:focus-visible {
     text-align: left;
   }
   .arena-sidebar .center-strip > [data-testid="terrain-info"] { margin-left: auto; }
-  .arena-log-region { scrollbar-width: thin; }
+  .arena-card-info { min-width: 0; min-height: 0; }
   .card-panel-slot { min-width: 0; }
   .card-modal-embedded {
     width: 100%;
+    max-height: min(36dvh, 320px);
+    overflow-y: auto;
     padding: clamp(8px, 1vw, 14px);
     border-radius: 12px;
     pointer-events: auto;
@@ -580,22 +632,58 @@ button:focus-visible {
     padding-top: 8px;
     padding-left: 0;
   }
+  .arena-log-region {
+    min-height: 0;
+    overflow: auto;
+    padding: 8px 10px;
+    border-radius: 9px;
+  }
+  .arena-log-region > summary {
+    cursor: pointer;
+    color: var(--color-gold);
+    font: 700 11px/1.3 var(--font-display);
+    letter-spacing: 0.08em;
+  }
+  .arena-log-region[open] { flex: 1 1 auto; }
+  .arena-log-region [data-testid="event-log"] { margin-top: 8px; }
+}
+
+@media (min-width: 1280px) {
+  .arena-wide-layout {
+    grid-template-columns: minmax(0, 1fr) clamp(280px, 24vw, 380px);
+  }
+  .arena-board { justify-self: center; width: 100%; }
+}
+
+@media (min-width: 768px) and (max-height: 700px) {
+  .arena-board { gap: 4px; padding-block: 5px; }
+  .arena-sidebar { gap: 6px; }
+  .arena-board .field-side { gap: 3px; }
+  .arena-board > [data-testid="player-bar"] { padding-block: 4px; }
+  .card-modal-embedded { max-height: 30dvh; padding: 6px; }
 }
 
 @media (max-width: 767px) {
   .game-arena.arena-mobile {
     display: block;
-    padding: 4px 6px;
+    padding: 4px 6px max(4px, env(safe-area-inset-bottom, 0px));
     --slot-w: min(17vw, 7.4dvh, 64px);
   }
   .mobile-game-layout {
     display: grid;
-    grid-template-rows: auto minmax(0, 1fr) minmax(clamp(88px, 15dvh, 128px), auto) auto;
+    grid-template-rows: auto auto minmax(0, 1fr) auto auto;
     gap: clamp(2px, 0.5dvh, 5px);
     width: 100%;
     height: 100%;
     min-height: 0;
   }
+  .mobile-game-layout > [data-testid="opponent-bar"] { grid-row: 1; }
+  .mobile-game-layout > .mobile-panel-slot { grid-row: 2; }
+  .mobile-game-layout > .mobile-field-stack { grid-row: 3; }
+  .mobile-game-layout > [data-testid="hand"] { grid-row: 4; }
+  .mobile-game-layout > [data-testid="player-bar"] { grid-row: 5; }
+  .mobile-game-layout > .duelist-bar { padding: 4px 8px; }
+  .mobile-game-layout > [data-testid="player-bar"] { margin-top: 0; }
   .mobile-field-stack {
     display: flex;
     min-width: 0;
@@ -613,23 +701,23 @@ button:focus-visible {
     padding: 3px 6px;
     font-size: clamp(9px, 1.5dvh, 12px);
   }
-  .mobile-info-area {
-    display: flex;
+  .mobile-panel-slot {
+    width: 100%;
     min-width: 0;
-    min-height: clamp(88px, 15dvh, 128px);
-    align-items: stretch;
+    max-height: clamp(78px, 16dvh, 132px);
+    overflow: hidden;
   }
-  .mobile-panel-slot { width: 100%; min-width: 0; }
   .card-modal-mobile {
     width: 100%;
     max-width: 100%;
     min-width: 0;
+    max-height: 100%;
+    overflow-y: auto;
     padding: clamp(5px, 0.8dvh, 9px);
     border-radius: 10px;
     pointer-events: auto;
   }
   .card-modal-mobile .card-modal-header { gap: 4px; padding-bottom: 4px; }
-  .card-modal-mobile .card-modal-header h2 { font-size: clamp(13px, 2dvh, 18px); }
   .card-modal-mobile .card-modal-header button { width: 30px; height: 30px; }
   .card-modal-mobile .card-modal-content { padding-top: 4px; }
   .card-modal-mobile .card-modal-selection { gap: 4px; }
@@ -637,55 +725,37 @@ button:focus-visible {
   .card-modal-mobile .space-y-2 > :not(:last-child) { margin-block-end: 2px; }
   .card-modal-mobile [data-testid="card-detail"] h3 { font-size: clamp(11px, 1.7dvh, 14px); }
   .card-modal-mobile [data-testid="card-detail"] p { font-size: clamp(9px, 1.55dvh, 12px); }
-  .mobile-info-empty {
-    display: flex;
-    width: 100%;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    border: 1px solid rgba(217, 178, 90, 0.32);
-    border-radius: 10px;
-    background: linear-gradient(180deg, rgba(28, 22, 44, 0.82), rgba(14, 11, 24, 0.82));
-    padding: 8px;
-    text-align: center;
+  .mobile-game-layout > [data-testid="hand"] {
+    min-height: 0;
+    padding: 4px 0 2px;
   }
-  .mobile-bottom-dock {
-    display: flex;
-    min-width: 0;
-    flex-direction: column;
-    gap: 2px;
-  }
-  .mobile-bottom-dock .duelist-bar { padding-block: 3px !important; }
-  .mobile-bottom-dock .hand-zone {
-    flex: 0 0 auto;
-    padding: 4px 0 max(2px, env(safe-area-inset-bottom, 0px));
+  .mobile-game-layout > [data-testid="hand"] .hand-card.is-selected { transform: translateY(-8px) scale(1.03); }
+  .mobile-game-layout > [data-testid="player-bar"] .duelist-action,
+  .mobile-game-layout > [data-testid="player-bar"] [data-testid="end-turn"] {
+    padding: 5px 8px;
+    font-size: 9px;
   }
 }
 
 @media (max-width: 767px) and (max-height: 480px) {
-  .mobile-game-layout {
-    grid-template-rows: auto minmax(0, 1fr) minmax(68px, auto) auto;
-  }
+  .mobile-game-layout { gap: 2px; }
   .mobile-field-stack .center-strip { min-height: 22px; padding-block: 2px; }
-  .mobile-info-area { min-height: 68px; }
-  .mobile-info-empty { padding: 4px; }
-  .mobile-bottom-dock .hand-zone { padding-top: 2px; }
+  .mobile-panel-slot { max-height: 13dvh; }
+  .mobile-game-layout > [data-testid="hand"] { padding-top: 2px; }
 }
 
-@media (min-width: 1280px) {
-  .arena-wide-layout {
-    grid-template-columns: clamp(280px, 24vw, 380px) minmax(0, 1fr) clamp(280px, 24vw, 380px);
-    grid-template-areas: 'cardinfo board sidebar';
-  }
-  .arena-card-info { grid-area: cardinfo; min-width: 0; min-height: 0; }
-  .arena-sidebar { grid-area: sidebar; }
-  .arena-board {
-    grid-area: board;
-    justify-self: center;
-    width: 100%;
-  }
+@media (max-width: 360px) {
+  .mobile-field-stack .center-strip { font-size: 10px; }
+  .mobile-game-layout > .duelist-bar { padding-inline: 6px; }
 }
 
+@media (max-width: 767px) and (max-height: 600px) {
+  .game-arena.arena-mobile {
+    padding: 4px 6px max(4px, env(safe-area-inset-bottom, 0px)) !important;
+  }
+  .mobile-game-layout > .duelist-bar { padding-block: 3px !important; }
+  .mobile-game-layout > [data-testid="hand"] { padding: 2px 0 !important; }
+}
 
 /* ---------- Introdução de Simon Muran ---------- */
 .simon-intro {

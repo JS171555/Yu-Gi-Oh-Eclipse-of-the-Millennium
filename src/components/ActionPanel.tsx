@@ -27,16 +27,7 @@ export function ActionPanel({ game, embedded = false, mobile = false }: { game: 
     return () => document.removeEventListener('keydown', onKeyDown);
   }, [open, dismissPanel]);
 
-  if (!open) {
-    return mobile ? (
-      <div className="card-panel-slot mobile-panel-slot">
-        <div className="mobile-info-empty" aria-live="polite">
-          <span className="font-display text-xs font-bold uppercase tracking-[0.12em] text-gold">Detalhes da carta</span>
-          <span className="mt-1 text-xs text-sand/70">Toque em uma carta para consultar as informações.</span>
-        </div>
-      </div>
-    ) : null;
-  }
+  if (!open) return null;
 
   let title = 'Detalhes da carta';
   let body: React.ReactNode = null;
@@ -63,30 +54,27 @@ export function ActionPanel({ game, embedded = false, mobile = false }: { game: 
   }
 
   const panel = (
-      <section
-        className={`card-modal panel ${embedded ? 'card-modal-embedded' : ''} ${mobile ? 'card-modal-mobile' : ''} ${fxClass ?? ''}`}
-        role="dialog"
-        aria-labelledby="card-modal-title"
-        aria-live="polite"
-        data-testid="action-panel"
-      >
-        <header className="card-modal-header">
-          <div className="min-w-0">
-            <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-gold-dim">Forbidden Memories · Duelo</p>
-            <h2 id="card-modal-title" className="mt-1 truncate font-display text-lg font-bold text-gold sm:text-xl">{title}</h2>
-          </div>
-          <button
-            type="button"
-            aria-label="Fechar detalhes"
-            className="btn-ghost grid h-10 w-10 shrink-0 place-items-center rounded-full"
-            onClick={dismissPanel}
-            data-testid="close-action-modal"
-          >
-            <X className="h-5 w-5" />
-          </button>
-        </header>
-        <div className="card-modal-content">{body}</div>
-      </section>
+    <section
+      className={`card-modal panel ${embedded ? 'card-modal-embedded' : ''} ${mobile ? 'card-modal-mobile' : ''} ${fxClass ?? ''}`}
+      role="dialog"
+      aria-labelledby="card-modal-title"
+      aria-live="polite"
+      data-testid="action-panel"
+    >
+      <header className="card-modal-header">
+        <h2 id="card-modal-title" className="min-w-0 truncate font-display text-base font-bold text-gold sm:text-lg">{title}</h2>
+        <button
+          type="button"
+          aria-label="Fechar detalhes"
+          className="btn-ghost grid h-9 w-9 shrink-0 place-items-center rounded-full"
+          onClick={dismissPanel}
+          data-testid="close-action-modal"
+        >
+          <X className="h-5 w-5" />
+        </button>
+      </header>
+      <div className="card-modal-content">{body}</div>
+    </section>
   );
   return embedded ? <div className={`card-panel-slot ${mobile ? 'mobile-panel-slot' : ''}`}>{panel}</div> : (
     <div className="card-modal-backdrop" data-testid="action-modal-backdrop">{panel}</div>
