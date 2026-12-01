@@ -1,5 +1,6 @@
 import { useGameStore } from '../store/gameStore';
 import type { GameAction, GameEvent } from '../types/game';
+import { captureAttackVisual, playAttackVisual } from './attackFx';
 import { captureFusionSources, playFusionDiscard, playFusionSequence } from './fusionFx';
 import { useUiStore } from './uiStore';
 
@@ -11,6 +12,9 @@ export function dispatchPlayer(action: GameAction): boolean {
   const store = useGameStore.getState();
   const ui = useUiStore.getState();
   const fusionSources = action.type === 'play' ? captureFusionSources(action.handIndices, action.fieldSlot) : [];
+  const attackVisual = action.type === 'attack' && action.target !== 'direct'
+    ? captureAttackVisual('player', action.attackerSlot, action.target)
+    : null;
   const ok = store.dispatch(action);
   if (!ok) {
     ui.showToast(useGameStore.getState().error ?? 'Ação inválida');
@@ -31,6 +35,10 @@ export function dispatchPlayer(action: GameAction): boolean {
         if (summon) playFusionSequence(fusionSources, summon.slot);
       }
     }
+  }
+  if (action.type === 'attack' && action.target !== 'direct') {
+    if (attackVisual) playAttackVisual(attackVisual);
+    else ui.addFx({ [`player:${action.attackerSlot}`]: 'fx-lunge-up', [`opponent:${action.target}`]: 'fx-hit' }, 900);
   }
   switch (action.type) {
     case 'play':

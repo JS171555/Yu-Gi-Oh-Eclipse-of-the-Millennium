@@ -52,12 +52,14 @@ function animateDirectAttack(attacker: PlayerId, slot: number): DirectAttackMoti
 
   const flightAnimation = flight.animate(
     [
-      { transform: 'translate3d(0, 0, 0) scale(1) rotate(0deg)', opacity: 1, offset: 0 },
-      { transform: `translate3d(${targetX * 0.72}px, ${targetY * 0.72}px, 0) scale(1.08) rotate(-3deg)`, opacity: 1, offset: 0.58 },
-      { transform: `translate3d(${targetX}px, ${targetY}px, 0) scale(0.96) rotate(0deg)`, opacity: 1, offset: 0.76 },
-      { transform: `translate3d(${targetX}px, ${targetY}px, 0) scale(0.9) rotate(0deg)`, opacity: 0, offset: 1 },
+      { transform: 'translate3d(0, 0, 0) scale(1) rotate(0deg)', opacity: 1, filter: 'brightness(1)', offset: 0 },
+      { transform: `translate3d(${-targetX * 0.045}px, ${-targetY * 0.045}px, 0) scale(0.94) rotate(${targetX > 0 ? -4 : 4}deg)`, opacity: 1, filter: 'brightness(1.2)', offset: 0.14 },
+      { transform: `translate3d(${targetX * 0.58}px, ${targetY * 0.58}px, 0) scale(1.06) rotate(${targetX > 0 ? 3 : -3}deg)`, opacity: 1, filter: 'brightness(1.45)', offset: 0.55 },
+      { transform: `translate3d(${targetX * 0.88}px, ${targetY * 0.88}px, 0) scale(1.12) rotate(${targetX > 0 ? -2 : 2}deg)`, opacity: 1, filter: 'brightness(2.15) saturate(1.25)', offset: 0.76 },
+      { transform: `translate3d(${targetX * 1.015}px, ${targetY * 1.015}px, 0) scale(0.98) rotate(1deg)`, opacity: 1, filter: 'brightness(2.6)', offset: 0.84 },
+      { transform: `translate3d(${targetX * 1.08}px, ${targetY * 1.08}px, 0) scale(0.8) rotate(0deg)`, opacity: 0, filter: 'brightness(1.3)', offset: 1 },
     ],
-    { duration: 760, easing: 'cubic-bezier(0.18, 0.72, 0.22, 1)', fill: 'forwards' },
+    { duration: 820, easing: 'cubic-bezier(0.18, 0.72, 0.22, 1)', fill: 'forwards' },
   );
   flightAnimation.onfinish = () => flight.remove();
   flightAnimation.oncancel = () => flight.remove();
@@ -70,8 +72,29 @@ function animateDirectAttack(attacker: PlayerId, slot: number): DirectAttackMoti
       { transform: 'translate3d(-3px, 0, 0) scale(1)', filter: 'brightness(1.12)', boxShadow: '0 0 10px rgba(225, 74, 67, 0.28)' },
       { transform: 'translate3d(0, 0, 0) scale(1)', filter: 'brightness(1)', boxShadow: '0 6px 18px rgba(0, 0, 0, 0.45)' },
     ],
-    { duration: 520, delay: 500, easing: 'ease-out' },
+    { duration: 570, delay: 560, easing: 'ease-out' },
   );
+  const impact = document.createElement('div');
+  impact.className = 'attack-impact-flare';
+  impact.setAttribute('aria-hidden', 'true');
+  Object.assign(impact.style, {
+    left: `${targetRect.left + targetRect.width / 2}px`,
+    top: `${targetRect.top + targetRect.height / 2}px`,
+    width: `${Math.max(72, Math.min(142, targetRect.width * 0.52))}px`,
+    height: `${Math.max(72, Math.min(142, targetRect.width * 0.52))}px`,
+  });
+  document.body.appendChild(impact);
+  const impactAnimation = impact.animate(
+    [
+      { transform: 'translate(-50%, -50%) scale(.12) rotate(-25deg)', opacity: 0 },
+      { transform: 'translate(-50%, -50%) scale(.92) rotate(12deg)', opacity: 1, offset: 0.36 },
+      { transform: 'translate(-50%, -50%) scale(1.42) rotate(0deg)', opacity: 0.88, offset: 0.62 },
+      { transform: 'translate(-50%, -50%) scale(1.9) rotate(18deg)', opacity: 0 },
+    ],
+    { duration: 500, delay: 560, easing: 'cubic-bezier(.14,.72,.18,1)', fill: 'forwards' },
+  );
+  impactAnimation.onfinish = () => impact.remove();
+  impactAnimation.oncancel = () => impact.remove();
   return 'full';
 }
 
@@ -151,7 +174,7 @@ export function runEventFx(events: readonly GameEvent[], game: GameState, prev: 
   };
   let fusionPending = false;
   let drawn = 0;
-  const delayedDirectDamage = new Set<PlayerId>();
+  const deferredDamage = new Map<PlayerId, number>();
 
   for (const e of events) {
     switch (e.type) {
@@ -188,13 +211,16 @@ export function runEventFx(events: readonly GameEvent[], game: GameState, prev: 
       case 'attack':
         if (e.target === 'direct') {
           const motion = animateDirectAttack(e.attacker, e.attackerSlot);
-          if (motion === 'full') delayedDirectDamage.add(otherPlayer(e.attacker));
+          if (motion === 'full') deferredDamage.set(otherPlayer(e.attacker), 650);
           else if (motion === 'unavailable') {
             fx[`${e.attacker}:${e.attackerSlot}`] = e.attacker === 'player' ? 'fx-lunge-up' : 'fx-lunge-down';
           }
         } else {
-          fx[`${e.attacker}:${e.attackerSlot}`] = e.attacker === 'player' ? 'fx-lunge-up' : 'fx-lunge-down';
-          put(`${otherPlayer(e.attacker)}:${e.target}`, 'fx-hit');
+          const reduceMotion = typeof window !== 'undefined' && (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false);
+          if (!reduceMotion) {
+            deferredDamage.set(e.attacker, 520);
+            deferredDamage.set(otherPlayer(e.attacker), 520);
+          }
         }
         break;
       case 'flip':
@@ -207,11 +233,12 @@ export function runEventFx(events: readonly GameEvent[], game: GameState, prev: 
         ui.addGhost({ player: e.player, slot: e.slot, cardId: e.cardId });
         break;
       case 'damage':
-        if (delayedDirectDamage.has(e.player)) {
+        if (deferredDamage.has(e.player)) {
+          const delay = deferredDamage.get(e.player) ?? 520;
           setTimeout(() => {
             ui.addFloater({ player: e.player, text: `-${e.amount}`, kind: 'damage' });
             ui.addFx({ [`lp:${e.player}`]: 'fx-lp' }, 850);
-          }, 610);
+          }, delay);
         } else {
           ui.addFloater({ player: e.player, text: `-${e.amount}`, kind: 'damage' });
           put(`lp:${e.player}`, 'fx-lp');

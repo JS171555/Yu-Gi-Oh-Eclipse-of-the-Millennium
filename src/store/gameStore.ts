@@ -3,6 +3,8 @@ import { playAITurn, stepAI } from '../ai/opponentAI';
 import { db } from '../data';
 import { createGame, tryAction } from '../engine/gameEngine';
 import type { GameAction, GameEvent, GameState } from '../types/game';
+import { captureAttackVisual, playAttackVisual } from '../ui/attackFx';
+import { useUiStore } from '../ui/uiStore';
 import { randomSeed } from '../utils/random';
 
 /** Primeiro duelista do jogo (Simon Muran, id 1 nos dados originais). */
@@ -61,7 +63,14 @@ export const useGameStore = create<GameStore>((set, get) => ({
     const game = get().game;
     if (!game || game.active !== 'opponent' || game.winner) return null;
     const step = stepAI(game, 'opponent');
+    const attackVisual = step.action.type === 'attack' && step.action.target !== 'direct'
+      ? captureAttackVisual('opponent', step.action.attackerSlot, step.action.target)
+      : null;
     set({ game: step.state, prevGame: game, lastEvents: step.events, error: null });
+    if (step.action.type === 'attack' && step.action.target !== 'direct') {
+      if (attackVisual) playAttackVisual(attackVisual);
+      else useUiStore.getState().addFx({ [`opponent:${step.action.attackerSlot}`]: 'fx-lunge-down', [`player:${step.action.target}`]: 'fx-hit' }, 900);
+    }
     return step.action;
   },
 
