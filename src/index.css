@@ -610,11 +610,18 @@ button:focus-visible {
     min-height: 0;
     flex-direction: column;
     align-items: center;
-    justify-content: space-between;
+    justify-content: flex-start;
+    gap: 0;
     padding: clamp(4px, 0.8vw, 12px) 0;
   }
   .arena-board .field-side { gap: clamp(4px, 0.8vw, 10px); }
+  .arena-board > .field-side--opponent { margin-top: auto; }
+  .arena-board > .center-strip {
+    flex: 0 0 auto;
+    width: min(92%, calc(var(--field-slot-w, var(--slot-w)) * 5 + min(1.4vw, 8px) * 4));
+  }
   .arena-board .hand-zone { max-width: 100%; }
+  .arena-board > .hand-zone { margin-top: auto; }
   .arena-board .hand-w { width: calc(var(--slot-w) * 1.08); }
   .arena-board > [data-testid="player-bar"] { width: min(100%, 900px); }
   .arena-sidebar {
@@ -676,31 +683,41 @@ button:focus-visible {
   }
   .mobile-field-stack {
     position: relative;
-    display: grid;
     min-width: 0;
     min-height: 0;
-    grid-template-rows: minmax(0, 1fr) auto minmax(0, 1fr) auto;
-    align-items: center;
     overflow: hidden;
+    container-name: mobile-field;
+    container-type: size;
   }
-  .mobile-field-stack > .field-side--opponent {
-    position: absolute;
-    z-index: 0;
-    inset: 0 0 auto;
-    width: auto;
-    max-width: none;
+  .mobile-field-units {
+    position: relative;
+    display: grid;
+    width: 100%;
+    height: 100%;
+    min-width: 0;
+    min-height: 0;
+    grid-template-rows: minmax(0, 1fr) auto auto auto minmax(0, 1fr);
+    align-items: center;
   }
-  .mobile-field-stack > .center-strip {
+  .mobile-field-units > .field-side--opponent {
     grid-row: 2;
+    position: relative;
+    z-index: 0;
+    width: 100%;
+    max-width: none;
+    align-self: end;
+  }
+  .mobile-field-units > .center-strip {
+    grid-row: 3;
     position: relative;
     z-index: 2;
     align-self: center;
   }
-  .mobile-field-stack > .field-side--player {
+  .mobile-field-units > .field-side--player {
     grid-row: 4;
     position: relative;
     z-index: 3;
-    align-self: end;
+    align-self: start;
   }
   .mobile-field-stack .field-side { gap: clamp(2px, 0.5dvh, 5px); }
   .mobile-field-stack .center-strip {
@@ -760,6 +777,27 @@ button:focus-visible {
   .mobile-bottom-dock .hand-w { width: min(calc(var(--slot-w) * 1.15), 100%); }
   .mobile-bottom-dock .hand-card.is-selected { transform: translateY(-2px) scale(1.01); }
   .mobile-bottom-dock .hand-card:hover:not(:disabled) { transform: translateY(-2px); }
+}
+
+@container mobile-field (max-height: 300px) {
+  .mobile-field-units {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+  }
+  .mobile-field-units > .field-side--opponent {
+    position: absolute;
+    z-index: 0;
+    inset: 0 0 auto;
+    width: 100%;
+    max-width: none;
+  }
+  .mobile-field-units > .center-strip {
+    flex: 0 0 auto;
+    margin-top: auto;
+  }
+  .mobile-field-units > .field-side--player { flex: 0 0 auto; }
 }
 
 @media (max-width: 767px) and (max-height: 480px) {

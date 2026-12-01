@@ -48,7 +48,7 @@ export function Arena() {
               data-terrain={game.terrain ?? 'none'}
             >
               <FieldSide game={game} owner="opponent" />
-              <div className="field-divider" aria-hidden="true" />
+              <CenterStrip game={game} />
               <FieldSide game={game} owner="player" />
               <Hand game={game} />
               <DuelistBar game={game} owner="player" />
@@ -60,7 +60,6 @@ export function Arena() {
               <section className="arena-controls panel" aria-label="Controles da partida">
                 {endTurn}
               </section>
-              <CenterStrip game={game} />
             </aside>
           </div>
         ) : (
@@ -71,7 +70,7 @@ export function Arena() {
               data-terrain={game.terrain ?? 'none'}
             >
               <FieldSide game={game} owner="opponent" />
-              <div className="field-divider" aria-hidden="true" />
+              <CenterStrip game={game} />
               <FieldSide game={game} owner="player" />
               <Hand game={game} />
               <DuelistBar game={game} owner="player" />
@@ -83,7 +82,6 @@ export function Arena() {
               <section className="arena-controls panel" aria-label="Controles da partida">
                 {endTurn}
               </section>
-              <CenterStrip game={game} />
               <ActionPanel game={game} embedded />
             </aside>
           </div>
@@ -96,9 +94,11 @@ export function Arena() {
             aria-label="Campo de batalha"
             data-terrain={game.terrain ?? 'none'}
           >
-            <FieldSide game={game} owner="opponent" />
-            <CenterStrip game={game} />
-            <FieldSide game={game} owner="player" />
+            <div className="mobile-field-units">
+              <FieldSide game={game} owner="opponent" />
+              <CenterStrip game={game} />
+              <FieldSide game={game} owner="player" />
+            </div>
           </main>
           <section className="mobile-info-area" aria-label="Detalhes da carta selecionada">
             <ActionPanel game={game} embedded mobile />
