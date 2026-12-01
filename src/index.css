@@ -1342,3 +1342,11 @@ button:focus-visible {
 @media (max-width: 767px) and (prefers-reduced-motion: reduce) {
   .simon-intro__character.is-visible { transform: translate(-50%, 0); }
 }
+
+
+/* Ao selecionar cartas, expanda apenas a faixa de informações para manter as ações de jogada acessíveis. */
+@media (max-width: 767px) and (orientation: portrait) {
+  .mobile-game-layout:has(.card-modal-mobile .play-builder) {
+    grid-template-rows: auto minmax(0, 1fr) clamp(112px, 34dvh, 180px) auto;
+  }
+}
