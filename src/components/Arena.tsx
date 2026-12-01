@@ -42,8 +42,13 @@ export function Arena() {
             <aside className="arena-card-info" aria-label="Detalhes da carta selecionada">
               <ActionPanel game={game} embedded />
             </aside>
-            <main className="arena-board" aria-label="Campo de batalha e cartas">
+            <main
+              className="arena-board duel-board-surface"
+              aria-label="Campo de batalha e cartas"
+              data-terrain={game.terrain ?? 'none'}
+            >
               <FieldSide game={game} owner="opponent" />
+              <div className="field-divider" aria-hidden="true" />
               <FieldSide game={game} owner="player" />
               <Hand game={game} />
             </main>
@@ -64,8 +69,13 @@ export function Arena() {
           </div>
         ) : (
           <div className="arena-wide-layout" data-testid="wide-game-layout">
-            <main className="arena-board" aria-label="Campo de batalha e cartas">
+            <main
+              className="arena-board duel-board-surface"
+              aria-label="Campo de batalha e cartas"
+              data-terrain={game.terrain ?? 'none'}
+            >
               <FieldSide game={game} owner="opponent" />
+              <div className="field-divider" aria-hidden="true" />
               <FieldSide game={game} owner="player" />
               <Hand game={game} />
             </main>
@@ -89,7 +99,11 @@ export function Arena() {
       ) : (
         <div className="mobile-game-layout" data-testid="mobile-game-layout">
           <DuelistBar game={game} owner="opponent" />
-          <main className="mobile-field-stack" aria-label="Campo de batalha">
+          <main
+            className="mobile-field-stack duel-board-surface"
+            aria-label="Campo de batalha"
+            data-terrain={game.terrain ?? 'none'}
+          >
             <FieldSide game={game} owner="opponent" />
             <CenterStrip game={game} />
             <FieldSide game={game} owner="player" />

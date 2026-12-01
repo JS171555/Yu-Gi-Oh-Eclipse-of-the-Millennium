@@ -14,7 +14,7 @@ interface Props {
 export function SpellSlot({ game, owner, slot }: Props) {
   const spell = game.players[owner].spells[slot] ?? null;
   const setFocus = useUiStore((s) => s.setFocus);
-  if (!spell) return <div className="slot slot-spell" data-testid={`${owner}-spell-${slot}`} />;
+  if (!spell) return <div className="slot slot-spell is-empty" data-testid={`${owner}-spell-${slot}`} />;
   const hidden = spell.faceDown && owner === 'opponent';
   const card = db.getCard(spell.cardId);
   const Icon = cardIcon(card);

@@ -49,7 +49,10 @@ export function MonsterSlot({ game, owner, slot }: Props) {
   const stats = m && !m.faceDown ? effectiveStats(m, game.terrain) : undefined;
 
   return (
-    <div className={`slot ${isTarget ? 'is-target' : ''} ${isChain ? 'is-chain' : ''}`} data-testid={`${owner}-monster-${slot}`}>
+    <div
+      className={`slot ${m ? '' : 'is-empty'} ${isTarget ? 'is-target' : ''} ${isChain ? 'is-chain' : ''}`}
+      data-testid={`${owner}-monster-${slot}`}
+    >
       {m ? (
         <button
           type="button"
