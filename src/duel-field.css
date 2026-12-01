@@ -246,3 +246,10 @@
   .arena-board.duel-board-surface { padding-block: 5px; }
   .field-side { padding-block: 3px; }
 }
+
+@media (min-width: 1280px) {
+  .game-arena.arena-wide {
+    --slot-w: min(9vw, 12dvh, 136px, calc((100dvh - 240px) / 4));
+    --field-slot-w: min(11.75vw, 15.5dvh, 128px, calc((100dvh - 280px) / 4));
+  }
+}

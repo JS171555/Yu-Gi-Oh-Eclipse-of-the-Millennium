@@ -56,12 +56,14 @@ export function Arena() {
               <section className="arena-card-info" aria-label="Detalhes da carta selecionada">
                 <ActionPanel game={game} embedded />
               </section>
-              <section className="arena-controls panel" aria-label="Controles da partida">
-                {endTurn}
-              </section>
-              <section className="arena-player-info" aria-label="Informações do jogador">
-                <DuelistBar game={game} owner="player" />
-              </section>
+              <div className="arena-bottom-controls">
+                <section className="arena-controls panel" aria-label="Controles da partida">
+                  {endTurn}
+                </section>
+                <section className="arena-player-info" aria-label="Informações do jogador">
+                  <DuelistBar game={game} owner="player" />
+                </section>
+              </div>
             </aside>
           </div>
         ) : (
