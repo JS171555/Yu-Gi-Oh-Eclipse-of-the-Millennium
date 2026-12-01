@@ -2,6 +2,7 @@ import { useGameStore } from '../store/gameStore';
 import { dispatchPlayer, startNewDuel } from '../ui/actions';
 import { useDelayedResult, useEventFx, useMediaQuery, useOpponentTurn } from '../ui/hooks';
 import { useUiStore } from '../ui/uiStore';
+import { ArrowLeftRight } from '../ui/icons';
 import { ActionPanel } from './ActionPanel';
 import { CenterStrip } from './CenterStrip';
 import { DuelistBar } from './DuelistBar';
@@ -25,12 +26,14 @@ export function Arena() {
   const endTurn = (
     <button
       type="button"
-      className="btn-gold shrink-0 px-2 py-1.5 text-[10px] sm:px-4 sm:py-2 sm:text-xs"
+      className="btn-gold end-turn-button shrink-0 px-2 py-1.5 text-[10px] sm:px-4 sm:py-2 sm:text-xs"
       disabled={!myTurn}
       onClick={() => dispatchPlayer({ type: 'endTurn' })}
       data-testid="end-turn"
+      aria-label="Encerrar turno"
     >
-      ENCERRAR TURNO
+      <span className="end-turn-label">ENCERRAR TURNO</span>
+      <ArrowLeftRight className="end-turn-icon" size={18} strokeWidth={2.25} aria-hidden="true" />
     </button>
   );
 

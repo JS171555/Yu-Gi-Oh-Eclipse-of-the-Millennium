@@ -96,6 +96,7 @@ body {
   filter: grayscale(0.8) brightness(0.6);
   cursor: not-allowed;
 }
+.end-turn-icon { display: none; }
 
 .btn-ghost {
   color: var(--color-sand);
@@ -879,6 +880,16 @@ button:focus-visible {
   .mobile-bottom-dock .hand-w { width: min(calc(var(--slot-w) * 1.15), 100%); }
   .mobile-bottom-dock .hand-card.is-selected { transform: translateY(-2px) scale(1.01); }
   .mobile-bottom-dock .hand-card:hover:not(:disabled) { transform: translateY(-2px); }
+  .end-turn-button {
+    display: inline-flex;
+    width: 36px;
+    height: 36px;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+  }
+  .end-turn-label { display: none; }
+  .end-turn-icon { display: block; }
 }
 
 @media (max-width: 767px) and (max-height: 480px) {

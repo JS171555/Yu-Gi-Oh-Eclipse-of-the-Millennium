@@ -3,6 +3,7 @@ export {
   Bird,
   Bone,
   BookOpen,
+  ArrowLeftRight,
   Bug,
   Check,
   ChevronDown,
