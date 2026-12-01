@@ -38,11 +38,10 @@ npm run data:build # regenera src/data/*.json a partir de data-source/
 - **Regras fora da UI:** os componentes só chamam `src/engine/queries.ts` e `applyAction`; nenhuma regra é duplicada.
 - **Arte:** cartas são placeholders em texto/ícone. Para usar arte própria, defina `VITE_CARD_ART_BASE` (pasta em `public/` ou URL) com arquivos `<id>.jpg`; confirme a licença de qualquer arte antes de distribuir. Nenhuma arte da Konami é incluída.
 - **Layout responsivo:** testado em 1280×900, 820×1180 e 390×844, sem rolagem horizontal.
+- **Abertura:** antes da tela de título, Simon Muran entra pela esquerda e apresenta nove falas avançáveis; ao fim, a cena escurece e retorna à tela `COMEÇAR BATALHA`. A cena usa `src/components/SimonIntro.tsx`, as falas ficam em `src/data/simonIntro.ts` e os WebPs otimizados em `public/assets/intro/`.
 
-## Como foi validado (honesto)
+## Validação recente
 
-No ambiente de desenvolvimento **não havia npm**, então `vite`, `vitest`, `react`, `zustand` e `lucide-react` reais **não foram executados** aqui. Em vez disso:
-- testes do engine/IA rodaram com um shim de `vitest` sobre `node:test` (94 testes passando) + simulações IA×IA sem jogadas ilegais;
-- a UI foi empacotada com esbuild (shims para zustand/lucide, Tailwind compilado offline) e exercitada no Chromium via Playwright: partida completa até DERROTA, cenário controlado de ataque/alvo oculto/ataque direto/ação inválida/VITÓRIA, reinício e viewports mobile/tablet, sem erros de console.
+As dependências declaradas foram instaladas temporariamente neste ambiente. `npm test` passou com 95 testes; `npm run build` concluiu a checagem TypeScript e o build do Vite. A sequência completa da introdução e a chamada original `COMEÇAR BATALHA` foram exercitadas no navegador, e a composição responsiva foi conferida em celular (390×844), tablet (768×1024) e desktop (1280×720). Os dois WebPs responderam com HTTP 200 e mantêm a transparência do personagem.
 
-Rode você mesmo: `npm install && npm run test && npm run build && npm run dev`. Se algo falhar por diferença de versões das dependências, é o primeiro lugar a olhar.
+Rode você mesmo: `npm install && npm run test && npm run build && npm run dev`.

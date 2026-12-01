@@ -5,7 +5,7 @@ import { Crown, Flame, Play, Sparkles } from '../ui/icons';
 export function TitleScreen({ onStart }: { onStart: () => void }) {
   const simon = db.getDuelist(1);
   return (
-    <main className="bg-desert relative grid min-h-dvh place-items-center overflow-hidden px-4 py-8 text-center">
+    <main className="title-screen-enter bg-desert relative grid min-h-dvh place-items-center overflow-hidden px-4 py-8 text-center">
       {/* Composição temática: pirâmide, sol e brilho (sem artes protegidas) */}
       <svg className="pointer-events-none absolute inset-x-0 bottom-0 h-1/2 w-full opacity-60" viewBox="0 0 800 300" preserveAspectRatio="xMidYMax slice" aria-hidden>
         <defs>

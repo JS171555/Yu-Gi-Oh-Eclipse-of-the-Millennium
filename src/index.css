@@ -685,3 +685,337 @@ button:focus-visible {
     width: 100%;
   }
 }
+
+
+/* ---------- Introdução de Simon Muran ---------- */
+.simon-intro {
+  position: fixed;
+  z-index: 80;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+  padding: 0;
+  border: 0;
+  color: #f1e6ca;
+  background: #080b14;
+  text-align: left;
+  cursor: pointer;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  outline: none;
+}
+.simon-intro:focus-visible {
+  outline: 2px solid #f1d488;
+  outline-offset: -5px;
+}
+.simon-intro__background,
+.simon-intro__atmosphere,
+.simon-intro__fade {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.simon-intro__background {
+  object-fit: cover;
+  object-position: center 53%;
+  transform: scale(1.015);
+  filter: saturate(0.88) brightness(0.82);
+}
+.simon-intro__atmosphere {
+  background:
+    linear-gradient(90deg, rgba(4, 7, 13, 0.18), transparent 43%, rgba(4, 6, 12, 0.26)),
+    linear-gradient(180deg, rgba(4, 7, 14, 0.06) 25%, rgba(4, 5, 9, 0.06) 46%, rgba(5, 6, 11, 0.55) 100%),
+    radial-gradient(ellipse at 50% 40%, transparent 28%, rgba(4, 6, 12, 0.22) 100%);
+}
+.simon-intro__chapter {
+  position: absolute;
+  z-index: 2;
+  top: max(24px, env(safe-area-inset-top));
+  left: clamp(18px, 4vw, 64px);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: rgba(248, 228, 178, 0.82);
+  font: 600 10px/1 var(--font-display);
+  letter-spacing: 0.28em;
+  text-shadow: 0 2px 12px #000;
+}
+.simon-intro__chapter-mark {
+  width: 7px;
+  height: 7px;
+  border: 1px solid #efd48e;
+  transform: rotate(45deg);
+  box-shadow: 0 0 12px rgba(241, 207, 127, 0.68);
+}
+.simon-intro__character {
+  position: absolute;
+  z-index: 1;
+  bottom: -4dvh;
+  left: clamp(12px, 5vw, 88px);
+  width: min(43vw, 600px);
+  max-height: 88dvh;
+  object-fit: contain;
+  object-position: center bottom;
+  opacity: 0;
+  transform: translateX(-125%);
+  filter: drop-shadow(0 12px 26px rgba(0, 0, 0, 0.65));
+  pointer-events: none;
+}
+.simon-intro__character.is-visible {
+  animation: simon-arrive 1.45s cubic-bezier(0.18, 0.72, 0.24, 1) forwards;
+}
+.simon-intro__dialogue {
+  position: absolute;
+  z-index: 3;
+  right: clamp(18px, 5vw, 84px);
+  bottom: max(clamp(22px, 6vh, 72px), env(safe-area-inset-bottom));
+  box-sizing: border-box;
+  width: min(57vw, 780px);
+  padding: clamp(18px, 2vw, 30px) clamp(20px, 2.5vw, 36px) clamp(15px, 1.7vw, 24px);
+  border: 1px solid rgba(232, 194, 104, 0.72);
+  background:
+    linear-gradient(130deg, rgba(14, 17, 29, 0.94), rgba(12, 13, 20, 0.91) 60%, rgba(27, 20, 20, 0.93));
+  box-shadow:
+    inset 0 0 0 1px rgba(0, 0, 0, 0.72),
+    inset 0 0 32px rgba(222, 169, 69, 0.08),
+    0 16px 46px rgba(0, 0, 0, 0.54),
+    0 0 28px rgba(244, 195, 86, 0.08);
+  opacity: 0;
+  transform: translateY(18px);
+  transition: opacity 650ms ease, transform 650ms cubic-bezier(0.2, 0.7, 0.2, 1);
+  pointer-events: none;
+}
+.simon-intro.is-entered .simon-intro__dialogue {
+  opacity: 1;
+  transform: translateY(0);
+}
+.simon-intro__dialogue::before,
+.simon-intro__dialogue::after {
+  position: absolute;
+  width: 13px;
+  height: 13px;
+  border-color: #f1d488;
+  border-style: solid;
+  content: '';
+}
+.simon-intro__dialogue::before {
+  top: 4px;
+  left: 4px;
+  border-width: 1px 0 0 1px;
+}
+.simon-intro__dialogue::after {
+  right: 4px;
+  bottom: 4px;
+  border-width: 0 1px 1px 0;
+}
+.simon-intro__dialogue-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 13px;
+  border-bottom: 1px solid rgba(226, 190, 104, 0.28);
+}
+.simon-intro__eyebrow {
+  display: block;
+  margin-bottom: 5px;
+  color: rgba(226, 198, 139, 0.72);
+  font: 600 9px/1.2 var(--font-display);
+  letter-spacing: 0.23em;
+}
+.simon-intro__speaker {
+  margin: 0;
+  color: #f2d78f;
+  font: 700 clamp(17px, 1.45vw, 21px)/1.15 var(--font-display);
+  letter-spacing: 0.12em;
+  text-shadow: 0 2px 12px rgba(235, 178, 74, 0.25);
+}
+.simon-intro__counter {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: rgba(241, 226, 193, 0.68);
+  font: 600 11px/1 var(--font-display);
+  letter-spacing: 0.12em;
+  white-space: nowrap;
+}
+.simon-intro__counter i {
+  display: block;
+  width: 22px;
+  height: 1px;
+  background: rgba(232, 194, 104, 0.62);
+}
+.simon-intro__text {
+  min-height: 5.2em;
+  margin: 15px 0 13px;
+  color: #f5edda;
+  font: 400 clamp(16px, 1.45vw, 21px)/1.62 var(--font-body);
+  letter-spacing: 0.01em;
+  text-shadow: 0 1px 2px #000;
+}
+.simon-intro__caret {
+  display: inline-block;
+  width: 2px;
+  height: 1.04em;
+  margin-left: 3px;
+  vertical-align: -0.16em;
+  background: #edcf83;
+  animation: simon-caret 780ms steps(2, jump-none) infinite;
+}
+.simon-intro__footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+.simon-intro__progress {
+  display: block;
+  flex: 1 1 auto;
+  height: 2px;
+  overflow: hidden;
+  background: rgba(232, 194, 104, 0.18);
+}
+.simon-intro__progress > span {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, #9b712c, #ffe7a0);
+  box-shadow: 0 0 9px rgba(255, 217, 125, 0.7);
+  transition: width 180ms ease-out;
+}
+.simon-intro__continue {
+  flex: 0 0 auto;
+  color: rgba(241, 218, 164, 0.78);
+  font: 600 9px/1.2 var(--font-display);
+  letter-spacing: 0.11em;
+  white-space: nowrap;
+}
+.simon-intro__continue span {
+  display: inline-block;
+  margin-left: 3px;
+  color: #f1d488;
+  font-size: 16px;
+  animation: simon-nudge 1.2s ease-in-out infinite;
+}
+.simon-intro__fade {
+  z-index: 5;
+  background: #030407;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 950ms ease-in;
+}
+.simon-intro.is-leaving .simon-intro__fade {
+  opacity: 1;
+}
+.simon-intro.is-leaving .simon-intro__character,
+.simon-intro.is-leaving .simon-intro__dialogue,
+.simon-intro.is-leaving .simon-intro__chapter {
+  transition: opacity 400ms ease;
+  opacity: 0;
+}
+.title-screen-enter {
+  animation: title-screen-appear 700ms ease-out both;
+}
+@keyframes simon-arrive {
+  0% { opacity: 0; transform: translateX(-125%); }
+  70% { opacity: 1; }
+  86% { transform: translateX(3%); }
+  100% { opacity: 1; transform: translateX(0); }
+}
+@keyframes simon-caret {
+  0%, 45% { opacity: 1; }
+  46%, 100% { opacity: 0; }
+}
+@keyframes simon-nudge {
+  0%, 100% { transform: translateX(0); }
+  50% { transform: translateX(3px); }
+}
+@keyframes title-screen-appear {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@media (max-width: 767px) {
+  .simon-intro__background { object-position: center 50%; }
+  .simon-intro__chapter {
+    top: max(17px, env(safe-area-inset-top));
+    left: 17px;
+    font-size: 8px;
+    letter-spacing: 0.2em;
+  }
+  .simon-intro__character {
+    top: 12dvh;
+    bottom: auto;
+    left: 50%;
+    width: min(84vw, 430px);
+    max-height: 54dvh;
+    transform: translate(-50%, 0) translateX(-115vw);
+  }
+  .simon-intro__character.is-visible {
+    animation: simon-arrive-mobile 1.45s cubic-bezier(0.18, 0.72, 0.24, 1) forwards;
+  }
+  .simon-intro__dialogue {
+    right: 12px;
+    bottom: max(15px, env(safe-area-inset-bottom));
+    left: 12px;
+    width: auto;
+    padding: 15px 16px 12px;
+  }
+  .simon-intro__dialogue-heading { padding-bottom: 9px; }
+  .simon-intro__eyebrow { margin-bottom: 4px; font-size: 8px; }
+  .simon-intro__speaker { font-size: 16px; }
+  .simon-intro__counter { gap: 6px; font-size: 10px; }
+  .simon-intro__counter i { width: 16px; }
+  .simon-intro__text {
+    min-height: 5.1em;
+    margin: 10px 0 10px;
+    font-size: clamp(15px, 4.15vw, 18px);
+    line-height: 1.48;
+  }
+  .simon-intro__continue { font-size: 8px; }
+  @keyframes simon-arrive-mobile {
+    0% { opacity: 0; transform: translate(-50%, 0) translateX(-115vw); }
+    70% { opacity: 1; }
+    86% { transform: translate(-50%, 0) translateX(3vw); }
+    100% { opacity: 1; transform: translate(-50%, 0) translateX(0); }
+  }
+}
+
+@media (max-width: 767px) and (max-height: 500px) {
+  .simon-intro__character { top: 6dvh; max-height: 52dvh; width: min(50vw, 290px); }
+  .simon-intro__dialogue {
+    right: 12px;
+    bottom: max(10px, env(safe-area-inset-bottom));
+    left: auto;
+    width: min(66vw, 550px);
+    padding: 10px 14px 9px;
+  }
+  .simon-intro__dialogue-heading { padding-bottom: 6px; }
+  .simon-intro__text { min-height: 3em; margin: 7px 0; font-size: clamp(13px, 3.4dvh, 16px); line-height: 1.35; }
+  .simon-intro__chapter { top: max(12px, env(safe-area-inset-top)); }
+}
+
+@media (min-width: 768px) and (max-height: 540px) {
+  .simon-intro__character { width: min(34vw, 420px); max-height: 94dvh; }
+  .simon-intro__dialogue { bottom: max(14px, env(safe-area-inset-bottom)); padding: 14px 20px 12px; }
+  .simon-intro__text { min-height: 3.5em; margin: 9px 0; font-size: clamp(15px, 1.6vw, 18px); line-height: 1.4; }
+  .simon-intro__dialogue-heading { padding-bottom: 8px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .simon-intro__character.is-visible,
+  .simon-intro__continue span { animation: none; }
+  .simon-intro__character.is-visible { opacity: 1; transform: translateX(0); }
+  .simon-intro__dialogue,
+  .simon-intro__fade,
+  .simon-intro__progress > span { transition-duration: 1ms; }
+  .title-screen-enter { animation-duration: 1ms; }
+}
+
+@media (max-width: 767px) and (prefers-reduced-motion: reduce) {
+  .simon-intro__character.is-visible { transform: translate(-50%, 0); }
+}
