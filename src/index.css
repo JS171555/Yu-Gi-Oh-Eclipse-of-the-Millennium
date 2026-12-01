@@ -714,11 +714,12 @@ button:focus-visible {
   }
   .mobile-game-layout {
     display: grid;
-    grid-template-rows: auto minmax(0, 1fr) auto auto;
-    gap: clamp(2px, 0.5dvh, 5px);
+    grid-template-rows: auto minmax(0, 1fr) clamp(60px, 20dvh, 116px) auto;
+    gap: clamp(2px, 0.4dvh, 4px);
     width: 100%;
     height: 100%;
     min-height: 0;
+    overflow: hidden;
   }
   .mobile-field-stack {
     position: relative;
@@ -772,16 +773,23 @@ button:focus-visible {
     min-width: 0;
     min-height: 0;
     align-items: stretch;
+    overflow: hidden;
   }
-  .mobile-panel-slot { width: 100%; min-width: 0; }
+  .mobile-panel-slot { display: flex; width: 100%; min-width: 0; min-height: 0; }
   .card-modal-mobile {
+    display: flex;
     width: 100%;
     max-width: 100%;
     min-width: 0;
+    min-height: 0;
+    height: 100%;
+    flex-direction: column;
+    overflow: hidden;
     padding: clamp(5px, 0.8dvh, 9px);
     border-radius: 10px;
     pointer-events: auto;
   }
+  .card-modal-mobile .card-modal-content { min-height: 0; flex: 1 1 auto; overflow: hidden; padding-top: 4px; }
   .card-modal-mobile .card-modal-header { gap: 4px; padding-bottom: 4px; }
   .card-modal-mobile .card-modal-header button { width: 32px; height: 32px; }
   .card-modal-mobile .card-modal-title { font-size: clamp(14px, 1.8dvh, 16px); }
@@ -797,6 +805,7 @@ button:focus-visible {
   .mobile-bottom-dock {
     display: flex;
     min-width: 0;
+    min-height: 0;
     flex-direction: column;
     gap: 2px;
     padding-bottom: max(2px, env(safe-area-inset-bottom, 0px));
@@ -890,7 +899,7 @@ button:focus-visible {
 /* Retrato mobile: o conjunto fica centrado, e o campo adversário cede antes da faixa jogador/turno. */
 @media (max-width: 767px) and (orientation: portrait) {
   .mobile-game-layout {
-    grid-template-rows: auto minmax(0, 1fr) auto auto;
+    grid-template-rows: auto minmax(0, 1fr) clamp(60px, 20dvh, 116px) auto;
     align-content: stretch;
   }
   .mobile-field-stack {
@@ -899,12 +908,12 @@ button:focus-visible {
     align-self: stretch;
     container-type: normal;
   }
-  .mobile-info-area { min-height: min-content; }
+  .mobile-info-area { min-height: 0; }
   .mobile-field-units {
     display: grid;
     height: 100%;
     min-height: 0;
-    grid-template-rows: minmax(0, 1fr) auto minmax(min-content, 1fr);
+    grid-template-rows: minmax(0, 1fr) auto minmax(0, 1fr);
     align-items: stretch;
   }
   .mobile-field-units > .mobile-opponent-field {

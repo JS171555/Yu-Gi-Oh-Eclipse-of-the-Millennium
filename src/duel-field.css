@@ -210,7 +210,7 @@
 }
 
 @media (max-width: 767px) {
-  .game-arena.arena-mobile { --field-slot-w: min(18vw, 9.6dvh, 65px); }
+  .game-arena.arena-mobile { --field-slot-w: min(17vw, 8.6dvh, 65px); }
 
   .mobile-field-stack.duel-board-surface {
     padding: clamp(3px, 0.8vw, 7px);
