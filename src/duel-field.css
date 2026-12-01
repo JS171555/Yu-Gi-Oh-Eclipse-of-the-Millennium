@@ -41,7 +41,7 @@
 .field-side {
   position: relative;
   box-sizing: border-box;
-  width: max-content;
+  width: 100%;
   max-width: 100%;
   padding: clamp(3px, 0.65vw, 8px);
   border: 1px solid rgba(201, 169, 111, 0.52);
@@ -68,6 +68,10 @@
 .field-row {
   position: relative;
   z-index: 1;
+  width: 100%;
+  max-width: calc(
+    var(--field-slot-w, var(--slot-w)) * 5 + min(1.4vw, 8px) * 4
+  );
 }
 
 .field-side--opponent {
@@ -198,11 +202,16 @@
 }
 
 @media (min-width: 768px) {
-  .game-arena.arena-wide { --slot-w: min(10.25vw, 12dvh, 128px); }
+  .game-arena.arena-wide {
+    --slot-w: min(10.25vw, 12dvh, 128px);
+    --field-slot-w: min(11.75vw, 15.5dvh, 128px);
+  }
   .arena-board .field-side { gap: clamp(4px, 0.7vh, 9px); }
 }
 
 @media (max-width: 767px) {
+  .game-arena.arena-mobile { --field-slot-w: min(18vw, 9.6dvh, 65px); }
+
   .mobile-field-stack.duel-board-surface {
     padding: clamp(3px, 0.8vw, 7px);
     border-radius: 10px;
@@ -211,6 +220,14 @@
   .mobile-field-stack.duel-board-surface::before { inset: 3px; border-radius: 7px; }
   .mobile-field-stack .field-side { gap: clamp(2px, 0.5dvh, 5px); }
   .mobile-field-stack .center-strip { border-radius: 5px; }
+}
+
+@media (max-width: 767px) and (max-height: 480px) {
+  .game-arena.arena-mobile { --field-slot-w: min(18vw, 8dvh, 65px); }
+}
+
+@media (max-width: 767px) and (max-height: 360px) {
+  .game-arena.arena-mobile { --field-slot-w: min(18vw, 7dvh, 65px); }
 }
 
 @media (max-height: 600px) {
