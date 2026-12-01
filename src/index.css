@@ -111,6 +111,18 @@ body {
   opacity: 0.4;
   cursor: not-allowed;
 }
+.btn-discard {
+  border: 1px solid rgba(255, 180, 125, 0.86);
+  border-radius: 8px;
+  background: linear-gradient(180deg, #a54836, #64202d);
+  color: #fff0cf;
+  font-family: var(--font-display);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  box-shadow: 0 3px 0 #3d1420, 0 6px 14px rgba(0, 0, 0, 0.5);
+}
+.btn-discard:hover:not(:disabled) { filter: brightness(1.12); }
+.btn-discard:disabled { filter: grayscale(0.8) brightness(0.6); cursor: not-allowed; }
 .btn-ghost.is-on {
   background: rgba(217, 178, 90, 0.3);
   border-color: var(--color-gold);
@@ -389,7 +401,8 @@ button:focus-visible {
 .play-ritual-info { display: grid; gap: 3px; font-size: 12px; line-height: 1.25; }
 .play-ritual-info > p { margin: 0; }
 .play-ritual-materials { display: flex; flex-wrap: wrap; gap: 2px 7px; }
-.play-hint, .play-blocked { margin: 0; font-size: 12px; line-height: 1.25; }
+.play-hint, .play-blocked, .play-discard-warning { margin: 0; font-size: 12px; line-height: 1.25; }
+.play-discard-warning { border-left: 2px solid #e39a62; border-radius: 3px; background: rgba(116, 35, 39, 0.34); padding: 4px 6px; color: #ffd9b8; }
 .play-actions { display: flex; gap: 5px; }
 .card-modal-actions {
   min-width: 0;
@@ -469,7 +482,7 @@ button:focus-visible {
 @keyframes summonFromOpponent { 0% { transform: translate3d(0, -12dvh, 0) scale(0.68); opacity: 0; filter: brightness(1.7); } 64% { transform: translate3d(0, 4px, 0) scale(1.06); opacity: 1; filter: brightness(1.2); } 100% { transform: translate3d(0, 0, 0) scale(1); opacity: 1; filter: none; } }
 @keyframes setFromPlayer { 0% { transform: translate3d(0, 12dvh, 0) rotateY(62deg) scale(0.72); opacity: 0; } 68% { transform: translate3d(0, -3px, 0) rotateY(0) scale(1.04); opacity: 1; } 100% { transform: translate3d(0, 0, 0) rotateY(0) scale(1); opacity: 1; } }
 @keyframes setFromOpponent { 0% { transform: translate3d(0, -10dvh, 0) rotateY(-62deg) scale(0.72); opacity: 0; } 68% { transform: translate3d(0, 3px, 0) rotateY(0) scale(1.04); opacity: 1; } 100% { transform: translate3d(0, 0, 0) rotateY(0) scale(1); opacity: 1; } }
-@keyframes fusionFromPlayer { 0% { transform: translate3d(0, 14dvh, 0) scale(0.36) rotate(-14deg); opacity: 0; filter: brightness(3.5) hue-rotate(0deg); } 58% { transform: translate3d(0, -6px, 0) scale(1.16) rotate(3deg); opacity: 1; filter: brightness(2) hue-rotate(150deg); } 100% { transform: translate3d(0, 0, 0) scale(1) rotate(0); opacity: 1; filter: none; } }
+@keyframes fusionReveal { 0% { transform: perspective(700px) translate3d(0, 10px, 0) scale(.34) rotateY(88deg); opacity: 0; filter: brightness(3.6) sepia(.7) saturate(1.8); } 42% { transform: perspective(700px) translate3d(0, -5px, 0) scale(1.13) rotateY(-9deg); opacity: 1; filter: brightness(2.1) sepia(.22) saturate(1.45); } 68% { transform: perspective(700px) scale(.97) rotateY(3deg); opacity: 1; filter: brightness(1.32); } 100% { transform: perspective(700px) scale(1) rotateY(0); opacity: 1; filter: none; } }
 @keyframes equipFlash { 0%, 100% { filter: none; } 35% { filter: brightness(2) drop-shadow(0 0 12px rgba(245, 213, 128, 0.95)); } 70% { filter: brightness(1.35) drop-shadow(0 0 7px rgba(245, 213, 128, 0.6)); } }
 @keyframes lungeUp { 0%, 100% { transform: translateY(0) scale(1); z-index: 20; } 40% { transform: translateY(-62%) scale(1.15); z-index: 20; } }
 @keyframes lungeDown { 0%, 100% { transform: translateY(0) scale(1); z-index: 20; } 40% { transform: translateY(62%) scale(1.15); z-index: 20; } }
@@ -500,8 +513,8 @@ button:focus-visible {
 .fx-summon-opponent { animation: summonFromOpponent 0.68s cubic-bezier(0.18, 0.78, 0.24, 1) both; transform-origin: 50% 15%; }
 .fx-set-player { animation: setFromPlayer 0.62s cubic-bezier(0.18, 0.78, 0.24, 1) both; backface-visibility: hidden; }
 .fx-set-opponent { animation: setFromOpponent 0.62s cubic-bezier(0.18, 0.78, 0.24, 1) both; backface-visibility: hidden; }
-.fx-fusion-player { animation: fusionFromPlayer 0.9s cubic-bezier(0.16, 0.8, 0.22, 1) both; transform-origin: 50% 85%; }
-.fx-fusion-opponent { animation: fusion 0.9s ease-out both; }
+.fx-fusion-player { animation: fusionReveal 0.72s cubic-bezier(0.16, 0.8, 0.22, 1) 0.32s both; transform-origin: 50% 50%; backface-visibility: hidden; }
+.fx-fusion-opponent { animation: fusionReveal 0.72s cubic-bezier(0.16, 0.8, 0.22, 1) 0.12s both; transform-origin: 50% 50%; backface-visibility: hidden; }
 .fx-spell-player { animation: setFromPlayer 0.62s cubic-bezier(0.18, 0.78, 0.24, 1) both; backface-visibility: hidden; }
 .fx-spell-opponent { animation: setFromOpponent 0.62s cubic-bezier(0.18, 0.78, 0.24, 1) both; backface-visibility: hidden; }
 .fx-equip { animation: equipFlash 0.68s ease-out; }
@@ -517,6 +530,12 @@ button:focus-visible {
 .floater { position: absolute; font-family: var(--font-display); font-weight: 800; font-size: 22px; pointer-events: none; animation: floatUp 1.3s ease-out forwards; text-shadow: 0 2px 4px #000; z-index: 30; }
 .direct-attack-flight { position: fixed; pointer-events: none; transform-origin: center center; will-change: transform, opacity; filter: drop-shadow(0 0 8px rgba(255, 221, 142, 0.92)) drop-shadow(0 0 18px rgba(216, 55, 54, 0.68)); }
 .direct-attack-flight .fm-card { box-shadow: inset 0 0 0 1cqw rgba(0, 0, 0, 0.35), 0 0 2cqw rgba(255, 244, 198, 0.9), 0 1.5cqw 8cqw rgba(0, 0, 0, 0.72); }
+.fusion-material-flight { transform-origin: center center; will-change: transform, opacity, filter; filter: drop-shadow(0 0 7px rgba(255, 227, 150, 0.9)) drop-shadow(0 0 17px rgba(130, 178, 255, 0.6)); }
+.fusion-material-flight .fm-card { box-shadow: inset 0 0 0 1cqw rgba(0, 0, 0, 0.35), 0 0 2cqw rgba(255, 244, 198, 0.88), 0 1.5cqw 8cqw rgba(0, 0, 0, 0.72); }
+.fusion-vortex { position: fixed; z-index: 2147483000; pointer-events: none; border: 2px solid rgba(255, 239, 177, 0.92); border-radius: 50%; background: radial-gradient(circle, rgba(255, 247, 207, 0.95) 0 4%, rgba(255, 200, 99, 0.82) 5% 12%, rgba(73, 142, 255, 0.45) 22%, rgba(152, 72, 213, 0.3) 43%, transparent 72%); box-shadow: 0 0 12px rgba(255, 224, 148, 0.88), 0 0 32px rgba(110, 147, 255, 0.78), inset 0 0 20px rgba(255, 244, 194, 0.75); mix-blend-mode: screen; }
+.fusion-vortex::before, .fusion-vortex::after { position: absolute; inset: 9%; border: 2px dotted rgba(255, 242, 189, 0.9); border-radius: 50%; content: ''; box-shadow: 0 0 10px rgba(255, 216, 130, 0.72); }
+.fusion-vortex::after { inset: 25%; border: 1px solid rgba(255, 255, 232, 0.92); background: radial-gradient(circle, rgba(255, 255, 228, 0.94), rgba(255, 195, 93, 0.5) 38%, transparent 73%); }
+.fusion-vortex.is-failed { border-color: rgba(255, 161, 115, 0.85); background: radial-gradient(circle, rgba(255, 215, 162, 0.85) 0 5%, rgba(214, 72, 60, 0.6) 14%, rgba(118, 22, 39, 0.45) 44%, transparent 72%); box-shadow: 0 0 12px rgba(247, 113, 81, 0.8), 0 0 28px rgba(144, 32, 48, 0.72), inset 0 0 15px rgba(255, 213, 170, 0.6); }
 .floater.damage { display: inline-flex; align-items: center; border: 1px solid rgba(255, 204, 157, 0.88); border-radius: 999px; background: linear-gradient(180deg, rgba(108, 19, 30, 0.97), rgba(47, 10, 17, 0.96)); padding: 1px 9px 2px; color: #fff0cd; font-size: clamp(19px, 2.4vw, 28px); letter-spacing: 0.035em; text-shadow: 0 1px 2px #17060a, 0 0 9px rgba(255, 105, 93, 0.9); box-shadow: inset 0 1px 0 rgba(255, 240, 205, 0.3), 0 2px 10px rgba(0, 0, 0, 0.72), 0 0 14px rgba(195, 47, 52, 0.45); animation: damageImpactFloat 1.25s cubic-bezier(0.18, 0.72, 0.22, 1) forwards; }
 .floater.heal { color: #7df0b4; }
 .banner { animation: bannerIn 1.6s ease-in-out forwards; }

@@ -90,6 +90,8 @@ export interface PlayPreview {
   valid: boolean;
   reason?: string;
   chain?: ChainResult;
+  /** A tentativa não gera resultado jogável; confirmar descarta os materiais selecionados. */
+  discardOnly?: boolean;
   /** Carta final (monstro resultante). */
   resultCardId?: number;
   /** A cadeia apenas equipou um monstro que já estava no campo. */
@@ -115,6 +117,14 @@ export function evaluateChain(ids: readonly number[], start?: ChainMonster): Pla
     if (!isSupported(card)) return { valid: false, reason: 'Carta não suportada' };
   }
   const chain = resolveChain(ids, equipLevelsOf, start);
+  const hasMultipleMaterials = ids.length > 1 || start !== undefined;
+  const failedMonsterPair = chain.steps.some(
+    (step) => step.kind === 'none' && db.getCard(step.inputs[0]).kind === 'monster' && db.getCard(step.inputs[1]).kind === 'monster',
+  );
+  const onlyFailedCombinations = chain.steps.length > 0 && chain.steps.every((step) => step.kind === 'none') && failedMonsterPair;
+  if (hasMultipleMaterials && (chain.monster === null || onlyFailedCombinations)) {
+    return { valid: true, reason: 'Nenhuma fusão válida — os materiais serão descartados.', chain, discardOnly: true };
+  }
   if (chain.monster === null) return { valid: false, reason: 'A combinação não gera um monstro', chain };
   const inPlace =
     start !== undefined &&
@@ -361,6 +371,23 @@ function doPlay(state: GameState, who: PlayerId, a: Extract<GameAction, { type: 
 
   // Cadeia de fusão / equip em monstro
   const preview = previewChain(state, who, a.handIndices, a.fieldSlot);
+  if (preview.discardOnly) {
+    const fieldMaterial = a.fieldSlot === undefined ? null : p.monsters[a.fieldSlot];
+    removeFromHand();
+    p.graveyard.push(...ids);
+    if (fieldMaterial && a.fieldSlot !== undefined) {
+      p.graveyard.push(fieldMaterial.cardId, ...fieldMaterial.equipCardIds);
+      p.monsters[a.fieldSlot] = null;
+    }
+    events.push({
+      type: 'fusion-failed',
+      player: who,
+      inputs: fieldMaterial ? [fieldMaterial.cardId, ...ids] : [...ids],
+      ...(fieldMaterial && a.fieldSlot !== undefined ? { fieldSlot: a.fieldSlot } : {}),
+    });
+    state.hasPlayed = true;
+    return;
+  }
   if (!preview.valid || !preview.chain?.monster) throw new RuleError(preview.reason ?? 'Jogada inválida');
   const chain = preview.chain;
   const cm = chain.monster as ChainMonster;

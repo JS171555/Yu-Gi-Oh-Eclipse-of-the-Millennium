@@ -89,6 +89,9 @@ export function describeEvents(events: readonly GameEvent[], game: GameState, pr
           if (s.kind === 'fusion') out.push(`Fusão: ${name(s.inputs[0])} + ${name(s.inputs[1])} → ${name(s.output)}!`);
         }
         break;
+      case 'fusion-failed':
+        out.push(`${who(game, e.player)} tentou uma fusão sem resultado; os materiais foram enviados ao cemitério.`);
+        break;
       case 'equip': {
         const target = game.players[e.player].monsters[e.slot];
         out.push(`${name(e.equipId)} equipou ${target ? name(target.cardId) : 'um monstro'}.`);
@@ -160,6 +163,10 @@ export function runEventFx(events: readonly GameEvent[], game: GameState, prev: 
         break;
       case 'fusion':
         fusionPending = true;
+        break;
+      case 'fusion-failed':
+        fusionPending = false;
+        ui.showBanner('Fusão falhou — materiais descartados');
         break;
       case 'summon':
         fx[`${e.player}:${e.slot}`] = e.faceDown

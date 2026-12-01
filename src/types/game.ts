@@ -49,6 +49,7 @@ export type GameEvent =
   | { type: 'draw'; player: PlayerId; cardId: number }
   | { type: 'summon'; player: PlayerId; cardId: number; slot: number; faceDown: boolean; position: Position }
   | { type: 'fusion'; player: PlayerId; steps: FusionStepLog[]; resultId: number }
+  | { type: 'fusion-failed'; player: PlayerId; inputs: number[]; fieldSlot?: number }
   | { type: 'equip'; player: PlayerId; equipId: number; slot: number }
   | { type: 'magic'; player: PlayerId; cardId: number }
   | { type: 'set-spell'; player: PlayerId; slot: number }

@@ -15,13 +15,13 @@ describe('fusão', () => {
     expect(fuseOrNull(leg, elf)).toBe(darkElf);
   });
 
-  it('cadeia sem fusão válida mantém a segunda carta e descarta a primeira', () => {
+  it('cadeia sem fusão válida descarta os dois monstros e não mantém resultado', () => {
     const a = idOf('Petit Dragon');
     const b = idOf('Mystical Elf');
     if (fuseOrNull(a, b) !== null) throw new Error('par de teste inválido');
     const r = resolveChain([a, b], equipLevelsOf);
-    expect(r.monster?.cardId).toBe(b);
-    expect(r.discarded).toEqual([a]);
+    expect(r.monster).toBeNull();
+    expect(r.discarded).toEqual([a, b]);
   });
 
   it('equip legítimo adiciona níveis; equip ilegítimo é descartado', () => {
@@ -62,6 +62,31 @@ describe('fusão', () => {
     expect(r.events.some((e) => e.type === 'fusion')).toBe(true);
     // original imutável
     expect(s.players.player.monsters[0]).toBeNull();
+  });
+
+  it('confirma uma tentativa sem resultado e envia todos os materiais ao cemitério sem invocar', () => {
+    const a = idOf('Petit Dragon');
+    const b = idOf('Mystical Elf');
+    const s = setup(baseGame(), 'player', { hand: [a, b, 4, 5, 6] });
+    const preview = previewChain(s, 'player', [0, 1]);
+    expect(preview.valid).toBe(true);
+    expect(preview.discardOnly).toBe(true);
+    const r = applyAction(s, { type: 'play', handIndices: [0, 1] });
+    expect(r.state.players.player.hand).toEqual([4, 5, 6]);
+    expect(r.state.players.player.monsters.every((slot) => slot === null)).toBe(true);
+    expect(r.state.players.player.graveyard).toEqual([a, b]);
+    expect(r.events.some((event) => event.type === 'fusion-failed')).toBe(true);
+    expect(r.state.hasPlayed).toBe(true);
+  });
+
+  it('tentativa inválida com monstro do campo descarta também o monstro substituído', () => {
+    const a = idOf('Petit Dragon');
+    const b = idOf('Mystical Elf');
+    const s = setup(baseGame(), 'player', { hand: [b, 4, 5, 6, 7], monsters: [mon(a)] });
+    const r = applyAction(s, { type: 'play', handIndices: [0], fieldSlot: 0 });
+    expect(r.state.players.player.monsters[0]).toBeNull();
+    expect(r.state.players.player.graveyard).toEqual([b, a]);
+    expect(r.events.some((event) => event.type === 'fusion-failed')).toBe(true);
   });
 
   it('fundir um monstro do campo com uma carta da mão substitui o monstro no mesmo espaço', () => {

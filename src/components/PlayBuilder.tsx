@@ -96,7 +96,7 @@ export function PlayBuilder({ game }: { game: GameState }) {
   const result = preview.valid && preview.resultCardId !== undefined ? db.getCard(preview.resultCardId) : null;
   const resultStats = preview.valid && preview.chain?.monster ? effectiveStats(preview.chain.monster, game.terrain) : null;
   const fused = preview.chain?.steps.some((s) => s.kind === 'fusion') ?? false;
-  const verb = preview.inPlace ? 'Equipar' : fused ? 'Fundir e invocar' : 'Invocar';
+  const verb = preview.discardOnly ? 'Descartar materiais' : preview.inPlace ? 'Equipar' : fused ? 'Fundir e invocar' : 'Invocar';
   const placement = result && !preview.inPlace ? buildPlacement(result, posChoice, starIndex) : undefined;
   const resultIsSelectedCard = Boolean(
     cards.length === 1 && fieldTarget === null && !fused && result?.id === first.id,
@@ -108,7 +108,9 @@ export function PlayBuilder({ game }: { game: GameState }) {
   return (
     <div className="play-builder" data-testid="play-builder">
       {chips}
-      {result && resultStats ? (
+      {preview.discardOnly ? (
+        <p className="play-discard-warning" role="status">Nenhuma fusão válida. Ao confirmar, todas as cartas selecionadas serão enviadas ao cemitério.</p>
+      ) : result && resultStats ? (
         resultRepeatsSelection ? null : (
           <div className="play-result" data-testid="fusion-result">
             <span aria-hidden="true">→</span>
@@ -127,7 +129,7 @@ export function PlayBuilder({ game }: { game: GameState }) {
       <button
         type="button"
         disabled={!preview.valid}
-        className="btn-gold w-full py-2 text-sm"
+        className={`${preview.discardOnly ? 'btn-discard' : 'btn-gold'} w-full py-2 text-sm`}
         onClick={() => dispatchPlayer({ type: 'play', handIndices: sel, fieldSlot: fieldTarget ?? undefined, placement })}
       >
         {verb}

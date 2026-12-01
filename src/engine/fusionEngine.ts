@@ -3,7 +3,7 @@ import type { FusionStepLog } from '../types/game';
 
 /**
  * Fusão entre duas cartas, como em FMDB.fuse do original: tenta (a, b) e depois
- * (b, a). Sem fusão válida, a primeira carta é descartada e a segunda permanece.
+ * (b, a). Sem fusão válida entre monstros, ambos os materiais são descartados.
  */
 export function fuseOrNull(a: number, b: number): number | null {
   return db.fusionExact(a, b) ?? db.fusionExact(b, a);
@@ -34,7 +34,8 @@ const isEquip = (id: number) => db.getCard(id).kind === 'equip';
  * Resolve uma cadeia de combinação na ordem dada (regras da Yugipedia):
  *  - monstro + monstro com fusão válida → o resultado (níveis de equip são perdidos);
  *  - monstro + equip válido → o monstro ganha níveis (em qualquer ordem);
- *  - combinação inválida com um monstro → o monstro permanece, a outra carta é descartada;
+ *  - dois monstros sem fusão válida → ambos materiais são descartados;
+ *  - combinação inválida de monstro + equipamento → o monstro permanece, o equipamento é descartado;
  *  - demais combinações inválidas → a primeira carta é descartada, a segunda permanece.
  *
  * `start` permite iniciar com um monstro que já está no campo.
@@ -65,8 +66,8 @@ export function resolveChain(
           monster = fresh(fused);
         } else {
           steps.push({ inputs: [monster.cardId, id], output: id, kind: 'none' });
-          discarded.push(monster.cardId);
-          monster = fresh(id);
+          discarded.push(monster.cardId, ...monster.equipCardIds, id);
+          monster = null;
         }
       } else if (isEquip(id) && db.canEquip(monster.cardId, id)) {
         steps.push({ inputs: [monster.cardId, id], output: monster.cardId, kind: 'equip' });
