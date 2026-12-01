@@ -92,13 +92,20 @@ export function SimonIntro({ onComplete }: { onComplete: () => void }) {
         <span>MEMÓRIAS DO REINO</span>
       </div>
 
-      <img
-        className={`simon-intro__character${entered ? ' is-visible' : ''}`}
-        src="/assets/intro/simon-muran.webp"
-        alt=""
-        aria-hidden="true"
-        draggable={false}
-      />
+      <picture>
+        <source
+          srcSet="/assets/intro/simon-muran-mobile.webp"
+          media="(max-width: 767px)"
+          type="image/webp"
+        />
+        <img
+          className={`simon-intro__character${entered ? ' is-visible' : ''}`}
+          src="/assets/intro/simon-muran.webp"
+          alt=""
+          aria-hidden="true"
+          draggable={false}
+        />
+      </picture>
 
       <section className="simon-intro__dialogue" aria-hidden="true">
         <div className="simon-intro__dialogue-heading">
