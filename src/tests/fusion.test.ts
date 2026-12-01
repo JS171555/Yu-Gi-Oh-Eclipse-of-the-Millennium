@@ -64,52 +64,53 @@ describe('fusão', () => {
     expect(s.players.player.monsters[0]).toBeNull();
   });
 
-  it('tentativa incompatível descarta a carta anterior e mantém a última na mão', () => {
+  it('tentativa incompatível descarta a anterior e invoca a última carta normalmente', () => {
     const a = idOf('Petit Dragon');
     const b = idOf('Mystical Elf');
     const s = setup(baseGame(), 'player', { hand: [a, b, 4, 5, 6] });
     const preview = previewChain(s, 'player', [0, 1]);
     expect(preview.valid).toBe(true);
-    expect(preview.discardOnly).toBe(true);
-    expect(preview.reason).toContain('última permanecerá na mão');
+    expect(preview.fallbackPlay).toBe(true);
+    expect(preview.reason).toContain('última será jogada normalmente');
     const r = applyAction(s, { type: 'play', handIndices: [0, 1] });
-    expect(r.state.players.player.hand).toEqual([b, 4, 5, 6]);
-    expect(r.state.players.player.monsters.every((slot) => slot === null)).toBe(true);
+    expect(r.state.players.player.hand).toEqual([4, 5, 6]);
+    expect(r.state.players.player.monsters[0]?.cardId).toBe(b);
     expect(r.state.players.player.graveyard).toEqual([a]);
     expect(r.events.some((event) => event.type === 'fusion-failed')).toBe(true);
     expect(r.state.hasPlayed).toBe(true);
   });
 
-  it('a última carta clicada é preservada mesmo quando sua posição na mão vem antes', () => {
+  it('invoca a última carta clicada mesmo quando sua posição na mão vem antes', () => {
     const a = idOf('Petit Dragon');
     const b = idOf('Mystical Elf');
     const s = setup(baseGame(), 'player', { hand: [a, b, 4, 5, 6] });
     const r = applyAction(s, { type: 'play', handIndices: [1, 0] });
-    expect(r.state.players.player.hand).toEqual([a, 4, 5, 6]);
+    expect(r.state.players.player.hand).toEqual([4, 5, 6]);
     expect(r.state.players.player.graveyard).toEqual([b]);
-    expect(r.state.players.player.monsters.every((slot) => slot === null)).toBe(true);
+    expect(r.state.players.player.monsters[0]?.cardId).toBe(a);
   });
 
-  it('magia comum incompatível descarta as anteriores e mantém a última para uso posterior', () => {
+  it('magia comum incompatível descarta as anteriores e resolve a última como jogada normal', () => {
     const monster = idOf('Petit Dragon');
-    const magic = idOf('Raigeki');
+    const magic = idOf('Sparks');
     const s = setup(baseGame(), 'player', { hand: [monster, magic, 4, 5, 6] });
     const preview = previewChain(s, 'player', [0, 1]);
     expect(preview.valid).toBe(true);
-    expect(preview.discardOnly).toBe(true);
+    expect(preview.fallbackPlay).toBe(true);
     const r = applyAction(s, { type: 'play', handIndices: [0, 1] });
-    expect(r.state.players.player.hand).toEqual([magic, 4, 5, 6]);
-    expect(r.state.players.player.graveyard).toEqual([monster]);
+    expect(r.state.players.player.hand).toEqual([4, 5, 6]);
+    expect(r.state.players.player.graveyard).toEqual([monster, magic]);
+    expect(r.state.players.opponent.lp).toBe(7950);
     expect(r.state.players.player.monsters.every((slot) => slot === null)).toBe(true);
   });
 
-  it('tentativa incompatível com monstro do campo descarta o material anterior e mantém a carta da mão', () => {
+  it('tentativa incompatível com monstro do campo descarta o anterior e invoca a carta da mão', () => {
     const a = idOf('Petit Dragon');
     const b = idOf('Mystical Elf');
     const s = setup(baseGame(), 'player', { hand: [b, 4, 5, 6, 7], monsters: [mon(a)] });
     const r = applyAction(s, { type: 'play', handIndices: [0], fieldSlot: 0 });
-    expect(r.state.players.player.monsters[0]).toBeNull();
-    expect(r.state.players.player.hand).toEqual([b, 4, 5, 6, 7]);
+    expect(r.state.players.player.monsters[0]?.cardId).toBe(b);
+    expect(r.state.players.player.hand).toEqual([4, 5, 6, 7]);
     expect(r.state.players.player.graveyard).toEqual([a]);
     expect(r.events.some((event) => event.type === 'fusion-failed')).toBe(true);
   });

@@ -90,8 +90,8 @@ export interface PlayPreview {
   valid: boolean;
   reason?: string;
   chain?: ChainResult;
-  /** A tentativa não gera resultado jogável; confirmar descarta os materiais selecionados. */
-  discardOnly?: boolean;
+  /** A combinação falhou; as cartas anteriores são descartadas e a última é jogada normalmente. */
+  fallbackPlay?: boolean;
   /** Carta final (monstro resultante). */
   resultCardId?: number;
   /** A cadeia apenas equipou um monstro que já estava no campo. */
@@ -118,11 +118,18 @@ export function evaluateChain(ids: readonly number[], start?: ChainMonster): Pla
   }
   const chain = resolveChain(ids, equipLevelsOf, start);
   const hasMultipleMaterials = ids.length > 1 || start !== undefined;
-  const failedMonsterPair = chain.steps.some(
-    (step) => step.kind === 'none' && db.getCard(step.inputs[0]).kind === 'monster' && db.getCard(step.inputs[1]).kind === 'monster',
-  );
-  if (hasMultipleMaterials && failedMonsterPair) {
-    return { valid: true, reason: 'Combinação incompatível — as cartas anteriores serão descartadas e a última permanecerá na mão.', chain, discardOnly: true };
+  const lastStep = chain.steps.at(-1);
+  const failedFinalMonsterPair = lastStep?.kind === 'none'
+    && db.getCard(lastStep.inputs[0]).kind === 'monster'
+    && db.getCard(lastStep.inputs[1]).kind === 'monster';
+  if (hasMultipleMaterials && failedFinalMonsterPair) {
+    return {
+      valid: true,
+      reason: 'Combinação incompatível — as cartas anteriores serão descartadas e a última será jogada normalmente.',
+      chain,
+      fallbackPlay: true,
+      resultCardId: ids.at(-1),
+    };
   }
   if (chain.monster === null) return { valid: false, reason: 'A combinação não gera um monstro', chain };
   const inPlace =
@@ -146,13 +153,14 @@ export function previewChain(state: GameState, who: PlayerId, handIndices: reado
   const cards = ids.map((id) => db.getCard(id));
   if (cards.some((card) => !isSupported(card))) return { valid: false, reason: 'Carta não suportada' };
   // Magias comuns não participam de fusões nem se comportam como equipamentos.
-  // Em tentativa conjunta incompatível, as seleções anteriores são descartadas
-  // e a última fica na mão para poder ser usada em uma jogada própria.
+  // Se selecionadas em uma combinação, as cartas anteriores são descartadas e
+  // a última é executada por meio do fluxo normal de jogada.
   if (ids.length > 1 && cards.some((card) => card.kind === 'magic')) {
     return {
       valid: true,
-      reason: 'Magia incompatível — as cartas anteriores serão descartadas e a última permanecerá na mão.',
-      discardOnly: true,
+      reason: 'Magia incompatível — as cartas anteriores serão descartadas e a última será jogada normalmente.',
+      fallbackPlay: true,
+      ...(cards.at(-1)?.kind === 'monster' ? { resultCardId: ids.at(-1) } : {}),
     };
   }
   return evaluateChain(ids, start);
@@ -383,7 +391,7 @@ function doPlay(state: GameState, who: PlayerId, a: Extract<GameAction, { type: 
 
   // Cadeia de fusão / equip em monstro
   const preview = previewChain(state, who, a.handIndices, a.fieldSlot);
-  if (preview.discardOnly) {
+  if (preview.fallbackPlay) {
     const fieldMaterial = a.fieldSlot === undefined ? null : p.monsters[a.fieldSlot];
     const lastHandIndex = a.handIndices[a.handIndices.length - 1];
     const discardedIds = ids.slice(0, -1);
@@ -399,7 +407,13 @@ function doPlay(state: GameState, who: PlayerId, a: Extract<GameAction, { type: 
       inputs: fieldMaterial ? [fieldMaterial.cardId, ...ids] : [...ids],
       ...(fieldMaterial && a.fieldSlot !== undefined ? { fieldSlot: a.fieldSlot } : {}),
     });
-    state.hasPlayed = true;
+    const newLastIndex = lastHandIndex - a.handIndices.slice(0, -1).filter((index) => index < lastHandIndex).length;
+    doPlay(state, who, {
+      ...a,
+      handIndices: [newLastIndex],
+      fieldSlot: undefined,
+      ...(db.getCard(ids.at(-1) as number).kind === 'equip' && a.faceDown === undefined ? { faceDown: true } : {}),
+    }, events);
     return;
   }
   if (!preview.valid || !preview.chain?.monster) throw new RuleError(preview.reason ?? 'Jogada inválida');
