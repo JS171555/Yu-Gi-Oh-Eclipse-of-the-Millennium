@@ -10,6 +10,71 @@ function who(game: GameState, p: PlayerId): string {
   return p === 'player' ? 'Você' : game.players.opponent.name;
 }
 
+type DirectAttackMotion = 'full' | 'reduced' | 'unavailable';
+
+/** Anima apenas a apresentação; coordenadas são calculadas para cada layout e duelista. */
+function animateDirectAttack(attacker: PlayerId, slot: number): DirectAttackMotion {
+  if (typeof document === 'undefined') return 'unavailable';
+  const defender = otherPlayer(attacker);
+  const source = document.querySelector<HTMLElement>(`[data-testid="${attacker}-monster-${slot}"] .card-wrap`);
+  const target = document.querySelector<HTMLElement>(`[data-testid="${defender}-bar"]`);
+  if (!source || !target || typeof source.animate !== 'function' || typeof target.animate !== 'function') return 'unavailable';
+
+  const sourceRect = source.getBoundingClientRect();
+  const targetRect = target.getBoundingClientRect();
+  if (!sourceRect.width || !sourceRect.height || !targetRect.width || !targetRect.height) return 'unavailable';
+  const targetX = targetRect.left + targetRect.width / 2 - (sourceRect.left + sourceRect.width / 2);
+  const targetY = targetRect.top + targetRect.height / 2 - (sourceRect.top + sourceRect.height / 2);
+  const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+
+  if (reducedMotion) {
+    target.animate(
+      [{ filter: 'brightness(1)' }, { filter: 'brightness(1.35)' }, { filter: 'brightness(1)' }],
+      { duration: 220, easing: 'ease-out' },
+    );
+    return 'reduced';
+  }
+
+  const flight = source.cloneNode(true) as HTMLElement;
+  flight.classList.add('direct-attack-flight');
+  flight.setAttribute('aria-hidden', 'true');
+  Object.assign(flight.style, {
+    position: 'fixed',
+    left: `${sourceRect.left}px`,
+    top: `${sourceRect.top}px`,
+    width: `${sourceRect.width}px`,
+    height: `${sourceRect.height}px`,
+    margin: '0',
+    zIndex: '2147483000',
+    pointerEvents: 'none',
+  });
+  document.body.appendChild(flight);
+
+  const flightAnimation = flight.animate(
+    [
+      { transform: 'translate3d(0, 0, 0) scale(1) rotate(0deg)', opacity: 1, offset: 0 },
+      { transform: `translate3d(${targetX * 0.72}px, ${targetY * 0.72}px, 0) scale(1.08) rotate(-3deg)`, opacity: 1, offset: 0.58 },
+      { transform: `translate3d(${targetX}px, ${targetY}px, 0) scale(0.96) rotate(0deg)`, opacity: 1, offset: 0.76 },
+      { transform: `translate3d(${targetX}px, ${targetY}px, 0) scale(0.9) rotate(0deg)`, opacity: 0, offset: 1 },
+    ],
+    { duration: 760, easing: 'cubic-bezier(0.18, 0.72, 0.22, 1)', fill: 'forwards' },
+  );
+  flightAnimation.onfinish = () => flight.remove();
+  flightAnimation.oncancel = () => flight.remove();
+
+  target.animate(
+    [
+      { transform: 'translate3d(0, 0, 0) scale(1)', filter: 'brightness(1)', boxShadow: '0 6px 18px rgba(0, 0, 0, 0.45)' },
+      { transform: 'translate3d(-8px, 0, 0) rotate(-0.6deg) scale(1.015)', filter: 'brightness(1.7)', boxShadow: '0 0 0 2px rgba(255, 208, 128, 0.9), 0 0 24px rgba(225, 74, 67, 0.78)' },
+      { transform: 'translate3d(7px, 0, 0) rotate(0.5deg) scale(1.01)', filter: 'brightness(1.35)', boxShadow: '0 0 0 1px rgba(255, 208, 128, 0.55), 0 0 16px rgba(225, 74, 67, 0.48)' },
+      { transform: 'translate3d(-3px, 0, 0) scale(1)', filter: 'brightness(1.12)', boxShadow: '0 0 10px rgba(225, 74, 67, 0.28)' },
+      { transform: 'translate3d(0, 0, 0) scale(1)', filter: 'brightness(1)', boxShadow: '0 6px 18px rgba(0, 0, 0, 0.45)' },
+    ],
+    { duration: 520, delay: 500, easing: 'ease-out' },
+  );
+  return 'full';
+}
+
 /** Mensagens em português para os eventos de uma ação (sem revelar monstros ocultos do oponente). */
 export function describeEvents(events: readonly GameEvent[], game: GameState, prev: GameState | null): string[] {
   const out: string[] = [];
@@ -83,6 +148,7 @@ export function runEventFx(events: readonly GameEvent[], game: GameState, prev: 
   };
   let fusionPending = false;
   let drawn = 0;
+  const delayedDirectDamage = new Set<PlayerId>();
 
   for (const e of events) {
     switch (e.type) {
@@ -113,8 +179,16 @@ export function runEventFx(events: readonly GameEvent[], game: GameState, prev: 
         fusionPending = true;
         break;
       case 'attack':
-        fx[`${e.attacker}:${e.attackerSlot}`] = e.attacker === 'player' ? 'fx-lunge-up' : 'fx-lunge-down';
-        if (e.target !== 'direct') put(`${otherPlayer(e.attacker)}:${e.target}`, 'fx-hit');
+        if (e.target === 'direct') {
+          const motion = animateDirectAttack(e.attacker, e.attackerSlot);
+          if (motion === 'full') delayedDirectDamage.add(otherPlayer(e.attacker));
+          else if (motion === 'unavailable') {
+            fx[`${e.attacker}:${e.attackerSlot}`] = e.attacker === 'player' ? 'fx-lunge-up' : 'fx-lunge-down';
+          }
+        } else {
+          fx[`${e.attacker}:${e.attackerSlot}`] = e.attacker === 'player' ? 'fx-lunge-up' : 'fx-lunge-down';
+          put(`${otherPlayer(e.attacker)}:${e.target}`, 'fx-hit');
+        }
         break;
       case 'flip':
         put(`${e.player}:${e.slot}`, 'fx-flip');
@@ -126,8 +200,15 @@ export function runEventFx(events: readonly GameEvent[], game: GameState, prev: 
         ui.addGhost({ player: e.player, slot: e.slot, cardId: e.cardId });
         break;
       case 'damage':
-        ui.addFloater({ player: e.player, text: `-${e.amount}`, kind: 'damage' });
-        put(`lp:${e.player}`, 'fx-lp');
+        if (delayedDirectDamage.has(e.player)) {
+          setTimeout(() => {
+            ui.addFloater({ player: e.player, text: `-${e.amount}`, kind: 'damage' });
+            ui.addFx({ [`lp:${e.player}`]: 'fx-lp' }, 850);
+          }, 610);
+        } else {
+          ui.addFloater({ player: e.player, text: `-${e.amount}`, kind: 'damage' });
+          put(`lp:${e.player}`, 'fx-lp');
+        }
         break;
       case 'heal':
         ui.addFloater({ player: e.player, text: `+${e.amount}`, kind: 'heal' });
