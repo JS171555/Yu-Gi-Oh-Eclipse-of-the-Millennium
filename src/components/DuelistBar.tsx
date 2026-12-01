@@ -2,7 +2,7 @@ import { attackTargets } from '../engine/queries';
 import type { GameState } from '../types/game';
 import type { PlayerId } from '../types/player';
 import { dispatchPlayer } from '../ui/actions';
-import { Layers, Sword } from '../ui/icons';
+import { Layers } from '../ui/icons';
 import { useUiStore } from '../ui/uiStore';
 import { PHASE_PT } from '../ui/labels';
 
@@ -11,14 +11,6 @@ interface Props {
   owner: PlayerId;
   children?: React.ReactNode;
 }
-
-const initials = (name: string) =>
-  name
-    .split(/\s+/)
-    .map((w) => w[0])
-    .join('')
-    .slice(0, 2)
-    .toUpperCase();
 
 /** Retrato, nome, LP, deck e indicador de turno de um duelista (topo = oponente, base = jogador). */
 export function DuelistBar({ game, owner, children }: Props) {
@@ -34,10 +26,15 @@ export function DuelistBar({ game, owner, children }: Props) {
   return (
     <header className={`duelist-bar panel flex items-center gap-2 px-2 py-1.5 sm:gap-3 sm:px-3 ${active ? 'ring-1 ring-gold' : ''}`} data-testid={`${owner}-bar`}>
       <div
-        className={`duelist-avatar grid h-10 w-10 shrink-0 place-items-center rounded-full border-2 border-gold bg-lapis font-display text-sm font-bold text-gold sm:h-12 sm:w-12 sm:text-base ${active ? 'shadow-[0_0_14px_rgba(217,178,90,0.8)]' : ''}`}
+        className={`duelist-avatar grid h-10 w-10 shrink-0 place-items-center overflow-hidden rounded-full border-2 border-gold bg-lapis font-display text-sm font-bold text-gold sm:h-12 sm:w-12 sm:text-base ${active ? 'shadow-[0_0_14px_rgba(217,178,90,0.8)]' : ''}`}
         aria-hidden
       >
-        {owner === 'player' ? <Sword className="h-5 w-5" /> : initials(p.name)}
+        <img
+          className="h-full w-full object-cover"
+          src={owner === 'player' ? '/assets/portraits/yugi-muto.webp' : '/assets/portraits/simon-muran.webp'}
+          alt=""
+          draggable={false}
+        />
       </div>
       <div className="relative min-w-0 flex-1">
         <div className="flex items-baseline justify-between gap-2">
