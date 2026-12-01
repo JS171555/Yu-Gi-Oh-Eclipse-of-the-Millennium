@@ -467,11 +467,32 @@ button:focus-visible {
 /* ---------- Animações ---------- */
 @keyframes summon { 0% { transform: scale(0.4) translateY(-20px); opacity: 0; filter: brightness(3); } 60% { transform: scale(1.12); opacity: 1; } 100% { transform: scale(1); filter: none; } }
 @keyframes fusion { 0% { transform: scale(0.3) rotate(-200deg); opacity: 0; filter: brightness(4) hue-rotate(0deg); } 55% { transform: scale(1.25) rotate(8deg); opacity: 1; filter: brightness(2) hue-rotate(160deg); } 100% { transform: scale(1) rotate(0); filter: none; } }
-@keyframes summonFromPlayer { 0% { transform: translate3d(0, 16dvh, 0) scale(0.68) rotateX(18deg); opacity: 0; filter: brightness(1.8); } 62% { transform: translate3d(0, -5px, 0) scale(1.08) rotateX(0); opacity: 1; filter: brightness(1.25); } 100% { transform: translate3d(0, 0, 0) scale(1) rotateX(0); opacity: 1; filter: none; } }
-@keyframes summonFromOpponent { 0% { transform: translate3d(0, -12dvh, 0) scale(0.68); opacity: 0; filter: brightness(1.7); } 64% { transform: translate3d(0, 4px, 0) scale(1.06); opacity: 1; filter: brightness(1.2); } 100% { transform: translate3d(0, 0, 0) scale(1); opacity: 1; filter: none; } }
-@keyframes setFromPlayer { 0% { transform: translate3d(0, 12dvh, 0) rotateY(62deg) scale(0.72); opacity: 0; } 68% { transform: translate3d(0, -3px, 0) rotateY(0) scale(1.04); opacity: 1; } 100% { transform: translate3d(0, 0, 0) rotateY(0) scale(1); opacity: 1; } }
-@keyframes setFromOpponent { 0% { transform: translate3d(0, -10dvh, 0) rotateY(-62deg) scale(0.72); opacity: 0; } 68% { transform: translate3d(0, 3px, 0) rotateY(0) scale(1.04); opacity: 1; } 100% { transform: translate3d(0, 0, 0) rotateY(0) scale(1); opacity: 1; } }
-@keyframes fusionReveal { 0% { transform: perspective(700px) translate3d(0, 10px, 0) scale(.34) rotateY(88deg); opacity: 0; filter: brightness(3.6) sepia(.7) saturate(1.8); } 42% { transform: perspective(700px) translate3d(0, -5px, 0) scale(1.13) rotateY(-9deg); opacity: 1; filter: brightness(2.1) sepia(.22) saturate(1.45); } 68% { transform: perspective(700px) scale(.97) rotateY(3deg); opacity: 1; filter: brightness(1.32); } 100% { transform: perspective(700px) scale(1) rotateY(0); opacity: 1; filter: none; } }
+@keyframes summonFromPlayer {
+  0% { z-index: 40; transform: translate3d(110vw, 16dvh, 0) scale(0.68) rotateY(16deg); opacity: 0; filter: brightness(1.8); }
+  62% { z-index: 40; transform: translate3d(-5px, -5px, 0) scale(1.08) rotateY(0); opacity: 1; filter: brightness(1.25); }
+  100% { z-index: auto; transform: translate3d(0, 0, 0) scale(1) rotateY(0); opacity: 1; filter: none; }
+}
+@keyframes summonFromOpponent {
+  0% { z-index: 40; transform: translate3d(110vw, -12dvh, 0) scale(0.68) rotateY(-14deg); opacity: 0; filter: brightness(1.7); }
+  64% { z-index: 40; transform: translate3d(-4px, 4px, 0) scale(1.06) rotateY(0); opacity: 1; filter: brightness(1.2); }
+  100% { z-index: auto; transform: translate3d(0, 0, 0) scale(1) rotateY(0); opacity: 1; filter: none; }
+}
+@keyframes setFromPlayer {
+  0% { z-index: 40; transform: translate3d(110vw, 12dvh, 0) rotateY(62deg) scale(0.72); opacity: 0; }
+  68% { z-index: 40; transform: translate3d(-3px, -3px, 0) rotateY(0) scale(1.04); opacity: 1; }
+  100% { z-index: auto; transform: translate3d(0, 0, 0) rotateY(0) scale(1); opacity: 1; }
+}
+@keyframes setFromOpponent {
+  0% { z-index: 40; transform: translate3d(110vw, -10dvh, 0) rotateY(-62deg) scale(0.72); opacity: 0; }
+  68% { z-index: 40; transform: translate3d(-3px, 3px, 0) rotateY(0) scale(1.04); opacity: 1; }
+  100% { z-index: auto; transform: translate3d(0, 0, 0) rotateY(0) scale(1); opacity: 1; }
+}
+@keyframes fusionReveal {
+  0% { z-index: 40; transform: perspective(700px) translate3d(110vw, 10px, 0) scale(.34) rotateY(88deg); opacity: 0; filter: brightness(3.6) sepia(.7) saturate(1.8); }
+  42% { z-index: 40; transform: perspective(700px) translate3d(-5px, -5px, 0) scale(1.13) rotateY(-9deg); opacity: 1; filter: brightness(2.1) sepia(.22) saturate(1.45); }
+  68% { z-index: 40; transform: perspective(700px) scale(.97) rotateY(3deg); opacity: 1; filter: brightness(1.32); }
+  100% { z-index: auto; transform: perspective(700px) scale(1) rotateY(0); opacity: 1; filter: none; }
+}
 @keyframes equipFlash { 0%, 100% { filter: none; } 35% { filter: brightness(2) drop-shadow(0 0 12px rgba(245, 213, 128, 0.95)); } 70% { filter: brightness(1.35) drop-shadow(0 0 7px rgba(245, 213, 128, 0.6)); } }
 @keyframes lungeUp { 0%, 100% { transform: translate3d(0,0,0) scale(1); z-index: 20; } 14% { transform: translate3d(0,7px,0) scale(.96); z-index: 20; } 56% { transform: translate3d(0,-82%,0) scale(1.16) rotate(-2deg); z-index: 20; } 72% { transform: translate3d(0,-74%,0) scale(1.1) rotate(1deg); z-index: 20; } 88% { transform: translate3d(0,-4%,0) scale(1.02); z-index: 20; } }
 @keyframes lungeDown { 0%, 100% { transform: translate3d(0,0,0) scale(1); z-index: 20; } 14% { transform: translate3d(0,-7px,0) scale(.96); z-index: 20; } 56% { transform: translate3d(0,82%,0) scale(1.16) rotate(2deg); z-index: 20; } 72% { transform: translate3d(0,74%,0) scale(1.1) rotate(-1deg); z-index: 20; } 88% { transform: translate3d(0,4%,0) scale(1.02); z-index: 20; } }
