@@ -37,8 +37,12 @@ export function dispatchPlayer(action: GameAction): boolean {
     }
   }
   if (action.type === 'attack' && action.target !== 'direct') {
-    if (attackVisual) playAttackVisual(attackVisual);
-    else ui.addFx({ [`player:${action.attackerSlot}`]: 'fx-lunge-up', [`opponent:${action.target}`]: 'fx-hit' }, 900);
+    try {
+      if (attackVisual) playAttackVisual(attackVisual);
+      else ui.addFx({ [`player:${action.attackerSlot}`]: 'fx-lunge-up', [`opponent:${action.target}`]: 'fx-hit' }, 900);
+    } catch {
+      // Efeitos são opcionais; o despacho já foi aceito e a interface deve seguir normalmente.
+    }
   }
   switch (action.type) {
     case 'play':

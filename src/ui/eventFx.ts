@@ -210,7 +210,12 @@ export function runEventFx(events: readonly GameEvent[], game: GameState, prev: 
         break;
       case 'attack':
         if (e.target === 'direct') {
-          const motion = animateDirectAttack(e.attacker, e.attackerSlot);
+          let motion: DirectAttackMotion = 'unavailable';
+          try {
+            motion = animateDirectAttack(e.attacker, e.attackerSlot);
+          } catch {
+            // A apresentação pode falhar em alguns navegadores; o dano já foi resolvido pelo motor.
+          }
           if (motion === 'full') deferredDamage.set(otherPlayer(e.attacker), 650);
           else if (motion === 'unavailable') {
             fx[`${e.attacker}:${e.attackerSlot}`] = e.attacker === 'player' ? 'fx-lunge-up' : 'fx-lunge-down';

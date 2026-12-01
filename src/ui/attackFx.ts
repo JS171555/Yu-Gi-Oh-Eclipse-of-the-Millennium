@@ -50,27 +50,32 @@ function cloneCard(element: HTMLElement, rect: RectSnapshot, className: string, 
 
 /** Captura cartas e coordenadas antes do motor remover ou transformar os slots. */
 export function captureAttackVisual(attacker: PlayerId, attackerSlot: number, target: number | 'direct'): AttackVisualSnapshot | null {
-  if (typeof document === 'undefined') return null;
-  const sourceElement = document.querySelector<HTMLElement>(`[data-testid="${attacker}-monster-${attackerSlot}"] .card-wrap`);
-  if (!sourceElement) return null;
-  const sourceRect = rectSnapshot(sourceElement);
-  if (!sourceRect) return null;
-  const source = cloneCard(sourceElement, sourceRect, 'attack-visual-card attack-visual-attacker', 2147483002);
-  const defender = otherPlayer(attacker);
+  try {
+    if (typeof document === 'undefined') return null;
+    const sourceElement = document.querySelector<HTMLElement>(`[data-testid="${attacker}-monster-${attackerSlot}"] .card-wrap`);
+    if (!sourceElement) return null;
+    const sourceRect = rectSnapshot(sourceElement);
+    if (!sourceRect) return null;
+    const source = cloneCard(sourceElement, sourceRect, 'attack-visual-card attack-visual-attacker', 2147483002);
+    const defender = otherPlayer(attacker);
 
-  if (target === 'direct') {
-    const bar = document.querySelector<HTMLElement>(`[data-testid="${defender}-bar"]`);
-    const impact = bar ? rectSnapshot(bar) : null;
-    if (!impact) return null;
-    return { attacker, attackerSlot, target, source, impact };
+    if (target === 'direct') {
+      const bar = document.querySelector<HTMLElement>(`[data-testid="${defender}-bar"]`);
+      const impact = bar ? rectSnapshot(bar) : null;
+      if (!impact) return null;
+      return { attacker, attackerSlot, target, source, impact };
+    }
+
+    const targetElement = document.querySelector<HTMLElement>(`[data-testid="${defender}-monster-${target}"] .card-wrap`);
+    if (!targetElement) return null;
+    const targetRect = rectSnapshot(targetElement);
+    if (!targetRect) return null;
+    const targetClone = cloneCard(targetElement, targetRect, 'attack-visual-card attack-visual-defender', 2147483001);
+    return { attacker, attackerSlot, target, source, defender: targetClone, impact: targetRect };
+  } catch {
+    // Captura visual não pode impedir o motor de aceitar uma ação válida.
+    return null;
   }
-
-  const targetElement = document.querySelector<HTMLElement>(`[data-testid="${defender}-monster-${target}"] .card-wrap`);
-  if (!targetElement) return null;
-  const targetRect = rectSnapshot(targetElement);
-  if (!targetRect) return null;
-  const targetClone = cloneCard(targetElement, targetRect, 'attack-visual-card attack-visual-defender', 2147483001);
-  return { attacker, attackerSlot, target, source, defender: targetClone, impact: targetRect };
 }
 
 function removeWhenDone(element: HTMLElement, animation: Animation): void {
@@ -103,13 +108,22 @@ function makeImpact(x: number, y: number, size: number): HTMLElement {
 }
 
 function reducedMotion(): boolean {
-  return window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+  try {
+    return window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+  } catch {
+    return false;
+  }
 }
 
 /** Executa apenas FX. A ação e os resultados mecânicos já foram resolvidos pelo motor. */
 export function playAttackVisual(snapshot: AttackVisualSnapshot | null): void {
   if (!snapshot || typeof window === 'undefined' || reducedMotion() || typeof snapshot.source.clone.animate !== 'function') return;
-  requestAnimationFrame(() => requestAnimationFrame(() => {
+  const discardClones = () => {
+    try { snapshot.source.clone.remove(); } catch { /* limpeza best-effort */ }
+    try { snapshot.defender?.clone.remove(); } catch { /* limpeza best-effort */ }
+  };
+  const animate = () => {
+    try {
     const source = snapshot.source.clone;
     document.body.appendChild(source);
     const impactX = snapshot.impact.left + snapshot.impact.width / 2;
@@ -165,5 +179,13 @@ export function playAttackVisual(snapshot: AttackVisualSnapshot | null): void {
     }
 
     makeImpact(impactX, impactY, Math.max(54, Math.min(138, snapshot.impact.width * 1.18)));
-  }));
+    } catch {
+      // Falha em WAAPI/DOM encerra apenas a apresentação, nunca a ação ou o turno.
+      discardClones();
+    }
+  };
+  const firstFrame = () => {
+    try { requestAnimationFrame(animate); } catch { discardClones(); }
+  };
+  try { requestAnimationFrame(firstFrame); } catch { discardClones(); }
 }

@@ -256,19 +256,8 @@ button:focus-visible {
   position: absolute;
   inset: 0;
   border-radius: 7cqw;
-  border: 1.6cqw solid #6b5220;
-  background:
-    radial-gradient(circle at 50% 50%, #d9b25a 0 9cqw, transparent 9.5cqw),
-    repeating-linear-gradient(45deg, #3a1f12 0 4cqw, #5a2f18 4cqw 8cqw);
-  box-shadow: inset 0 0 0 1.4cqw rgba(0, 0, 0, 0.55), 0 1.5cqw 4cqw rgba(0, 0, 0, 0.55);
-}
-.fm-card-back::after {
-  content: '';
-  position: absolute;
-  inset: 30% 25%;
-  border: 1.6cqw solid #d9b25a;
-  transform: rotate(45deg);
-  opacity: 0.8;
+  background: url('/assets/verso.webp') center / 100% 100% no-repeat;
+  box-shadow: 0 1.5cqw 4cqw rgba(0, 0, 0, 0.55);
 }
 .is-defense .card-wrap { transform: rotate(-90deg); }
 .is-selected .fm-card {

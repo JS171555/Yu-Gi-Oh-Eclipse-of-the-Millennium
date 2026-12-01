@@ -68,8 +68,12 @@ export const useGameStore = create<GameStore>((set, get) => ({
       : null;
     set({ game: step.state, prevGame: game, lastEvents: step.events, error: null });
     if (step.action.type === 'attack' && step.action.target !== 'direct') {
-      if (attackVisual) playAttackVisual(attackVisual);
-      else useUiStore.getState().addFx({ [`opponent:${step.action.attackerSlot}`]: 'fx-lunge-down', [`player:${step.action.target}`]: 'fx-hit' }, 900);
+      try {
+        if (attackVisual) playAttackVisual(attackVisual);
+        else useUiStore.getState().addFx({ [`opponent:${step.action.attackerSlot}`]: 'fx-lunge-down', [`player:${step.action.target}`]: 'fx-hit' }, 900);
+      } catch {
+        // A ação da IA já foi aplicada; falha visual não pode interromper os próximos passos.
+      }
     }
     return step.action;
   },
