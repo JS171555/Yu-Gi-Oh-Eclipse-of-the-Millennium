@@ -258,7 +258,7 @@ button:focus-visible {
   transform: rotate(45deg);
   opacity: 0.8;
 }
-.is-defense .card-wrap { transform: rotate(90deg); }
+.is-defense .card-wrap { transform: rotate(-90deg); }
 .is-selected .fm-card {
   box-shadow: 0 0 0 1.5cqw var(--color-gold), 0 0 6cqw rgba(217, 178, 90, 0.9);
 }
