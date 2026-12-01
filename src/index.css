@@ -269,6 +269,8 @@ button:focus-visible {
   transition: transform 0.14s ease, filter 0.14s;
   touch-action: manipulation;
 }
+.hand-card.fx-draw,
+.hand-card.fx-deal { position: relative; }
 .card-modal-backdrop {
   position: fixed;
   inset: 0;
@@ -499,8 +501,16 @@ button:focus-visible {
 @keyframes hit { 0%, 100% { transform: translate3d(0,0,0) scale(1); filter: none; } 12% { transform: translate3d(0,0,0) scale(.98); filter: brightness(1.2); } 25% { transform: translate3d(-8px,0,0) rotate(-.8deg) scale(1.035); filter: brightness(2.2) sepia(.7) hue-rotate(-35deg) saturate(5); } 40% { transform: translate3d(7px,0,0) rotate(.6deg) scale(1.015); } 56% { transform: translate3d(-4px,0,0) scale(1.01); filter: brightness(1.45); } 70% { transform: translate3d(2px,0,0) scale(1); } }
 @keyframes flip { from { transform: rotateY(90deg); } to { transform: rotateY(0); } }
 @keyframes ghost { 0% { opacity: 1; transform: scale(1); filter: none; } 40% { filter: brightness(2.5) sepia(1) hue-rotate(-50deg) saturate(8); } 100% { opacity: 0; transform: scale(0.7) translateY(6px); } }
-@keyframes drawIn { from { transform: translateY(-45vh) scale(0.6); opacity: 0; } to { transform: translateY(0) scale(1); opacity: 1; } }
-@keyframes deal { from { transform: translateY(-30vh) rotate(-8deg); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes drawIn {
+  0% { z-index: 40; transform: translate3d(110vw, 0, 0) scale(0.62) rotate(7deg); opacity: 0; }
+  72% { z-index: 40; transform: translate3d(-4px, 0, 0) scale(1.04) rotate(-1deg); opacity: 1; }
+  100% { z-index: auto; transform: translate3d(0, 0, 0) scale(1) rotate(0); opacity: 1; }
+}
+@keyframes deal {
+  0% { z-index: 40; transform: translate3d(110vw, 0, 0) scale(0.62) rotate(-8deg); opacity: 0; }
+  72% { z-index: 40; transform: translate3d(-4px, 0, 0) scale(1.05) rotate(1deg); opacity: 1; }
+  100% { z-index: auto; transform: translate3d(0, 0, 0) scale(1) rotate(0); opacity: 1; }
+}
 @keyframes shake { 0%, 100% { transform: translateX(0); } 20% { transform: translateX(-7px); } 40% { transform: translateX(7px); } 60% { transform: translateX(-5px); } 80% { transform: translateX(5px); } }
 @keyframes floatUp { 0% { transform: translateY(0) scale(0.8); opacity: 0; } 15% { opacity: 1; transform: translateY(-6px) scale(1.2); } 100% { transform: translateY(-46px) scale(1); opacity: 0; } }
 @keyframes targetPulse { 0%, 100% { box-shadow: 0 0 8px rgba(163, 40, 58, 0.6); } 50% { box-shadow: 0 0 20px rgba(214, 66, 90, 1); } }
