@@ -77,7 +77,7 @@ export function Arena() {
               data-terrain={game.terrain ?? 'none'}
             >
               <FieldSide game={game} owner="opponent" />
-              <CenterStrip game={game} />
+              <CenterStrip game={game} bannerAnchor="board-player-bar" />
               <FieldSide game={game} owner="player" />
               <Hand game={game} />
               <DuelistBar game={game} owner="player" />
@@ -105,7 +105,7 @@ export function Arena() {
               <div className="mobile-opponent-field">
                 <FieldSide game={game} owner="opponent" />
               </div>
-              <CenterStrip game={game} />
+              <CenterStrip game={game} bannerAnchor="mobile-field" />
               <FieldSide game={game} owner="player" />
             </div>
           </main>
