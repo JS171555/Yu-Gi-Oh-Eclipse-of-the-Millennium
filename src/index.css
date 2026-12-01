@@ -1380,3 +1380,89 @@ button:focus-visible {
 @media (max-width: 767px) and (prefers-reduced-motion: reduce) {
   .simon-intro__character.is-visible { transform: translate(-50%, 0); }
 }
+
+
+/* ---------- Acabamento premium sem bordas ou contornos ---------- */
+*,
+*::before,
+*::after {
+  border: 0 !important;
+  outline: 0 !important;
+}
+
+.panel {
+  background: linear-gradient(145deg, rgba(38, 31, 55, 0.78), rgba(17, 15, 28, 0.74));
+  backdrop-filter: blur(16px) saturate(1.12);
+  box-shadow: inset 0 18px 36px rgba(255, 229, 169, 0.025), 0 14px 34px rgba(0, 0, 0, 0.34), 0 2px 22px rgba(217, 178, 90, 0.045);
+}
+.btn-gold {
+  border: 0;
+  border-radius: 12px;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.34), 0 2px 18px rgba(217, 178, 90, 0.12);
+}
+.btn-gold:active:not(:disabled) { box-shadow: 0 5px 14px rgba(0, 0, 0, 0.3), 0 0 18px rgba(217, 178, 90, 0.18); }
+.btn-ghost {
+  border: 0;
+  border-radius: 12px;
+  background: rgba(217, 178, 90, 0.07);
+  backdrop-filter: blur(12px);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.18);
+}
+.btn-ghost:hover:not(:disabled) { background: rgba(217, 178, 90, 0.16); }
+.btn-ghost.is-on { box-shadow: 0 0 22px rgba(217, 178, 90, 0.2); }
+.btn-discard {
+  border: 0;
+  border-radius: 12px;
+  box-shadow: 0 10px 22px rgba(0, 0, 0, 0.34), 0 0 22px rgba(255, 137, 99, 0.12);
+}
+button:focus-visible,
+[role='button']:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 0 !important;
+  box-shadow: 0 0 20px rgba(217, 178, 90, 0.38) !important;
+}
+
+.slot {
+  border: 0;
+  border-radius: 12px;
+  background: rgba(8, 13, 12, 0.24);
+  box-shadow: inset 0 16px 28px rgba(0, 0, 0, 0.2), 0 8px 18px rgba(0, 0, 0, 0.12);
+}
+.slot.is-target { box-shadow: 0 0 24px rgba(163, 40, 58, 0.52), inset 0 0 24px rgba(163, 40, 58, 0.16); }
+.slot.is-chain { box-shadow: 0 0 24px rgba(217, 178, 90, 0.38), inset 0 0 22px rgba(217, 178, 90, 0.13); }
+.fm-card {
+  border: 0;
+  box-shadow: inset 0 0 8cqw rgba(0, 0, 0, 0.22), 0 2cqw 8cqw rgba(0, 0, 0, 0.34), 0 0 4cqw color-mix(in srgb, var(--frame, #b78a2e) 22%, transparent);
+}
+.fm-card-art { border: 0; box-shadow: inset 0 0 10cqw rgba(0, 0, 0, 0.32), 0 1cqw 3cqw rgba(0, 0, 0, 0.25); }
+.is-selected .fm-card,
+.slot .is-selected .fm-card { box-shadow: 0 1cqw 9cqw rgba(0, 0, 0, 0.55), 0 0 13cqw rgba(217, 178, 90, 0.48), 0 0 22cqw rgba(217, 178, 90, 0.24); }
+.card-modal-header { border-bottom: 0; }
+.card-modal-actions,
+.card-modal-embedded .card-modal-actions,
+.card-modal-mobile .card-modal-actions { border: 0; box-shadow: 0 -12px 24px rgba(0, 0, 0, 0.08); }
+.play-discard-warning { border: 0; border-radius: 8px; background: linear-gradient(90deg, rgba(116, 35, 39, 0.3), rgba(116, 35, 39, 0.06)); box-shadow: 0 4px 16px rgba(116, 35, 39, 0.12); }
+.order-badge { border: 0; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.42), 0 0 14px rgba(217, 178, 90, 0.22); }
+.lp-track { border: 0; box-shadow: inset 0 10px 22px rgba(0, 0, 0, 0.24), 0 0 14px rgba(217, 178, 90, 0.05); }
+.arena-wide .hand-zone { border: 0; box-shadow: inset 0 14px 28px rgba(217, 178, 90, 0.025), 0 10px 26px rgba(0, 0, 0, 0.18); }
+.duelist-bar.is-active { box-shadow: 0 12px 30px rgba(0, 0, 0, 0.3), 0 0 26px rgba(217, 178, 90, 0.2); }
+.duelist-avatar { box-shadow: 0 0 20px rgba(217, 178, 90, 0.16); }
+
+.simon-intro__dialogue {
+  border: 0;
+  background: linear-gradient(135deg, rgba(14, 17, 29, 0.82), rgba(12, 13, 20, 0.78) 60%, rgba(27, 20, 20, 0.8));
+  backdrop-filter: blur(20px) saturate(1.08);
+  box-shadow: inset 0 18px 42px rgba(222, 169, 69, 0.035), 0 24px 60px rgba(0, 0, 0, 0.42), 0 0 32px rgba(244, 195, 86, 0.07);
+}
+.simon-intro__dialogue::before,
+.simon-intro__dialogue::after { display: none; }
+.simon-intro__dialogue-heading { border: 0; }
+.simon-intro__chapter-mark { border: 0; border-radius: 1px; background: rgba(241, 212, 136, 0.58); }
+
+.direct-attack-flight .fm-card,
+.attack-visual-attacker .fm-card,
+.attack-visual-defender .fm-card,
+.fusion-material-flight .fm-card { box-shadow: 0 0 14cqw rgba(255, 244, 198, 0.3), 0 1.5cqw 8cqw rgba(0, 0, 0, 0.56); }
+.floater.damage { box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45), 0 0 20px rgba(195, 47, 52, 0.28); }

@@ -26,7 +26,7 @@ export function SpellSlot({ game, owner, slot }: Props) {
         type="button"
         onClick={() => setFocus({ kind: 'spell', owner, slot })}
         aria-label={hidden ? 'Carta virada para baixo' : card.name}
-        className={`absolute inset-0 grid place-items-center overflow-hidden rounded-md text-[9px] leading-tight ${hidden ? '' : 'border border-gold-dim'} ${fxClass ?? ''}`}
+        className={`absolute inset-0 grid place-items-center overflow-hidden rounded-xl text-[9px] leading-tight shadow-[0_0_18px_rgba(47,143,120,0.14)] ${fxClass ?? ''}`}
         style={{
           background: hidden
             ? 'transparent'

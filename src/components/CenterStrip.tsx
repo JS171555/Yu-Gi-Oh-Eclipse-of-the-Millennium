@@ -18,7 +18,7 @@ export function CenterStrip({ game }: { game: GameState }) {
         {attackerSlot !== null ? (
           <span className="inline-flex items-center gap-2">
             <span>Selecione um alvo</span>
-            <button type="button" aria-label="Cancelar ataque" className="rounded border border-gold/40 px-1.5 py-0.5 text-[10px] text-gold" onClick={() => setAttacker(null)}>
+            <button type="button" aria-label="Cancelar ataque" className="rounded-full bg-gold/10 px-1.5 py-0.5 text-[10px] text-gold shadow-[0_0_12px_rgba(217,178,90,0.1)]" onClick={() => setAttacker(null)}>
               ×
             </button>
           </span>
@@ -28,7 +28,7 @@ export function CenterStrip({ game }: { game: GameState }) {
         <span className="hidden sm:inline">Terreno: </span>{game.terrain ? TERRAIN_PT[game.terrain] : 'Sem terreno'}
       </span>
       {banner ? (
-        <div key={`banner-${banner.id}`} className="banner pointer-events-none absolute inset-x-0 -top-12 z-40 mx-auto w-max rounded-lg border border-gold bg-night/95 px-6 py-2 font-display text-lg font-bold text-gold shadow-lg" role="status">
+        <div key={`banner-${banner.id}`} className="banner pointer-events-none absolute inset-x-0 -top-12 z-40 mx-auto w-max rounded-lg bg-night/80 px-6 py-2 font-display text-lg font-bold text-gold shadow-lg backdrop-blur-xl" role="status">
           {banner.text}
         </div>
       ) : null}
