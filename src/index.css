@@ -934,6 +934,38 @@ button:focus-visible {
   .mobile-game-layout { gap: 1px; }
 }
 
+/* Em campo baixo, só a zona verde do oponente fica atrás; a faixa vermelha do jogador permanece no fluxo e acima dela. */
+@container mobile-field (max-height: 300px) {
+  .mobile-field-units {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+  }
+  .mobile-field-units > .mobile-opponent-field {
+    position: absolute;
+    z-index: 0;
+    inset: 0 0 auto;
+    display: flex;
+    width: 100%;
+    max-width: none;
+    height: 50%;
+    flex-direction: column;
+    justify-content: flex-end;
+    overflow: hidden;
+  }
+  .mobile-field-units > .center-strip {
+    flex: 0 0 auto;
+    margin-top: auto;
+    z-index: 2;
+  }
+  .mobile-field-units > .field-side--player {
+    position: relative;
+    z-index: 3;
+    flex: 0 0 auto;
+  }
+}
+
 @media (min-width: 1280px) {
   .game-arena.arena-wide { --slot-w: min(9vw, 12dvh, 136px); }
   .arena-wide-layout.arena-desktop-layout {
