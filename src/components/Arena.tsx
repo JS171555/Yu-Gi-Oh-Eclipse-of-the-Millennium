@@ -40,7 +40,7 @@ export function Arena() {
         desktopLayout ? (
           <div className="arena-wide-layout arena-desktop-layout" data-testid="wide-game-layout">
             <aside className="arena-opponent-column" aria-label="Informações do oponente">
-              <DuelistBar game={game} owner="opponent" />
+              <DuelistBar game={game} owner="opponent" directAttackBelow />
             </aside>
             <main
               className="arena-board duel-board-surface"

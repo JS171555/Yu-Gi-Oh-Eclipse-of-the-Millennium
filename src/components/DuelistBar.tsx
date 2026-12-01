@@ -10,10 +10,11 @@ interface Props {
   game: GameState;
   owner: PlayerId;
   children?: React.ReactNode;
+  directAttackBelow?: boolean;
 }
 
 /** Retrato, nome, LP, deck e indicador de turno de um duelista (topo = oponente, base = jogador). */
-export function DuelistBar({ game, owner, children }: Props) {
+export function DuelistBar({ game, owner, children, directAttackBelow = false }: Props) {
   const p = game.players[owner];
   const active = game.active === owner && !game.winner;
   const allFloaters = useUiStore((s) => s.floaters);
@@ -22,8 +23,18 @@ export function DuelistBar({ game, owner, children }: Props) {
   const attackerSlot = useUiStore((s) => s.attackerSlot);
   const pct = Math.max(0, Math.min(100, (p.lp / 8000) * 100));
   const direct = owner === 'opponent' && attackerSlot !== null && attackTargets(game, 'player')[0] === 'direct';
+  const directAttackButton = direct ? (
+    <button
+      type="button"
+      className={`btn-gold animate-pulse px-2 py-2 text-xs sm:px-3 sm:text-sm ${directAttackBelow ? 'direct-attack-below' : ''}`}
+      onClick={() => dispatchPlayer({ type: 'attack', attackerSlot: attackerSlot as number, target: 'direct' })}
+    >
+      ATAQUE DIRETO
+    </button>
+  ) : null;
 
   return (
+    <>
     <header className={`duelist-bar panel flex items-center gap-2 px-2 py-1.5 sm:gap-3 sm:px-3 ${active ? 'ring-1 ring-gold' : ''}`} data-testid={`${owner}-bar`}>
       <div
         className={`duelist-avatar grid h-10 w-10 shrink-0 place-items-center overflow-hidden rounded-full border-2 border-gold bg-lapis font-display text-sm font-bold text-gold sm:h-12 sm:w-12 sm:text-base ${active ? 'shadow-[0_0_14px_rgba(217,178,90,0.8)]' : ''}`}
@@ -68,16 +79,10 @@ export function DuelistBar({ game, owner, children }: Props) {
           </span>
         ))}
       </div>
-      {direct ? (
-        <button
-          type="button"
-          className="btn-gold animate-pulse px-2 py-2 text-xs sm:px-3 sm:text-sm"
-          onClick={() => dispatchPlayer({ type: 'attack', attackerSlot: attackerSlot as number, target: 'direct' })}
-        >
-          ATAQUE DIRETO
-        </button>
-      ) : null}
+      {!directAttackBelow ? directAttackButton : null}
       {children}
     </header>
+    {directAttackBelow ? directAttackButton : null}
+    </>
   );
 }

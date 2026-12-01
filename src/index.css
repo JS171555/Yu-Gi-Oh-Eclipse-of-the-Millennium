@@ -974,6 +974,11 @@ button:focus-visible {
     min-width: 0;
     padding-top: clamp(2px, 0.45vh, 8px);
   }
+  .arena-opponent-column .direct-attack-below {
+    display: block;
+    width: 100%;
+    margin-top: clamp(8px, 1vh, 14px);
+  }
   .arena-opponent-column .duelist-bar,
   .arena-player-info .duelist-bar { width: 100%; }
   .arena-card-info {
