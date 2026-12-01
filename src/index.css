@@ -882,7 +882,7 @@ button:focus-visible {
   .mobile-bottom-dock .hand-card:hover:not(:disabled) { transform: translateY(-2px); }
   .end-turn-button {
     display: inline-flex;
-    width: 36px;
+    width: 40px;
     height: 36px;
     align-items: center;
     justify-content: center;
