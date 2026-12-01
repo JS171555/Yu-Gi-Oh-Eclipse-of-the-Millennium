@@ -14,6 +14,7 @@ interface Props {
 export function SpellSlot({ game, owner, slot }: Props) {
   const spell = game.players[owner].spells[slot] ?? null;
   const setFocus = useUiStore((s) => s.setFocus);
+  const fxClass = useUiStore((s) => s.fx[`${owner}:spell:${slot}`]);
   if (!spell) return <div className="slot slot-spell is-empty" data-testid={`${owner}-spell-${slot}`} />;
   const hidden = spell.faceDown && owner === 'opponent';
   const card = db.getCard(spell.cardId);
@@ -24,7 +25,7 @@ export function SpellSlot({ game, owner, slot }: Props) {
         type="button"
         onClick={() => setFocus({ kind: 'spell', owner, slot })}
         aria-label={hidden ? 'Carta oculta do oponente' : card.name}
-        className="absolute inset-0 grid place-items-center overflow-hidden rounded-md border border-gold-dim text-[9px] leading-tight"
+        className={`absolute inset-0 grid place-items-center overflow-hidden rounded-md border border-gold-dim text-[9px] leading-tight ${fxClass ?? ''}`}
         style={{
           background: hidden
             ? 'repeating-linear-gradient(45deg,#3a1f12 0 4px,#5a2f18 4px 8px)'

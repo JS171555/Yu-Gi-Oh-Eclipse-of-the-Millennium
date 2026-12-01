@@ -429,6 +429,12 @@ button:focus-visible {
 /* ---------- Animações ---------- */
 @keyframes summon { 0% { transform: scale(0.4) translateY(-20px); opacity: 0; filter: brightness(3); } 60% { transform: scale(1.12); opacity: 1; } 100% { transform: scale(1); filter: none; } }
 @keyframes fusion { 0% { transform: scale(0.3) rotate(-200deg); opacity: 0; filter: brightness(4) hue-rotate(0deg); } 55% { transform: scale(1.25) rotate(8deg); opacity: 1; filter: brightness(2) hue-rotate(160deg); } 100% { transform: scale(1) rotate(0); filter: none; } }
+@keyframes summonFromPlayer { 0% { transform: translate3d(0, 16dvh, 0) scale(0.68) rotateX(18deg); opacity: 0; filter: brightness(1.8); } 62% { transform: translate3d(0, -5px, 0) scale(1.08) rotateX(0); opacity: 1; filter: brightness(1.25); } 100% { transform: translate3d(0, 0, 0) scale(1) rotateX(0); opacity: 1; filter: none; } }
+@keyframes summonFromOpponent { 0% { transform: translate3d(0, -12dvh, 0) scale(0.68); opacity: 0; filter: brightness(1.7); } 64% { transform: translate3d(0, 4px, 0) scale(1.06); opacity: 1; filter: brightness(1.2); } 100% { transform: translate3d(0, 0, 0) scale(1); opacity: 1; filter: none; } }
+@keyframes setFromPlayer { 0% { transform: translate3d(0, 12dvh, 0) rotateY(62deg) scale(0.72); opacity: 0; } 68% { transform: translate3d(0, -3px, 0) rotateY(0) scale(1.04); opacity: 1; } 100% { transform: translate3d(0, 0, 0) rotateY(0) scale(1); opacity: 1; } }
+@keyframes setFromOpponent { 0% { transform: translate3d(0, -10dvh, 0) rotateY(-62deg) scale(0.72); opacity: 0; } 68% { transform: translate3d(0, 3px, 0) rotateY(0) scale(1.04); opacity: 1; } 100% { transform: translate3d(0, 0, 0) rotateY(0) scale(1); opacity: 1; } }
+@keyframes fusionFromPlayer { 0% { transform: translate3d(0, 14dvh, 0) scale(0.36) rotate(-14deg); opacity: 0; filter: brightness(3.5) hue-rotate(0deg); } 58% { transform: translate3d(0, -6px, 0) scale(1.16) rotate(3deg); opacity: 1; filter: brightness(2) hue-rotate(150deg); } 100% { transform: translate3d(0, 0, 0) scale(1) rotate(0); opacity: 1; filter: none; } }
+@keyframes equipFlash { 0%, 100% { filter: none; } 35% { filter: brightness(2) drop-shadow(0 0 12px rgba(245, 213, 128, 0.95)); } 70% { filter: brightness(1.35) drop-shadow(0 0 7px rgba(245, 213, 128, 0.6)); } }
 @keyframes lungeUp { 0%, 100% { transform: translateY(0) scale(1); z-index: 20; } 40% { transform: translateY(-62%) scale(1.15); z-index: 20; } }
 @keyframes lungeDown { 0%, 100% { transform: translateY(0) scale(1); z-index: 20; } 40% { transform: translateY(62%) scale(1.15); z-index: 20; } }
 @keyframes hit { 0%, 100% { transform: translateX(0); filter: none; } 15% { transform: translateX(-6px); filter: brightness(2.2) sepia(1) hue-rotate(-40deg) saturate(6); } 30% { transform: translateX(6px); } 45% { transform: translateX(-4px); } 60% { transform: translateX(3px); } }
@@ -448,6 +454,15 @@ button:focus-visible {
 
 .fx-summon { animation: summon 0.55s ease-out; }
 .fx-fusion { animation: fusion 0.9s ease-out; }
+.fx-summon-player { animation: summonFromPlayer 0.72s cubic-bezier(0.18, 0.78, 0.24, 1) both; transform-origin: 50% 85%; }
+.fx-summon-opponent { animation: summonFromOpponent 0.68s cubic-bezier(0.18, 0.78, 0.24, 1) both; transform-origin: 50% 15%; }
+.fx-set-player { animation: setFromPlayer 0.62s cubic-bezier(0.18, 0.78, 0.24, 1) both; backface-visibility: hidden; }
+.fx-set-opponent { animation: setFromOpponent 0.62s cubic-bezier(0.18, 0.78, 0.24, 1) both; backface-visibility: hidden; }
+.fx-fusion-player { animation: fusionFromPlayer 0.9s cubic-bezier(0.16, 0.8, 0.22, 1) both; transform-origin: 50% 85%; }
+.fx-fusion-opponent { animation: fusion 0.9s ease-out both; }
+.fx-spell-player { animation: setFromPlayer 0.62s cubic-bezier(0.18, 0.78, 0.24, 1) both; backface-visibility: hidden; }
+.fx-spell-opponent { animation: setFromOpponent 0.62s cubic-bezier(0.18, 0.78, 0.24, 1) both; backface-visibility: hidden; }
+.fx-equip { animation: equipFlash 0.68s ease-out; }
 .fx-lunge-up { animation: lungeUp 0.6s ease-in-out; }
 .fx-lunge-down { animation: lungeDown 0.6s ease-in-out; }
 .fx-hit { animation: hit 0.5s ease-in-out 0.25s; }
@@ -660,13 +675,32 @@ button:focus-visible {
     min-height: 0;
   }
   .mobile-field-stack {
-    display: flex;
+    position: relative;
+    display: grid;
     min-width: 0;
     min-height: 0;
-    flex-direction: column;
+    grid-template-rows: minmax(0, 1fr) auto minmax(0, 1fr) auto;
     align-items: center;
-    justify-content: space-between;
     overflow: hidden;
+  }
+  .mobile-field-stack > .field-side--opponent {
+    position: absolute;
+    z-index: 0;
+    inset: 0 0 auto;
+    width: auto;
+    max-width: none;
+  }
+  .mobile-field-stack > .center-strip {
+    grid-row: 2;
+    position: relative;
+    z-index: 2;
+    align-self: center;
+  }
+  .mobile-field-stack > .field-side--player {
+    grid-row: 4;
+    position: relative;
+    z-index: 3;
+    align-self: end;
   }
   .mobile-field-stack .field-side { gap: clamp(2px, 0.5dvh, 5px); }
   .mobile-field-stack .center-strip {

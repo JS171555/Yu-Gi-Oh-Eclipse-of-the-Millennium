@@ -1,9 +1,10 @@
+import { useLayoutEffect, useRef } from 'react';
 import { db } from '../data';
 import type { GameState } from '../types/game';
 import { useUiStore } from '../ui/uiStore';
 import { CardView } from './CardView';
 
-/** Mão do jogador. Tocar escolhe/remove a carta da jogada (a ordem de escolha é a ordem da fusão). */
+/** Mão do jogador. Tocar escolhe/remove a carta (a ordem continua definindo a fusão). */
 export function Hand({ game }: { game: GameState }) {
   const hand = game.players.player.hand;
   const selection = useUiStore((s) => s.selection);
@@ -12,14 +13,62 @@ export function Hand({ game }: { game: GameState }) {
   const setFocus = useUiStore((s) => s.setFocus);
   const myTurn = game.active === 'player' && !game.winner;
   const firstFresh = hand.length - freshDraw.count;
+  const handRef = useRef<HTMLElement>(null);
+  const previousRects = useRef(new Map<string, { left: number; top: number }>());
+
+  // Identidades por carta, em vez do índice, preservam os nós restantes ao baixar/jogar uma carta.
+  const occurrences = new Map<number, number>();
+  const entries = hand.map((id) => {
+    const occurrence = occurrences.get(id) ?? 0;
+    occurrences.set(id, occurrence + 1);
+    return { id, key: `${id}:${occurrence}` };
+  });
+
+  useLayoutEffect(() => {
+    const root = handRef.current;
+    if (!root) return;
+
+    const nextRects = new Map<string, { left: number; top: number }>();
+    const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+    root.querySelectorAll<HTMLElement>('[data-hand-card-key]').forEach((element) => {
+      const key = element.dataset.handCardKey;
+      if (!key) return;
+      const rect = element.getBoundingClientRect();
+      const next = { left: rect.left, top: rect.top };
+      const previous = previousRects.current.get(key);
+      if (previous && !reduceMotion && typeof element.animate === 'function') {
+        const dx = previous.left - next.left;
+        const dy = previous.top - next.top;
+        if (Math.abs(dx) > 1 || Math.abs(dy) > 1) {
+          element.animate(
+            [{ transform: `translate(${dx}px, ${dy}px)` }, { transform: 'translate(0, 0)' }],
+            { duration: 360, easing: 'cubic-bezier(0.2, 0.75, 0.25, 1)' },
+          );
+        }
+      }
+      nextRects.set(key, next);
+    });
+    previousRects.current = nextRects;
+  }, [hand]);
 
   return (
-    <section className="hand-zone flex justify-center -space-x-3 px-1 pb-1 pt-4 sm:space-x-1" aria-label="Sua mão" data-testid="hand" style={{ ['--hand-count' as string]: Math.max(1, hand.length) }}>
-      {hand.map((id, i) => {
+    <section
+      ref={handRef}
+      className="hand-zone flex justify-center -space-x-3 px-1 pb-1 pt-4 sm:space-x-1"
+      aria-label="Sua mão"
+      data-testid="hand"
+      style={{ ['--hand-count' as string]: Math.max(1, hand.length) }}
+    >
+      {entries.map(({ id, key }, i) => {
         const order = selection.indexOf(i);
         const fresh = freshDraw.count > 0 && i >= firstFresh;
         return (
-          <div key={`${freshDraw.id}-${i}-${id}`} className="relative" style={{ ['--i' as string]: fresh ? i - firstFresh : 0 }}>
+          <div
+            key={key}
+            className="relative"
+            data-hand-card-key={key}
+            style={{ ['--i' as string]: fresh ? i - firstFresh : 0 }}
+          >
             {order >= 0 ? <span className="order-badge" aria-hidden>{order + 1}</span> : null}
             <button
               type="button"

@@ -96,8 +96,18 @@ export function runEventFx(events: readonly GameEvent[], game: GameState, prev: 
         fusionPending = true;
         break;
       case 'summon':
-        fx[`${e.player}:${e.slot}`] = fusionPending ? 'fx-fusion' : 'fx-summon';
+        fx[`${e.player}:${e.slot}`] = e.faceDown
+          ? `fx-set-${e.player}`
+          : fusionPending
+            ? `fx-fusion-${e.player}`
+            : `fx-summon-${e.player}`;
         fusionPending = false;
+        break;
+      case 'equip':
+        put(`${e.player}:${e.slot}`, 'fx-equip');
+        break;
+      case 'set-spell':
+        fx[`${e.player}:spell:${e.slot}`] = `fx-spell-${e.player}`;
         break;
       case 'ritual':
         fusionPending = true;
@@ -127,7 +137,7 @@ export function runEventFx(events: readonly GameEvent[], game: GameState, prev: 
     }
   }
   if (drawn > 0) ui.setFreshDraw(drawn);
-  if (Object.keys(fx).length > 0) ui.addFx(fx, 1000);
+  if (Object.keys(fx).length > 0) ui.addFx(fx, 1200);
   const msgs = describeEvents(events, game, prev);
   if (msgs.length > 0) ui.pushLog(msgs);
 }
