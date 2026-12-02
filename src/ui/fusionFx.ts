@@ -86,7 +86,7 @@ function showVortex(x: number, y: number, size: number): void {
   animation.oncancel = () => vortex.remove();
 }
 
-function showFusionBurst(x: number, y: number, cardWidth: number, compact = false): void {
+function showFusionBurst(x: number, y: number, cardWidth: number, compact = false, anchor?: HTMLElement): void {
   const mobile = mobileLayout();
   const sizeScale = compact ? 1.75 : 2.2;
   const minSize = mobile ? (compact ? 72 : 80) : compact ? 100 : 120;
@@ -100,8 +100,10 @@ function showFusionBurst(x: number, y: number, cardWidth: number, compact = fals
   burst.className = compact ? 'fusion-starburst fusion-starburst--opponent' : 'fusion-starburst';
   burst.setAttribute('aria-hidden', 'true');
   Object.assign(burst.style, {
-    left: `${centerX - size / 2}px`,
-    top: `${centerY - size / 2}px`,
+    position: anchor ? 'absolute' : 'fixed',
+    left: anchor ? '50%' : `${centerX - size / 2}px`,
+    top: anchor ? '50%' : `${centerY - size / 2}px`,
+    transform: anchor ? 'translate(-50%, -50%)' : '',
     width: `${size}px`,
     height: `${size}px`,
   });
@@ -147,13 +149,17 @@ function showFusionBurst(x: number, y: number, cardWidth: number, compact = fals
   burst.addEventListener('animationend', (event) => {
     if (event.target === burst && (event as AnimationEvent).animationName === 'fusionBurstLife') burst.remove();
   });
-  document.body.appendChild(burst);
+  (anchor ?? document.body).appendChild(burst);
   window.setTimeout(() => burst.remove(), compact ? 940 : 1250);
 }
 
-function targetRect(owner: FusionOwner, resultSlot: number): DOMRect | null {
+function targetElement(owner: FusionOwner, resultSlot: number): HTMLElement | null {
   const slot = document.querySelector<HTMLElement>(`[data-testid="${owner}-monster-${resultSlot}"]`);
-  const target = mobileLayout() ? slot?.querySelector<HTMLElement>('.card-wrap') ?? slot : slot;
+  return mobileLayout() ? slot?.querySelector<HTMLElement>('.card-wrap') ?? slot : slot;
+}
+
+function targetRect(owner: FusionOwner, resultSlot: number): DOMRect | null {
+  const target = targetElement(owner, resultSlot);
   const rect = target?.getBoundingClientRect();
   return rect && rect.width && rect.height ? rect : null;
 }
@@ -165,9 +171,11 @@ export function playFusionArrival(owner: FusionOwner, resultSlot: number): void 
     afterPaint(() => {
       try {
         if (reducedMotion()) return;
-        const rect = targetRect(owner, resultSlot);
-        if (!rect) return;
-        showFusionBurst(rect.left + rect.width / 2, rect.top + rect.height / 2, rect.width, owner === 'opponent');
+        const target = targetElement(owner, resultSlot);
+        const rect = target?.getBoundingClientRect();
+        if (!rect || !rect.width || !rect.height) return;
+        const anchor = owner === 'opponent' && mobileLayout() ? target ?? undefined : undefined;
+        showFusionBurst(rect.left + rect.width / 2, rect.top + rect.height / 2, rect.width, owner === 'opponent', anchor);
       } catch {
         // O efeito de chegada é cosmético e não pode afetar a execução do duelo.
       }
