@@ -33,6 +33,17 @@ function MagicActivationCinematic({
   activation: MagicActivation;
   onComplete: (id: number) => void;
 }) {
+  const onCompleteRef = useRef(onComplete);
+
+  useEffect(() => {
+    onCompleteRef.current = onComplete;
+  }, [onComplete]);
+
+  useEffect(() => {
+    const timeout = window.setTimeout(() => onCompleteRef.current(activation.id), 5200);
+    return () => window.clearTimeout(timeout);
+  }, [activation.id]);
+
   return (
     <div
       className="terrain-transition spell-activation-transition"
@@ -41,12 +52,12 @@ function MagicActivationCinematic({
       aria-hidden="true"
       onAnimationEnd={(event) => {
         if (event.target === event.currentTarget && event.animationName === 'terrain-overlay-life') {
-          onComplete(activation.id);
+          onCompleteRef.current(activation.id);
         }
       }}
     >
       <div className="terrain-energy-particles">
-        {Array.from({ length: 10 }, (_, index) => <i className="terrain-energy-particle" key={index} />)}
+        {Array.from({ length: 6 }, (_, index) => <i className="terrain-energy-particle" key={index} />)}
       </div>
       {activation.cardId !== null ? (
         <div className="terrain-spell-card">
@@ -59,18 +70,25 @@ function MagicActivationCinematic({
 
 /** Mantém campo, mão e controles visíveis em todas as larguras de tela. */
 export function Arena() {
-  const game = useGameStore((s) => s.game);
+  const storedGame = useGameStore((s) => s.game);
+  const prevGame = useGameStore((s) => s.prevGame);
   const lastEvents = useGameStore((s) => s.lastEvents);
   const toast = useUiStore((s) => s.toast);
   const banner = useUiStore((s) => s.banner);
   const tabletLayout = useMediaQuery('(min-width: 768px)');
   const desktopLayout = useMediaQuery('(min-width: 1280px)');
-  const showResult = useDelayedResult();
   const spellActivationSequence = useRef(0);
   const [spellActivation, setSpellActivation] = useState<MagicActivation | null>(null);
-  const [swordsRevealReadyEvent, setSwordsRevealReadyEvent] = useState<MagicEvent | null>(null);
-  useEventFx();
-  useOpponentTurn();
+  const [releasedMagicEvent, setReleasedMagicEvent] = useState<MagicEvent | null>(null);
+  const currentMagicEvent = lastEvents.find((event): event is MagicEvent => event.type === 'magic') ?? null;
+  const isSpellCinematicPending = Boolean(
+    (currentMagicEvent && currentMagicEvent !== releasedMagicEvent)
+    || (spellActivation?.magicEvent && spellActivation.magicEvent !== releasedMagicEvent),
+  );
+  const game = isSpellCinematicPending && prevGame ? prevGame : storedGame;
+  const showResult = useDelayedResult(isSpellCinematicPending ? 6500 : 1500);
+  useEventFx(releasedMagicEvent);
+  useOpponentTurn(isSpellCinematicPending);
 
   useEffect(() => {
     const terrainEvent = lastEvents.find((event) => event.type === 'terrain');
@@ -90,9 +108,9 @@ export function Arena() {
   ) ?? null;
   const pendingSwordsEvent = spellActivation?.cardId === SWORDS_OF_REVEALING_LIGHT_ID
     && spellActivation.magicEvent
-    && spellActivation.magicEvent !== swordsRevealReadyEvent
+    && spellActivation.magicEvent !== releasedMagicEvent
     ? spellActivation.magicEvent
-    : latestSwordsEvent && latestSwordsEvent !== swordsRevealReadyEvent
+    : latestSwordsEvent && latestSwordsEvent !== releasedMagicEvent
       ? latestSwordsEvent
       : null;
 
@@ -216,10 +234,8 @@ export function Arena() {
           activation={spellActivation}
           onComplete={(id) => {
             if (spellActivation.id !== id) return;
-            if (spellActivation.cardId === SWORDS_OF_REVEALING_LIGHT_ID && spellActivation.magicEvent) {
-              setSwordsRevealReadyEvent(spellActivation.magicEvent);
-            }
             setSpellActivation(null);
+            if (spellActivation.magicEvent) setReleasedMagicEvent(spellActivation.magicEvent);
           }}
         />
       ) : null}

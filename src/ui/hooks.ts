@@ -2,6 +2,9 @@ import { useEffect, useState } from 'react';
 import { useGameStore } from '../store/gameStore';
 import { runEventFx } from './eventFx';
 import { useUiStore } from './uiStore';
+import type { GameEvent } from '../types/game';
+
+type MagicEvent = Extract<GameEvent, { type: 'magic' }>;
 
 export function useMediaQuery(query: string): boolean {
   const get = () => (typeof window !== 'undefined' && typeof window.matchMedia === 'function' ? window.matchMedia(query).matches : false);
@@ -17,12 +20,14 @@ export function useMediaQuery(query: string): boolean {
 }
 
 /** Converte cada lote de eventos do motor em mensagens e animações. */
-export function useEventFx(): void {
+export function useEventFx(releasedMagicEvent: MagicEvent | null = null): void {
   const lastEvents = useGameStore((s) => s.lastEvents);
   useEffect(() => {
+    const magicEvent = lastEvents.find((event): event is MagicEvent => event.type === 'magic');
+    if (magicEvent && magicEvent !== releasedMagicEvent) return;
     const { game, prevGame } = useGameStore.getState();
     if (game) runEventFx(lastEvents, game, prevGame);
-  }, [lastEvents]);
+  }, [lastEvents, releasedMagicEvent]);
 }
 
 const FIRST_STEP_DELAY = 1100;
@@ -32,16 +37,16 @@ const STEP_DELAY = 1150;
  * Faz a IA jogar o turno do oponente ação por ação, com pausas para as animações.
  * A decisão e as regras vêm do motor/IA; aqui só há o ritmo.
  */
-export function useOpponentTurn(): void {
+export function useOpponentTurn(paused = false): void {
   const game = useGameStore((s) => s.game);
   const lastActor = useGameStore((s) => s.lastEvents);
   useEffect(() => {
-    if (!game || game.winner || game.active !== 'opponent') return;
+    if (paused || !game || game.winner || game.active !== 'opponent') return;
     // Primeira ação do turno espera o banner; as seguintes, a animação anterior.
     const justStarted = lastActor.some((e) => e.type === 'turn-start');
     const timer = setTimeout(() => useGameStore.getState().stepOpponent(), justStarted ? FIRST_STEP_DELAY : STEP_DELAY);
     return () => clearTimeout(timer);
-  }, [game, lastActor]);
+  }, [game, lastActor, paused]);
 
   // Ao iniciar o turno do jogador, limpa qualquer seleção residual.
   const active = game?.active;

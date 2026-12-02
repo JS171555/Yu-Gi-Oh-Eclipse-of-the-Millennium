@@ -72,25 +72,25 @@
 .duel-board-surface[data-terrain='yami'] { --terrain-color: #393447; --terrain-light: #5a4c69; --terrain-deep: #191923; --terrain-zone-tint: #383246; --terrain-wash: rgba(113, 76, 137, 0.27); --terrain-tint: rgba(22, 18, 38, 0.2); --terrain-flash: rgba(133, 91, 158, 0.67); --terrain-sheen: rgba(165, 120, 184, 0.74); }
 .terrain-transition {
   --terrain-cinema-light: #fff2c4;
-  --terrain-cinema-flash: rgba(255, 250, 228, 0.92);
+  --terrain-cinema-flash: rgba(255, 250, 228, 0.42);
   position: absolute;
   z-index: 70;
   inset: 0;
   display: grid;
   place-items: center;
   overflow: hidden;
-  pointer-events: none;
+  pointer-events: auto;
   isolation: isolate;
   perspective: 1100px;
   animation: terrain-overlay-life 4.8s linear both;
 }
-.terrain-transition[data-terrain-effect='forest'] { --terrain-cinema-light: #b9eb79; --terrain-cinema-flash: rgba(219, 255, 176, 0.88); }
-.terrain-transition[data-terrain-effect='wasteland'] { --terrain-cinema-light: #ffd18b; --terrain-cinema-flash: rgba(255, 224, 169, 0.9); }
-.terrain-transition[data-terrain-effect='mountain'] { --terrain-cinema-light: #e1eceb; --terrain-cinema-flash: rgba(245, 250, 242, 0.92); }
-.terrain-transition[data-terrain-effect='sogen'] { --terrain-cinema-light: #e4ef8c; --terrain-cinema-flash: rgba(248, 255, 198, 0.9); }
-.terrain-transition[data-terrain-effect='umi'] { --terrain-cinema-light: #9beaff; --terrain-cinema-flash: rgba(209, 248, 255, 0.92); }
-.terrain-transition[data-terrain-effect='yami'] { --terrain-cinema-light: #bd83e8; --terrain-cinema-flash: rgba(15, 10, 25, 0.94); }
-.terrain-transition[data-terrain-effect='magic'] { --terrain-cinema-light: #a6edc7; --terrain-cinema-flash: rgba(224, 255, 238, 0.92); }
+.terrain-transition[data-terrain-effect='forest'] { --terrain-cinema-light: #b9eb79; --terrain-cinema-flash: rgba(219, 255, 176, 0.42); }
+.terrain-transition[data-terrain-effect='wasteland'] { --terrain-cinema-light: #ffd18b; --terrain-cinema-flash: rgba(255, 224, 169, 0.44); }
+.terrain-transition[data-terrain-effect='mountain'] { --terrain-cinema-light: #e1eceb; --terrain-cinema-flash: rgba(245, 250, 242, 0.44); }
+.terrain-transition[data-terrain-effect='sogen'] { --terrain-cinema-light: #e4ef8c; --terrain-cinema-flash: rgba(248, 255, 198, 0.42); }
+.terrain-transition[data-terrain-effect='umi'] { --terrain-cinema-light: #9beaff; --terrain-cinema-flash: rgba(209, 248, 255, 0.44); }
+.terrain-transition[data-terrain-effect='yami'] { --terrain-cinema-light: #bd83e8; --terrain-cinema-flash: rgba(15, 10, 25, 0.5); }
+.terrain-transition[data-terrain-effect='magic'] { --terrain-cinema-light: #a6edc7; --terrain-cinema-flash: rgba(224, 255, 238, 0.42); }
 .terrain-transition::before,
 .terrain-transition::after {
   position: absolute;
@@ -100,7 +100,7 @@
 }
 .terrain-transition::before {
   inset: -24%;
-  filter: blur(6px);
+  filter: blur(3px);
   mix-blend-mode: screen;
   animation: terrain-ground-charge 4.8s cubic-bezier(0.18, 0.72, 0.2, 1) both;
 }
@@ -127,7 +127,7 @@
   height: 4px;
   border-radius: 50%;
   background: #fff;
-  box-shadow: 0 0 5px 1px var(--terrain-cinema-light), 0 0 13px 3px color-mix(in srgb, var(--terrain-cinema-light) 65%, transparent);
+  box-shadow: 0 0 3px 1px color-mix(in srgb, var(--terrain-cinema-light) 48%, transparent), 0 0 7px 1px color-mix(in srgb, var(--terrain-cinema-light) 32%, transparent);
   opacity: 0;
   animation: terrain-particle-lift var(--particle-duration, 2.7s) ease-out var(--particle-delay, 1.45s) both;
 }
@@ -137,26 +137,22 @@
 .terrain-energy-particle:nth-child(4) { left: 38%; bottom: 28%; --particle-delay: 2.05s; --particle-drift: 18px; }
 .terrain-energy-particle:nth-child(5) { left: 48%; --particle-delay: 1.5s; --particle-drift: -20px; width: 3px; height: 3px; }
 .terrain-energy-particle:nth-child(6) { left: 58%; bottom: 31%; --particle-delay: 1.95s; --particle-drift: 16px; }
-.terrain-energy-particle:nth-child(7) { left: 68%; --particle-delay: 1.7s; --particle-drift: -12px; width: 3px; height: 3px; }
-.terrain-energy-particle:nth-child(8) { left: 78%; bottom: 29%; --particle-delay: 2.1s; --particle-drift: 19px; }
-.terrain-energy-particle:nth-child(9) { left: 88%; --particle-delay: 1.55s; --particle-drift: -16px; width: 3px; height: 3px; }
-.terrain-energy-particle:nth-child(10) { left: 96%; bottom: 32%; --particle-delay: 2s; --particle-drift: 22px; width: 3px; height: 3px; }
 .terrain-transition[data-terrain-effect='yami'] .terrain-energy-particle {
   background: #dcc3fa;
-  box-shadow: 0 0 5px 1px rgba(172, 117, 213, 0.82), 0 0 13px 3px rgba(115, 71, 153, 0.58);
+  box-shadow: 0 0 3px 1px rgba(172, 117, 213, 0.56), 0 0 7px 1px rgba(115, 71, 153, 0.34);
 }
 .terrain-spell-card {
   position: relative;
   z-index: 2;
   width: clamp(126px, 18vw, 236px);
   aspect-ratio: 59 / 86;
-  filter: drop-shadow(0 0 10px var(--terrain-cinema-light)) drop-shadow(0 16px 24px rgba(0, 0, 0, 0.72));
+  filter: drop-shadow(0 0 5px color-mix(in srgb, var(--terrain-cinema-light) 52%, transparent)) drop-shadow(0 12px 20px rgba(0, 0, 0, 0.72));
   transform-style: preserve-3d;
   animation: terrain-card-sequence 4.55s cubic-bezier(0.18, 0.72, 0.2, 1) both;
 }
 .terrain-spell-card .card-wrap { width: 100%; height: 100%; aspect-ratio: 59 / 86; }
-.terrain-spell-card .fm-card { border-color: color-mix(in srgb, var(--terrain-cinema-light) 72%, #fff); box-shadow: inset 0 0 0 1cqw rgba(0, 0, 0, 0.35), 0 0 16px color-mix(in srgb, var(--terrain-cinema-light) 72%, transparent); }
-.terrain-transition[data-terrain-effect='yami'] .terrain-spell-card { filter: drop-shadow(0 0 13px rgba(177, 121, 222, 0.82)) drop-shadow(0 16px 24px rgba(0, 0, 0, 0.8)); }
+.terrain-spell-card .fm-card { border-color: color-mix(in srgb, var(--terrain-cinema-light) 48%, #fff); box-shadow: inset 0 0 0 1cqw rgba(0, 0, 0, 0.35), 0 0 9px color-mix(in srgb, var(--terrain-cinema-light) 36%, transparent); }
+.terrain-transition[data-terrain-effect='yami'] .terrain-spell-card { filter: drop-shadow(0 0 6px rgba(177, 121, 222, 0.56)) drop-shadow(0 12px 20px rgba(0, 0, 0, 0.8)); }
 @keyframes terrain-overlay-life {
   0%, 100% { opacity: 0; }
   4%, 91% { opacity: 1; }
@@ -164,15 +160,15 @@
 }
 @keyframes terrain-ground-charge {
   0%, 8%, 100% { opacity: 0; transform: scale(0.74); }
-  22% { opacity: 0.34; transform: scale(0.96); }
-  46%, 66% { opacity: 0.64; transform: scale(1.08); }
-  77% { opacity: 0.24; transform: scale(1.2); }
-  84% { opacity: 0.44; transform: scale(1.04); }
+  22% { opacity: 0.18; transform: scale(0.96); }
+  46%, 66% { opacity: 0.3; transform: scale(1.04); }
+  77% { opacity: 0.12; transform: scale(1.12); }
+  84% { opacity: 0.2; transform: scale(1.02); }
 }
 @keyframes terrain-reveal-flash {
   0%, 72%, 100% { opacity: 0; }
-  76% { opacity: 0.64; }
-  80% { opacity: 0.46; }
+  76% { opacity: 0.24; }
+  80% { opacity: 0.16; }
   88% { opacity: 0; }
 }
 @keyframes terrain-yami-fade {
@@ -183,8 +179,8 @@
 }
 @keyframes terrain-particle-lift {
   0% { opacity: 0; transform: translate3d(0, 0, 0) scale(0.3); }
-  12% { opacity: 0.76; }
-  76% { opacity: 0.64; }
+  12% { opacity: 0.46; }
+  76% { opacity: 0.34; }
   100% { opacity: 0; transform: translate3d(var(--particle-drift, 0px), -72vh, 0) scale(0.12); }
 }
 @keyframes terrain-card-sequence {
@@ -193,8 +189,8 @@
   30% { opacity: 1; transform: translate3d(0, 0, 0) scale(1.08) rotateY(0) rotateZ(1deg); }
   43%, 61% { opacity: 1; transform: translate3d(0, 0, 0) scale(1) rotateY(0) rotateZ(0); }
   72% { opacity: 1; transform: translate3d(0, -10px, 0) scale(1.1) rotateY(0) rotateZ(0); }
-  82% { opacity: 0; transform: translate3d(0, -20px, 0) scale(1.45) rotateY(0) rotateZ(0); filter: brightness(2.8); }
-  100% { opacity: 0; transform: translate3d(0, -28px, 0) scale(1.55); }
+  82% { opacity: 0; transform: translate3d(0, -16px, 0) scale(1.16) rotateY(0) rotateZ(0); filter: brightness(1.18); }
+  100% { opacity: 0; transform: translate3d(0, -20px, 0) scale(1.24); }
 }
 @media (max-width: 767px) {
   .terrain-spell-card { width: clamp(116px, 31vw, 190px); }
@@ -227,11 +223,11 @@
 .swords-revealing-light-overlay { position: absolute; z-index: 80; inset: 0; overflow: visible; pointer-events: none; }
 .swords-revealing-light-sword { position: absolute; top: 50%; display: block; width: 20%; aspect-ratio: 2 / 3; opacity: 0; transform: translate(-50%, -100%); transform-origin: center bottom; will-change: transform, opacity; }
 .swords-revealing-light-sword img { display: block; width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 0 3px rgba(160, 255, 112, .95)) drop-shadow(0 0 10px rgba(58, 255, 33, .72)) drop-shadow(0 0 20px rgba(58, 255, 33, .4)); animation: swordsRevealGlow 2.4s ease-in-out infinite alternate; }
-.swords-revealing-light-sword--slot-1 { left: 10%; width: 20%; animation: swordsRevealDrop 1300ms cubic-bezier(.16,.78,.2,1) both; }
-.swords-revealing-light-sword--slot-2 { left: 30%; width: 16%; animation: swordsRevealDrop 1200ms cubic-bezier(.16,.78,.2,1) 70ms both; }
-.swords-revealing-light-sword--slot-3 { left: 50%; width: 12%; animation: swordsRevealDrop 1100ms cubic-bezier(.16,.78,.2,1) 140ms both; }
-.swords-revealing-light-sword--slot-4 { left: 70%; width: 16%; animation: swordsRevealDrop 1200ms cubic-bezier(.16,.78,.2,1) 210ms both; }
-.swords-revealing-light-sword--slot-5 { left: 90%; width: 20%; animation: swordsRevealDrop 1300ms cubic-bezier(.16,.78,.2,1) 280ms both; }
+.swords-revealing-light-sword--slot-1 { left: 12%; width: 24%; animation: swordsRevealDrop 1300ms cubic-bezier(.16,.78,.2,1) both; }
+.swords-revealing-light-sword--slot-2 { left: 33%; width: 18%; animation: swordsRevealDrop 1200ms cubic-bezier(.16,.78,.2,1) 70ms both; }
+.swords-revealing-light-sword--slot-3 { left: 50%; width: 15%; animation: swordsRevealDrop 1100ms cubic-bezier(.16,.78,.2,1) 140ms both; }
+.swords-revealing-light-sword--slot-4 { left: 67%; width: 18%; animation: swordsRevealDrop 1200ms cubic-bezier(.16,.78,.2,1) 210ms both; }
+.swords-revealing-light-sword--slot-5 { left: 88%; width: 24%; animation: swordsRevealDrop 1300ms cubic-bezier(.16,.78,.2,1) 280ms both; }
 @keyframes swordsRevealDrop { 0% { opacity: 0; transform: translate(-50%, calc(-100% - 220%)) scale(.88); } 64% { opacity: 1; transform: translate(-50%, calc(-100% + 8%)) scale(1.05); } 82% { transform: translate(-50%, calc(-100% - 2%)) scale(.99); } 100% { opacity: 1; transform: translate(-50%, -100%) scale(1); } }
 @keyframes swordsRevealGlow { 0%, 100% { filter: drop-shadow(0 0 3px rgba(160, 255, 112, .92)) drop-shadow(0 0 9px rgba(58, 255, 33, .62)); } 50% { filter: drop-shadow(0 0 5px rgba(205, 255, 162, 1)) drop-shadow(0 0 16px rgba(58, 255, 33, .9)) drop-shadow(0 0 26px rgba(58, 255, 33, .5)); } }
 @media (prefers-reduced-motion: reduce) { .swords-revealing-light-sword, .swords-revealing-light-sword--slot-1, .swords-revealing-light-sword--slot-2, .swords-revealing-light-sword--slot-3, .swords-revealing-light-sword--slot-4, .swords-revealing-light-sword--slot-5 { animation: none; opacity: 1; transform: translate(-50%, -100%); } .swords-revealing-light-sword img { animation: none; } }
