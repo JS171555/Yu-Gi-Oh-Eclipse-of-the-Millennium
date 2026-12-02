@@ -1,4 +1,7 @@
 import { useEffect } from 'react';
+import { db } from '../data';
+import { tryAction } from '../engine/gameEngine';
+import { dispatchPlayer } from '../ui/actions';
 import { X } from '../ui/icons';
 import { useUiStore, type Focus } from '../ui/uiStore';
 import type { GameState } from '../types/game';
@@ -15,7 +18,14 @@ export function ActionPanel({ game, embedded = false, mobile = false }: { game: 
   const fxClass = useUiStore((s) => s.fx['panel']);
 
   const hand = game.players.player.hand;
-  const selectionActive = selection.some((i) => i < hand.length);
+  const focusedSpell = focus?.kind === 'spell' ? game.players[focus.owner].spells[focus.slot] : null;
+  const canActivateSetMagic = focus?.kind === 'spell'
+    && focus.owner === 'player'
+    && focusedSpell !== null
+    && focusedSpell !== undefined
+    && focusedSpell.faceDown
+    && db.getCard(focusedSpell.cardId).kind === 'magic';
+  const selectionActive = !canActivateSetMagic && selection.some((i) => i < hand.length);
   const open = panelOpen && (selectionActive || focus !== null);
 
   useEffect(() => {
@@ -47,10 +57,17 @@ export function ActionPanel({ game, embedded = false, mobile = false }: { game: 
   } else if (focus?.kind === 'own' && game.players.player.monsters[focus.slot]) {
     title = 'Ações do monstro';
     body = <MonsterActions game={game} slot={focus.slot} compact />;
+  } else if (focus?.kind === 'spell') {
+    title = 'Carta de magia ou equipamento';
+    body = (
+      <div className="card-modal-selection">
+        <CardInformation focus={focus} game={game} />
+        {canActivateSetMagic ? <SetMagicActivation game={game} spellSlot={focus.slot} /> : null}
+      </div>
+    );
   } else {
     body = <CardInformation focus={focus} game={game} />;
     if (focus?.kind === 'foe') title = 'Carta do oponente';
-    else if (focus?.kind === 'spell') title = 'Carta de magia ou equipamento';
   }
 
   const panel = (
@@ -78,6 +95,33 @@ export function ActionPanel({ game, embedded = false, mobile = false }: { game: 
   );
   return embedded ? <div className={`card-panel-slot ${mobile ? 'mobile-panel-slot' : ''}`}>{panel}</div> : (
     <div className="card-modal-backdrop" data-testid="action-modal-backdrop">{panel}</div>
+  );
+}
+
+function SetMagicActivation({ game, spellSlot }: { game: GameState; spellSlot: number }) {
+  const action = { type: 'activateSet' as const, spellSlot };
+  const result = game.active === 'player' ? tryAction(game, action) : null;
+  const reason = game.active !== 'player'
+    ? 'Não é o seu turno'
+    : result && !result.ok
+      ? result.error
+      : null;
+
+  return (
+    <div className="play-builder" data-testid="set-magic-actions">
+      {reason ? <p className="play-blocked" role="status">{reason}</p> : null}
+      <div className="play-actions">
+        <button
+          type="button"
+          className="btn-gold w-full py-2 text-sm"
+          disabled={!result?.ok}
+          data-testid="activate-set-magic"
+          onClick={() => dispatchPlayer(action)}
+        >
+          Ativar
+        </button>
+      </div>
+    </div>
   );
 }
 
