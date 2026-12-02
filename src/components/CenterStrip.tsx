@@ -1,14 +1,16 @@
 import type { GameState } from '../types/game';
+import type { Terrain } from '../types/field';
 import { PHASE_PT, TERRAIN_PT } from '../ui/labels';
 import { useUiStore } from '../ui/uiStore';
 
 /** Centro do duelo: terreno, fase/turno e mensagens de eventos. */
-export function CenterStrip({ game }: { game: GameState }) {
+export function CenterStrip({ game, terrainOverride }: { game: GameState; terrainOverride?: Terrain | null }) {
   const log = useUiStore((s) => s.log);
   const banner = useUiStore((s) => s.banner);
   const attackerSlot = useUiStore((s) => s.attackerSlot);
   const setAttacker = useUiStore((s) => s.setAttacker);
   const last = log[log.length - 1];
+  const terrain = terrainOverride === undefined ? game.terrain : terrainOverride;
   const isTurnBanner = banner?.text === 'Seu turno' || banner?.text.startsWith('Turno de ') === true;
   return (
     <>
@@ -26,8 +28,8 @@ export function CenterStrip({ game }: { game: GameState }) {
           </span>
         ) : last ?? PHASE_PT[game.phase]}
       </span>
-      <span className="shrink-0 rounded bg-black/40 px-1.5 py-0.5 text-[11px] text-sand/80" data-testid="terrain-info" aria-label={`Terreno: ${game.terrain ? TERRAIN_PT[game.terrain] : 'sem terreno'}`}>
-        <span className="hidden sm:inline">Terreno: </span>{game.terrain ? TERRAIN_PT[game.terrain] : 'Sem terreno'}
+      <span className="shrink-0 rounded bg-black/40 px-1.5 py-0.5 text-[11px] text-sand/80" data-testid="terrain-info" aria-label={`Terreno: ${terrain ? TERRAIN_PT[terrain] : 'sem terreno'}`}>
+        <span className="hidden sm:inline">Terreno: </span>{terrain ? TERRAIN_PT[terrain] : 'Sem terreno'}
       </span>
       {banner && !isTurnBanner ? (
         <div key={`banner-${banner.id}`} className="banner pointer-events-none absolute inset-x-0 -top-12 z-40 mx-auto w-max rounded-lg border border-gold bg-night/95 px-6 py-2 font-display text-lg font-bold text-gold shadow-lg" role="status">

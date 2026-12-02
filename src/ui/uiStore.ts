@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import type { PlayerId } from '../types/player';
+import type { SpellEntryVisual } from './spellFx';
 
 /** Estado puramente visual (seleção, foco, animações). Nenhuma regra de jogo vive aqui. */
 
@@ -42,6 +43,8 @@ export interface UiStore {
   floaters: Floater[];
   /** Quantas cartas novas o jogador acabou de comprar (animação de compra). */
   freshDraw: { id: number; count: number };
+  /** Carta temporária que está chegando ou acabou de aterrissar em um espaço de magia. */
+  spellEntry: SpellEntryVisual | null;
 
   setFocus: (f: Focus | null) => void;
   toggleHand: (index: number) => void;
@@ -59,6 +62,8 @@ export interface UiStore {
   addGhost: (g: Omit<Ghost, 'id'>) => void;
   addFloater: (f: Omit<Floater, 'id'>) => void;
   setFreshDraw: (count: number) => void;
+  setSpellEntry: (entry: SpellEntryVisual) => void;
+  clearSpellEntry: () => void;
   resetAll: () => void;
 }
 
@@ -84,6 +89,7 @@ export const useUiStore = create<UiStore>((set, get) => ({
   ghosts: [],
   floaters: [],
   freshDraw: { id: 0, count: 0 },
+  spellEntry: null,
 
   setFocus: (focus) => set({ focus, panelOpen: focus !== null }),
 
@@ -162,6 +168,9 @@ export const useUiStore = create<UiStore>((set, get) => ({
     }, 1800);
   },
 
+  setSpellEntry: (spellEntry) => set({ spellEntry }),
+  clearSpellEntry: () => set({ spellEntry: null }),
+
   resetAll: () =>
-    set({ ...EMPTY, toast: null, banner: null, log: [], fx: {}, ghosts: [], floaters: [], freshDraw: { id: 0, count: 0 } }),
+    set({ ...EMPTY, toast: null, banner: null, log: [], fx: {}, ghosts: [], floaters: [], freshDraw: { id: 0, count: 0 }, spellEntry: null }),
 }));

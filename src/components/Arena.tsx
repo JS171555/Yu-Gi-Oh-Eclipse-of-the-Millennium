@@ -12,6 +12,8 @@ import { FieldSide } from './FieldSide';
 import { Hand } from './Hand';
 import { ResultOverlay } from './ResultOverlay';
 import { SwordsOfRevealingLightEffect } from './SwordsOfRevealingLightEffect';
+import { SpellEntryOverlay } from './SpellEntryOverlay';
+import { waitForSpellEntry } from '../ui/spellFx';
 import type { Terrain } from '../types/field';
 
 const SWORDS_OF_REVEALING_LIGHT_ID = 348;
@@ -59,38 +61,51 @@ export function Arena() {
   const lastEvents = useGameStore((s) => s.lastEvents);
   const toast = useUiStore((s) => s.toast);
   const banner = useUiStore((s) => s.banner);
+  const spellEntry = useUiStore((s) => s.spellEntry);
   const tabletLayout = useMediaQuery('(min-width: 768px)');
   const desktopLayout = useMediaQuery('(min-width: 1280px)');
   const showResult = useDelayedResult();
   const terrainActivationSequence = useRef(0);
   const [terrainActivation, setTerrainActivation] = useState<TerrainActivation | null>(null);
+  const [displayedTerrain, setDisplayedTerrain] = useState<Terrain | null>(game?.terrain ?? null);
   useEventFx();
   useOpponentTurn();
 
   useEffect(() => {
     const terrainEvent = lastEvents.find((event) => event.type === 'terrain');
-    if (!terrainEvent) return;
+    if (!terrainEvent) {
+      if (game) setDisplayedTerrain(game.terrain);
+      return;
+    }
 
     const terrainEventIndex = lastEvents.indexOf(terrainEvent);
     const magicEvent = lastEvents
       .slice(0, terrainEventIndex)
       .reverse()
       .find((event) => event.type === 'magic');
-    terrainActivationSequence.current += 1;
-    setTerrainActivation({
-      id: terrainActivationSequence.current,
-      terrain: terrainEvent.terrain,
-      cardId: magicEvent?.type === 'magic' ? magicEvent.cardId : null,
-    });
-  }, [lastEvents]);
+    let cancelled = false;
+    void (async () => {
+      if (magicEvent?.type === 'magic') await waitForSpellEntry(magicEvent.player, magicEvent.cardId);
+      if (cancelled) return;
+      setDisplayedTerrain(terrainEvent.terrain);
+      terrainActivationSequence.current += 1;
+      setTerrainActivation({
+        id: terrainActivationSequence.current,
+        terrain: terrainEvent.terrain,
+        cardId: magicEvent?.type === 'magic' ? magicEvent.cardId : null,
+      });
+    })();
+    return () => { cancelled = true; };
+  }, [lastEvents, game?.terrain]);
 
   if (!game) return null;
+  const swordsEntryInFlight = spellEntry?.cardId === SWORDS_OF_REVEALING_LIGHT_ID && spellEntry.phase === 'flying';
   const playerHasActiveSwords = game.players.player.spells.some(
     (spell) => spell?.cardId === SWORDS_OF_REVEALING_LIGHT_ID && !spell.faceDown,
-  );
+  ) && !(swordsEntryInFlight && spellEntry?.player === 'player');
   const opponentHasActiveSwords = game.players.opponent.spells.some(
     (spell) => spell?.cardId === SWORDS_OF_REVEALING_LIGHT_ID && !spell.faceDown,
-  );
+  ) && !(swordsEntryInFlight && spellEntry?.player === 'opponent');
   // A carta fica no campo do lançador, mas as espadas atingem o campo adversário.
   const playerMonsterOverlay = opponentHasActiveSwords
     ? <SwordsOfRevealingLightEffect targetOwner="player" />
@@ -126,10 +141,10 @@ export function Arena() {
             <main
               className="arena-board duel-board-surface"
               aria-label="Campo de batalha e cartas"
-              data-terrain={game.terrain ?? 'none'}
+              data-terrain={displayedTerrain ?? 'none'}
             >
               <FieldSide game={game} owner="opponent" monsterOverlay={opponentMonsterOverlay} />
-              <CenterStrip game={game} />
+              <CenterStrip game={game} terrainOverride={displayedTerrain} />
               <FieldSide game={game} owner="player" monsterOverlay={playerMonsterOverlay} />
               <Hand game={game} />
             </main>
@@ -152,10 +167,10 @@ export function Arena() {
             <main
               className="arena-board duel-board-surface"
               aria-label="Campo de batalha e cartas"
-              data-terrain={game.terrain ?? 'none'}
+              data-terrain={displayedTerrain ?? 'none'}
             >
               <FieldSide game={game} owner="opponent" monsterOverlay={opponentMonsterOverlay} />
-              <CenterStrip game={game} />
+              <CenterStrip game={game} terrainOverride={displayedTerrain} />
               <FieldSide game={game} owner="player" monsterOverlay={playerMonsterOverlay} />
               <Hand game={game} />
               <DuelistBar game={game} owner="player" />
@@ -177,13 +192,13 @@ export function Arena() {
           <main
             className="mobile-field-stack duel-board-surface"
             aria-label="Campo de batalha"
-            data-terrain={game.terrain ?? 'none'}
+            data-terrain={displayedTerrain ?? 'none'}
           >
             <div className="mobile-field-units">
               <div className="mobile-opponent-field">
                 <FieldSide game={game} owner="opponent" monsterOverlay={opponentMonsterOverlay} />
               </div>
-              <CenterStrip game={game} />
+              <CenterStrip game={game} terrainOverride={displayedTerrain} />
               <FieldSide game={game} owner="player" monsterOverlay={playerMonsterOverlay} />
             </div>
           </main>
@@ -205,6 +220,7 @@ export function Arena() {
           onComplete={(id) => setTerrainActivation((current) => (current?.id === id ? null : current))}
         />
       ) : null}
+      <SpellEntryOverlay />
       {banner && isTurnBanner ? (
         <div className="turn-banner-anchor">
           <div key={`banner-${banner.id}`} className="banner pointer-events-none mx-auto w-max rounded-lg border border-gold bg-night/95 px-6 py-2 text-center font-display text-lg font-bold text-gold shadow-lg" role="status">
