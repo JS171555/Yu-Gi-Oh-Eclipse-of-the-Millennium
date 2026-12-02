@@ -20,7 +20,8 @@ const ART_BASE: string | undefined = import.meta.env?.VITE_CARD_ART_BASE;
 
 function Art({ cardId, Icon, useLocalArt }: { cardId: number; Icon: ReturnType<typeof cardIcon>; useLocalArt: boolean }) {
   const [failed, setFailed] = useState(false);
-  const artSrc = useLocalArt ? `/cards/${cardId}.jpg` : ART_BASE ? `${ART_BASE}/${cardId}.jpg` : null;
+  const localArt = `/cards/${cardId}.jpg`;
+  const artSrc = useLocalArt || !ART_BASE ? localArt : `${ART_BASE}/${cardId}.jpg`;
   if (artSrc && !failed) {
     return <img src={artSrc} alt="" loading="lazy" onError={() => setFailed(true)} />;
   }
@@ -45,7 +46,7 @@ export function CardView({ cardId, faceDown = false, star, stats, useLocalArt = 
   return (
     <div className={`card-wrap ${className}`} aria-label={card.name}>
       <div className={`fm-card kind-${card.kind} ${attrClass(card)}`}>
-        <div className="fm-card-name">{card.name}</div>
+        <div className={`fm-card-name ${star ? 'fm-card-name--has-star' : ''}`}>{card.name}</div>
         <div className="fm-card-art">
           <Art cardId={card.id} Icon={Icon} useLocalArt={useLocalArt} />
         </div>
