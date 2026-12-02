@@ -51,7 +51,6 @@
     linear-gradient(90deg, rgba(10, 17, 11, 0.42), transparent 9%, transparent 91%, rgba(10, 17, 11, 0.42)),
     repeating-linear-gradient(0deg, transparent 0 52px, rgba(12, 20, 12, 0.32) 52px 54px),
     repeating-linear-gradient(90deg, transparent 0 52px, rgba(12, 20, 12, 0.32) 52px 54px),
-    radial-gradient(ellipse at 50% 45%, var(--terrain-wash), transparent 72%),
     linear-gradient(145deg, var(--terrain-light) 0%, var(--terrain-color) 48%, var(--terrain-deep) 100%);
   box-shadow: inset 0 0 0 2px rgba(22, 27, 18, 0.94), inset 0 0 24px rgba(7, 12, 8, 0.64), 0 12px 30px rgba(0, 0, 0, 0.42);
 }
@@ -100,8 +99,6 @@
 }
 .terrain-transition::before {
   inset: -24%;
-  background:
-    radial-gradient(ellipse at 50% 59%, color-mix(in srgb, var(--terrain-cinema-light) 54%, transparent), transparent 32%);
   filter: blur(6px);
   mix-blend-mode: screen;
   animation: terrain-ground-charge 4.8s cubic-bezier(0.18, 0.72, 0.2, 1) both;
@@ -111,7 +108,7 @@
   animation: terrain-reveal-flash 4.8s ease-out both;
 }
 .terrain-transition[data-terrain-effect='yami']::after {
-  background: radial-gradient(ellipse at 50% 52%, rgba(77, 46, 104, 0.42), rgba(13, 9, 23, 0.96) 82%);
+  background: radial-gradient(circle at 50% 52%, rgba(77, 46, 104, 0.42), rgba(13, 9, 23, 0.96) 82%);
   mix-blend-mode: normal;
   animation-name: terrain-yami-fade;
 }
