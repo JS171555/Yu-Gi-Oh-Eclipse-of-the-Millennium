@@ -295,7 +295,7 @@ button:focus-visible {
   text-align: right;
   line-height: 1;
   color: #f0e2c1;
-  background: transparent;
+  background: var(--paper, #38291b);
   border: 0.55cqw solid color-mix(in srgb, var(--frame, #98732f) 42%, #160f0a);
   border-radius: 1.5cqw;
   padding: 1.5cqw 2.5cqw;
