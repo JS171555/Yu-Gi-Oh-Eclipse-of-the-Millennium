@@ -29,11 +29,6 @@
   inherits: true;
   initial-value: #202a22;
 }
-@property --terrain-accent {
-  syntax: '<color>';
-  inherits: true;
-  initial-value: #75815a;
-}
 .duel-board-surface {
   --terrain-wash: rgba(120, 139, 72, 0.18);
   --terrain-tint: rgba(0, 0, 0, 0);
@@ -41,8 +36,6 @@
   --terrain-color: #46533b;
   --terrain-light: #596347;
   --terrain-deep: #202a22;
-  --terrain-accent: #75815a;
-  --terrain-texture: repeating-linear-gradient(135deg, rgba(153, 165, 84, 0.035) 0 1px, transparent 1px 7px);
   --terrain-flash: rgba(210, 204, 152, 0.34);
   --terrain-sheen: rgba(255, 245, 206, 0.4);
   position: relative;
@@ -51,10 +44,10 @@
   border: 3px ridge #88764c;
   border-radius: 4px;
   background-color: #263426;
-  transition: --terrain-wash 1.25s cubic-bezier(0.18, 0.72, 0.2, 1), --terrain-tint 1.25s cubic-bezier(0.18, 0.72, 0.2, 1), --terrain-zone-tint 1.25s cubic-bezier(0.18, 0.72, 0.2, 1), --terrain-color 1.25s cubic-bezier(0.18, 0.72, 0.2, 1), --terrain-light 1.25s cubic-bezier(0.18, 0.72, 0.2, 1), --terrain-deep 1.25s cubic-bezier(0.18, 0.72, 0.2, 1), --terrain-accent 1.25s cubic-bezier(0.18, 0.72, 0.2, 1);
+  transition: --terrain-wash 1.25s cubic-bezier(0.18, 0.72, 0.2, 1), --terrain-tint 1.25s cubic-bezier(0.18, 0.72, 0.2, 1), --terrain-zone-tint 1.25s cubic-bezier(0.18, 0.72, 0.2, 1), --terrain-color 1.25s cubic-bezier(0.18, 0.72, 0.2, 1), --terrain-light 1.25s cubic-bezier(0.18, 0.72, 0.2, 1), --terrain-deep 1.25s cubic-bezier(0.18, 0.72, 0.2, 1);
   background-image:
     linear-gradient(var(--terrain-tint), var(--terrain-tint)),
-    var(--terrain-texture, repeating-linear-gradient(45deg, rgba(214, 204, 161, 0.025) 0 1px, transparent 1px 5px)),
+    repeating-linear-gradient(45deg, rgba(205, 198, 147, 0.025) 0 1px, transparent 1px 5px),
     linear-gradient(90deg, rgba(10, 17, 11, 0.42), transparent 9%, transparent 91%, rgba(10, 17, 11, 0.42)),
     repeating-linear-gradient(0deg, transparent 0 52px, rgba(12, 20, 12, 0.32) 52px 54px),
     repeating-linear-gradient(90deg, transparent 0 52px, rgba(12, 20, 12, 0.32) 52px 54px),
@@ -72,12 +65,12 @@
   content: '';
   pointer-events: none;
 }
-.duel-board-surface[data-terrain='forest'] { --terrain-color: #365537; --terrain-light: #617544; --terrain-deep: #182c20; --terrain-zone-tint: #3d603a; --terrain-accent: #83904a; --terrain-wash: rgba(105, 133, 50, 0.28); --terrain-tint: rgba(24, 67, 31, 0.16); --terrain-flash: rgba(115, 159, 57, 0.64); --terrain-sheen: rgba(160, 187, 93, 0.72); --terrain-texture: radial-gradient(ellipse at 18% 28%, rgba(133, 151, 65, 0.2), transparent 28%), radial-gradient(ellipse at 76% 72%, rgba(18, 47, 28, 0.34), transparent 34%), repeating-linear-gradient(135deg, rgba(153, 165, 84, 0.07) 0 2px, transparent 2px 8px); }
-.duel-board-surface[data-terrain='wasteland'] { --terrain-color: #76573a; --terrain-light: #a17a4c; --terrain-deep: #34271f; --terrain-zone-tint: #76543a; --terrain-accent: #c09555; --terrain-wash: rgba(189, 129, 62, 0.27); --terrain-tint: rgba(85, 49, 28, 0.13); --terrain-flash: rgba(213, 150, 73, 0.66); --terrain-sheen: rgba(225, 177, 97, 0.72); --terrain-texture: repeating-linear-gradient(0deg, transparent 0 33px, rgba(30, 23, 19, 0.26) 33px 36px), repeating-linear-gradient(90deg, transparent 0 33px, rgba(30, 23, 19, 0.26) 33px 36px), repeating-linear-gradient(145deg, rgba(210, 167, 101, 0.08) 0 2px, transparent 2px 10px); }
-.duel-board-surface[data-terrain='mountain'] { --terrain-color: #686e6c; --terrain-light: #96958a; --terrain-deep: #30383b; --terrain-zone-tint: #666d6e; --terrain-accent: #ad9564; --terrain-wash: rgba(169, 172, 163, 0.24); --terrain-tint: rgba(41, 60, 65, 0.12); --terrain-flash: rgba(164, 177, 176, 0.62); --terrain-sheen: rgba(193, 195, 181, 0.7); --terrain-texture: repeating-linear-gradient(0deg, transparent 0 39px, rgba(26, 31, 31, 0.35) 39px 43px), repeating-linear-gradient(90deg, transparent 0 39px, rgba(26, 31, 31, 0.35) 39px 43px), repeating-linear-gradient(28deg, rgba(217, 215, 196, 0.045) 0 1px, transparent 1px 7px); }
-.duel-board-surface[data-terrain='sogen'] { --terrain-color: #547840; --terrain-light: #89a14d; --terrain-deep: #263c2a; --terrain-zone-tint: #557a3f; --terrain-accent: #adad55; --terrain-wash: rgba(164, 178, 61, 0.28); --terrain-tint: rgba(77, 101, 35, 0.12); --terrain-flash: rgba(178, 188, 74, 0.66); --terrain-sheen: rgba(202, 204, 103, 0.73); --terrain-texture: repeating-linear-gradient(0deg, transparent 0 35px, rgba(28, 46, 27, 0.3) 35px 39px), repeating-linear-gradient(90deg, transparent 0 35px, rgba(28, 46, 27, 0.3) 35px 39px), repeating-linear-gradient(45deg, rgba(194, 202, 111, 0.055) 0 2px, transparent 2px 9px); }
-.duel-board-surface[data-terrain='umi'] { --terrain-color: #315d70; --terrain-light: #4b8190; --terrain-deep: #182d3b; --terrain-zone-tint: #315c6d; --terrain-accent: #6b9da0; --terrain-wash: rgba(59, 128, 151, 0.28); --terrain-tint: rgba(17, 57, 78, 0.14); --terrain-flash: rgba(76, 157, 177, 0.68); --terrain-sheen: rgba(117, 182, 190, 0.74); --terrain-texture: repeating-radial-gradient(ellipse at 32% 105%, transparent 0 17px, rgba(112, 174, 180, 0.14) 18px 20px, transparent 21px 38px), linear-gradient(165deg, transparent 35%, rgba(18, 48, 63, 0.26) 36% 42%, transparent 43% 68%, rgba(120, 171, 171, 0.12) 69% 72%, transparent 73%); }
-.duel-board-surface[data-terrain='yami'] { --terrain-color: #393447; --terrain-light: #5a4c69; --terrain-deep: #191923; --terrain-zone-tint: #383246; --terrain-accent: #806b91; --terrain-wash: rgba(113, 76, 137, 0.27); --terrain-tint: rgba(22, 18, 38, 0.2); --terrain-flash: rgba(133, 91, 158, 0.67); --terrain-sheen: rgba(165, 120, 184, 0.74); --terrain-texture: radial-gradient(ellipse at 56% 38%, rgba(121, 82, 146, 0.24), transparent 43%), repeating-linear-gradient(135deg, rgba(142, 111, 158, 0.055) 0 2px, transparent 2px 9px), linear-gradient(0deg, rgba(16, 17, 29, 0.28), transparent 45%); }
+.duel-board-surface[data-terrain='forest'] { --terrain-color: #365537; --terrain-light: #617544; --terrain-deep: #182c20; --terrain-zone-tint: #3d603a; --terrain-wash: rgba(105, 133, 50, 0.28); --terrain-tint: rgba(24, 67, 31, 0.16); --terrain-flash: rgba(115, 159, 57, 0.64); --terrain-sheen: rgba(160, 187, 93, 0.72); }
+.duel-board-surface[data-terrain='wasteland'] { --terrain-color: #76573a; --terrain-light: #a17a4c; --terrain-deep: #34271f; --terrain-zone-tint: #76543a; --terrain-wash: rgba(189, 129, 62, 0.27); --terrain-tint: rgba(85, 49, 28, 0.13); --terrain-flash: rgba(213, 150, 73, 0.66); --terrain-sheen: rgba(225, 177, 97, 0.72); }
+.duel-board-surface[data-terrain='mountain'] { --terrain-color: #686e6c; --terrain-light: #96958a; --terrain-deep: #30383b; --terrain-zone-tint: #666d6e; --terrain-wash: rgba(169, 172, 163, 0.24); --terrain-tint: rgba(41, 60, 65, 0.12); --terrain-flash: rgba(164, 177, 176, 0.62); --terrain-sheen: rgba(193, 195, 181, 0.7); }
+.duel-board-surface[data-terrain='sogen'] { --terrain-color: #547840; --terrain-light: #89a14d; --terrain-deep: #263c2a; --terrain-zone-tint: #557a3f; --terrain-wash: rgba(164, 178, 61, 0.28); --terrain-tint: rgba(77, 101, 35, 0.12); --terrain-flash: rgba(178, 188, 74, 0.66); --terrain-sheen: rgba(202, 204, 103, 0.73); }
+.duel-board-surface[data-terrain='umi'] { --terrain-color: #315d70; --terrain-light: #4b8190; --terrain-deep: #182d3b; --terrain-zone-tint: #315c6d; --terrain-wash: rgba(59, 128, 151, 0.28); --terrain-tint: rgba(17, 57, 78, 0.14); --terrain-flash: rgba(76, 157, 177, 0.68); --terrain-sheen: rgba(117, 182, 190, 0.74); }
+.duel-board-surface[data-terrain='yami'] { --terrain-color: #393447; --terrain-light: #5a4c69; --terrain-deep: #191923; --terrain-zone-tint: #383246; --terrain-wash: rgba(113, 76, 137, 0.27); --terrain-tint: rgba(22, 18, 38, 0.2); --terrain-flash: rgba(133, 91, 158, 0.67); --terrain-sheen: rgba(165, 120, 184, 0.74); }
 .terrain-transition {
   position: absolute;
   z-index: -1;
@@ -135,7 +128,6 @@
   background:
     linear-gradient(180deg, rgba(194, 177, 119, 0.08), transparent 40%, rgba(5, 12, 7, 0.24)),
     repeating-linear-gradient(45deg, rgba(221, 206, 158, 0.025) 0 1px, transparent 1px 5px),
-    var(--terrain-texture),
     linear-gradient(135deg, color-mix(in srgb, var(--terrain-zone-tint) 58%, var(--terrain-light)), color-mix(in srgb, var(--terrain-zone-tint) 62%, var(--terrain-deep)));
   box-shadow: inset 0 1px 0 rgba(236, 217, 164, 0.22), inset 0 0 0 2px rgba(15, 21, 15, 0.72), 0 4px 12px rgba(0, 0, 0, 0.36);
 }
@@ -145,7 +137,7 @@
 .field-side--player { border-color: rgba(180, 157, 99, 0.96); }
 .field-divider { position: relative; flex: 0 0 auto; width: min(92%, calc(var(--slot-w) * 5 + min(1.4vw, 8px) * 4)); height: clamp(9px, 1.5vh, 16px); margin-block: clamp(1px, 0.3vh, 4px); }
 .field-divider::before { position: absolute; top: 50%; right: 0; left: 0; height: 2px; background: linear-gradient(90deg, transparent, rgba(198, 174, 113, 0.78) 12%, rgba(198, 174, 113, 0.78) 88%, transparent); box-shadow: 0 1px 0 rgba(16, 22, 15, 0.9); content: ''; }
-.field-divider::after { position: absolute; top: 50%; left: 50%; width: 7px; height: 7px; border: 1px solid #d0bb7a; background: color-mix(in srgb, var(--terrain-accent) 34%, var(--terrain-deep)); box-shadow: 0 0 7px rgba(207, 181, 105, 0.42); content: ''; transform: translate(-50%, -50%) rotate(45deg); }
+.field-divider::after { position: absolute; top: 50%; left: 50%; width: 7px; height: 7px; border: 1px solid #d0bb7a; background: #3b4934; box-shadow: 0 0 7px rgba(207, 181, 105, 0.42); content: ''; transform: translate(-50%, -50%) rotate(45deg); }
 .slot {
   overflow: visible;
   border: 2px solid rgba(22, 30, 22, 0.98);
@@ -153,14 +145,13 @@
   background:
     linear-gradient(145deg, rgba(203, 189, 139, 0.13), transparent 48%, rgba(8, 15, 10, 0.35)),
     repeating-linear-gradient(135deg, rgba(204, 191, 144, 0.035) 0 1px, transparent 1px 5px),
-    var(--terrain-texture),
     linear-gradient(160deg, color-mix(in srgb, var(--terrain-zone-tint) 50%, var(--terrain-light)), color-mix(in srgb, var(--terrain-zone-tint) 55%, var(--terrain-deep)) 74%);
   box-shadow: inset 0 1px 0 rgba(224, 208, 155, 0.2), inset 0 0 0 2px rgba(18, 25, 19, 0.5), 0 2px 5px rgba(0, 0, 0, 0.45);
   transition: border-color 160ms ease, box-shadow 160ms ease;
 }
 .slot::before { position: absolute; z-index: 0; inset: 3px; border: 1px solid rgba(205, 190, 140, 0.32); border-radius: 1px; content: ''; pointer-events: none; }
 .slot.is-empty::after { position: absolute; z-index: 0; top: 50%; left: 50%; width: 9%; aspect-ratio: 1; border: 1px solid rgba(220, 204, 153, 0.3); box-shadow: 0 0 8px rgba(202, 180, 113, 0.14); content: ''; opacity: 0.72; pointer-events: none; transform: translate(-50%, -50%) rotate(45deg); }
-.slot-spell { opacity: 1; background: linear-gradient(145deg, rgba(177, 194, 142, 0.08), transparent 48%, rgba(10, 21, 15, 0.24)), repeating-linear-gradient(135deg, rgba(193, 203, 159, 0.04) 0 1px, transparent 1px 5px), var(--terrain-texture), linear-gradient(160deg, color-mix(in srgb, var(--terrain-zone-tint) 50%, var(--terrain-light)), color-mix(in srgb, var(--terrain-zone-tint) 55%, var(--terrain-deep)) 74%); }
+.slot-spell { opacity: 1; background: linear-gradient(145deg, rgba(177, 194, 142, 0.08), transparent 48%, rgba(10, 21, 15, 0.24)), repeating-linear-gradient(135deg, rgba(193, 203, 159, 0.04) 0 1px, transparent 1px 5px), linear-gradient(160deg, color-mix(in srgb, var(--terrain-zone-tint) 50%, var(--terrain-light)), color-mix(in srgb, var(--terrain-zone-tint) 55%, var(--terrain-deep)) 74%); }
 .slot .card-wrap { transform-origin: center center; transition: transform 440ms cubic-bezier(0.22, 0.78, 0.24, 1); }
 .slot.is-target { border: 2px solid #be6850; background-color: rgba(111, 43, 33, 0.56); box-shadow: 0 0 0 2px rgba(185, 88, 69, 0.2), 0 0 14px rgba(185, 88, 69, 0.5); animation: targetPulseSoft 1.4s ease-in-out infinite; }
 .slot.is-chain { border: 2px solid #e5cf7c; box-shadow: 0 0 0 2px rgba(225, 192, 113, 0.2), 0 0 14px rgba(225, 192, 113, 0.46); }
@@ -168,7 +159,7 @@
 .center-strip {
   border: 1px solid rgba(190, 165, 104, 0.7);
   border-radius: 3px;
-  background: linear-gradient(180deg, rgba(213, 193, 132, 0.08), rgba(17, 26, 18, 0.32)), repeating-linear-gradient(90deg, transparent 0 22px, rgba(211, 192, 137, 0.07) 22px 23px), var(--terrain-texture), linear-gradient(100deg, color-mix(in srgb, var(--terrain-zone-tint) 48%, var(--terrain-light)), color-mix(in srgb, var(--terrain-zone-tint) 60%, var(--terrain-deep)) 50%, color-mix(in srgb, var(--terrain-zone-tint) 48%, var(--terrain-light)));
+  background: linear-gradient(180deg, rgba(213, 193, 132, 0.08), rgba(17, 26, 18, 0.32)), repeating-linear-gradient(90deg, transparent 0 22px, rgba(211, 192, 137, 0.07) 22px 23px), linear-gradient(100deg, color-mix(in srgb, var(--terrain-zone-tint) 48%, var(--terrain-light)), color-mix(in srgb, var(--terrain-zone-tint) 60%, var(--terrain-deep)) 50%, color-mix(in srgb, var(--terrain-zone-tint) 48%, var(--terrain-light)));
   box-shadow: inset 0 1px 0 rgba(235, 216, 160, 0.2), inset 0 0 0 1px rgba(20, 28, 19, 0.78), 0 3px 8px rgba(0, 0, 0, 0.34);
 }
 .arena-board.duel-board-surface { padding: clamp(8px, 1.2vh, 16px) clamp(5px, 0.7vw, 11px); }
