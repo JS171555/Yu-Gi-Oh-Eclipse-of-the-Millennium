@@ -36,18 +36,7 @@ export function SpellSlot({ game, owner, slot }: Props) {
         }}
       >
         {hidden ? <CardView cardId={null} /> : spell.cardId === SWORDS_OF_REVEALING_LIGHT_CARD_ID ? (
-          <>
-            <img
-              src="/cards/348.jpg"
-              alt=""
-              draggable={false}
-              className="absolute inset-0 h-full w-full object-cover"
-            />
-            <span className="absolute inset-x-0 bottom-0 flex items-center justify-center gap-0.5 bg-black/65 px-0.5 py-0.5 text-[8px] leading-tight text-white">
-              <span className="hidden min-w-0 line-clamp-1 sm:block">{card.name}</span>
-              {spell.turnsLeft !== null ? <span className="shrink-0 rounded bg-black/70 px-1 font-bold text-gold">{spell.turnsLeft}t</span> : null}
-            </span>
-          </>
+          <CardView cardId={spell.cardId} useLocalArt />
         ) : (
           <span className="flex flex-col items-center gap-0.5 px-0.5 text-center text-white">
             <Icon className="h-3.5 w-3.5" aria-hidden />

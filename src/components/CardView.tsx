@@ -11,21 +11,24 @@ export interface CardViewProps {
   star?: GuardianStarName;
   /** ATK/DEF efetivos (com equips/terreno); omitido = valores base. */
   stats?: { atk: number; def: number };
+  /** Usa a arte local em public/cards para esta instância da carta. */
+  useLocalArt?: boolean;
   className?: string;
 }
 
 const ART_BASE: string | undefined = import.meta.env?.VITE_CARD_ART_BASE;
 
-function Art({ cardId, Icon }: { cardId: number; Icon: ReturnType<typeof cardIcon> }) {
+function Art({ cardId, Icon, useLocalArt }: { cardId: number; Icon: ReturnType<typeof cardIcon>; useLocalArt: boolean }) {
   const [failed, setFailed] = useState(false);
-  if (ART_BASE && !failed) {
-    return <img src={`${ART_BASE}/${cardId}.jpg`} alt="" loading="lazy" onError={() => setFailed(true)} />;
+  const artSrc = useLocalArt ? `/cards/${cardId}.jpg` : ART_BASE ? `${ART_BASE}/${cardId}.jpg` : null;
+  if (artSrc && !failed) {
+    return <img src={artSrc} alt="" loading="lazy" onError={() => setFailed(true)} />;
   }
   return <Icon aria-hidden strokeWidth={1.6} />;
 }
 
 /** Carta de proporção tradicional que escala por container query (funciona em qualquer tamanho). */
-export function CardView({ cardId, faceDown = false, star, stats, className = '' }: CardViewProps) {
+export function CardView({ cardId, faceDown = false, star, stats, useLocalArt = false, className = '' }: CardViewProps) {
   if (cardId === null || faceDown) {
     return (
       <div className={`card-wrap ${className}`} aria-label="Carta virada para baixo">
@@ -44,7 +47,7 @@ export function CardView({ cardId, faceDown = false, star, stats, className = ''
       <div className={`fm-card kind-${card.kind} ${attrClass(card)}`}>
         <div className="fm-card-name">{card.name}</div>
         <div className="fm-card-art">
-          <Art cardId={card.id} Icon={Icon} />
+          <Art cardId={card.id} Icon={Icon} useLocalArt={useLocalArt} />
         </div>
         <div className="fm-card-meta">
           <span>{isMonster ? `★${card.level}` : card.kind === 'magic' ? 'MAGIA' : card.kind === 'equip' ? 'EQUIP' : card.kind === 'ritual' ? 'RITUAL' : 'TRAP'}</span>
