@@ -85,10 +85,10 @@ export function Arena() {
   }, [lastEvents]);
 
   if (!game) return null;
-  const playerMonsterOverlay = game.players.opponent.spells.some(
+  const playerMonsterOverlay = game.players.player.spells.some(
     (spell) => spell?.cardId === SWORDS_OF_REVEALING_LIGHT_ID && !spell.faceDown,
   ) ? <SwordsOfRevealingLightEffect targetOwner="player" /> : null;
-  const opponentMonsterOverlay = game.players.player.spells.some(
+  const opponentMonsterOverlay = game.players.opponent.spells.some(
     (spell) => spell?.cardId === SWORDS_OF_REVEALING_LIGHT_ID && !spell.faceDown,
   ) ? <SwordsOfRevealingLightEffect targetOwner="opponent" /> : null;
   const myTurn = game.active === 'player' && !game.winner;

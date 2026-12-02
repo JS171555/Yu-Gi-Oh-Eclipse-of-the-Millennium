@@ -7,9 +7,11 @@ interface Props {
 const SWORD_IMAGE = '/assets/sword_of_revealing_light.svg';
 
 const SWORDS = [
-  { position: 'left', label: 'Espada esquerda' },
-  { position: 'center', label: 'Espada central' },
-  { position: 'right', label: 'Espada direita' },
+  { position: 'slot-1', label: 'Espada da primeira zona' },
+  { position: 'slot-2', label: 'Espada da segunda zona' },
+  { position: 'slot-3', label: 'Espada da zona central' },
+  { position: 'slot-4', label: 'Espada da quarta zona' },
+  { position: 'slot-5', label: 'Espada da quinta zona' },
 ] as const;
 
 /** Efeito visual persistente enquanto Swords of Revealing Light estiver ativa. */
