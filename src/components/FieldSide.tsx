@@ -22,7 +22,7 @@ export function FieldSide({ game, owner, monsterOverlay }: Props) {
       {range(MONSTER_SLOTS).map((i) => (
         <MonsterSlot key={i} game={game} owner={owner} slot={i} />
       ))}
-      {owner === 'opponent' ? monsterOverlay : null}
+      {monsterOverlay}
     </div>
   );
   const spells = (
