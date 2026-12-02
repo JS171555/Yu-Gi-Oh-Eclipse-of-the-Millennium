@@ -24,6 +24,15 @@ export function Arena() {
   if (!game) return null;
   const myTurn = game.active === 'player' && !game.winner;
   const isTurnBanner = banner?.text === 'Seu turno' || banner?.text.startsWith('Turno de ') === true;
+  const terrainTransition = game.terrain ? (
+    <div
+      key={game.terrain}
+      className="terrain-transition"
+      data-terrain-effect={game.terrain}
+      data-testid="terrain-transition"
+      aria-hidden="true"
+    />
+  ) : null;
 
   const endTurn = (
     <button
@@ -52,6 +61,7 @@ export function Arena() {
               aria-label="Campo de batalha e cartas"
               data-terrain={game.terrain ?? 'none'}
             >
+              {terrainTransition}
               <FieldSide game={game} owner="opponent" />
               <CenterStrip game={game} />
               <FieldSide game={game} owner="player" />
@@ -78,6 +88,7 @@ export function Arena() {
               aria-label="Campo de batalha e cartas"
               data-terrain={game.terrain ?? 'none'}
             >
+              {terrainTransition}
               <FieldSide game={game} owner="opponent" />
               <CenterStrip game={game} />
               <FieldSide game={game} owner="player" />
@@ -103,6 +114,7 @@ export function Arena() {
             aria-label="Campo de batalha"
             data-terrain={game.terrain ?? 'none'}
           >
+            {terrainTransition}
             <div className="mobile-field-units">
               <div className="mobile-opponent-field">
                 <FieldSide game={game} owner="opponent" />
