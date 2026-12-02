@@ -92,7 +92,7 @@ function animateDirectAttack(attacker: PlayerId, slot: number): DirectAttackMoti
       { transform: 'translate(-50%, -50%) scale(1.42) rotate(0deg)', opacity: 0.88, offset: 0.62 },
       { transform: 'translate(-50%, -50%) scale(1.9) rotate(18deg)', opacity: 0 },
     ],
-    { duration: 500, easing: 'cubic-bezier(.14,.72,.18,1)', fill: 'both' },
+    { duration: 500, delay: 650, easing: 'cubic-bezier(.14,.72,.18,1)', fill: 'both' },
   );
   let impactRemovalTimer: number | undefined;
   const removeImpact = () => {
