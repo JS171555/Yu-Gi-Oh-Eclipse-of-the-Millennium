@@ -12,6 +12,19 @@ function who(game: GameState, p: PlayerId): string {
   return p === 'player' ? 'Você' : game.players.opponent.name;
 }
 
+function queueEquipActivation(
+  activation: { player: PlayerId; equipId: number; slot: number },
+  previous: GameState | null,
+  put: (key: string, cls: string) => void,
+): void {
+  try {
+    playEquipActivation(activation, previous);
+  } catch {
+    // Um efeito visual não pode interromper os eventos nem o andamento do duelo.
+  }
+  put(`${activation.player}:${activation.slot}`, 'fx-equip');
+}
+
 type DirectAttackMotion = 'full' | 'reduced' | 'unavailable';
 
 /** Anima apenas a apresentação; coordenadas são calculadas para cada layout e duelista. */
@@ -211,8 +224,7 @@ export function runEventFx(events: readonly GameEvent[], game: GameState, prev: 
         pendingReveal = null;
         break;
       case 'equip':
-        playEquipActivation(e, prev);
-        put(`${e.player}:${e.slot}`, 'fx-equip');
+        queueEquipActivation(e, prev, put);
         break;
       case 'set-spell':
         fx[`${e.player}:spell:${e.slot}`] = `fx-spell-${e.player}`;
@@ -275,8 +287,7 @@ export function runEventFx(events: readonly GameEvent[], game: GameState, prev: 
     for (const player of ['player', 'opponent'] as const) {
       for (const equip of newlyAttachedEquips(prev, game, player)) {
         if (explicitEquips.has(`${player}:${equip.slot}:${equip.equipId}`)) continue;
-        playEquipActivation({ ...equip, player }, prev);
-        put(`${player}:${equip.slot}`, 'fx-equip');
+        queueEquipActivation({ ...equip, player }, prev, put);
       }
     }
   }
