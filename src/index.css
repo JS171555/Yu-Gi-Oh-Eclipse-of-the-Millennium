@@ -1441,3 +1441,28 @@ button:focus-visible {
 @media (max-width: 767px) and (prefers-reduced-motion: reduce) {
   .simon-intro__character.is-visible { transform: translate(-50%, 0); }
 }
+
+
+/* Fusão: sigilo alquímico em escala contida, com metais antigos e lapis discreto. */
+@keyframes fusionSigilSpin { from { transform: rotate(0deg) scaleX(.96); } to { transform: rotate(360deg) scaleX(.96); } }
+@keyframes fusionCoreBreath { from { transform: scale(.82); opacity: .72; filter: brightness(1); } to { transform: scale(1.04); opacity: .96; filter: brightness(1.2); } }
+.fusion-material-flight { filter: drop-shadow(0 2px 5px rgba(220, 190, 123, .5)) drop-shadow(0 0 11px rgba(108, 139, 163, .28)); }
+.fusion-material-flight .fm-card { box-shadow: inset 0 0 0 1cqw rgba(0, 0, 0, .35), 0 0 2cqw rgba(230, 208, 158, .48), 0 1.5cqw 8cqw rgba(0, 0, 0, .72); }
+.fusion-vortex { border: 0; background: radial-gradient(circle, rgba(229, 195, 126, .2) 0 5%, rgba(108, 137, 162, .12) 20%, rgba(42, 49, 63, .07) 40%, transparent 68%); box-shadow: none; mix-blend-mode: screen; }
+.fusion-vortex::before { inset: 8%; border: 1px solid rgba(218, 194, 143, .58); border-left-color: rgba(119, 151, 168, .34); border-right-color: rgba(119, 151, 168, .34); box-shadow: 0 0 7px rgba(188, 164, 112, .22); animation: fusionSigilSpin 4.8s linear infinite; }
+.fusion-vortex::after { inset: 21%; border: 1px dashed rgba(137, 162, 171, .48); background: repeating-conic-gradient(from 8deg, rgba(218, 194, 143, .3) 0deg 1deg, transparent 1deg 30deg); box-shadow: inset 0 0 12px rgba(87, 114, 137, .14); animation: fusionSigilSpin 3.7s linear infinite reverse; }
+.fusion-vortex__ring { inset: 14%; border-color: rgba(223, 201, 153, .48); background: repeating-conic-gradient(from 0deg, rgba(226, 203, 151, .56) 0deg .7deg, transparent .7deg 24deg); box-shadow: 0 0 7px rgba(193, 168, 116, .22), inset 0 0 8px rgba(111, 135, 150, .12); animation: fusionSigilSpin 5.4s linear infinite; }
+.fusion-vortex__ring--inner { inset: 30%; border-color: rgba(130, 157, 174, .58); background: repeating-conic-gradient(from 9deg, rgba(125, 153, 173, .42) 0deg .8deg, transparent .8deg 32deg); box-shadow: inset 0 0 8px rgba(96, 125, 145, .2); animation-duration: 3.9s; }
+.fusion-vortex__diamond { position: absolute; inset: 35%; border: 1px solid rgba(224, 199, 143, .48); box-shadow: inset 0 0 0 2px rgba(107, 136, 153, .1); opacity: .78; transform: rotate(45deg); animation: fusionSigilSpin 7s linear infinite reverse; }
+.fusion-vortex__core { inset: 43%; border-color: rgba(235, 215, 172, .72); background: radial-gradient(circle, rgba(250, 235, 198, .92) 0 8%, rgba(211, 174, 103, .72) 30%, rgba(120, 151, 168, .36) 64%, transparent 100%); box-shadow: 0 0 8px rgba(223, 194, 132, .48), 0 0 16px rgba(104, 137, 164, .2); animation: fusionCoreBreath 520ms ease-in-out infinite alternate; }
+.fusion-vortex__mark { position: absolute; width: 6px; height: 1px; border-radius: 99px; background: rgba(232, 211, 164, .74); box-shadow: 0 0 4px rgba(218, 191, 130, .42); }
+.fusion-particle { border-radius: 50%; background: #dfc891; box-shadow: 0 0 4px rgba(222, 199, 147, .62); mix-blend-mode: screen; }
+.fusion-particle--1 { background: #91aabe; box-shadow: 0 0 4px rgba(133, 164, 184, .62); }
+.fusion-particle--2 { background: #9aa98d; box-shadow: 0 0 4px rgba(151, 169, 134, .56); }
+.fusion-vortex.is-failed { border: 1px solid rgba(211, 124, 96, .46); background: radial-gradient(circle, rgba(221, 177, 129, .28) 0 7%, rgba(164, 76, 62, .24) 20%, rgba(91, 37, 45, .12) 47%, transparent 70%); box-shadow: 0 0 9px rgba(187, 89, 71, .22), inset 0 0 10px rgba(224, 170, 125, .12); }
+.fusion-vortex.is-failed::before, .fusion-vortex.is-failed::after { border-color: rgba(220, 157, 119, .4); box-shadow: 0 0 6px rgba(195, 95, 73, .18); }
+.fusion-result-ring { position: fixed; z-index: 2147483003; box-sizing: border-box; border: 1px solid rgba(231, 207, 158, .76); border-radius: 4px; box-shadow: inset 0 0 0 1px rgba(248, 233, 196, .11), 0 0 10px rgba(197, 168, 111, .28); pointer-events: none; mix-blend-mode: screen; }
+@media (prefers-reduced-motion: reduce) {
+  .fusion-vortex::before, .fusion-vortex::after, .fusion-vortex__ring, .fusion-vortex__diamond { animation-duration: 1ms !important; }
+  .fusion-vortex__core { animation: none; }
+}
