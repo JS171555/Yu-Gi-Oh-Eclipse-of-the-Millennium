@@ -2,7 +2,7 @@ import { useGameStore } from '../store/gameStore';
 import type { GameAction } from '../types/game';
 import { captureAttackVisual, playAttackVisual } from './attackFx';
 import { captureFusionSources, playFusionDiscard, playFusionSequence } from './fusionFx';
-import { cancelPreparedEquipActivations, isRejectedEquipTarget, newlyAttachedEquips, playEquipRejection, prepareEquipActivations, retainAppliedEquipActivations } from './equipFx';
+import { cancelPreparedEquipActivations, getEquipRejectionAttempt, newlyAttachedEquips, playEquipRejection, prepareEquipActivations, retainAppliedEquipActivations } from './equipFx';
 import { useUiStore } from './uiStore';
 
 /**
@@ -21,10 +21,8 @@ export function dispatchPlayer(action: GameAction): boolean {
   if (!ok) {
     cancelPreparedEquipActivations(preparedEquipActivations);
     try {
-      if (action.type === 'play' && store.game && action.fieldSlot !== undefined
-        && isRejectedEquipTarget(store.game, action.handIndices, action.fieldSlot)) {
-        playEquipRejection(action.handIndices[0] as number, action.fieldSlot);
-      }
+      const rejection = store.game ? getEquipRejectionAttempt(store.game, action) : null;
+      if (rejection) playEquipRejection(rejection);
     } catch {
       // A recusa visual não pode interferir na mensagem nem na ação rejeitada.
     }

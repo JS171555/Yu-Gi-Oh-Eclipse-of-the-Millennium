@@ -1,8 +1,9 @@
 import { effectiveStats } from '../engine/fieldEngine';
 import { previewBattle } from '../engine/queries';
+import { db } from '../data';
 import { dispatchPlayer } from '../ui/actions';
 import { BADGE_CLASS, battleBadge } from '../ui/battleLabel';
-import { isRejectedEquipTarget, playEquipRejection } from '../ui/equipFx';
+import { getEquipRejectionAttempt, playEquipRejection } from '../ui/equipFx';
 import { useUiStore } from '../ui/uiStore';
 import type { GameState } from '../types/game';
 import type { PlayerId } from '../types/player';
@@ -35,9 +36,18 @@ export function MonsterSlot({ game, owner, slot }: Props) {
   const onClick = () => {
     if (!m) return;
     if (isOwn) {
+      if (game.active === 'player' && focus?.kind === 'spell' && focus.owner === 'player') {
+        const spell = game.players.player.spells[focus.slot];
+        if (spell?.faceDown && db.getCard(spell.cardId).kind === 'equip') {
+          const action = { type: 'activateSet' as const, spellSlot: focus.slot, targetSlot: slot };
+          dispatchPlayer(action);
+          return;
+        }
+      }
       if (selection.length > 0 && game.active === 'player') {
         try {
-          if (isRejectedEquipTarget(game, selection, slot)) playEquipRejection(selection[0] as number, slot);
+          const rejection = getEquipRejectionAttempt(game, { type: 'play', handIndices: selection, fieldSlot: slot });
+          if (rejection) playEquipRejection(rejection);
         } catch {
           // O efeito visual é opcional; a seleção do alvo sempre deve prosseguir.
         }

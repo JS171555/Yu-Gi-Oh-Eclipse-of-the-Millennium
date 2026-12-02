@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { db } from '../data';
 import { applyAction, createGame, previewChain } from '../engine/gameEngine';
 import { EXODIA_PIECES } from '../engine/cardEffects';
-import { baseGame, idOf, mon, setup } from './helpers';
+import { asActive, baseGame, idOf, mon, setup } from './helpers';
 
 const bewd = idOf('Blue-eyes White Dragon');
 const petit = idOf('Petit Dragon');
@@ -209,26 +209,43 @@ describe('mágicas', () => {
 });
 
 describe('equipamentos', () => {
-  it('recusa um Equip incompatível e mantém a carta na mão', () => {
-    const equipId = idOf('Legendary Sword');
-    const incompatible = db.cards.find((card) => card.kind === 'monster' && !db.canEquip(card.id, equipId));
-    expect(incompatible).toBeDefined();
-    const state = setup(baseGame(), 'player', {
-      hand: [equipId, 4, 5, 6, 7],
-      monsters: [mon(incompatible!.id)],
-    });
-    const before = structuredClone(state);
+  const equipId = idOf('Legendary Sword');
+  const incompatible = db.cards.find((card) => card.kind === 'monster' && !db.canEquip(card.id, equipId));
+  expect(incompatible).toBeDefined();
 
-    expect(previewChain(state, 'player', [0], 0)).toMatchObject({
-      valid: false,
-      reason: 'Esse equipamento não pode ser usado nesse monstro',
+  for (const owner of ['player', 'opponent'] as const) {
+    it(`recusa Equip incompatível da mão de ${owner} sem consumir a carta`, () => {
+      const state = asActive(setup(baseGame(), owner, {
+        hand: [equipId, 4, 5, 6, 7],
+        monsters: [mon(incompatible!.id)],
+      }), owner);
+      const before = structuredClone(state);
+
+      expect(previewChain(state, owner, [0], 0)).toMatchObject({
+        valid: false,
+        reason: 'Esse equipamento não pode ser usado nesse monstro',
+      });
+      expect(() => applyAction(state, { type: 'play', handIndices: [0], fieldSlot: 0 }))
+        .toThrow('Esse equipamento não pode ser usado nesse monstro');
+      expect(state.players[owner].hand[0]).toBe(equipId);
+      expect(state.players[owner].monsters[0]?.cardId).toBe(incompatible!.id);
+      expect(state).toEqual(before);
     });
-    expect(() => applyAction(state, { type: 'play', handIndices: [0], fieldSlot: 0 }))
-      .toThrow('Esse equipamento não pode ser usado nesse monstro');
-    expect(state.players.player.hand[0]).toBe(equipId);
-    expect(state.players.player.monsters[0]?.cardId).toBe(incompatible!.id);
-    expect(state).toEqual(before);
-  });
+
+    it(`recusa Equip incompatível baixado por ${owner} e mantém a carta no campo`, () => {
+      const state = asActive(setup(baseGame(), owner, {
+        monsters: [mon(incompatible!.id)],
+      }), owner);
+      state.players[owner].spells[0] = { uid: 900 + (owner === 'player' ? 0 : 1), cardId: equipId, faceDown: true, turnsLeft: null };
+      const before = structuredClone(state);
+
+      expect(() => applyAction(state, { type: 'activateSet', spellSlot: 0, targetSlot: 0 }))
+        .toThrow('Esse equipamento não pode ser usado nesse monstro');
+      expect(state.players[owner].spells[0]).toMatchObject({ cardId: equipId, faceDown: true });
+      expect(state.players[owner].monsters[0]?.cardId).toBe(incompatible!.id);
+      expect(state).toEqual(before);
+    });
+  }
 });
 
 describe('ritual', () => {

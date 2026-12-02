@@ -156,31 +156,52 @@ function targetRectFor(player: PlayerId, slot: number): EquipRect | null {
   return rectOf(targetSlot?.querySelector('.card-wrap')) ?? rectOf(targetSlot);
 }
 
-/** Identifica somente a tentativa direta de aplicar um Equip incompatível. */
-export function isRejectedEquipTarget(
-  game: GameState,
-  handIndices: readonly number[],
-  slot: number | undefined,
-): boolean {
-  if (slot === undefined || handIndices.length !== 1) return false;
-  const handIndex = handIndices[0];
-  if (handIndex === undefined) return false;
-  const equipId = game.players.player.hand[handIndex];
-  const target = game.players.player.monsters[slot];
-  if (equipId === undefined || !target || db.getCard(equipId).kind !== 'equip') return false;
-  return !db.canEquip(target.cardId, equipId);
+export interface EquipRejectionAttempt {
+  player: PlayerId;
+  equipId: number;
+  source: { kind: 'hand' | 'spell'; slot: number };
+  targetSlot: number;
 }
 
-/** Mostra a mesma recusa para qualquer Equip; o cartão real nunca sai da mão. */
-export function playEquipRejection(handIndex: number, slot: number): void {
+/** Identifica a tentativa, sem depender do duelista ou da zona de origem. */
+export function getEquipRejectionAttempt(game: GameState, action: GameAction): EquipRejectionAttempt | null {
+  const player = game.active;
+  let equipId: number | undefined;
+  let targetSlot: number | undefined;
+  let source: EquipRejectionAttempt['source'] | undefined;
+
+  if (action.type === 'play' && action.handIndices.length === 1 && action.fieldSlot !== undefined) {
+    const handIndex = action.handIndices[0];
+    equipId = handIndex === undefined ? undefined : game.players[player].hand[handIndex];
+    targetSlot = action.fieldSlot;
+    if (handIndex !== undefined) source = { kind: 'hand', slot: handIndex };
+  } else if (action.type === 'activateSet' && action.targetSlot !== undefined) {
+    const spell = game.players[player].spells[action.spellSlot];
+    equipId = spell?.faceDown ? spell.cardId : undefined;
+    targetSlot = action.targetSlot;
+    source = { kind: 'spell', slot: action.spellSlot };
+  }
+
+  if (equipId === undefined || targetSlot === undefined || !source || db.getCard(equipId).kind !== 'equip') return null;
+  const target = game.players[player].monsters[targetSlot];
+  if (!target || db.canEquip(target.cardId, equipId)) return null;
+  return { player, equipId, source, targetSlot };
+}
+
+/** Mostra a mesma recusa para qualquer Equip; o estado nunca é alterado. */
+export function playEquipRejection(attempt: EquipRejectionAttempt): void {
   if (typeof document === 'undefined' || typeof window === 'undefined') return;
-  const sourceContainer = document.querySelector<HTMLElement>(`[data-testid="hand-card-${handIndex}"]`);
+  const { player, source, targetSlot } = attempt;
+  const sourceSelector = source.kind === 'hand'
+    ? (player === 'player' ? `[data-testid="hand-card-${source.slot}"]` : `[data-testid="${player}-bar"]`)
+    : `[data-testid="${player}-spell-${source.slot}"]`;
+  const sourceContainer = document.querySelector<HTMLElement>(sourceSelector);
   const sourceCard = sourceContainer?.querySelector<HTMLElement>('.card-wrap') ?? null;
-  const sourceRect = rectOf(sourceCard);
-  const targetContainer = document.querySelector<HTMLElement>(`[data-testid="player-monster-${slot}"]`);
+  const targetContainer = document.querySelector<HTMLElement>(`[data-testid="${player}-monster-${targetSlot}"]`);
   const targetCard = targetContainer?.querySelector<HTMLElement>('.card-wrap') ?? null;
   const targetRect = rectOf(targetCard) ?? rectOf(targetContainer);
   if (!targetRect) return;
+  const sourceRect = rectOf(sourceCard) ?? rectOf(sourceContainer) ?? fallbackSource(player, targetRect);
 
   const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
   const supportsAnimation = typeof Element !== 'undefined' && typeof Element.prototype.animate === 'function';
@@ -204,16 +225,24 @@ export function playEquipRejection(handIndex: number, slot: number): void {
   document.body.appendChild(impact);
 
   let flight: HTMLElement | null = null;
-  if (sourceCard && sourceRect) {
-    flight = sourceCard.cloneNode(true) as HTMLElement;
+  if (sourceRect) {
+    const hasCardFace = Boolean(sourceCard);
+    flight = hasCardFace ? sourceCard!.cloneNode(true) as HTMLElement : document.createElement('div');
     flight.classList.add('equip-rejection-flight');
     flight.setAttribute('aria-hidden', 'true');
+    if (!hasCardFace) {
+      const coreSize = Math.max(14, Math.min(24, targetRect.width * 0.2));
+      flight.style.borderRadius = '50%';
+      flight.style.background = 'radial-gradient(circle, rgba(255,249,218,.98) 0 12%, rgba(255,163,122,.9) 26%, rgba(209,57,76,.34) 61%, transparent 78%)';
+      flight.style.boxShadow = '0 0 12px rgba(255,162,120,.94), 0 0 22px rgba(207,59,76,.68)';
+      flight.style.width = `${coreSize}px`;
+      flight.style.height = `${coreSize}px`;
+      flight.style.left = `${sourceRect.left + sourceRect.width / 2 - coreSize / 2}px`;
+      flight.style.top = `${sourceRect.top + sourceRect.height / 2 - coreSize / 2}px`;
+    }
     Object.assign(flight.style, {
       position: 'fixed',
-      left: `${sourceRect.left}px`,
-      top: `${sourceRect.top}px`,
-      width: `${sourceRect.width}px`,
-      height: `${sourceRect.height}px`,
+      ...(hasCardFace ? { left: `${sourceRect.left}px`, top: `${sourceRect.top}px`, width: `${sourceRect.width}px`, height: `${sourceRect.height}px` } : {}),
       margin: '0',
       transformOrigin: 'center center',
       pointerEvents: 'none',

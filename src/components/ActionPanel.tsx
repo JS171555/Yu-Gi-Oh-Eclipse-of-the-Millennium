@@ -19,13 +19,15 @@ export function ActionPanel({ game, embedded = false, mobile = false }: { game: 
 
   const hand = game.players.player.hand;
   const focusedSpell = focus?.kind === 'spell' ? game.players[focus.owner].spells[focus.slot] : null;
-  const canActivateSetMagic = focus?.kind === 'spell'
+  const canActivateSetSpell = focus?.kind === 'spell'
     && focus.owner === 'player'
     && focusedSpell !== null
     && focusedSpell !== undefined
     && focusedSpell.faceDown
-    && db.getCard(focusedSpell.cardId).kind === 'magic';
-  const selectionActive = !canActivateSetMagic && selection.some((i) => i < hand.length);
+    && ['magic', 'equip'].includes(db.getCard(focusedSpell.cardId).kind);
+  const isSetEquip = canActivateSetSpell && focusedSpell !== null && focusedSpell !== undefined
+    && db.getCard(focusedSpell.cardId).kind === 'equip';
+  const selectionActive = !canActivateSetSpell && selection.some((i) => i < hand.length);
   const open = panelOpen && (selectionActive || focus !== null);
 
   useEffect(() => {
@@ -62,7 +64,11 @@ export function ActionPanel({ game, embedded = false, mobile = false }: { game: 
     body = (
       <div className="card-modal-selection">
         <CardInformation focus={focus} game={game} />
-        {canActivateSetMagic ? <SetMagicActivation game={game} spellSlot={focus.slot} /> : null}
+        {canActivateSetSpell
+          ? isSetEquip
+            ? <SetEquipActivation game={game} />
+            : <SetMagicActivation game={game} spellSlot={focus.slot} />
+          : null}
       </div>
     );
   } else {
@@ -121,6 +127,20 @@ function SetMagicActivation({ game, spellSlot }: { game: GameState; spellSlot: n
           Ativar
         </button>
       </div>
+    </div>
+  );
+}
+
+function SetEquipActivation({ game }: { game: GameState }) {
+  const message = game.active === 'player'
+    ? game.players.player.monsters.some(Boolean)
+      ? 'Toque em um dos seus monstros para ativar e equipar esta carta.'
+      : 'Invoque um monstro antes de ativar este equipamento.'
+    : 'Não é o seu turno';
+
+  return (
+    <div className="play-builder" data-testid="set-equip-actions">
+      <p className="play-blocked" role="status">{message}</p>
     </div>
   );
 }

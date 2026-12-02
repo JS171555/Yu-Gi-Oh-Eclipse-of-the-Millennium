@@ -116,6 +116,10 @@ export function evaluateChain(ids: readonly number[], start?: ChainMonster): Pla
     if (card.kind !== 'monster' && card.kind !== 'equip') return { valid: false, reason: 'Só monstros e equipamentos podem ser combinados' };
     if (!isSupported(card)) return { valid: false, reason: 'Carta não suportada' };
   }
+  const first = db.getCard(ids[0] as number);
+  if (ids.length === 1 && start && first.kind === 'equip' && !db.canEquip(start.cardId, first.id)) {
+    return { valid: false, reason: 'Esse equipamento não pode ser usado nesse monstro' };
+  }
   const chain = resolveChain(ids, equipLevelsOf, start);
   const hasMultipleMaterials = ids.length > 1 || start !== undefined;
   const lastStep = chain.steps.at(-1);
@@ -152,14 +156,6 @@ export function previewChain(state: GameState, who: PlayerId, handIndices: reado
   const ids = handIndices.map((i) => hand[i] as number);
   const cards = ids.map((id) => db.getCard(id));
   if (cards.some((card) => !isSupported(card))) return { valid: false, reason: 'Carta não suportada' };
-  // Um Equip usado diretamente em um monstro incompatível é recusado: a carta
-  // permanece na mão em vez de seguir a regra de descarte de cadeias inválidas.
-  if (ids.length === 1 && cards[0]?.kind === 'equip' && fieldSlot !== undefined) {
-    const target = state.players[who].monsters[fieldSlot];
-    if (target && !db.canEquip(target.cardId, cards[0].id)) {
-      return { valid: false, reason: 'Esse equipamento não pode ser usado nesse monstro' };
-    }
-  }
   // Magias comuns não participam de fusões nem se comportam como equipamentos.
   // Se selecionadas em uma combinação, as cartas anteriores são descartadas e
   // a última é executada por meio do fluxo normal de jogada.
