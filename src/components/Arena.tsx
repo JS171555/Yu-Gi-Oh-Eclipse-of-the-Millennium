@@ -39,7 +39,7 @@ function TerrainCinematic({
       }}
     >
       <div className="terrain-energy-particles">
-        {Array.from({ length: 18 }, (_, index) => <i className="terrain-energy-particle" key={index} />)}
+        {Array.from({ length: 10 }, (_, index) => <i className="terrain-energy-particle" key={index} />)}
       </div>
       {activation.cardId !== null ? (
         <div className="terrain-spell-card">

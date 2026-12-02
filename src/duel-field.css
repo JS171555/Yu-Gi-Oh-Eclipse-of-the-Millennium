@@ -101,9 +101,9 @@
 .terrain-transition::before {
   inset: -24%;
   background:
-    radial-gradient(ellipse at 50% 59%, color-mix(in srgb, var(--terrain-cinema-light) 65%, transparent), transparent 32%),
-    radial-gradient(ellipse at 50% 83%, color-mix(in srgb, var(--terrain-cinema-light) 42%, transparent), transparent 56%);
-  filter: blur(8px);
+    radial-gradient(ellipse at 50% 59%, color-mix(in srgb, var(--terrain-cinema-light) 54%, transparent), transparent 32%),
+    radial-gradient(ellipse at 50% 83%, color-mix(in srgb, var(--terrain-cinema-light) 32%, transparent), transparent 56%);
+  filter: blur(6px);
   mix-blend-mode: screen;
   animation: terrain-ground-charge 4.8s cubic-bezier(0.18, 0.72, 0.2, 1) both;
 }
@@ -127,48 +127,40 @@
   position: absolute;
   bottom: 24%;
   left: 10%;
-  width: 5px;
-  height: 5px;
+  width: 4px;
+  height: 4px;
   border-radius: 50%;
   background: #fff;
-  box-shadow: 0 0 8px 2px var(--terrain-cinema-light), 0 0 22px 5px color-mix(in srgb, var(--terrain-cinema-light) 75%, transparent);
+  box-shadow: 0 0 5px 1px var(--terrain-cinema-light), 0 0 13px 3px color-mix(in srgb, var(--terrain-cinema-light) 65%, transparent);
   opacity: 0;
   animation: terrain-particle-lift var(--particle-duration, 2.7s) ease-out var(--particle-delay, 1.45s) both;
 }
 .terrain-energy-particle:nth-child(1) { left: 8%; --particle-delay: 1.45s; --particle-drift: -18px; }
-.terrain-energy-particle:nth-child(2) { left: 14%; bottom: 31%; --particle-delay: 1.8s; --particle-drift: 24px; width: 3px; height: 3px; }
-.terrain-energy-particle:nth-child(3) { left: 21%; --particle-delay: 1.65s; --particle-drift: -14px; }
-.terrain-energy-particle:nth-child(4) { left: 28%; bottom: 28%; --particle-delay: 2.05s; --particle-drift: 20px; width: 4px; height: 4px; }
-.terrain-energy-particle:nth-child(5) { left: 34%; --particle-delay: 1.5s; --particle-drift: -22px; width: 3px; height: 3px; }
-.terrain-energy-particle:nth-child(6) { left: 41%; bottom: 31%; --particle-delay: 1.95s; --particle-drift: 16px; }
-.terrain-energy-particle:nth-child(7) { left: 47%; --particle-delay: 1.7s; --particle-drift: -12px; width: 4px; height: 4px; }
-.terrain-energy-particle:nth-child(8) { left: 53%; bottom: 29%; --particle-delay: 2.1s; --particle-drift: 19px; width: 3px; height: 3px; }
-.terrain-energy-particle:nth-child(9) { left: 59%; --particle-delay: 1.55s; --particle-drift: -16px; }
-.terrain-energy-particle:nth-child(10) { left: 65%; bottom: 32%; --particle-delay: 2s; --particle-drift: 22px; width: 3px; height: 3px; }
-.terrain-energy-particle:nth-child(11) { left: 71%; --particle-delay: 1.75s; --particle-drift: -20px; width: 4px; height: 4px; }
-.terrain-energy-particle:nth-child(12) { left: 77%; bottom: 29%; --particle-delay: 2.15s; --particle-drift: 15px; }
-.terrain-energy-particle:nth-child(13) { left: 83%; --particle-delay: 1.6s; --particle-drift: -13px; width: 3px; height: 3px; }
-.terrain-energy-particle:nth-child(14) { left: 89%; bottom: 31%; --particle-delay: 1.9s; --particle-drift: 19px; width: 4px; height: 4px; }
-.terrain-energy-particle:nth-child(15) { left: 94%; --particle-delay: 1.5s; --particle-drift: -16px; }
-.terrain-energy-particle:nth-child(16) { left: 25%; bottom: 37%; --particle-delay: 2.2s; --particle-drift: 14px; width: 3px; height: 3px; }
-.terrain-energy-particle:nth-child(17) { left: 50%; bottom: 36%; --particle-delay: 1.85s; --particle-drift: -18px; width: 4px; height: 4px; }
-.terrain-energy-particle:nth-child(18) { left: 75%; bottom: 38%; --particle-delay: 2.05s; --particle-drift: 12px; width: 3px; height: 3px; }
+.terrain-energy-particle:nth-child(2) { left: 18%; bottom: 31%; --particle-delay: 1.8s; --particle-drift: 20px; width: 3px; height: 3px; }
+.terrain-energy-particle:nth-child(3) { left: 28%; --particle-delay: 1.65s; --particle-drift: -14px; width: 3px; height: 3px; }
+.terrain-energy-particle:nth-child(4) { left: 38%; bottom: 28%; --particle-delay: 2.05s; --particle-drift: 18px; }
+.terrain-energy-particle:nth-child(5) { left: 48%; --particle-delay: 1.5s; --particle-drift: -20px; width: 3px; height: 3px; }
+.terrain-energy-particle:nth-child(6) { left: 58%; bottom: 31%; --particle-delay: 1.95s; --particle-drift: 16px; }
+.terrain-energy-particle:nth-child(7) { left: 68%; --particle-delay: 1.7s; --particle-drift: -12px; width: 3px; height: 3px; }
+.terrain-energy-particle:nth-child(8) { left: 78%; bottom: 29%; --particle-delay: 2.1s; --particle-drift: 19px; }
+.terrain-energy-particle:nth-child(9) { left: 88%; --particle-delay: 1.55s; --particle-drift: -16px; width: 3px; height: 3px; }
+.terrain-energy-particle:nth-child(10) { left: 96%; bottom: 32%; --particle-delay: 2s; --particle-drift: 22px; width: 3px; height: 3px; }
 .terrain-transition[data-terrain-effect='yami'] .terrain-energy-particle {
   background: #dcc3fa;
-  box-shadow: 0 0 8px 2px rgba(172, 117, 213, 0.9), 0 0 22px 5px rgba(115, 71, 153, 0.68);
+  box-shadow: 0 0 5px 1px rgba(172, 117, 213, 0.82), 0 0 13px 3px rgba(115, 71, 153, 0.58);
 }
 .terrain-spell-card {
   position: relative;
   z-index: 2;
   width: clamp(126px, 18vw, 236px);
   aspect-ratio: 59 / 86;
-  filter: drop-shadow(0 0 16px var(--terrain-cinema-light)) drop-shadow(0 16px 24px rgba(0, 0, 0, 0.72));
+  filter: drop-shadow(0 0 10px var(--terrain-cinema-light)) drop-shadow(0 16px 24px rgba(0, 0, 0, 0.72));
   transform-style: preserve-3d;
   animation: terrain-card-sequence 4.55s cubic-bezier(0.18, 0.72, 0.2, 1) both;
 }
 .terrain-spell-card .card-wrap { width: 100%; height: 100%; aspect-ratio: 59 / 86; }
-.terrain-spell-card .fm-card { border-color: color-mix(in srgb, var(--terrain-cinema-light) 72%, #fff); box-shadow: inset 0 0 0 1cqw rgba(0, 0, 0, 0.35), 0 0 24px color-mix(in srgb, var(--terrain-cinema-light) 82%, transparent); }
-.terrain-transition[data-terrain-effect='yami'] .terrain-spell-card { filter: drop-shadow(0 0 20px rgba(177, 121, 222, 0.9)) drop-shadow(0 16px 24px rgba(0, 0, 0, 0.8)); }
+.terrain-spell-card .fm-card { border-color: color-mix(in srgb, var(--terrain-cinema-light) 72%, #fff); box-shadow: inset 0 0 0 1cqw rgba(0, 0, 0, 0.35), 0 0 16px color-mix(in srgb, var(--terrain-cinema-light) 72%, transparent); }
+.terrain-transition[data-terrain-effect='yami'] .terrain-spell-card { filter: drop-shadow(0 0 13px rgba(177, 121, 222, 0.82)) drop-shadow(0 16px 24px rgba(0, 0, 0, 0.8)); }
 @keyframes terrain-overlay-life {
   0%, 100% { opacity: 0; }
   4%, 91% { opacity: 1; }
@@ -176,15 +168,15 @@
 }
 @keyframes terrain-ground-charge {
   0%, 8%, 100% { opacity: 0; transform: scale(0.74); }
-  22% { opacity: 0.42; transform: scale(0.96); }
-  46%, 66% { opacity: 0.86; transform: scale(1.08); }
-  77% { opacity: 0.32; transform: scale(1.2); }
-  84% { opacity: 0.58; transform: scale(1.04); }
+  22% { opacity: 0.34; transform: scale(0.96); }
+  46%, 66% { opacity: 0.64; transform: scale(1.08); }
+  77% { opacity: 0.24; transform: scale(1.2); }
+  84% { opacity: 0.44; transform: scale(1.04); }
 }
 @keyframes terrain-reveal-flash {
   0%, 72%, 100% { opacity: 0; }
-  76% { opacity: 0.96; }
-  80% { opacity: 0.86; }
+  76% { opacity: 0.64; }
+  80% { opacity: 0.46; }
   88% { opacity: 0; }
 }
 @keyframes terrain-yami-fade {
@@ -195,8 +187,8 @@
 }
 @keyframes terrain-particle-lift {
   0% { opacity: 0; transform: translate3d(0, 0, 0) scale(0.3); }
-  12% { opacity: 0.95; }
-  76% { opacity: 0.86; }
+  12% { opacity: 0.76; }
+  76% { opacity: 0.64; }
   100% { opacity: 0; transform: translate3d(var(--particle-drift, 0px), -72vh, 0) scale(0.12); }
 }
 @keyframes terrain-card-sequence {
@@ -210,7 +202,7 @@
 }
 @media (max-width: 767px) {
   .terrain-spell-card { width: clamp(116px, 31vw, 190px); }
-  .terrain-energy-particle { width: 4px; height: 4px; }
+  .terrain-energy-particle { width: 3px; height: 3px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .terrain-transition,
