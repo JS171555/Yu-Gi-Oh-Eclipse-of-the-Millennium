@@ -21,7 +21,7 @@ export function useEventFx(): void {
   const lastEvents = useGameStore((s) => s.lastEvents);
   useEffect(() => {
     const { game, prevGame } = useGameStore.getState();
-    if (game) void runEventFx(lastEvents, game, prevGame);
+    if (game) runEventFx(lastEvents, game, prevGame);
   }, [lastEvents]);
 }
 

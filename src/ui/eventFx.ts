@@ -3,7 +3,6 @@ import type { GameEvent, GameState } from '../types/game';
 import { otherPlayer, type PlayerId } from '../types/player';
 import { playFusionArrival } from './fusionFx';
 import { TERRAIN_PT } from './labels';
-import { beginSpellEntryForEvent } from './spellFx';
 import { useUiStore } from './uiStore';
 
 const name = (id: number) => db.getCard(id).name;
@@ -175,7 +174,7 @@ export function describeEvents(events: readonly GameEvent[], game: GameState, pr
 }
 
 /** Converte eventos do motor em mensagens, classes de animação, fantasmas e números flutuantes. */
-export async function runEventFx(events: readonly GameEvent[], game: GameState, prev: GameState | null): Promise<void> {
+export function runEventFx(events: readonly GameEvent[], game: GameState, prev: GameState | null): void {
   const ui = useUiStore.getState();
   const fx: Record<string, string> = {};
   const put = (key: string, cls: string) => {
@@ -186,10 +185,6 @@ export async function runEventFx(events: readonly GameEvent[], game: GameState, 
   const deferredDamage = new Map<PlayerId, number>();
 
   for (const e of events) {
-    if (e.type === 'magic' || e.type === 'set-spell') {
-      const spellEntry = beginSpellEntryForEvent(e, game, prev);
-      if (spellEntry) await spellEntry;
-    }
     switch (e.type) {
       case 'turn-start':
         ui.showBanner(e.player === 'player' ? 'Seu turno' : `Turno de ${game.players.opponent.name}`);

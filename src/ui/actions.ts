@@ -2,7 +2,6 @@ import { useGameStore } from '../store/gameStore';
 import type { GameAction } from '../types/game';
 import { captureAttackVisual, playAttackVisual } from './attackFx';
 import { captureFusionSources, playFusionDiscard, playFusionSequence } from './fusionFx';
-import { cancelPreparedSpellEntry, prepareSpellEntry } from './spellFx';
 import { useUiStore } from './uiStore';
 
 /**
@@ -13,22 +12,17 @@ export function dispatchPlayer(action: GameAction): boolean {
   const store = useGameStore.getState();
   const ui = useUiStore.getState();
   const fusionSources = action.type === 'play' ? captureFusionSources(action.handIndices, action.fieldSlot) : [];
-  const preparedSpellEntry = store.game ? prepareSpellEntry(action, store.game) : null;
   const attackVisual = action.type === 'attack' && action.target !== 'direct'
     ? captureAttackVisual('player', action.attackerSlot, action.target)
     : null;
   const ok = store.dispatch(action);
   if (!ok) {
-    cancelPreparedSpellEntry(preparedSpellEntry);
     ui.showToast(useGameStore.getState().error ?? 'Ação inválida');
     ui.addFx({ panel: 'fx-shake' }, 450);
     return false;
   }
   if (action.type === 'play') {
     const events = useGameStore.getState().lastEvents;
-    if (preparedSpellEntry !== null && !events.some((event) =>
-      (event.type === 'magic' || event.type === 'set-spell') && event.player === 'player',
-    )) cancelPreparedSpellEntry(preparedSpellEntry);
     const failedFusion = events.some(
       (event) => event.type === 'fusion-failed' && event.player === 'player',
     );
