@@ -24,12 +24,8 @@ export function SpellSlot({ game, owner, slot }: Props) {
         type="button"
         onClick={() => setFocus({ kind: 'spell', owner, slot })}
         aria-label={hidden ? 'Carta virada para baixo' : card.name}
-        className={`absolute inset-0 grid place-items-center overflow-hidden rounded-md text-[9px] leading-tight ${hidden ? '' : 'border border-gold-dim'} ${fxClass ?? ''}`}
-        style={{
-          background: hidden
-            ? 'transparent'
-            : 'linear-gradient(180deg,#2f8f78,#17493e)',
-        }}
+        className={`absolute inset-0 grid place-items-center overflow-hidden rounded-md text-[9px] leading-tight ${fxClass ?? ''}`}
+        style={{ background: 'transparent', border: 0 }}
       >
         {hidden ? <CardView cardId={null} /> : <CardView cardId={spell.cardId} useLocalArt />}
       </button>

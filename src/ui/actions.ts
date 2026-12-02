@@ -2,6 +2,7 @@ import { useGameStore } from '../store/gameStore';
 import type { GameAction } from '../types/game';
 import { captureAttackVisual, playAttackVisual } from './attackFx';
 import { captureFusionSources, playFusionDiscard, playFusionSequence } from './fusionFx';
+import { cancelPreparedEquipActivations, newlyAttachedEquips, prepareEquipActivations, retainAppliedEquipActivations } from './equipFx';
 import { useUiStore } from './uiStore';
 
 /**
@@ -12,14 +13,21 @@ export function dispatchPlayer(action: GameAction): boolean {
   const store = useGameStore.getState();
   const ui = useUiStore.getState();
   const fusionSources = action.type === 'play' ? captureFusionSources(action.handIndices, action.fieldSlot) : [];
+  const preparedEquipActivations = store.game ? prepareEquipActivations(action, store.game) : [];
   const attackVisual = action.type === 'attack' && action.target !== 'direct'
     ? captureAttackVisual('player', action.attackerSlot, action.target)
     : null;
   const ok = store.dispatch(action);
   if (!ok) {
+    cancelPreparedEquipActivations(preparedEquipActivations);
     ui.showToast(useGameStore.getState().error ?? 'Ação inválida');
     ui.addFx({ panel: 'fx-shake' }, 450);
     return false;
+  }
+  if (store.game && preparedEquipActivations.length > 0) {
+    const after = useGameStore.getState().game;
+    const appliedEquipIds = after ? newlyAttachedEquips(store.game, after, 'player').map((equip) => equip.equipId) : [];
+    retainAppliedEquipActivations(preparedEquipActivations, appliedEquipIds);
   }
   if (action.type === 'play') {
     const events = useGameStore.getState().lastEvents;

@@ -1,6 +1,7 @@
 import { db } from '../data';
 import type { GameEvent, GameState } from '../types/game';
 import { otherPlayer, type PlayerId } from '../types/player';
+import { newlyAttachedEquips, playEquipActivation } from './equipFx';
 import { playFusionArrival } from './fusionFx';
 import { TERRAIN_PT } from './labels';
 import { useUiStore } from './uiStore';
@@ -210,6 +211,7 @@ export function runEventFx(events: readonly GameEvent[], game: GameState, prev: 
         pendingReveal = null;
         break;
       case 'equip':
+        playEquipActivation(e, prev);
         put(`${e.player}:${e.slot}`, 'fx-equip');
         break;
       case 'set-spell':
@@ -264,6 +266,18 @@ export function runEventFx(events: readonly GameEvent[], game: GameState, prev: 
         break;
       default:
         break;
+    }
+  }
+  if (prev) {
+    const explicitEquips = new Set(events
+      .filter((event): event is Extract<GameEvent, { type: 'equip' }> => event.type === 'equip')
+      .map((event) => `${event.player}:${event.slot}:${event.equipId}`));
+    for (const player of ['player', 'opponent'] as const) {
+      for (const equip of newlyAttachedEquips(prev, game, player)) {
+        if (explicitEquips.has(`${player}:${equip.slot}:${equip.equipId}`)) continue;
+        playEquipActivation({ ...equip, player }, prev);
+        put(`${player}:${equip.slot}`, 'fx-equip');
+      }
     }
   }
   const opponentFusion = events.find((event) => event.type === 'fusion' && event.player === 'opponent');
