@@ -94,8 +94,15 @@ function animateDirectAttack(attacker: PlayerId, slot: number): DirectAttackMoti
     ],
     { duration: 500, delay: 560, easing: 'cubic-bezier(.14,.72,.18,1)', fill: 'forwards' },
   );
-  impactAnimation.onfinish = () => impact.remove();
-  impactAnimation.oncancel = () => impact.remove();
+  let impactRemovalTimer: number | undefined;
+  const removeImpact = () => {
+    if (impactRemovalTimer !== undefined) window.clearTimeout(impactRemovalTimer);
+    impact.remove();
+  };
+  impactAnimation.onfinish = removeImpact;
+  impactAnimation.oncancel = removeImpact;
+  void impactAnimation.finished.then(removeImpact, removeImpact);
+  impactRemovalTimer = window.setTimeout(removeImpact, 1600);
   return 'full';
 }
 
