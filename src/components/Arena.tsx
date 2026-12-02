@@ -12,28 +12,32 @@ import { FieldSide } from './FieldSide';
 import { Hand } from './Hand';
 import { ResultOverlay } from './ResultOverlay';
 import { SwordsOfRevealingLightEffect } from './SwordsOfRevealingLightEffect';
+import type { GameEvent } from '../types/game';
 import type { Terrain } from '../types/field';
 
 const SWORDS_OF_REVEALING_LIGHT_ID = 348;
 
-interface TerrainActivation {
+type MagicEvent = Extract<GameEvent, { type: 'magic' }>;
+
+interface MagicActivation {
   id: number;
-  terrain: Terrain;
+  terrain: Terrain | null;
   cardId: number | null;
+  magicEvent: MagicEvent | null;
 }
 
-function TerrainCinematic({
+function MagicActivationCinematic({
   activation,
   onComplete,
 }: {
-  activation: TerrainActivation;
+  activation: MagicActivation;
   onComplete: (id: number) => void;
 }) {
   return (
     <div
-      className="terrain-transition"
-      data-terrain-effect={activation.terrain}
-      data-testid="terrain-transition"
+      className="terrain-transition spell-activation-transition"
+      data-terrain-effect={activation.terrain ?? 'magic'}
+      data-testid={activation.terrain ? 'terrain-transition' : 'magic-transition'}
       aria-hidden="true"
       onAnimationEnd={(event) => {
         if (event.target === event.currentTarget && event.animationName === 'terrain-overlay-life') {
@@ -62,27 +66,35 @@ export function Arena() {
   const tabletLayout = useMediaQuery('(min-width: 768px)');
   const desktopLayout = useMediaQuery('(min-width: 1280px)');
   const showResult = useDelayedResult();
-  const terrainActivationSequence = useRef(0);
-  const [terrainActivation, setTerrainActivation] = useState<TerrainActivation | null>(null);
+  const spellActivationSequence = useRef(0);
+  const [spellActivation, setSpellActivation] = useState<MagicActivation | null>(null);
+  const [swordsRevealReadyEvent, setSwordsRevealReadyEvent] = useState<MagicEvent | null>(null);
   useEventFx();
   useOpponentTurn();
 
   useEffect(() => {
     const terrainEvent = lastEvents.find((event) => event.type === 'terrain');
-    if (!terrainEvent) return;
-
-    const terrainEventIndex = lastEvents.indexOf(terrainEvent);
-    const magicEvent = lastEvents
-      .slice(0, terrainEventIndex)
-      .reverse()
-      .find((event) => event.type === 'magic');
-    terrainActivationSequence.current += 1;
-    setTerrainActivation({
-      id: terrainActivationSequence.current,
-      terrain: terrainEvent.terrain,
-      cardId: magicEvent?.type === 'magic' ? magicEvent.cardId : null,
+    const magicEvent = lastEvents.find((event): event is MagicEvent => event.type === 'magic') ?? null;
+    if (!terrainEvent && !magicEvent) return;
+    spellActivationSequence.current += 1;
+    setSpellActivation({
+      id: spellActivationSequence.current,
+      terrain: terrainEvent?.terrain ?? null,
+      cardId: magicEvent?.cardId ?? null,
+      magicEvent,
     });
   }, [lastEvents]);
+
+  const latestSwordsEvent = lastEvents.find(
+    (event): event is MagicEvent => event.type === 'magic' && event.cardId === SWORDS_OF_REVEALING_LIGHT_ID,
+  ) ?? null;
+  const pendingSwordsEvent = spellActivation?.cardId === SWORDS_OF_REVEALING_LIGHT_ID
+    && spellActivation.magicEvent
+    && spellActivation.magicEvent !== swordsRevealReadyEvent
+    ? spellActivation.magicEvent
+    : latestSwordsEvent && latestSwordsEvent !== swordsRevealReadyEvent
+      ? latestSwordsEvent
+      : null;
 
   if (!game) return null;
   const playerHasActiveSwords = game.players.player.spells.some(
@@ -92,10 +104,10 @@ export function Arena() {
     (spell) => spell?.cardId === SWORDS_OF_REVEALING_LIGHT_ID && !spell.faceDown,
   );
   // A carta fica no campo do lançador, mas as espadas atingem o campo adversário.
-  const playerMonsterOverlay = opponentHasActiveSwords
+  const playerMonsterOverlay = opponentHasActiveSwords && pendingSwordsEvent?.player !== 'opponent'
     ? <SwordsOfRevealingLightEffect targetOwner="player" />
     : null;
-  const opponentMonsterOverlay = playerHasActiveSwords
+  const opponentMonsterOverlay = playerHasActiveSwords && pendingSwordsEvent?.player !== 'player'
     ? <SwordsOfRevealingLightEffect targetOwner="opponent" />
     : null;
   const myTurn = game.active === 'player' && !game.winner;
@@ -198,11 +210,17 @@ export function Arena() {
           </footer>
         </div>
       )}
-      {terrainActivation ? (
-        <TerrainCinematic
-          key={terrainActivation.id}
-          activation={terrainActivation}
-          onComplete={(id) => setTerrainActivation((current) => (current?.id === id ? null : current))}
+      {spellActivation ? (
+        <MagicActivationCinematic
+          key={spellActivation.id}
+          activation={spellActivation}
+          onComplete={(id) => {
+            if (spellActivation.id !== id) return;
+            if (spellActivation.cardId === SWORDS_OF_REVEALING_LIGHT_ID && spellActivation.magicEvent) {
+              setSwordsRevealReadyEvent(spellActivation.magicEvent);
+            }
+            setSpellActivation(null);
+          }}
         />
       ) : null}
       {banner && isTurnBanner ? (

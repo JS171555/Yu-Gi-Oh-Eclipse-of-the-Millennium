@@ -90,6 +90,7 @@
 .terrain-transition[data-terrain-effect='sogen'] { --terrain-cinema-light: #e4ef8c; --terrain-cinema-flash: rgba(248, 255, 198, 0.9); }
 .terrain-transition[data-terrain-effect='umi'] { --terrain-cinema-light: #9beaff; --terrain-cinema-flash: rgba(209, 248, 255, 0.92); }
 .terrain-transition[data-terrain-effect='yami'] { --terrain-cinema-light: #bd83e8; --terrain-cinema-flash: rgba(15, 10, 25, 0.94); }
+.terrain-transition[data-terrain-effect='magic'] { --terrain-cinema-light: #a6edc7; --terrain-cinema-flash: rgba(224, 255, 238, 0.92); }
 .terrain-transition::before,
 .terrain-transition::after {
   position: absolute;
