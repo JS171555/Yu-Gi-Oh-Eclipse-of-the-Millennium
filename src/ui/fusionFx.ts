@@ -146,7 +146,8 @@ function showFusionBurst(x: number, y: number, cardWidth: number, compact = fals
 }
 
 function targetRect(owner: FusionOwner, resultSlot: number): DOMRect | null {
-  const target = document.querySelector<HTMLElement>(`[data-testid="${owner}-monster-${resultSlot}"] .card-wrap`);
+  const slot = document.querySelector<HTMLElement>(`[data-testid="${owner}-monster-${resultSlot}"]`);
+  const target = owner === 'opponent' ? slot : slot?.querySelector<HTMLElement>('.card-wrap');
   const rect = target?.getBoundingClientRect();
   return rect && rect.width && rect.height ? rect : null;
 }
