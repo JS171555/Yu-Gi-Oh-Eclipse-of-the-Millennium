@@ -101,8 +101,7 @@
 .terrain-transition::before {
   inset: -24%;
   background:
-    radial-gradient(ellipse at 50% 59%, color-mix(in srgb, var(--terrain-cinema-light) 54%, transparent), transparent 32%),
-    radial-gradient(ellipse at 50% 83%, color-mix(in srgb, var(--terrain-cinema-light) 32%, transparent), transparent 56%);
+    radial-gradient(ellipse at 50% 59%, color-mix(in srgb, var(--terrain-cinema-light) 54%, transparent), transparent 32%);
   filter: blur(6px);
   mix-blend-mode: screen;
   animation: terrain-ground-charge 4.8s cubic-bezier(0.18, 0.72, 0.2, 1) both;
