@@ -1,6 +1,5 @@
 import { db } from '../data';
 import { useUiStore } from '../ui/uiStore';
-import { cardIcon } from '../ui/labels';
 import type { GameState } from '../types/game';
 import type { PlayerId } from '../types/player';
 import { CardView } from './CardView';
@@ -11,9 +10,7 @@ interface Props {
   slot: number;
 }
 
-const SWORDS_OF_REVEALING_LIGHT_CARD_ID = 348;
-
-/** Espaço de magia/equipamento: ocultas usam o verso; Swords ativa mostra a arte da carta. */
+/** Espaço de magia/equipamento: abertas mostram a carta completa; ocultas usam o verso. */
 export function SpellSlot({ game, owner, slot }: Props) {
   const spell = game.players[owner].spells[slot] ?? null;
   const setFocus = useUiStore((s) => s.setFocus);
@@ -21,7 +18,6 @@ export function SpellSlot({ game, owner, slot }: Props) {
   if (!spell) return <div className="slot slot-spell is-empty" data-testid={`${owner}-spell-${slot}`} />;
   const hidden = spell.faceDown;
   const card = db.getCard(spell.cardId);
-  const Icon = cardIcon(card);
   return (
     <div className="slot slot-spell" data-testid={`${owner}-spell-${slot}`}>
       <button
@@ -35,15 +31,7 @@ export function SpellSlot({ game, owner, slot }: Props) {
             : 'linear-gradient(180deg,#2f8f78,#17493e)',
         }}
       >
-        {hidden ? <CardView cardId={null} /> : spell.cardId === SWORDS_OF_REVEALING_LIGHT_CARD_ID ? (
-          <CardView cardId={spell.cardId} useLocalArt />
-        ) : (
-          <span className="flex flex-col items-center gap-0.5 px-0.5 text-center text-white">
-            <Icon className="h-3.5 w-3.5" aria-hidden />
-            <span className="line-clamp-2 hidden sm:block">{card.name}</span>
-            {spell.turnsLeft !== null ? <span className="rounded bg-black/60 px-1 font-bold text-gold">{spell.turnsLeft}t</span> : null}
-          </span>
-        )}
+        {hidden ? <CardView cardId={null} /> : <CardView cardId={spell.cardId} useLocalArt />}
       </button>
     </div>
   );
