@@ -1,38 +1,92 @@
+import { useEffect, useRef, useState } from 'react';
 import { useGameStore } from '../store/gameStore';
 import { dispatchPlayer, startNewDuel } from '../ui/actions';
 import { useDelayedResult, useEventFx, useMediaQuery, useOpponentTurn } from '../ui/hooks';
 import { useUiStore } from '../ui/uiStore';
 import { ArrowLeftRight } from '../ui/icons';
 import { ActionPanel } from './ActionPanel';
+import { CardView } from './CardView';
 import { CenterStrip } from './CenterStrip';
 import { DuelistBar } from './DuelistBar';
 import { FieldSide } from './FieldSide';
 import { Hand } from './Hand';
 import { ResultOverlay } from './ResultOverlay';
+import type { Terrain } from '../types/field';
+
+interface TerrainActivation {
+  id: number;
+  terrain: Terrain;
+  cardId: number | null;
+}
+
+function TerrainCinematic({
+  activation,
+  onComplete,
+}: {
+  activation: TerrainActivation;
+  onComplete: (id: number) => void;
+}) {
+  return (
+    <div
+      className="terrain-transition"
+      data-terrain-effect={activation.terrain}
+      data-testid="terrain-transition"
+      aria-hidden="true"
+      onAnimationEnd={(event) => {
+        if (event.target === event.currentTarget && event.animationName === 'terrain-overlay-life') {
+          onComplete(activation.id);
+        }
+      }}
+    >
+      <div className="terrain-energy-beams">
+        {Array.from({ length: 4 }, (_, index) => <i className="terrain-energy-beam" key={index} />)}
+      </div>
+      <div className="terrain-energy-particles">
+        {Array.from({ length: 18 }, (_, index) => <i className="terrain-energy-particle" key={index} />)}
+      </div>
+      {activation.cardId !== null ? (
+        <div className="terrain-spell-card">
+          <CardView cardId={activation.cardId} className="terrain-spell-card-view" />
+        </div>
+      ) : null}
+    </div>
+  );
+}
 
 /** Mantém campo, mão e controles visíveis em todas as larguras de tela. */
 export function Arena() {
   const game = useGameStore((s) => s.game);
+  const lastEvents = useGameStore((s) => s.lastEvents);
   const toast = useUiStore((s) => s.toast);
   const banner = useUiStore((s) => s.banner);
   const tabletLayout = useMediaQuery('(min-width: 768px)');
   const desktopLayout = useMediaQuery('(min-width: 1280px)');
   const showResult = useDelayedResult();
+  const terrainActivationSequence = useRef(0);
+  const [terrainActivation, setTerrainActivation] = useState<TerrainActivation | null>(null);
   useEventFx();
   useOpponentTurn();
+
+  useEffect(() => {
+    const terrainEvent = lastEvents.find((event) => event.type === 'terrain');
+    if (!terrainEvent) return;
+
+    const terrainEventIndex = lastEvents.indexOf(terrainEvent);
+    const magicEvent = lastEvents
+      .slice(0, terrainEventIndex)
+      .reverse()
+      .find((event) => event.type === 'magic');
+    terrainActivationSequence.current += 1;
+    setTerrainActivation({
+      id: terrainActivationSequence.current,
+      terrain: terrainEvent.terrain,
+      cardId: magicEvent?.type === 'magic' ? magicEvent.cardId : null,
+    });
+  }, [lastEvents]);
 
   if (!game) return null;
   const myTurn = game.active === 'player' && !game.winner;
   const isTurnBanner = banner?.text === 'Seu turno' || banner?.text.startsWith('Turno de ') === true;
-  const terrainTransition = game.terrain ? (
-    <div
-      key={game.terrain}
-      className="terrain-transition"
-      data-terrain-effect={game.terrain}
-      data-testid="terrain-transition"
-      aria-hidden="true"
-    />
-  ) : null;
 
   const endTurn = (
     <button
@@ -61,7 +115,6 @@ export function Arena() {
               aria-label="Campo de batalha e cartas"
               data-terrain={game.terrain ?? 'none'}
             >
-              {terrainTransition}
               <FieldSide game={game} owner="opponent" />
               <CenterStrip game={game} />
               <FieldSide game={game} owner="player" />
@@ -88,7 +141,6 @@ export function Arena() {
               aria-label="Campo de batalha e cartas"
               data-terrain={game.terrain ?? 'none'}
             >
-              {terrainTransition}
               <FieldSide game={game} owner="opponent" />
               <CenterStrip game={game} />
               <FieldSide game={game} owner="player" />
@@ -114,7 +166,6 @@ export function Arena() {
             aria-label="Campo de batalha"
             data-terrain={game.terrain ?? 'none'}
           >
-            {terrainTransition}
             <div className="mobile-field-units">
               <div className="mobile-opponent-field">
                 <FieldSide game={game} owner="opponent" />
@@ -134,6 +185,13 @@ export function Arena() {
           </footer>
         </div>
       )}
+      {terrainActivation ? (
+        <TerrainCinematic
+          key={terrainActivation.id}
+          activation={terrainActivation}
+          onComplete={(id) => setTerrainActivation((current) => (current?.id === id ? null : current))}
+        />
+      ) : null}
       {banner && isTurnBanner ? (
         <div className="turn-banner-anchor">
           <div key={`banner-${banner.id}`} className="banner pointer-events-none mx-auto w-max rounded-lg border border-gold bg-night/95 px-6 py-2 text-center font-display text-lg font-bold text-gold shadow-lg" role="status">
