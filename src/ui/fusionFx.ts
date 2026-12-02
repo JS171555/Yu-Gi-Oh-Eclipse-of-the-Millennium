@@ -82,14 +82,16 @@ function showVortex(x: number, y: number, size: number): void {
   animation.oncancel = () => vortex.remove();
 }
 
-function showFusionBurst(x: number, y: number, cardWidth: number): void {
-  const desiredSize = Math.min(230, Math.max(120, cardWidth * 2.2));
+function showFusionBurst(x: number, y: number, cardWidth: number, compact = false): void {
+  const desiredSize = compact
+    ? Math.min(176, Math.max(100, cardWidth * 1.75))
+    : Math.min(230, Math.max(120, cardWidth * 2.2));
   const size = Math.max(72, Math.min(desiredSize, window.innerWidth - 24, window.innerHeight - 24));
   const centerMargin = size / 2 + 12;
   const centerX = Math.max(centerMargin, Math.min(window.innerWidth - centerMargin, x));
   const centerY = Math.max(centerMargin, Math.min(window.innerHeight - centerMargin, y));
   const burst = document.createElement('div');
-  burst.className = 'fusion-starburst';
+  burst.className = compact ? 'fusion-starburst fusion-starburst--opponent' : 'fusion-starburst';
   burst.setAttribute('aria-hidden', 'true');
   Object.assign(burst.style, {
     left: `${centerX - size / 2}px`,
@@ -98,7 +100,10 @@ function showFusionBurst(x: number, y: number, cardWidth: number): void {
     height: `${size}px`,
   });
 
-  for (const ringClass of ['fusion-orbit-ring--outer', 'fusion-orbit-ring--middle', 'fusion-orbit-ring--inner']) {
+  const ringClasses = compact
+    ? ['fusion-orbit-ring--outer', 'fusion-orbit-ring--middle']
+    : ['fusion-orbit-ring--outer', 'fusion-orbit-ring--middle', 'fusion-orbit-ring--inner'];
+  for (const ringClass of ringClasses) {
     const ring = document.createElement('span');
     ring.className = `fusion-orbit-ring ${ringClass}`;
     burst.appendChild(ring);
@@ -121,11 +126,12 @@ function showFusionBurst(x: number, y: number, cardWidth: number): void {
   star.appendChild(starShape);
   burst.appendChild(star);
 
-  for (let index = 0; index < 12; index += 1) {
+  const sparkleCount = compact ? 4 : 12;
+  for (let index = 0; index < sparkleCount; index += 1) {
     const sparkle = document.createElement('span');
     sparkle.className = 'fusion-sparkle';
     sparkle.setAttribute('aria-hidden', 'true');
-    sparkle.style.setProperty('--sparkle-angle', `${index * 30}deg`);
+    sparkle.style.setProperty('--sparkle-angle', `${(index * 360) / sparkleCount}deg`);
     sparkle.style.setProperty('--sparkle-distance', `${size * 0.34}px`);
     sparkle.style.setProperty('--sparkle-distance-end', `${size * 0.49}px`);
     sparkle.style.setProperty('--sparkle-delay', `${(index % 4) * 24}ms`);
@@ -136,7 +142,7 @@ function showFusionBurst(x: number, y: number, cardWidth: number): void {
     if (event.target === burst && (event as AnimationEvent).animationName === 'fusionBurstLife') burst.remove();
   });
   document.body.appendChild(burst);
-  window.setTimeout(() => burst.remove(), 1250);
+  window.setTimeout(() => burst.remove(), compact ? 940 : 1250);
 }
 
 function targetRect(owner: FusionOwner, resultSlot: number): DOMRect | null {
@@ -148,12 +154,20 @@ function targetRect(owner: FusionOwner, resultSlot: number): DOMRect | null {
 /** Flash de impacto usado também quando o oponente funde cartas ocultas na mão. */
 export function playFusionArrival(owner: FusionOwner, resultSlot: number): void {
   if (typeof window === 'undefined') return;
-  afterPaint(() => {
-    if (reducedMotion()) return;
-    const rect = targetRect(owner, resultSlot);
-    if (!rect) return;
-    showFusionBurst(rect.left + rect.width / 2, rect.top + rect.height / 2, rect.width);
-  });
+  try {
+    afterPaint(() => {
+      try {
+        if (reducedMotion()) return;
+        const rect = targetRect(owner, resultSlot);
+        if (!rect) return;
+        showFusionBurst(rect.left + rect.width / 2, rect.top + rect.height / 2, rect.width, owner === 'opponent');
+      } catch {
+        // O efeito de chegada é cosmético e não pode afetar a execução do duelo.
+      }
+    });
+  } catch {
+    // Falha na agenda visual não deve interromper o fluxo do jogo.
+  }
 }
 
 function animateConvergence(sources: readonly FusionSource[], x: number, y: number): void {
