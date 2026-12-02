@@ -178,16 +178,16 @@ button:focus-visible {
   gap: 2.1cqw;
   padding: 5cqw;
   border-radius: 5.8cqw;
-  border: 1.6cqw solid color-mix(in srgb, var(--frame, #b78a2e) 72%, #281b0d);
+  border: 1.6cqw solid color-mix(in srgb, var(--frame, #98732f) 70%, #120c08);
   background:
-    repeating-linear-gradient(135deg, rgba(80, 52, 18, 0.025) 0 0.5cqw, transparent 0.5cqw 3cqw),
-    linear-gradient(145deg, color-mix(in srgb, var(--paper, #d9b46a) 80%, #fff5d5), var(--paper, #d9b46a) 55%, color-mix(in srgb, var(--paper, #d9b46a) 80%, #513718));
-  color: #21170c;
+    repeating-linear-gradient(135deg, rgba(238, 207, 145, 0.025) 0 0.45cqw, transparent 0.45cqw 3.2cqw),
+    linear-gradient(145deg, color-mix(in srgb, var(--paper, #38291b) 78%, #120d09), var(--paper, #38291b) 55%, color-mix(in srgb, var(--paper, #38291b) 78%, #080605));
+  color: #e9dcc0;
   box-shadow:
-    inset 0 0 0 0.65cqw rgba(255, 241, 197, 0.58),
-    inset 0 0 0 1.45cqw color-mix(in srgb, var(--frame, #b78a2e) 62%, #24170b),
-    inset 0 1.2cqw 2cqw rgba(35, 22, 7, 0.2),
-    0 1.5cqw 4cqw rgba(0, 0, 0, 0.55);
+    inset 0 0 0 0.65cqw rgba(235, 203, 139, 0.22),
+    inset 0 0 0 1.45cqw color-mix(in srgb, var(--frame, #98732f) 62%, #100a07),
+    inset 0 1.2cqw 2cqw rgba(0, 0, 0, 0.42),
+    0 1.5cqw 4cqw rgba(0, 0, 0, 0.78);
   overflow: hidden;
   text-align: left;
   user-select: none;
@@ -196,17 +196,17 @@ button:focus-visible {
   position: absolute;
   inset: 2.25cqw;
   z-index: 8;
-  border: 0.55cqw solid color-mix(in srgb, var(--frame, #b78a2e) 38%, #fff0bd);
+  border: 0.55cqw solid color-mix(in srgb, var(--frame, #98732f) 38%, #c5a568);
   border-radius: 3.8cqw;
-  box-shadow: inset 0 0 0 0.35cqw rgba(43, 29, 12, 0.28);
+  box-shadow: inset 0 0 0 0.35cqw rgba(0, 0, 0, 0.58);
   content: '';
   pointer-events: none;
 }
-.fm-card.kind-monster { --frame: #98712f; --paper: #d9c18a; }
-.fm-card.kind-magic { --frame: #3c755f; --paper: #c1d2b9; }
-.fm-card.kind-equip { --frame: #496987; --paper: #c2cbd0; }
-.fm-card.kind-ritual { --frame: #715381; --paper: #c8b9d1; }
-.fm-card.kind-trap { --frame: #8a4c5f; --paper: #d2b0b7; }
+.fm-card.kind-monster { --frame: #98732f; --paper: #38291a; }
+.fm-card.kind-magic,
+.fm-card.kind-equip { --frame: #28664c; --paper: #1d3025; }
+.fm-card.kind-ritual { --frame: #31547c; --paper: #202b3b; }
+.fm-card.kind-trap { --frame: #854557; --paper: #38202a; }
 .fm-card.kind-monster .fm-card-art,
 .fm-card.kind-magic .fm-card-art,
 .fm-card.kind-equip .fm-card-art {
@@ -223,12 +223,12 @@ button:focus-visible {
   line-height: 1.05;
   min-height: 2.1em;
   padding: 1.1cqw 2.4cqw;
-  border: 0.55cqw solid rgba(91, 61, 24, 0.42);
+  border: 0.55cqw solid color-mix(in srgb, var(--frame, #98732f) 48%, #100b08);
   border-radius: 1.5cqw;
-  background: linear-gradient(180deg, rgba(255, 249, 222, 0.86), rgba(203, 172, 105, 0.5));
-  color: #271a0b;
-  text-shadow: 0 0.25cqw rgba(255, 248, 220, 0.55);
-  box-shadow: inset 0 0.45cqw 0.75cqw rgba(255, 255, 255, 0.3), 0 0.35cqw 0.8cqw rgba(58, 38, 13, 0.16);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--frame, #98732f) 46%, #403020), color-mix(in srgb, var(--frame, #98732f) 38%, #19120d));
+  color: #f1e5c8;
+  text-shadow: 0 0.35cqw 0.7cqw rgba(0, 0, 0, 0.92);
+  box-shadow: inset 0 0.45cqw 0.75cqw rgba(240, 213, 158, 0.08), 0 0.35cqw 0.8cqw rgba(0, 0, 0, 0.48);
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
@@ -240,13 +240,13 @@ button:focus-visible {
   flex: 1;
   min-height: 0;
   border-radius: 2.2cqw;
-  border: 1cqw solid rgba(53, 35, 14, 0.82);
+  border: 1cqw solid rgba(10, 8, 7, 0.94);
   display: grid;
   place-items: center;
   color: rgba(255, 255, 255, 0.92);
   background:
     radial-gradient(circle at 50% 35%, var(--art-a, #6b5a8a), var(--art-b, #241a38) 80%);
-  box-shadow: inset 0 0 0 0.55cqw rgba(255, 236, 184, 0.42), 0 0 0 0.35cqw rgba(53, 35, 14, 0.56), 0 0.9cqw 1.8cqw rgba(0, 0, 0, 0.28);
+  box-shadow: inset 0 0 0 0.55cqw rgba(235, 203, 139, 0.18), 0 0 0 0.35cqw rgba(5, 4, 3, 0.78), 0 0.9cqw 1.8cqw rgba(0, 0, 0, 0.5);
   overflow: hidden;
   position: relative;
   isolation: isolate;
@@ -255,9 +255,9 @@ button:focus-visible {
   position: absolute;
   inset: 0.8cqw;
   z-index: 2;
-  border: 0.45cqw solid rgba(255, 242, 197, 0.28);
+  border: 0.45cqw solid rgba(235, 210, 160, 0.18);
   border-radius: 1.3cqw;
-  box-shadow: inset 0 0 1.2cqw rgba(20, 13, 7, 0.22);
+  box-shadow: inset 0 0 1.2cqw rgba(0, 0, 0, 0.5);
   content: '';
   pointer-events: none;
 }
@@ -277,9 +277,9 @@ button:focus-visible {
   align-items: center;
   gap: 2cqw;
   padding: 0.9cqw 1.6cqw 0.75cqw;
-  border-bottom: 0.45cqw solid rgba(91, 61, 24, 0.2);
-  background: linear-gradient(90deg, transparent, rgba(91, 61, 24, 0.08) 18%, rgba(91, 61, 24, 0.08) 82%, transparent);
-  color: #493316;
+  border-bottom: 0.45cqw solid color-mix(in srgb, var(--frame, #98732f) 42%, #100b08);
+  background: linear-gradient(90deg, transparent, rgba(0, 0, 0, 0.26) 18%, rgba(0, 0, 0, 0.26) 82%, transparent);
+  color: #cdbd9a;
   font-size: 7.2cqw;
   font-weight: 700;
   line-height: 1;
@@ -294,18 +294,18 @@ button:focus-visible {
   font-size: 9cqw;
   text-align: right;
   line-height: 1;
-  color: #261a0b;
-  background: linear-gradient(180deg, rgba(255, 247, 221, 0.72), rgba(133, 94, 38, 0.22));
-  border: 0.55cqw solid color-mix(in srgb, var(--frame, #b78a2e) 38%, #f2dfaf);
+  color: #f0e2c1;
+  background: linear-gradient(180deg, rgba(58, 43, 29, 0.94), rgba(22, 15, 11, 0.98));
+  border: 0.55cqw solid color-mix(in srgb, var(--frame, #98732f) 42%, #160f0a);
   border-radius: 1.5cqw;
   padding: 1.5cqw 2.5cqw;
-  box-shadow: inset 0 0.35cqw 0.65cqw rgba(255, 255, 255, 0.3), 0 0.35cqw 0.8cqw rgba(45, 29, 10, 0.16);
+  box-shadow: inset 0 0.35cqw 0.65cqw rgba(235, 210, 160, 0.08), 0 0.35cqw 0.8cqw rgba(0, 0, 0, 0.5);
 }
-.fm-card-stats .up { color: #0b6a2a; }
-.fm-card-stats .down { color: #9c1630; }
+.fm-card-stats .up { color: #92c89c; }
+.fm-card-stats .down { color: #e08a84; }
 .fm-card-stats--label { text-align: center; letter-spacing: 0.14em; }
-.fm-card.kind-magic .fm-card-stats--label { color: #244f3d; }
-.fm-card.kind-equip .fm-card-stats--label { color: #294762; }
+.fm-card.kind-magic .fm-card-stats--label,
+.fm-card.kind-equip .fm-card-stats--label { color: #a4cbaa; }
 .fm-card-star {
   position: absolute;
   z-index: 9;
