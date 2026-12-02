@@ -57,6 +57,10 @@ function reducedMotion(): boolean {
   return window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
 }
 
+function mobileLayout(): boolean {
+  return window.matchMedia?.('(max-width: 767px)').matches ?? false;
+}
+
 function centerOf(sources: readonly FusionSource[]): { x: number; y: number } {
   if (sources.length === 0) return { x: window.innerWidth / 2, y: window.innerHeight / 2 };
   const x = sources.reduce((sum, source) => sum + source.left + source.width / 2, 0) / sources.length;
@@ -83,13 +87,15 @@ function showVortex(x: number, y: number, size: number): void {
 }
 
 function showFusionBurst(x: number, y: number, cardWidth: number, compact = false): void {
-  const desiredSize = compact
-    ? Math.min(176, Math.max(100, cardWidth * 1.75))
-    : Math.min(230, Math.max(120, cardWidth * 2.2));
+  const mobile = mobileLayout();
+  const sizeScale = compact ? 1.75 : 2.2;
+  const minSize = mobile ? (compact ? 72 : 80) : compact ? 100 : 120;
+  const maxSize = mobile ? (compact ? 132 : 150) : compact ? 176 : 230;
+  const desiredSize = Math.min(maxSize, Math.max(minSize, cardWidth * sizeScale));
   const size = Math.max(72, Math.min(desiredSize, window.innerWidth - 24, window.innerHeight - 24));
   const centerMargin = size / 2 + 12;
-  const centerX = Math.max(centerMargin, Math.min(window.innerWidth - centerMargin, x));
-  const centerY = Math.max(centerMargin, Math.min(window.innerHeight - centerMargin, y));
+  const centerX = mobile ? x : Math.max(centerMargin, Math.min(window.innerWidth - centerMargin, x));
+  const centerY = mobile ? y : Math.max(centerMargin, Math.min(window.innerHeight - centerMargin, y));
   const burst = document.createElement('div');
   burst.className = compact ? 'fusion-starburst fusion-starburst--opponent' : 'fusion-starburst';
   burst.setAttribute('aria-hidden', 'true');
@@ -147,7 +153,7 @@ function showFusionBurst(x: number, y: number, cardWidth: number, compact = fals
 
 function targetRect(owner: FusionOwner, resultSlot: number): DOMRect | null {
   const slot = document.querySelector<HTMLElement>(`[data-testid="${owner}-monster-${resultSlot}"]`);
-  const target = slot;
+  const target = mobileLayout() ? slot?.querySelector<HTMLElement>('.card-wrap') ?? slot : slot;
   const rect = target?.getBoundingClientRect();
   return rect && rect.width && rect.height ? rect : null;
 }
