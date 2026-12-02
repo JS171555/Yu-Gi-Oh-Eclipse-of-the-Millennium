@@ -97,7 +97,16 @@ export function PlayBuilder({ game }: { game: GameState }) {
   const result = preview.valid && preview.resultCardId !== undefined ? db.getCard(preview.resultCardId) : null;
   const resultStats = preview.valid && preview.chain?.monster ? effectiveStats(preview.chain.monster, game.terrain) : null;
   const fused = preview.chain?.steps.some((s) => s.kind === 'fusion') ?? false;
-  const verb = preview.fallbackPlay ? 'Jogar última carta' : preview.inPlace ? 'Equipar' : fused ? 'Fundir e invocar' : 'Invocar';
+  const equipTargetAttempt = cards.length === 1 && first.kind === 'equip' && fieldTarget !== null;
+  const verb = equipTargetAttempt
+    ? 'Equipar'
+    : preview.fallbackPlay
+      ? 'Jogar última carta'
+      : preview.inPlace
+        ? 'Equipar'
+        : fused
+          ? 'Fundir e invocar'
+          : 'Invocar';
   const placement = result && !preview.inPlace ? buildPlacement(result, posChoice, starIndex) : undefined;
   const resultIsSelectedCard = Boolean(
     cards.length === 1 && fieldTarget === null && !fused && result?.id === first.id,
@@ -129,7 +138,7 @@ export function PlayBuilder({ game }: { game: GameState }) {
       {blocked}
       <button
         type="button"
-        disabled={!preview.valid}
+        disabled={Boolean(block) || (!preview.valid && !equipTargetAttempt)}
         aria-label={verb === 'Invocar' || verb === 'Fundir e invocar' ? verb : undefined}
         title={verb === 'Invocar' || verb === 'Fundir e invocar' ? verb : undefined}
         className={`${preview.fallbackPlay ? 'btn-discard' : 'btn-gold'} w-full py-2 text-sm`}

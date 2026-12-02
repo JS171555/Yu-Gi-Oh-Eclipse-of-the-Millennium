@@ -3,7 +3,6 @@ import { previewBattle } from '../engine/queries';
 import { db } from '../data';
 import { dispatchPlayer } from '../ui/actions';
 import { BADGE_CLASS, battleBadge } from '../ui/battleLabel';
-import { getEquipRejectionAttempt, playEquipRejection } from '../ui/equipFx';
 import { useUiStore } from '../ui/uiStore';
 import type { GameState } from '../types/game';
 import type { PlayerId } from '../types/player';
@@ -45,12 +44,8 @@ export function MonsterSlot({ game, owner, slot }: Props) {
         }
       }
       if (selection.length > 0 && game.active === 'player') {
-        try {
-          const rejection = getEquipRejectionAttempt(game, { type: 'play', handIndices: selection, fieldSlot: slot });
-          if (rejection) playEquipRejection(rejection);
-        } catch {
-          // O efeito visual é opcional; a seleção do alvo sempre deve prosseguir.
-        }
+        // Escolher o alvo só atualiza a prévia. A ação (e seus efeitos visuais)
+        // acontece quando o jogador confirma no painel.
         toggleFieldTarget(slot);
       } else setFocus({ kind: 'own', slot });
       return;
