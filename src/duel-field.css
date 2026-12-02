@@ -107,7 +107,6 @@
   animation: terrain-ground-charge 4.8s cubic-bezier(0.18, 0.72, 0.2, 1) both;
 }
 .terrain-transition::after {
-  background: radial-gradient(ellipse at 50% 52%, var(--terrain-cinema-flash) 0%, transparent 62%);
   mix-blend-mode: screen;
   animation: terrain-reveal-flash 4.8s ease-out both;
 }
