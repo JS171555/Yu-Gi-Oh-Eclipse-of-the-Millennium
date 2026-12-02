@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useGameStore } from '../store/gameStore';
 import { dispatchPlayer, startNewDuel } from '../ui/actions';
 import { useDelayedResult, useEventFx, useMediaQuery, useOpponentTurn } from '../ui/hooks';
@@ -11,7 +11,10 @@ import { DuelistBar } from './DuelistBar';
 import { FieldSide } from './FieldSide';
 import { Hand } from './Hand';
 import { ResultOverlay } from './ResultOverlay';
+import { SwordsOfRevealingLightEffect } from './SwordsOfRevealingLightEffect';
 import type { Terrain } from '../types/field';
+
+const SWORDS_OF_REVEALING_LIGHT_ID = 348;
 
 interface TerrainActivation {
   id: number;
@@ -61,6 +64,8 @@ export function Arena() {
   const showResult = useDelayedResult();
   const terrainActivationSequence = useRef(0);
   const [terrainActivation, setTerrainActivation] = useState<TerrainActivation | null>(null);
+  const swordsActivationSequence = useRef(0);
+  const [swordsActivationId, setSwordsActivationId] = useState<number | null>(null);
   useEventFx();
   useOpponentTurn();
 
@@ -80,6 +85,26 @@ export function Arena() {
       cardId: magicEvent?.type === 'magic' ? magicEvent.cardId : null,
     });
   }, [lastEvents]);
+
+  useEffect(() => {
+    const swordsWereActivated = lastEvents.some(
+      (event) => event.type === 'magic' && event.cardId === SWORDS_OF_REVEALING_LIGHT_ID,
+    );
+    if (!swordsWereActivated) return;
+    swordsActivationSequence.current += 1;
+    setSwordsActivationId(swordsActivationSequence.current);
+  }, [lastEvents]);
+
+  const completeSwordsEffect = useCallback((activationId: number) => {
+    setSwordsActivationId((current) => (current === activationId ? null : current));
+  }, []);
+  const opponentMonsterOverlay = swordsActivationId === null ? null : (
+    <SwordsOfRevealingLightEffect
+      key={swordsActivationId}
+      activationId={swordsActivationId}
+      onComplete={completeSwordsEffect}
+    />
+  );
 
   if (!game) return null;
   const myTurn = game.active === 'player' && !game.winner;
@@ -112,7 +137,7 @@ export function Arena() {
               aria-label="Campo de batalha e cartas"
               data-terrain={game.terrain ?? 'none'}
             >
-              <FieldSide game={game} owner="opponent" />
+              <FieldSide game={game} owner="opponent" monsterOverlay={opponentMonsterOverlay} />
               <CenterStrip game={game} />
               <FieldSide game={game} owner="player" />
               <Hand game={game} />
@@ -138,7 +163,7 @@ export function Arena() {
               aria-label="Campo de batalha e cartas"
               data-terrain={game.terrain ?? 'none'}
             >
-              <FieldSide game={game} owner="opponent" />
+              <FieldSide game={game} owner="opponent" monsterOverlay={opponentMonsterOverlay} />
               <CenterStrip game={game} />
               <FieldSide game={game} owner="player" />
               <Hand game={game} />
@@ -165,7 +190,7 @@ export function Arena() {
           >
             <div className="mobile-field-units">
               <div className="mobile-opponent-field">
-                <FieldSide game={game} owner="opponent" />
+                <FieldSide game={game} owner="opponent" monsterOverlay={opponentMonsterOverlay} />
               </div>
               <CenterStrip game={game} />
               <FieldSide game={game} owner="player" />
