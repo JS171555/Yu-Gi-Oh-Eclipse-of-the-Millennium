@@ -83,46 +83,60 @@ function showVortex(x: number, y: number, size: number): void {
 }
 
 function showFusionBurst(x: number, y: number, cardWidth: number): void {
-  const size = Math.min(176, Math.max(82, cardWidth * 1.75));
+  const desiredSize = Math.min(230, Math.max(120, cardWidth * 2.2));
+  const size = Math.max(72, Math.min(desiredSize, window.innerWidth - 24, window.innerHeight - 24));
+  const centerMargin = size / 2 + 12;
+  const centerX = Math.max(centerMargin, Math.min(window.innerWidth - centerMargin, x));
+  const centerY = Math.max(centerMargin, Math.min(window.innerHeight - centerMargin, y));
   const burst = document.createElement('div');
   burst.className = 'fusion-starburst';
   burst.setAttribute('aria-hidden', 'true');
   Object.assign(burst.style, {
-    left: `${x - size / 2}px`,
-    top: `${y - size / 2}px`,
+    left: `${centerX - size / 2}px`,
+    top: `${centerY - size / 2}px`,
     width: `${size}px`,
     height: `${size}px`,
   });
-  burst.addEventListener('animationend', () => burst.remove(), { once: true });
-  document.body.appendChild(burst);
-  window.setTimeout(() => burst.remove(), 420);
 
-  // Pequenos pixels luminosos descem como nos resultados de fusão que incluem partículas.
-  for (let index = 0; index < 6; index += 1) {
+  for (const ringClass of ['fusion-orbit-ring--outer', 'fusion-orbit-ring--middle', 'fusion-orbit-ring--inner']) {
+    const ring = document.createElement('span');
+    ring.className = `fusion-orbit-ring ${ringClass}`;
+    burst.appendChild(ring);
+  }
+
+  const svgNamespace = 'http://www.w3.org/2000/svg';
+  const star = document.createElementNS(svgNamespace, 'svg');
+  star.setAttribute('viewBox', '0 0 100 100');
+  star.setAttribute('class', 'fusion-center-star');
+  const starShape = document.createElementNS(svgNamespace, 'polygon');
+  const starPoints = Array.from({ length: 16 }, (_, index) => {
+    const angle = -Math.PI / 2 + (index * Math.PI) / 8;
+    const radius = index % 2 === 0 ? 46 : 18;
+    return `${(50 + Math.cos(angle) * radius).toFixed(2)},${(50 + Math.sin(angle) * radius).toFixed(2)}`;
+  }).join(' ');
+  starShape.setAttribute('points', starPoints);
+  starShape.setAttribute('fill', '#ffe49a');
+  starShape.setAttribute('stroke', '#fffbed');
+  starShape.setAttribute('stroke-width', '2.5');
+  star.appendChild(starShape);
+  burst.appendChild(star);
+
+  for (let index = 0; index < 12; index += 1) {
     const sparkle = document.createElement('span');
     sparkle.className = 'fusion-sparkle';
     sparkle.setAttribute('aria-hidden', 'true');
-    const startX = x + (index - 2.5) * Math.min(8, cardWidth * 0.09);
-    const startY = y - size * 0.12;
-    const drift = (index - 2.5) * 8;
-    Object.assign(sparkle.style, {
-      left: `${startX}px`,
-      top: `${startY}px`,
-      width: `${index % 2 === 0 ? 3 : 2}px`,
-      height: `${index % 2 === 0 ? 3 : 2}px`,
-    });
-    document.body.appendChild(sparkle);
-    const animation = sparkle.animate(
-      [
-        { transform: 'translate(-50%, -50%) scale(.2)', opacity: 0 },
-        { transform: `translate(${drift}px, 20px) scale(1)`, opacity: 0.95, offset: 0.22 },
-        { transform: `translate(${drift * 1.45}px, 68px) scale(.55)`, opacity: 0 },
-      ],
-      { duration: 470, delay: index * 28, easing: 'cubic-bezier(.2,.6,.3,1)', fill: 'forwards' },
-    );
-    animation.onfinish = () => sparkle.remove();
-    animation.oncancel = () => sparkle.remove();
+    sparkle.style.setProperty('--sparkle-angle', `${index * 30}deg`);
+    sparkle.style.setProperty('--sparkle-distance', `${size * 0.34}px`);
+    sparkle.style.setProperty('--sparkle-distance-end', `${size * 0.49}px`);
+    sparkle.style.setProperty('--sparkle-delay', `${(index % 4) * 24}ms`);
+    burst.appendChild(sparkle);
   }
+
+  burst.addEventListener('animationend', (event) => {
+    if (event.target === burst && (event as AnimationEvent).animationName === 'fusionBurstLife') burst.remove();
+  });
+  document.body.appendChild(burst);
+  window.setTimeout(() => burst.remove(), 1250);
 }
 
 function targetRect(owner: FusionOwner, resultSlot: number): DOMRect | null {
