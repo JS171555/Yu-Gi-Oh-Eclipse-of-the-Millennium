@@ -224,14 +224,14 @@
 .field-side::before { position: absolute; inset: 3px; border: 1px solid rgba(216, 198, 145, 0.22); border-radius: 1px; content: ''; pointer-events: none; }
 .field-row { position: relative; z-index: 1; width: 100%; max-width: calc(var(--field-slot-w, var(--slot-w)) * 5 + min(1.4vw, 8px) * 4); }
 .swords-revealing-light-overlay { position: absolute; z-index: 80; inset: 0; overflow: visible; pointer-events: none; }
-.swords-revealing-light-sword { position: absolute; top: 50%; display: block; width: 16%; aspect-ratio: 2 / 3; opacity: 0; transform: translate(-50%, -100%); transform-origin: center bottom; will-change: transform, opacity; }
-.swords-revealing-light-sword img { display: block; width: 100%; height: 100%; object-fit: contain; transform: rotate(180deg); filter: drop-shadow(0 0 3px rgba(160, 255, 112, .95)) drop-shadow(0 0 10px rgba(58, 255, 33, .72)) drop-shadow(0 0 20px rgba(58, 255, 33, .4)); animation: swordsRevealGlow 2.4s ease-in-out infinite alternate; }
-.swords-revealing-light-sword--slot-1 { left: 10%; width: 16%; animation: swordsRevealDrop 1250ms cubic-bezier(.16,.78,.2,1) both; }
-.swords-revealing-light-sword--slot-2 { left: 30%; width: 13%; animation: swordsRevealDrop 1150ms cubic-bezier(.16,.78,.2,1) 70ms both; }
-.swords-revealing-light-sword--slot-3 { left: 50%; width: 9%; animation: swordsRevealDrop 1050ms cubic-bezier(.16,.78,.2,1) 140ms both; }
-.swords-revealing-light-sword--slot-4 { left: 70%; width: 13%; animation: swordsRevealDrop 1150ms cubic-bezier(.16,.78,.2,1) 210ms both; }
-.swords-revealing-light-sword--slot-5 { left: 90%; width: 16%; animation: swordsRevealDrop 1250ms cubic-bezier(.16,.78,.2,1) 280ms both; }
-@keyframes swordsRevealDrop { 0% { opacity: 0; transform: translate(-50%, calc(-100% - 180%)) scale(.88); } 64% { opacity: 1; transform: translate(-50%, calc(-100% + 5%)) scale(1.035); } 82% { transform: translate(-50%, calc(-100% - 1%)) scale(.99); } 100% { opacity: 1; transform: translate(-50%, -100%) scale(1); } }
+.swords-revealing-light-sword { position: absolute; top: 50%; display: block; width: 20%; aspect-ratio: 2 / 3; opacity: 0; transform: translate(-50%, -100%); transform-origin: center bottom; will-change: transform, opacity; }
+.swords-revealing-light-sword img { display: block; width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 0 3px rgba(160, 255, 112, .95)) drop-shadow(0 0 10px rgba(58, 255, 33, .72)) drop-shadow(0 0 20px rgba(58, 255, 33, .4)); animation: swordsRevealGlow 2.4s ease-in-out infinite alternate; }
+.swords-revealing-light-sword--slot-1 { left: 10%; width: 20%; animation: swordsRevealDrop 1300ms cubic-bezier(.16,.78,.2,1) both; }
+.swords-revealing-light-sword--slot-2 { left: 30%; width: 16%; animation: swordsRevealDrop 1200ms cubic-bezier(.16,.78,.2,1) 70ms both; }
+.swords-revealing-light-sword--slot-3 { left: 50%; width: 12%; animation: swordsRevealDrop 1100ms cubic-bezier(.16,.78,.2,1) 140ms both; }
+.swords-revealing-light-sword--slot-4 { left: 70%; width: 16%; animation: swordsRevealDrop 1200ms cubic-bezier(.16,.78,.2,1) 210ms both; }
+.swords-revealing-light-sword--slot-5 { left: 90%; width: 20%; animation: swordsRevealDrop 1300ms cubic-bezier(.16,.78,.2,1) 280ms both; }
+@keyframes swordsRevealDrop { 0% { opacity: 0; transform: translate(-50%, calc(-100% - 220%)) scale(.88); } 64% { opacity: 1; transform: translate(-50%, calc(-100% + 8%)) scale(1.05); } 82% { transform: translate(-50%, calc(-100% - 2%)) scale(.99); } 100% { opacity: 1; transform: translate(-50%, -100%) scale(1); } }
 @keyframes swordsRevealGlow { 0%, 100% { filter: drop-shadow(0 0 3px rgba(160, 255, 112, .92)) drop-shadow(0 0 9px rgba(58, 255, 33, .62)); } 50% { filter: drop-shadow(0 0 5px rgba(205, 255, 162, 1)) drop-shadow(0 0 16px rgba(58, 255, 33, .9)) drop-shadow(0 0 26px rgba(58, 255, 33, .5)); } }
 @media (prefers-reduced-motion: reduce) { .swords-revealing-light-sword, .swords-revealing-light-sword--slot-1, .swords-revealing-light-sword--slot-2, .swords-revealing-light-sword--slot-3, .swords-revealing-light-sword--slot-4, .swords-revealing-light-sword--slot-5 { animation: none; opacity: 1; transform: translate(-50%, -100%); } .swords-revealing-light-sword img { animation: none; } }
 .field-side--opponent { border-color: rgba(143, 129, 91, 0.85); }

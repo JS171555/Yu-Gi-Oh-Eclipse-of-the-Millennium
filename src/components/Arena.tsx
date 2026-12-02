@@ -85,12 +85,19 @@ export function Arena() {
   }, [lastEvents]);
 
   if (!game) return null;
-  const playerMonsterOverlay = game.players.player.spells.some(
+  const playerHasActiveSwords = game.players.player.spells.some(
     (spell) => spell?.cardId === SWORDS_OF_REVEALING_LIGHT_ID && !spell.faceDown,
-  ) ? <SwordsOfRevealingLightEffect targetOwner="player" /> : null;
-  const opponentMonsterOverlay = game.players.opponent.spells.some(
+  );
+  const opponentHasActiveSwords = game.players.opponent.spells.some(
     (spell) => spell?.cardId === SWORDS_OF_REVEALING_LIGHT_ID && !spell.faceDown,
-  ) ? <SwordsOfRevealingLightEffect targetOwner="opponent" /> : null;
+  );
+  // A carta fica no campo do lançador, mas as espadas atingem o campo adversário.
+  const playerMonsterOverlay = opponentHasActiveSwords
+    ? <SwordsOfRevealingLightEffect targetOwner="player" />
+    : null;
+  const opponentMonsterOverlay = playerHasActiveSwords
+    ? <SwordsOfRevealingLightEffect targetOwner="opponent" />
+    : null;
   const myTurn = game.active === 'player' && !game.winner;
   const isTurnBanner = banner?.text === 'Seu turno' || banner?.text.startsWith('Turno de ') === true;
 
