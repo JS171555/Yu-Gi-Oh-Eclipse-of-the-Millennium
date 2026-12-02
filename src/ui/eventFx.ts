@@ -1,6 +1,7 @@
 import { db } from '../data';
 import type { GameEvent, GameState } from '../types/game';
 import { otherPlayer, type PlayerId } from '../types/player';
+import { playFusionArrival } from './fusionFx';
 import { TERRAIN_PT } from './labels';
 import { useUiStore } from './uiStore';
 
@@ -172,7 +173,7 @@ export function runEventFx(events: readonly GameEvent[], game: GameState, prev: 
   const put = (key: string, cls: string) => {
     if (!(key in fx)) fx[key] = cls;
   };
-  let fusionPending = false;
+  let pendingReveal: 'fusion' | 'ritual' | null = null;
   let drawn = 0;
   const deferredDamage = new Map<PlayerId, number>();
 
@@ -185,19 +186,21 @@ export function runEventFx(events: readonly GameEvent[], game: GameState, prev: 
         if (e.player === 'player') drawn++;
         break;
       case 'fusion':
-        fusionPending = true;
+        pendingReveal = 'fusion';
         break;
       case 'fusion-failed':
-        fusionPending = false;
+        pendingReveal = null;
         ui.showBanner('Fusão falhou — materiais descartados');
         break;
       case 'summon':
         fx[`${e.player}:${e.slot}`] = e.faceDown
           ? `fx-set-${e.player}`
-          : fusionPending
+          : pendingReveal === 'fusion'
             ? `fx-fusion-${e.player}`
+            : pendingReveal === 'ritual'
+              ? `fx-ritual-${e.player}`
             : `fx-summon-${e.player}`;
-        fusionPending = false;
+        pendingReveal = null;
         break;
       case 'equip':
         put(`${e.player}:${e.slot}`, 'fx-equip');
@@ -206,7 +209,7 @@ export function runEventFx(events: readonly GameEvent[], game: GameState, prev: 
         fx[`${e.player}:spell:${e.slot}`] = `fx-spell-${e.player}`;
         break;
       case 'ritual':
-        fusionPending = true;
+        pendingReveal = 'ritual';
         break;
       case 'attack':
         if (e.target === 'direct') {
@@ -255,6 +258,16 @@ export function runEventFx(events: readonly GameEvent[], game: GameState, prev: 
       default:
         break;
     }
+  }
+  const opponentFusion = events.find((event) => event.type === 'fusion' && event.player === 'opponent');
+  if (opponentFusion?.type === 'fusion') {
+    const resultSummon = events.find(
+      (event) => event.type === 'summon' && event.player === 'opponent' && event.cardId === opponentFusion.resultId,
+    );
+    const resultSlot = (resultSummon?.type === 'summon' ? resultSummon.slot : undefined) ?? game.players.opponent.monsters.findIndex(
+      (monster) => monster?.cardId === opponentFusion.resultId,
+    );
+    if (resultSlot >= 0) playFusionArrival('opponent', resultSlot);
   }
   if (drawn > 0) ui.setFreshDraw(drawn);
   if (Object.keys(fx).length > 0) ui.addFx(fx, 1200);
