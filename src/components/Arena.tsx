@@ -38,9 +38,6 @@ function TerrainCinematic({
         }
       }}
     >
-      <div className="terrain-energy-beams">
-        {Array.from({ length: 4 }, (_, index) => <i className="terrain-energy-beam" key={index} />)}
-      </div>
       <div className="terrain-energy-particles">
         {Array.from({ length: 18 }, (_, index) => <i className="terrain-energy-particle" key={index} />)}
       </div>

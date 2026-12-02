@@ -117,35 +117,11 @@
   mix-blend-mode: normal;
   animation-name: terrain-yami-fade;
 }
-.terrain-energy-beams,
 .terrain-energy-particles {
   position: absolute;
   z-index: 1;
   inset: 0;
   overflow: hidden;
-}
-.terrain-energy-beam {
-  position: absolute;
-  bottom: 39%;
-  left: 16%;
-  width: clamp(12px, 2.3vw, 34px);
-  height: 64%;
-  border-radius: 50%;
-  background: linear-gradient(0deg, transparent, color-mix(in srgb, var(--terrain-cinema-light) 60%, transparent) 32%, #fff 52%, var(--terrain-cinema-light) 67%, transparent);
-  box-shadow: 0 0 18px 5px var(--terrain-cinema-light), 0 0 52px 12px color-mix(in srgb, var(--terrain-cinema-light) 62%, transparent);
-  filter: blur(5px);
-  opacity: 0;
-  transform: scaleY(0.14);
-  transform-origin: 50% 100%;
-  animation: terrain-beam-rise 2.9s cubic-bezier(0.16, 0.72, 0.25, 1) 1.35s both;
-}
-.terrain-energy-beam:nth-child(2) { left: 38%; animation-delay: 1.55s; }
-.terrain-energy-beam:nth-child(3) { left: 62%; animation-delay: 1.45s; }
-.terrain-energy-beam:nth-child(4) { left: 84%; animation-delay: 1.65s; }
-.terrain-transition[data-terrain-effect='yami'] .terrain-energy-beam {
-  background: linear-gradient(0deg, transparent, rgba(102, 67, 142, 0.66) 34%, #d8b4ff 52%, #9a68bf 68%, transparent);
-  box-shadow: 0 0 20px 6px rgba(155, 99, 196, 0.72), 0 0 54px 12px rgba(96, 52, 133, 0.55);
-  filter: blur(7px);
 }
 .terrain-energy-particle {
   position: absolute;
@@ -217,13 +193,6 @@
   84% { opacity: 0.78; }
   92% { opacity: 0; }
 }
-@keyframes terrain-beam-rise {
-  0%, 100% { opacity: 0; transform: scaleY(0.14); }
-  18% { opacity: 0.86; transform: scaleY(0.76); }
-  45% { opacity: 0.96; transform: scaleY(1); }
-  72% { opacity: 0.68; transform: scaleY(0.88); }
-  90% { opacity: 0; transform: scaleY(0.55); }
-}
 @keyframes terrain-particle-lift {
   0% { opacity: 0; transform: translate3d(0, 0, 0) scale(0.3); }
   12% { opacity: 0.95; }
@@ -247,10 +216,8 @@
   .terrain-transition,
   .terrain-transition::before,
   .terrain-transition::after,
-  .terrain-energy-beam,
   .terrain-energy-particle,
   .terrain-spell-card { animation-duration: 800ms; animation-delay: 0ms; }
-  .terrain-energy-beam,
   .terrain-energy-particle { display: none; }
 }
 .field-side {
