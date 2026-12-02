@@ -4,6 +4,7 @@ import { resolveBattle, directAttackDamage } from '../engine/battleRules';
 import { effectiveStats, terrainModifier } from '../engine/fieldEngine';
 import { starAdvantage } from '../engine/guardianStars';
 import { applyAction } from '../engine/gameEngine';
+import { positionBlockReason } from '../engine/queries';
 import { asActive, baseGame, idOf, mon, setup } from './helpers';
 
 const bewd = idOf('Blue-eyes White Dragon'); // 3000/2500
@@ -153,11 +154,31 @@ describe('ataque pelo motor', () => {
     expect(() => applyAction(r.state, { type: 'setPosition', slot: 0, position: 'defense' })).toThrow();
   });
 
-  it('mudança de posição exige estado diferente; virado para baixo pode virar para cima', () => {
-    const s = asActive(setup(baseGame(), 'player', { monsters: [mon(bewd), mon(elf, { faceDown: true, position: 'defense' })] }), 'player');
+  it('alternar entre ataque e defesa preserva se a carta está virada para baixo ou para cima', () => {
+    const s = asActive(setup(baseGame(), 'player', {
+      monsters: [
+        mon(bewd),
+        mon(elf, { faceDown: true, position: 'defense' }),
+        mon(elf, { faceDown: true, position: 'attack' }),
+        mon(bewd),
+      ],
+    }), 'player');
     expect(() => applyAction(s, { type: 'setPosition', slot: 0, position: 'attack' })).toThrow();
-    const r = applyAction(s, { type: 'setPosition', slot: 1, position: 'defense' });
-    expect(r.state.players.player.monsters[1]?.faceDown).toBe(false);
+    expect(positionBlockReason(s, 'player', 1)).toBeNull();
+    expect(positionBlockReason(s, 'player', 2)).toBeNull();
+
+    const defenseToAttack = applyAction(s, { type: 'setPosition', slot: 1, position: 'attack' });
+    expect(defenseToAttack.state.players.player.monsters[1]).toMatchObject({ faceDown: true, position: 'attack' });
+    expect(defenseToAttack.events).toContainEqual({ type: 'position', player: 'player', slot: 1, position: 'attack', faceDown: true });
+
+    const attackToDefense = applyAction(defenseToAttack.state, { type: 'setPosition', slot: 1, position: 'defense' });
+    expect(attackToDefense.state.players.player.monsters[1]).toMatchObject({ faceDown: true, position: 'defense' });
+
+    const hiddenAttackToDefense = applyAction(s, { type: 'setPosition', slot: 2, position: 'defense' });
+    expect(hiddenAttackToDefense.state.players.player.monsters[2]).toMatchObject({ faceDown: true, position: 'defense' });
+
+    const visibleAttackToDefense = applyAction(s, { type: 'setPosition', slot: 3, position: 'defense' });
+    expect(visibleAttackToDefense.state.players.player.monsters[3]).toMatchObject({ faceDown: false, position: 'defense' });
   });
 
   it('LP chega a zero → fim de partida e ações bloqueadas', () => {

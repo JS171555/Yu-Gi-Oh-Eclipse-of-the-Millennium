@@ -36,7 +36,7 @@ export function positionBlockReason(state: GameState, who: PlayerId, slot: numbe
   if (state.active !== who) return 'Não é o seu turno';
   const m = state.players[who].monsters[slot];
   if (!m) return 'Não há monstro aqui';
-  const position = m.faceDown ? 'defense' : m.position === 'attack' ? 'defense' : 'attack';
+  const position = m.position === 'attack' ? 'defense' : 'attack';
   const r = tryAction(state, { type: 'setPosition', slot, position });
   return r.ok ? null : r.error;
 }

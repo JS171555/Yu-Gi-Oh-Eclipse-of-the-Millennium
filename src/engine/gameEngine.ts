@@ -504,10 +504,10 @@ function doSetPosition(state: GameState, who: PlayerId, a: Extract<GameAction, {
   if (!m) throw new RuleError('Não há monstro nesse espaço');
   if (m.hasAttacked) throw new RuleError('Esse monstro já atacou; a posição está travada neste turno');
   if (!m.faceDown && m.position === a.position) throw new RuleError('O monstro já está nessa posição');
-  // Virado para baixo → pode virar para cima em qualquer posição. Virado para cima não volta a ficar oculto.
-  m.faceDown = false;
+  // Mudar entre ataque e defesa preserva a face; só uma faceDown explícita altera esse estado.
+  m.faceDown = a.faceDown ?? m.faceDown;
   m.position = a.position;
-  events.push({ type: 'position', player: who, slot: a.slot, position: a.position, faceDown: false });
+  events.push({ type: 'position', player: who, slot: a.slot, position: a.position, faceDown: m.faceDown });
 }
 
 function doAttack(state: GameState, who: PlayerId, a: Extract<GameAction, { type: 'attack' }>, events: GameEvent[]): void {
