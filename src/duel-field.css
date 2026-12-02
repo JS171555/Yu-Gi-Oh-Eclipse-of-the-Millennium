@@ -42,12 +42,12 @@
   content: '';
   pointer-events: none;
 }
-.duel-board-surface[data-terrain='forest'] { --terrain-wash: rgba(89, 141, 52, 0.34); --terrain-tint: rgba(52, 117, 48, 0.17); --terrain-flash: rgba(100, 205, 72, 0.38); --terrain-sheen: rgba(209, 255, 156, 0.4); }
-.duel-board-surface[data-terrain='wasteland'] { --terrain-wash: rgba(167, 104, 51, 0.36); --terrain-tint: rgba(143, 84, 42, 0.2); --terrain-flash: rgba(226, 145, 73, 0.4); --terrain-sheen: rgba(255, 224, 168, 0.4); }
-.duel-board-surface[data-terrain='mountain'] { --terrain-wash: rgba(149, 157, 147, 0.32); --terrain-tint: rgba(129, 152, 168, 0.18); --terrain-flash: rgba(172, 209, 228, 0.42); --terrain-sheen: rgba(238, 247, 255, 0.44); }
-.duel-board-surface[data-terrain='sogen'] { --terrain-wash: rgba(145, 152, 76, 0.36); --terrain-tint: rgba(122, 137, 50, 0.2); --terrain-flash: rgba(180, 205, 85, 0.4); --terrain-sheen: rgba(235, 255, 169, 0.4); }
-.duel-board-surface[data-terrain='umi'] { --terrain-wash: rgba(40, 115, 150, 0.38); --terrain-tint: rgba(23, 93, 138, 0.22); --terrain-flash: rgba(54, 179, 226, 0.42); --terrain-sheen: rgba(175, 239, 255, 0.44); }
-.duel-board-surface[data-terrain='yami'] { --terrain-wash: rgba(78, 55, 113, 0.42); --terrain-tint: rgba(70, 46, 113, 0.24); --terrain-flash: rgba(156, 89, 213, 0.44); --terrain-sheen: rgba(235, 184, 255, 0.42); }
+.duel-board-surface[data-terrain='forest'] { --terrain-wash: rgba(89, 141, 52, 0.54); --terrain-tint: rgba(52, 132, 35, 0.38); --terrain-flash: rgba(104, 255, 58, 0.68); --terrain-sheen: rgba(226, 255, 160, 0.78); }
+.duel-board-surface[data-terrain='wasteland'] { --terrain-wash: rgba(167, 104, 51, 0.55); --terrain-tint: rgba(157, 80, 29, 0.4); --terrain-flash: rgba(255, 141, 49, 0.7); --terrain-sheen: rgba(255, 230, 171, 0.78); }
+.duel-board-surface[data-terrain='mountain'] { --terrain-wash: rgba(149, 157, 147, 0.5); --terrain-tint: rgba(105, 147, 177, 0.36); --terrain-flash: rgba(134, 211, 255, 0.72); --terrain-sheen: rgba(237, 251, 255, 0.8); }
+.duel-board-surface[data-terrain='sogen'] { --terrain-wash: rgba(145, 152, 76, 0.54); --terrain-tint: rgba(144, 166, 32, 0.38); --terrain-flash: rgba(205, 236, 57, 0.7); --terrain-sheen: rgba(246, 255, 169, 0.78); }
+.duel-board-surface[data-terrain='umi'] { --terrain-wash: rgba(40, 115, 150, 0.55); --terrain-tint: rgba(14, 99, 165, 0.42); --terrain-flash: rgba(39, 198, 255, 0.74); --terrain-sheen: rgba(180, 246, 255, 0.82); }
+.duel-board-surface[data-terrain='yami'] { --terrain-wash: rgba(78, 55, 113, 0.6); --terrain-tint: rgba(83, 36, 160, 0.44); --terrain-flash: rgba(189, 94, 255, 0.76); --terrain-sheen: rgba(240, 193, 255, 0.82); }
 .terrain-transition {
   position: absolute;
   z-index: -1;
