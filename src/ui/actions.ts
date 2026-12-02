@@ -1,7 +1,7 @@
 import { useGameStore } from '../store/gameStore';
-import type { GameAction, GameEvent } from '../types/game';
+import type { GameAction } from '../types/game';
 import { captureAttackVisual, playAttackVisual } from './attackFx';
-import { captureFusionSources, playFusionDiscard, playFusionSequence } from './fusionFx';
+import { captureFusionSources, playFusionDiscard } from './fusionFx';
 import { useUiStore } from './uiStore';
 
 /**
@@ -22,18 +22,11 @@ export function dispatchPlayer(action: GameAction): boolean {
     return false;
   }
   if (action.type === 'play') {
-    const events = useGameStore.getState().lastEvents;
-    const failedFusion = events.find((event) => event.type === 'fusion-failed' && event.player === 'player');
+    const failedFusion = useGameStore.getState().lastEvents.some(
+      (event) => event.type === 'fusion-failed' && event.player === 'player',
+    );
     if (failedFusion) {
       playFusionDiscard(fusionSources);
-    } else {
-      const fusion = events.find((event): event is Extract<GameEvent, { type: 'fusion' }> => event.type === 'fusion' && event.player === 'player');
-      if (fusion) {
-        const summon = events.find(
-          (event): event is Extract<GameEvent, { type: 'summon' }> => event.type === 'summon' && event.player === 'player' && event.cardId === fusion.resultId,
-        );
-        if (summon) playFusionSequence(fusionSources, summon.slot);
-      }
     }
   }
   if (action.type === 'attack' && action.target !== 'direct') {

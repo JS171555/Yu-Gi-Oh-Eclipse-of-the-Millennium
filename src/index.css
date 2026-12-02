@@ -536,8 +536,7 @@ button:focus-visible {
 .fx-summon-opponent { animation: summonFromOpponent 0.68s cubic-bezier(0.18, 0.78, 0.24, 1) both; transform-origin: 50% 15%; }
 .fx-set-player { animation: setFromPlayer 0.62s cubic-bezier(0.18, 0.78, 0.24, 1) both; backface-visibility: hidden; }
 .fx-set-opponent { animation: setFromOpponent 0.62s cubic-bezier(0.18, 0.78, 0.24, 1) both; backface-visibility: hidden; }
-.fx-fusion-player { animation: fusionReveal 0.72s cubic-bezier(0.16, 0.8, 0.22, 1) 0.32s both; transform-origin: 50% 50%; backface-visibility: hidden; }
-.fx-fusion-opponent { animation: fusionReveal 0.72s cubic-bezier(0.16, 0.8, 0.22, 1) 0.12s both; transform-origin: 50% 50%; backface-visibility: hidden; }
+.fx-fusion-player, .fx-fusion-opponent { animation: fusion 0.9s ease-out; transform-origin: 50% 50%; }
 .fx-spell-player { animation: setFromPlayer 0.62s cubic-bezier(0.18, 0.78, 0.24, 1) both; backface-visibility: hidden; }
 .fx-spell-opponent { animation: setFromOpponent 0.62s cubic-bezier(0.18, 0.78, 0.24, 1) both; backface-visibility: hidden; }
 .fx-equip { animation: equipFlash 0.68s ease-out; }
