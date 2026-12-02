@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { db } from '../data';
-import { applyAction, createGame } from '../engine/gameEngine';
+import { applyAction, createGame, previewChain } from '../engine/gameEngine';
 import { EXODIA_PIECES } from '../engine/cardEffects';
 import { baseGame, idOf, mon, setup } from './helpers';
 
@@ -205,6 +205,29 @@ describe('mágicas', () => {
     s.players.opponent.lp = 50;
     const r = applyAction(s, { type: 'play', handIndices: [0] });
     expect(r.state.winner).toBe('player');
+  });
+});
+
+describe('equipamentos', () => {
+  it('recusa um Equip incompatível e mantém a carta na mão', () => {
+    const equipId = idOf('Legendary Sword');
+    const incompatible = db.cards.find((card) => card.kind === 'monster' && !db.canEquip(card.id, equipId));
+    expect(incompatible).toBeDefined();
+    const state = setup(baseGame(), 'player', {
+      hand: [equipId, 4, 5, 6, 7],
+      monsters: [mon(incompatible!.id)],
+    });
+    const before = structuredClone(state);
+
+    expect(previewChain(state, 'player', [0], 0)).toMatchObject({
+      valid: false,
+      reason: 'Esse equipamento não pode ser usado nesse monstro',
+    });
+    expect(() => applyAction(state, { type: 'play', handIndices: [0], fieldSlot: 0 }))
+      .toThrow('Esse equipamento não pode ser usado nesse monstro');
+    expect(state.players.player.hand[0]).toBe(equipId);
+    expect(state.players.player.monsters[0]?.cardId).toBe(incompatible!.id);
+    expect(state).toEqual(before);
   });
 });
 

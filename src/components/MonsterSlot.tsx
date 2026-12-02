@@ -2,6 +2,7 @@ import { effectiveStats } from '../engine/fieldEngine';
 import { previewBattle } from '../engine/queries';
 import { dispatchPlayer } from '../ui/actions';
 import { BADGE_CLASS, battleBadge } from '../ui/battleLabel';
+import { isRejectedEquipTarget, playEquipRejection } from '../ui/equipFx';
 import { useUiStore } from '../ui/uiStore';
 import type { GameState } from '../types/game';
 import type { PlayerId } from '../types/player';
@@ -34,8 +35,14 @@ export function MonsterSlot({ game, owner, slot }: Props) {
   const onClick = () => {
     if (!m) return;
     if (isOwn) {
-      if (selection.length > 0 && game.active === 'player') toggleFieldTarget(slot);
-      else setFocus({ kind: 'own', slot });
+      if (selection.length > 0 && game.active === 'player') {
+        try {
+          if (isRejectedEquipTarget(game, selection, slot)) playEquipRejection(selection[0] as number, slot);
+        } catch {
+          // O efeito visual é opcional; a seleção do alvo sempre deve prosseguir.
+        }
+        toggleFieldTarget(slot);
+      } else setFocus({ kind: 'own', slot });
       return;
     }
     if (attackerSlot !== null) {

@@ -156,6 +156,100 @@ function targetRectFor(player: PlayerId, slot: number): EquipRect | null {
   return rectOf(targetSlot?.querySelector('.card-wrap')) ?? rectOf(targetSlot);
 }
 
+/** Identifica somente a tentativa direta de aplicar um Equip incompatível. */
+export function isRejectedEquipTarget(
+  game: GameState,
+  handIndices: readonly number[],
+  slot: number | undefined,
+): boolean {
+  if (slot === undefined || handIndices.length !== 1) return false;
+  const handIndex = handIndices[0];
+  if (handIndex === undefined) return false;
+  const equipId = game.players.player.hand[handIndex];
+  const target = game.players.player.monsters[slot];
+  if (equipId === undefined || !target || db.getCard(equipId).kind !== 'equip') return false;
+  return !db.canEquip(target.cardId, equipId);
+}
+
+/** Mostra a mesma recusa para qualquer Equip; o cartão real nunca sai da mão. */
+export function playEquipRejection(handIndex: number, slot: number): void {
+  if (typeof document === 'undefined' || typeof window === 'undefined') return;
+  const sourceContainer = document.querySelector<HTMLElement>(`[data-testid="hand-card-${handIndex}"]`);
+  const sourceCard = sourceContainer?.querySelector<HTMLElement>('.card-wrap') ?? null;
+  const sourceRect = rectOf(sourceCard);
+  const targetContainer = document.querySelector<HTMLElement>(`[data-testid="player-monster-${slot}"]`);
+  const targetCard = targetContainer?.querySelector<HTMLElement>('.card-wrap') ?? null;
+  const targetRect = rectOf(targetCard) ?? rectOf(targetContainer);
+  if (!targetRect) return;
+
+  const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+  const supportsAnimation = typeof Element !== 'undefined' && typeof Element.prototype.animate === 'function';
+  if (reducedMotion || !supportsAnimation) {
+    targetCard?.classList.add('equip-rejection-static');
+    window.setTimeout(() => targetCard?.classList.remove('equip-rejection-static'), 560);
+    return;
+  }
+
+  const centerX = targetRect.left + targetRect.width / 2;
+  const centerY = targetRect.top + targetRect.height / 2;
+  const impact = document.createElement('div');
+  impact.className = 'equip-rejection-impact';
+  impact.setAttribute('aria-hidden', 'true');
+  Object.assign(impact.style, {
+    left: `${centerX}px`,
+    top: `${centerY}px`,
+    width: `${Math.max(62, targetRect.width * 1.28)}px`,
+    height: `${Math.max(78, targetRect.height * 1.16)}px`,
+  });
+  document.body.appendChild(impact);
+
+  let flight: HTMLElement | null = null;
+  if (sourceCard && sourceRect) {
+    flight = sourceCard.cloneNode(true) as HTMLElement;
+    flight.classList.add('equip-rejection-flight');
+    flight.setAttribute('aria-hidden', 'true');
+    Object.assign(flight.style, {
+      position: 'fixed',
+      left: `${sourceRect.left}px`,
+      top: `${sourceRect.top}px`,
+      width: `${sourceRect.width}px`,
+      height: `${sourceRect.height}px`,
+      margin: '0',
+      transformOrigin: 'center center',
+      pointerEvents: 'none',
+      zIndex: '2147483001',
+    });
+    document.body.appendChild(flight);
+    const dx = centerX - (sourceRect.left + sourceRect.width / 2);
+    const dy = centerY - (sourceRect.top + sourceRect.height / 2);
+    flight.animate(
+      [
+        { transform: 'translate3d(0, 0, 0) scale(1) rotate(0deg)', opacity: 1, filter: 'brightness(1)' },
+        { offset: 0.54, transform: `translate3d(${dx * 0.7}px, ${dy * 0.7}px, 0) scale(.9) rotate(-3deg)`, opacity: 1, filter: 'brightness(1.24)' },
+        { offset: 0.66, transform: `translate3d(${dx * 0.58}px, ${dy * 0.58}px, 0) scale(.84) rotate(3deg)`, opacity: 1, filter: 'brightness(1.62) saturate(1.28)' },
+        { transform: 'translate3d(0, 0, 0) scale(.94) rotate(-2deg)', opacity: 0, filter: 'brightness(1.2)' },
+      ],
+      { duration: 760, easing: 'cubic-bezier(.18,.76,.2,1)', fill: 'both' },
+    );
+  }
+
+  targetCard?.animate(
+    [
+      { transform: 'translate3d(0, 0, 0)', filter: 'none' },
+      { offset: 0.36, transform: 'translate3d(-4px, 0, 0)', filter: 'brightness(1.24) sepia(.32) saturate(1.4)' },
+      { offset: 0.68, transform: 'translate3d(3px, 0, 0)', filter: 'brightness(1.12) sepia(.2)' },
+      { transform: 'translate3d(0, 0, 0)', filter: 'none' },
+    ],
+    { duration: 440, delay: 330, easing: 'ease-out' },
+  );
+  const cleanup = () => {
+    window.clearTimeout(cleanupTimer);
+    flight?.remove();
+    impact.remove();
+  };
+  const cleanupTimer = window.setTimeout(cleanup, 1250);
+}
+
 /** Reproduz voo/feixe da carta e pulso no monstro; nunca altera estado ou atributos de combate. */
 export function playEquipActivation(activation: EquipActivation, previous: GameState | null): void {
   if (typeof document === 'undefined' || typeof window === 'undefined') return;
