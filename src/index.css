@@ -193,6 +193,13 @@ button:focus-visible {
 .fm-card.kind-equip { --frame: #3d6fb5; --paper: #98b6e0; }
 .fm-card.kind-ritual { --frame: #7a4bb0; --paper: #bda2e0; }
 .fm-card.kind-trap { --frame: #a3426a; --paper: #deA0b8; }
+.fm-card.kind-monster .fm-card-art,
+.fm-card.kind-magic .fm-card-art,
+.fm-card.kind-equip .fm-card-art {
+  flex: 0 1 auto;
+  width: 100%;
+  aspect-ratio: 1;
+}
 .fm-card-name {
   font-family: var(--font-display);
   font-weight: 800;
@@ -245,6 +252,7 @@ button:focus-visible {
 }
 .fm-card-stats .up { color: #0b6a2a; }
 .fm-card-stats .down { color: #9c1630; }
+.fm-card-stats--label { text-align: center; letter-spacing: 0.06em; }
 .fm-card-star {
   position: absolute;
   right: 3cqw;

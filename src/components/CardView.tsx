@@ -54,6 +54,10 @@ export function CardView({ cardId, faceDown = false, star, stats, className = ''
           <div className="fm-card-stats">
             <span className={tone(atk, card.atk)}>{atk}</span>/<span className={tone(def, card.def)}>{def}</span>
           </div>
+        ) : card.kind === 'magic' || card.kind === 'equip' ? (
+          <div className="fm-card-stats fm-card-stats--label">
+            {card.kind === 'magic' ? 'MAGIC' : 'EQUIP'}
+          </div>
         ) : null}
         {star ? <span className="fm-card-star" title={STAR_INFO[star].pt}>{STAR_INFO[star].glyph}</span> : null}
       </div>
