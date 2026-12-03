@@ -93,9 +93,8 @@ function showFusionBurst(x: number, y: number, cardWidth: number, compact = fals
   const maxSize = mobile ? (compact ? 132 : 150) : compact ? 176 : 230;
   const desiredSize = Math.min(maxSize, Math.max(minSize, cardWidth * sizeScale));
   const size = Math.max(72, Math.min(desiredSize, window.innerWidth - 24, window.innerHeight - 24));
-  const centerMargin = size / 2 + 12;
-  const centerX = mobile ? x : Math.max(centerMargin, Math.min(window.innerWidth - centerMargin, x));
-  const centerY = mobile ? y : Math.max(centerMargin, Math.min(window.innerHeight - centerMargin, y));
+  const centerX = x;
+  const centerY = y;
   const burst = document.createElement('div');
   burst.className = compact ? 'fusion-light-burst fusion-light-burst--opponent' : 'fusion-light-burst';
   burst.setAttribute('aria-hidden', 'true');
@@ -107,6 +106,15 @@ function showFusionBurst(x: number, y: number, cardWidth: number, compact = fals
     width: `${size}px`,
     height: `${size}px`,
   });
+  burst.style.setProperty('--fusion-particle-midpoint', `${Math.round(size * 0.16)}px`);
+  burst.style.setProperty('--fusion-particle-distance', `${Math.round(size * 0.4)}px`);
+
+  for (const waveClass of ['fusion-energy-wave--outer', 'fusion-energy-wave--inner']) {
+    const wave = document.createElement('span');
+    wave.className = `fusion-energy-wave ${waveClass}`;
+    wave.setAttribute('aria-hidden', 'true');
+    burst.appendChild(wave);
+  }
 
   const ringClasses = compact
     ? ['fusion-orbit-ring--outer', 'fusion-orbit-ring--middle']
@@ -115,6 +123,15 @@ function showFusionBurst(x: number, y: number, cardWidth: number, compact = fals
     const ring = document.createElement('span');
     ring.className = `fusion-orbit-ring ${ringClass}`;
     burst.appendChild(ring);
+  }
+
+  for (let index = 0; index < 6; index += 1) {
+    const particle = document.createElement('span');
+    particle.className = 'fusion-impact-particle';
+    particle.setAttribute('aria-hidden', 'true');
+    particle.style.setProperty('--fusion-particle-angle', `${index * 60}deg`);
+    particle.style.setProperty('--fusion-particle-delay', `${index * 22}ms`);
+    burst.appendChild(particle);
   }
 
   const lightCore = document.createElement('span');
