@@ -2,7 +2,7 @@ import { attackTargets } from '../engine/queries';
 import type { GameState } from '../types/game';
 import type { PlayerId } from '../types/player';
 import { dispatchPlayer } from '../ui/actions';
-import { Layers } from '../ui/icons';
+import { Layers, Swords } from '../ui/icons';
 import { useUiStore } from '../ui/uiStore';
 import { PHASE_PT } from '../ui/labels';
 
@@ -26,10 +26,12 @@ export function DuelistBar({ game, owner, children, directAttackBelow = false }:
   const directAttackButton = direct ? (
     <button
       type="button"
-      className={`btn-gold animate-pulse px-2 py-2 text-xs sm:px-3 sm:text-sm ${directAttackBelow ? 'direct-attack-below' : ''}`}
+      className={`btn-gold direct-attack-button animate-pulse px-2 py-2 text-xs sm:px-3 sm:text-sm ${directAttackBelow ? 'direct-attack-below' : ''}`}
       onClick={() => dispatchPlayer({ type: 'attack', attackerSlot: attackerSlot as number, target: 'direct' })}
+      aria-label="Ataque direto"
     >
-      ATAQUE DIRETO
+      <span className="direct-attack-label">ATAQUE DIRETO</span>
+      <Swords className="direct-attack-icon" size={18} aria-hidden="true" />
     </button>
   ) : null;
 
