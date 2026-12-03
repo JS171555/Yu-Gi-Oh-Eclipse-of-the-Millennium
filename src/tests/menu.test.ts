@@ -10,6 +10,9 @@ describe('fluxo do menu principal e abertura do duelo', () => {
     const buttons = [...markup.matchAll(/<button\b[^>]*>/g)].map(([button]) => button);
 
     expect(buttons).toHaveLength(4);
+    expect(markup).not.toContain('COMING SOON');
+    expect(markup).not.toContain('SELECT MODE');
+    expect(markup).not.toContain('Duel Simon Muran');
     for (const mode of ['campaign', 'free-duel', 'deck']) {
       const button = buttons.find((item) => item.includes(`data-testid="menu-${mode}"`));
       expect(button).toBeDefined();
