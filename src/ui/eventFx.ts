@@ -3,6 +3,7 @@ import type { GameEvent, GameState } from '../types/game';
 import { otherPlayer, type PlayerId } from '../types/player';
 import { newlyAttachedEquips, playEquipActivation } from './equipFx';
 import { playFusionArrival } from './fusionFx';
+import { attackTransform } from './attackFx';
 import { TERRAIN_PT } from './labels';
 import { useUiStore } from './uiStore';
 
@@ -67,12 +68,12 @@ function animateDirectAttack(attacker: PlayerId, slot: number): DirectAttackMoti
 
   const flightAnimation = flight.animate(
     [
-      { transform: 'translate3d(0, 0, 0) scale(1) rotate(0deg)', opacity: 1, filter: 'brightness(1)', offset: 0 },
-      { transform: `translate3d(${-targetX * 0.045}px, ${-targetY * 0.045}px, 0) scale(0.94) rotate(${targetX > 0 ? -4 : 4}deg)`, opacity: 1, filter: 'brightness(1.2)', offset: 0.14 },
-      { transform: `translate3d(${targetX * 0.58}px, ${targetY * 0.58}px, 0) scale(1.06) rotate(${targetX > 0 ? 3 : -3}deg)`, opacity: 1, filter: 'brightness(1.45)', offset: 0.55 },
-      { transform: `translate3d(${targetX * 0.88}px, ${targetY * 0.88}px, 0) scale(1.12) rotate(${targetX > 0 ? -2 : 2}deg)`, opacity: 1, filter: 'brightness(2.15) saturate(1.25)', offset: 0.76 },
-      { transform: `translate3d(${targetX * 1.015}px, ${targetY * 1.015}px, 0) scale(0.98) rotate(1deg)`, opacity: 1, filter: 'brightness(2.6)', offset: 0.84 },
-      { transform: `translate3d(${targetX * 1.08}px, ${targetY * 1.08}px, 0) scale(0.8) rotate(0deg)`, opacity: 0, filter: 'brightness(1.3)', offset: 1 },
+      { transform: attackTransform(targetX, targetY, 0, 0, 1, 0), opacity: 1, filter: 'brightness(1)', offset: 0 },
+      { transform: attackTransform(targetX, targetY, -targetX * 0.045, -targetY * 0.045, 0.94, -0.25), opacity: 1, filter: 'brightness(1.2)', offset: 0.14 },
+      { transform: attackTransform(targetX, targetY, targetX * 0.58, targetY * 0.58, 1.06), opacity: 1, filter: 'brightness(1.45)', offset: 0.55 },
+      { transform: attackTransform(targetX, targetY, targetX * 0.88, targetY * 0.88, 1.12, .85), opacity: 1, filter: 'brightness(2.15) saturate(1.25)', offset: 0.76 },
+      { transform: attackTransform(targetX, targetY, targetX * 1.015, targetY * 1.015, 0.98, .7), opacity: 1, filter: 'brightness(2.6)', offset: 0.84 },
+      { transform: attackTransform(targetX, targetY, targetX * 1.08, targetY * 1.08, 0.8, 0), opacity: 0, filter: 'brightness(1.3)', offset: 1 },
     ],
     { duration: 820, easing: 'cubic-bezier(0.18, 0.72, 0.22, 1)', fill: 'forwards' },
   );

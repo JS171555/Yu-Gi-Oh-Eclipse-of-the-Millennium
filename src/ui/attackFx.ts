@@ -11,6 +11,28 @@ interface CardSnapshot extends RectSnapshot {
   clone: HTMLElement;
 }
 
+export interface AttackPose {
+  pitch: number;
+  yaw: number;
+  roll: number;
+}
+
+/** Inclina a carta conforme o vetor do ataque; espelhar dy espelha o movimento vertical. */
+export function attackPoseForVector(dx: number, dy: number): AttackPose {
+  const pathAngle = Math.atan2(dx, Math.max(1, Math.abs(dy))) * (180 / Math.PI);
+  const clamp = (value: number, limit: number) => Math.max(-limit, Math.min(limit, value));
+  return {
+    pitch: -Math.sign(dy) * 16,
+    yaw: clamp(pathAngle * 0.18, 9),
+    roll: clamp(pathAngle * 0.42, 20),
+  };
+}
+
+export function attackTransform(dx: number, dy: number, x: number, y: number, scale: number, poseStrength = 1): string {
+  const pose = attackPoseForVector(dx, dy);
+  return `perspective(900px) translate3d(${x}px,${y}px,0) rotateX(${pose.pitch * poseStrength}deg) rotateY(${pose.yaw * poseStrength}deg) rotateZ(${pose.roll * poseStrength}deg) scale(${scale})`;
+}
+
 export interface AttackVisualSnapshot {
   attacker: PlayerId;
   attackerSlot: number;
@@ -135,16 +157,15 @@ export function playAttackVisual(snapshot: AttackVisualSnapshot | null): void {
     const direction = dx === 0 ? (snapshot.attacker === 'player' ? 1 : -1) : Math.sign(dx);
     const recoilX = -direction * Math.min(18, snapshot.source.width * 0.28);
     const recoilY = -Math.sign(dy || (snapshot.attacker === 'player' ? -1 : 1)) * Math.min(14, snapshot.source.height * 0.18);
-    const rotation = direction * 8;
     const duration = snapshot.target === 'direct' ? 700 : 650;
     const sourceAnimation = source.animate(
       [
-        { transform: 'translate3d(0,0,0) scale(1) rotate(0deg)', opacity: 1, filter: 'brightness(1)', offset: 0 },
-        { transform: `translate3d(${recoilX}px,${recoilY}px,0) scale(.94) rotate(${-rotation * 0.35}deg)`, opacity: 1, filter: 'brightness(1.12)', offset: 0.16 },
-        { transform: `translate3d(${dx * 0.72}px,${dy * 0.72}px,0) scale(1.1) rotate(${rotation}deg)`, opacity: 1, filter: 'brightness(1.55) saturate(1.18)', offset: 0.64 },
-        { transform: `translate3d(${dx}px,${dy}px,0) scale(1.02) rotate(${rotation * 0.65}deg)`, opacity: 1, filter: 'brightness(2.35) saturate(1.25)', offset: 0.76 },
-        { transform: `translate3d(${dx + direction * 10}px,${dy}px,0) scale(.92) rotate(${-rotation * 0.4}deg)`, opacity: 0.92, filter: 'brightness(1.75)', offset: 0.84 },
-        { transform: `translate3d(${dx + direction * 16}px,${dy}px,0) scale(.84) rotate(0deg)`, opacity: 0, filter: 'brightness(1.2)', offset: 1 },
+        { transform: attackTransform(dx, dy, 0, 0, 1, 0), opacity: 1, filter: 'brightness(1)', offset: 0 },
+        { transform: attackTransform(dx, dy, recoilX, recoilY, .94, -.28), opacity: 1, filter: 'brightness(1.12)', offset: 0.16 },
+        { transform: attackTransform(dx, dy, dx * .72, dy * .72, 1.1), opacity: 1, filter: 'brightness(1.55) saturate(1.18)', offset: 0.64 },
+        { transform: attackTransform(dx, dy, dx, dy, 1.02, .78), opacity: 1, filter: 'brightness(2.35) saturate(1.25)', offset: 0.76 },
+        { transform: attackTransform(dx, dy, dx + direction * 10, dy, .92, -.4), opacity: 0.92, filter: 'brightness(1.75)', offset: 0.84 },
+        { transform: attackTransform(dx, dy, dx + direction * 16, dy, .84, 0), opacity: 0, filter: 'brightness(1.2)', offset: 1 },
       ],
       { duration, easing: 'cubic-bezier(.18,.72,.22,1)', fill: 'forwards' },
     );
