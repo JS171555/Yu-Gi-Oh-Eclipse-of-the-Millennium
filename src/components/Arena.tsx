@@ -30,6 +30,8 @@ interface ArenaProps {
   onRestart: () => void;
   introActive?: boolean;
   onIntroComplete?: () => void;
+  sceneRevealActive?: boolean;
+  onSceneRevealComplete?: () => void;
   lpRevealActive?: boolean;
   onLpRevealComplete?: () => void;
 }
@@ -77,7 +79,7 @@ function MagicActivationCinematic({
 }
 
 /** Mantém campo, mão e controles visíveis em todas as larguras de tela. */
-export function Arena({ onRestart, introActive = false, onIntroComplete, lpRevealActive = false, onLpRevealComplete }: ArenaProps) {
+export function Arena({ onRestart, introActive = false, onIntroComplete, sceneRevealActive = false, onSceneRevealComplete, lpRevealActive = false, onLpRevealComplete }: ArenaProps) {
   const storedGame = useGameStore((s) => s.game);
   const prevGame = useGameStore((s) => s.prevGame);
   const lastEvents = useGameStore((s) => s.lastEvents);
@@ -99,6 +101,7 @@ export function Arena({ onRestart, introActive = false, onIntroComplete, lpRevea
   useOpponentTurn(isSpellCinematicPending);
 
   const introCompleteRef = useRef(false);
+  const sceneRevealCompleteRef = useRef(false);
   const lpRevealCompleteRef = useRef(false);
   useEffect(() => {
     if (!introActive || !onIntroComplete) {
@@ -113,6 +116,20 @@ export function Arena({ onRestart, introActive = false, onIntroComplete, lpRevea
     }, 4400);
     return () => window.clearTimeout(timeout);
   }, [introActive, onIntroComplete]);
+
+  useEffect(() => {
+    if (!sceneRevealActive || !onSceneRevealComplete) {
+      sceneRevealCompleteRef.current = false;
+      return;
+    }
+    sceneRevealCompleteRef.current = false;
+    const timeout = window.setTimeout(() => {
+      if (sceneRevealCompleteRef.current) return;
+      sceneRevealCompleteRef.current = true;
+      onSceneRevealComplete();
+    }, 1400);
+    return () => window.clearTimeout(timeout);
+  }, [sceneRevealActive, onSceneRevealComplete]);
 
   useEffect(() => {
     if (!lpRevealActive || !onLpRevealComplete) {
@@ -185,7 +202,7 @@ export function Arena({ onRestart, introActive = false, onIntroComplete, lpRevea
 
   return (
     <div
-      className={`game-arena arena-vars bg-desert flex justify-center gap-2 p-2 sm:gap-3 sm:p-3 lg:gap-4 lg:p-3 ${tabletLayout ? 'arena-wide' : 'arena-mobile'} ${introActive ? 'is-entry-cinematic' : ''} ${lpRevealActive ? 'is-entry-lp-reveal' : ''}`}
+      className={`game-arena arena-vars bg-desert flex justify-center gap-2 p-2 sm:gap-3 sm:p-3 lg:gap-4 lg:p-3 ${tabletLayout ? 'arena-wide' : 'arena-mobile'} ${introActive ? 'is-entry-cinematic is-entry-hiding-ui' : ''} ${sceneRevealActive ? 'is-entry-scene-settle is-entry-hiding-ui' : ''} ${lpRevealActive ? 'is-entry-lp-reveal' : ''}`}
       data-testid="arena"
       onAnimationEnd={(event) => {
         if (!(event.target instanceof HTMLElement)) return;
@@ -197,6 +214,16 @@ export function Arena({ onRestart, introActive = false, onIntroComplete, lpRevea
           if (introCompleteRef.current) return;
           introCompleteRef.current = true;
           onIntroComplete?.();
+          return;
+        }
+        if (
+          sceneRevealActive
+          && event.animationName === 'duel-entry-scene-unveil'
+          && event.target === event.currentTarget
+        ) {
+          if (sceneRevealCompleteRef.current) return;
+          sceneRevealCompleteRef.current = true;
+          onSceneRevealComplete?.();
           return;
         }
         if (

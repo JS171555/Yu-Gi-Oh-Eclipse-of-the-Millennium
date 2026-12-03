@@ -7,7 +7,7 @@ import { TitleScreen } from './components/TitleScreen';
 import { useGameStore } from './store/gameStore';
 import { startNewDuel } from './ui/actions';
 
-type EntryPhase = 'idle' | 'duelists' | 'field' | 'lp';
+type EntryPhase = 'idle' | 'duelists' | 'field' | 'scene' | 'lp';
 
 /** Fluxo inicial: logo Konami, menu, diálogo de Simon e então a entrada do duelo. */
 export function App() {
@@ -20,7 +20,8 @@ export function App() {
   }, []);
   const enterSimonIntro = useCallback(() => setOpeningStep('simon'), []);
   const finishDuelistPresentation = useCallback(() => setEntryPhase('field'), []);
-  const finishFieldEntry = useCallback(() => setEntryPhase('lp'), []);
+  const finishFieldEntry = useCallback(() => setEntryPhase('scene'), []);
+  const finishSceneReveal = useCallback(() => setEntryPhase('lp'), []);
   const finishLpReveal = useCallback(() => setEntryPhase('idle'), []);
 
   if (game) {
@@ -38,6 +39,8 @@ export function App() {
         onRestart={startDuel}
         introActive={entryPhase === 'field'}
         onIntroComplete={finishFieldEntry}
+        sceneRevealActive={entryPhase === 'scene'}
+        onSceneRevealComplete={finishSceneReveal}
         lpRevealActive={entryPhase === 'lp'}
         onLpRevealComplete={finishLpReveal}
       />

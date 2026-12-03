@@ -1679,21 +1679,49 @@ button:focus-visible {
 .duel-entry__veil::after,
 .duel-entry__beam { pointer-events: none; }
 .game-arena.is-entry-cinematic,
+.game-arena.is-entry-scene-settle,
 .game-arena.is-entry-lp-reveal { isolation: isolate; }
 .game-arena.is-entry-cinematic::before,
-.game-arena.is-entry-lp-reveal::before { position: absolute; z-index: 0; inset: 0; background: #000; content: ''; pointer-events: none; }
-.game-arena.is-entry-lp-reveal::before { animation: duel-entry-scene-unveil 720ms ease-out both; }
+.game-arena.is-entry-scene-settle::before { position: absolute; z-index: 0; inset: 0; background: #000; content: ''; pointer-events: none; }
+.game-arena.is-entry-scene-settle::before { animation: duel-entry-scene-unveil 720ms ease-out both; }
 .game-arena.is-entry-cinematic > .arena-wide-layout,
 .game-arena.is-entry-cinematic > .mobile-game-layout,
+.game-arena.is-entry-scene-settle > .arena-wide-layout,
+.game-arena.is-entry-scene-settle > .mobile-game-layout,
 .game-arena.is-entry-lp-reveal > .arena-wide-layout,
 .game-arena.is-entry-lp-reveal > .mobile-game-layout { position: relative; z-index: 1; }
-.game-arena.is-entry-cinematic .arena-opponent-column,
-.game-arena.is-entry-cinematic .arena-sidebar,
-.game-arena.is-entry-cinematic .mobile-info-area,
-.game-arena.is-entry-cinematic .mobile-bottom-dock,
-.game-arena.is-entry-cinematic .mobile-game-layout > [data-testid="opponent-bar"],
-.game-arena.is-entry-cinematic .duelist-bar,
-.game-arena.is-entry-cinematic .turn-banner-anchor { visibility: hidden; pointer-events: none; }
+.game-arena.is-entry-hiding-ui .arena-opponent-column,
+.game-arena.is-entry-hiding-ui .arena-sidebar,
+.game-arena.is-entry-hiding-ui .mobile-info-area,
+.game-arena.is-entry-hiding-ui .mobile-bottom-dock,
+.game-arena.is-entry-hiding-ui .mobile-game-layout > [data-testid="opponent-bar"],
+.game-arena.is-entry-hiding-ui .duelist-bar,
+.game-arena.is-entry-hiding-ui .center-strip,
+.game-arena.is-entry-hiding-ui .hand-zone,
+.game-arena.is-entry-hiding-ui .slot > button,
+.game-arena.is-entry-hiding-ui .slot > .fx-ghost,
+.game-arena.is-entry-hiding-ui .slot > span,
+.game-arena.is-entry-hiding-ui .card-wrap,
+.game-arena.is-entry-hiding-ui .card-modal-backdrop,
+.game-arena.is-entry-hiding-ui .terrain-transition,
+.game-arena.is-entry-hiding-ui .result-screen,
+.game-arena.is-entry-hiding-ui [data-testid="toast"],
+.game-arena.is-entry-hiding-ui .turn-banner-anchor { visibility: hidden; pointer-events: none; }
+.game-arena.is-entry-hiding-ui .hand-zone .hand-card,
+.game-arena.is-entry-hiding-ui .slot > button,
+.game-arena.is-entry-hiding-ui .slot > .fx-ghost { animation-play-state: paused !important; }
+.game-arena.is-entry-hiding-ui .turn-banner-anchor .banner,
+.game-arena.is-entry-hiding-ui [data-testid="toast"],
+.game-arena.is-entry-hiding-ui .terrain-transition,
+.game-arena.is-entry-hiding-ui .terrain-transition *,
+.game-arena.is-entry-hiding-ui .result-screen,
+.game-arena.is-entry-hiding-ui .result-card { animation-play-state: paused !important; }
+.game-arena.is-entry-lp-reveal .arena-opponent-column,
+.game-arena.is-entry-lp-reveal .arena-sidebar,
+.game-arena.is-entry-lp-reveal .mobile-info-area,
+.game-arena.is-entry-lp-reveal .center-strip,
+.game-arena.is-entry-lp-reveal .card-modal-backdrop,
+.game-arena.is-entry-lp-reveal .turn-banner-anchor { animation: duel-interface-reveal 560ms ease-out both; }
 .game-arena.is-entry-lp-reveal .duelist-bar { visibility: visible; pointer-events: auto; animation: duel-lp-reveal 720ms cubic-bezier(.18, .72, .24, 1) both; }
 .game-arena.is-entry-lp-reveal [data-testid="opponent-bar"] { --duel-lp-entry-y: -12px; }
 .game-arena.is-entry-lp-reveal [data-testid="player-bar"] { --duel-lp-entry-y: 12px; }
@@ -1717,6 +1745,7 @@ button:focus-visible {
 @keyframes duel-entry-player { 0%, 5% { opacity: 0; transform: translate(-50%, 120vh) scale(.84); } 23% { opacity: 1; transform: translate(-50%, -50%) scale(1.045); } 31%, 72% { opacity: 1; transform: translate(-50%, -50%) scale(1); } 100% { opacity: 0; transform: translate(-50%, -50%) scale(1.025); } }
 @keyframes duel-entry-title { 0%, 22% { opacity: 0; transform: translate(-50%, -50%) scale(.64); filter: blur(5px); } 32% { opacity: 1; transform: translate(-50%, -50%) scale(1.08); filter: blur(0); } 42%, 60% { opacity: 1; transform: translate(-50%, -50%) scale(1); filter: blur(0); } 100% { opacity: 0; transform: translate(-50%, -50%) scale(1.06); filter: blur(2px); } }
 @keyframes duel-entry-scene-unveil { from { opacity: 1; } to { opacity: 0; } }
+@keyframes duel-interface-reveal { from { opacity: 0; } to { opacity: 1; } }
 @keyframes duel-lp-reveal {
   0% { opacity: 0; transform: translate3d(0, var(--duel-lp-entry-y, 10px), 0) scale(.985); filter: blur(3px); }
   70% { opacity: 1; transform: translate3d(0, -2px, 0) scale(1.008); filter: blur(0); }
@@ -1884,8 +1913,12 @@ button:focus-visible {
   .duel-entry__duelist,
   .duel-entry__title,
   .game-arena.is-entry-cinematic::before,
-  .game-arena.is-entry-lp-reveal::before,
+  .game-arena.is-entry-scene-settle::before,
   .game-arena.is-entry-cinematic .duel-board-surface,
+  .game-arena.is-entry-lp-reveal .arena-opponent-column,
+  .game-arena.is-entry-lp-reveal .arena-sidebar,
+  .game-arena.is-entry-lp-reveal .mobile-info-area,
+  .game-arena.is-entry-lp-reveal .center-strip,
   .game-arena.is-entry-lp-reveal .duelist-bar,
   .result-screen.overlay-in,
   .result-card.result-pop { animation-duration: 1ms !important; }
