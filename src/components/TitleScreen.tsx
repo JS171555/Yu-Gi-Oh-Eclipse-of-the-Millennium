@@ -1,12 +1,10 @@
 import { useRef, useState } from 'react';
-import { db } from '../data';
 import { BookOpen, Layers, Play, Swords } from '../ui/icons';
 
 const MENU_EXIT_MS = 520;
 
-/** Menu principal compacto com os modos de jogo e início do duelo demo. */
+/** Menu principal centralizado com modos de jogo e início do duelo demo. */
 export function TitleScreen({ onStart }: { onStart: () => void }) {
-  const simon = db.getDuelist(1);
   const [leaving, setLeaving] = useState(false);
   const launchStarted = useRef(false);
 
@@ -28,25 +26,7 @@ export function TitleScreen({ onStart }: { onStart: () => void }) {
       <div className="main-menu__vignette" aria-hidden="true" />
 
       <div className="main-menu__layout">
-        <header className="main-menu__brand">
-          <p className="main-menu__eyebrow">YU-GI-OH!</p>
-          <h1 className="main-menu__title" id="main-menu-title">
-            <span>FORBIDDEN</span>
-            <strong>MEMORIES</strong>
-          </h1>
-          <div className="main-menu__opponent">
-            <img src="/assets/portraits/simon-muran.webp" alt="" aria-hidden="true" />
-            <span>
-              <small>PRIMEIRO OPONENTE</small>
-              <strong data-testid="opponent-name">{simon.name}</strong>
-            </span>
-          </div>
-        </header>
-
-        <section className="main-menu__panel" aria-labelledby="main-menu-heading">
-          <div className="main-menu__panel-heading">
-            <h2 id="main-menu-heading">MODO DE JOGO</h2>
-          </div>
+        <section className="main-menu__panel" aria-label="Seleção de modos de jogo">
           <nav className="main-menu__options" aria-label="Modos de jogo">
             <button type="button" className="main-menu__option is-locked" disabled aria-disabled="true" data-testid="menu-campaign">
               <span className="main-menu__option-icon"><BookOpen size={18} aria-hidden="true" /></span>
@@ -67,7 +47,6 @@ export function TitleScreen({ onStart }: { onStart: () => void }) {
           </nav>
         </section>
       </div>
-      <img className="main-menu__brand-logo" src="/assets/konami-logo.svg" alt="Konami" />
     </main>
   );
 }

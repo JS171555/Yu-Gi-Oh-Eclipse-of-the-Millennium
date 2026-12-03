@@ -21,8 +21,10 @@ describe('fluxo do menu principal e abertura do duelo', () => {
     expect(demo).toBeDefined();
     expect(demo).not.toContain('disabled=""');
     expect(markup).toContain('COMEÇAR BATALHA');
-    expect(markup).toContain('data-testid="opponent-name">Simon Muran');
-    expect(markup).toContain('src="/assets/konami-logo.svg" alt="Konami"');
+    expect(markup).toContain('aria-label="Seleção de modos de jogo"');
+    for (const removedContent of ['YU-GI-OH!', 'FORBIDDEN', 'MEMORIES', 'PRIMEIRO OPONENTE', 'Simon Muran', 'Konami', 'MODO DE JOGO']) {
+      expect(markup).not.toContain(removedContent);
+    }
   });
 
   it('apresenta os dois duelistas e usa retratos distintos na entrada da partida', () => {
