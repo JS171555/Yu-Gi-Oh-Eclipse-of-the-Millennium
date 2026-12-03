@@ -1,58 +1,72 @@
+import { useRef, useState } from 'react';
 import { db } from '../data';
-import { Crown, Flame, Play, Sparkles } from '../ui/icons';
+import { BookOpen, Layers, Play, Sparkles, Swords } from '../ui/icons';
 
-/** Tela inicial: nome do jogo, oponente e botão COMEÇAR BATALHA. */
+const MENU_EXIT_MS = 520;
+
+/** Menu principal compacto com os modos de jogo e início do duelo demo. */
 export function TitleScreen({ onStart }: { onStart: () => void }) {
   const simon = db.getDuelist(1);
+  const [leaving, setLeaving] = useState(false);
+  const launchStarted = useRef(false);
+
+  function startDemo() {
+    if (launchStarted.current) return;
+    launchStarted.current = true;
+    setLeaving(true);
+    const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+    window.setTimeout(onStart, reducedMotion ? 0 : MENU_EXIT_MS);
+  }
+
   return (
-    <main className="title-screen-enter bg-desert relative grid min-h-dvh place-items-center overflow-hidden px-4 py-8 text-center">
-      {/* Composição temática: pirâmide, sol e brilho (sem artes protegidas) */}
-      <svg className="pointer-events-none absolute inset-x-0 bottom-0 h-1/2 w-full opacity-60" viewBox="0 0 800 300" preserveAspectRatio="xMidYMax slice" aria-hidden>
-        <defs>
-          <linearGradient id="pyr" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stopColor="#d9b25a" stopOpacity="0.55" />
-            <stop offset="1" stopColor="#3a2a12" stopOpacity="0.2" />
-          </linearGradient>
-        </defs>
-        <circle cx="400" cy="120" r="70" fill="#d9b25a" opacity="0.18" />
-        <polygon points="400,40 560,300 240,300" fill="url(#pyr)" stroke="#d9b25a" strokeOpacity="0.5" />
-        <polygon points="640,150 760,300 520,300" fill="url(#pyr)" opacity="0.6" />
-        <polygon points="150,170 270,300 30,300" fill="url(#pyr)" opacity="0.6" />
-        <rect x="0" y="290" width="800" height="10" fill="#d9b25a" opacity="0.25" />
-      </svg>
+    <main
+      className={`main-menu-screen title-screen-enter${leaving ? ' is-leaving' : ''}`}
+      data-testid="main-menu"
+      aria-label="Menu principal"
+    >
+      <div className="main-menu__landscape" aria-hidden="true" />
+      <div className="main-menu__vignette" aria-hidden="true" />
 
-      <div className="relative z-10 mx-auto flex max-w-xl flex-col items-center gap-5">
-        <Sparkles className="h-8 w-8 text-gold" aria-hidden />
-        <h1 className="font-display text-4xl font-black leading-tight sm:text-6xl">
-          <span className="gold-text block">FORBIDDEN</span>
-          <span className="gold-text block">MEMORIES</span>
-        </h1>
-        <p className="font-display text-sm tracking-[0.35em] text-sand/80">DUEL EXPERIENCE</p>
-
-        <section className="panel w-full p-4 text-left" aria-label="Seu primeiro desafio">
-          <div className="flex items-center gap-3">
-            <div className="grid h-14 w-14 shrink-0 place-items-center rounded-full border-2 border-gold bg-lapis text-gold">
-              <Crown className="h-7 w-7" aria-hidden />
-            </div>
-            <div>
-              <p className="text-xs uppercase tracking-widest text-gold-dim">Primeiro oponente</p>
-              <h2 className="font-display text-2xl font-bold text-gold" data-testid="opponent-name">{simon.name}</h2>
-            </div>
+      <div className="main-menu__layout">
+        <header className="main-menu__brand">
+          <span className="main-menu__crest" aria-hidden="true"><Sparkles size={20} /></span>
+          <p className="main-menu__eyebrow">YU-GI-OH!</p>
+          <h1 className="main-menu__title" id="main-menu-title">
+            <span>FORBIDDEN</span>
+            <strong>MEMORIES</strong>
+          </h1>
+          <div className="main-menu__opponent">
+            <img src="/assets/portraits/simon-muran.webp" alt="" aria-hidden="true" />
+            <span>
+              <small>PRIMEIRO OPONENTE</small>
+              <strong data-testid="opponent-name">{simon.name}</strong>
+            </span>
           </div>
-          <p className="mt-3 text-sm text-sand/85">
-            Um duelo completo de 8000 pontos de vida. Monte fusões, escolha a estrela guardiã certa e vença o
-            deck original de {simon.name} antes que ele esgote o seu.
-          </p>
-          <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-sand/70">
-            <li><Flame className="mr-1 inline h-3 w-3" aria-hidden />Decks de 40 cartas</li>
-            <li>Mão de 5 cartas</li>
-            <li>Uma jogada por turno</li>
-          </ul>
-        </section>
+        </header>
 
-        <button type="button" onClick={onStart} className="btn-gold flex items-center gap-2 px-8 py-3 text-lg" data-testid="start-battle">
-          <Play className="h-5 w-5" aria-hidden /> COMEÇAR BATALHA
-        </button>
+        <section className="main-menu__panel" aria-labelledby="main-menu-heading">
+          <div className="main-menu__panel-heading">
+            <h2 id="main-menu-heading">MODO DE JOGO</h2>
+          </div>
+          <nav className="main-menu__options" aria-label="Modos de jogo">
+            <button type="button" className="main-menu__option is-locked" disabled aria-disabled="true" data-testid="menu-campaign">
+              <span className="main-menu__option-icon"><BookOpen size={18} aria-hidden="true" /></span>
+              <span className="main-menu__option-copy"><strong>CAMPAIGN</strong></span>
+            </button>
+            <button type="button" className="main-menu__option is-demo" onClick={startDemo} disabled={leaving} data-testid="menu-demo" data-action="start-battle">
+              <span className="main-menu__option-icon"><Play size={18} fill="currentColor" aria-hidden="true" /></span>
+              <span className="main-menu__option-copy"><small>DEMO</small><strong>COMEÇAR BATALHA</strong></span>
+            </button>
+            <button type="button" className="main-menu__option is-locked" disabled aria-disabled="true" data-testid="menu-free-duel">
+              <span className="main-menu__option-icon"><Swords size={18} aria-hidden="true" /></span>
+              <span className="main-menu__option-copy"><strong>FREE DUEL</strong></span>
+            </button>
+            <button type="button" className="main-menu__option is-locked" disabled aria-disabled="true" data-testid="menu-deck">
+              <span className="main-menu__option-icon"><Layers size={18} aria-hidden="true" /></span>
+              <span className="main-menu__option-copy"><strong>DECK</strong></span>
+            </button>
+          </nav>
+        </section>
       </div>
     </main>
   );
