@@ -29,7 +29,6 @@ export function TitleScreen({ onStart }: { onStart: () => void }) {
 
       <div className="main-menu__layout">
         <header className="main-menu__brand">
-          <img className="main-menu__brand-logo" src="/assets/konami-logo.svg" alt="Konami" />
           <p className="main-menu__eyebrow">YU-GI-OH!</p>
           <h1 className="main-menu__title" id="main-menu-title">
             <span>FORBIDDEN</span>
@@ -68,6 +67,7 @@ export function TitleScreen({ onStart }: { onStart: () => void }) {
           </nav>
         </section>
       </div>
+      <img className="main-menu__brand-logo" src="/assets/konami-logo.svg" alt="Konami" />
     </main>
   );
 }

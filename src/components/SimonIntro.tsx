@@ -6,6 +6,7 @@ const EXIT_DURATION_MS = 950;
 const TYPEWRITER_STEP_MS = 24;
 
 export function SimonIntro({ onComplete }: { onComplete: () => void }) {
+  const [sceneVisible, setSceneVisible] = useState(false);
   const [entered, setEntered] = useState(false);
   const [lineIndex, setLineIndex] = useState(0);
   const [revealedCharacters, setRevealedCharacters] = useState(0);
@@ -18,6 +19,11 @@ export function SimonIntro({ onComplete }: { onComplete: () => void }) {
   useEffect(() => {
     completionCallback.current = onComplete;
   }, [onComplete]);
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => setSceneVisible(true), 40);
+    return () => window.clearTimeout(timer);
+  }, []);
 
   useEffect(() => {
     const delay = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : ENTRY_DURATION_MS;
@@ -70,7 +76,7 @@ export function SimonIntro({ onComplete }: { onComplete: () => void }) {
 
   return (
     <main
-      className={`simon-intro${entered ? ' is-entered' : ''}${leaving ? ' is-leaving' : ''}`}
+      className={`simon-intro${sceneVisible ? ' is-scene-visible' : ''}${entered ? ' is-entered' : ''}${leaving ? ' is-leaving' : ''}`}
       role="button"
       tabIndex={0}
       aria-label="Introdução de Simon Muran. Toque, clique ou pressione Enter para avançar."

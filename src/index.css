@@ -1508,10 +1508,13 @@ button:focus-visible {
 }
 .simon-intro__fade {
   z-index: 5;
-  background: #030407;
-  opacity: 0;
+  background: #000;
+  opacity: 1;
   pointer-events: none;
-  transition: opacity 950ms ease-in;
+  transition: opacity 900ms ease-out;
+}
+.simon-intro.is-scene-visible .simon-intro__fade {
+  opacity: 0;
 }
 .simon-intro.is-leaving .simon-intro__fade {
   opacity: 1;
@@ -1522,7 +1525,7 @@ button:focus-visible {
   transition: opacity 400ms ease;
   opacity: 0;
 }
-/* ---------- Tela de entrada com a marca enviada ---------- */
+/* ---------- Abertura: logo isolada sobre preto ---------- */
 .game-splash {
   position: fixed;
   z-index: 110;
@@ -1534,132 +1537,19 @@ button:focus-visible {
   height: 100vh;
   height: 100dvh;
   overflow: hidden;
-  padding: max(20px, env(safe-area-inset-top)) 18px max(20px, env(safe-area-inset-bottom));
-  color: #f1e6ca;
-  background: #05060b;
+  padding: 0;
+  background: #000;
   isolation: isolate;
-  animation: game-splash-appear 700ms ease-out both;
-}
-.game-splash__background,
-.game-splash__veil {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
-}
-.game-splash__background {
-  z-index: -2;
-  object-fit: cover;
-  object-position: center 56%;
-  filter: saturate(.66) brightness(.42);
-  transform: scale(1.025);
-}
-.game-splash__veil {
-  z-index: -1;
-  background:
-    radial-gradient(ellipse at 50% 43%, rgba(18, 14, 17, .06), rgba(3, 4, 9, .52) 70%),
-    linear-gradient(90deg, rgba(3, 4, 9, .48), rgba(3, 4, 9, .12) 48%, rgba(3, 4, 9, .48)),
-    linear-gradient(180deg, rgba(3, 4, 9, .24), rgba(3, 4, 9, .42) 72%, rgba(3, 4, 9, .72));
-  transition: opacity 680ms ease;
-}
-.game-splash__content {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  box-sizing: border-box;
-  width: min(100%, 590px);
-  padding: clamp(28px, 6vh, 56px) clamp(18px, 5vw, 48px);
-  border: 1px solid rgba(220, 187, 111, .42);
-  background: linear-gradient(145deg, rgba(13, 12, 16, .76), rgba(5, 6, 11, .6));
-  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .7), inset 0 0 36px rgba(217, 178, 90, .045), 0 24px 74px rgba(0, 0, 0, .48);
-  text-align: center;
-  backdrop-filter: blur(7px);
-  transition: opacity 520ms ease, transform 620ms cubic-bezier(.2, .72, .22, 1), filter 520ms ease;
-  animation: game-splash-content-in 950ms cubic-bezier(.2, .72, .22, 1) both;
-}
-.game-splash__content::before,
-.game-splash__content::after {
-  position: absolute;
-  width: 17px;
-  height: 17px;
-  border-color: rgba(238, 207, 137, .82);
-  border-style: solid;
-  content: '';
-  pointer-events: none;
-}
-.game-splash__content::before { top: 7px; left: 7px; border-width: 1px 0 0 1px; }
-.game-splash__content::after { right: 7px; bottom: 7px; border-width: 0 1px 1px 0; }
-.game-splash__logo-panel {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  box-sizing: border-box;
-  width: min(76vw, 460px);
-  padding: 9px 14px;
-  border: 1px solid rgba(255, 253, 246, .84);
-  background: linear-gradient(180deg, #fffefa, #e9e5dc);
-  box-shadow: inset 0 1px 0 #fff, 0 8px 24px rgba(0, 0, 0, .26);
 }
 .game-splash__logo {
   display: block;
-  width: 100%;
-  max-height: 25vh;
+  width: min(78vw, 560px);
+  max-height: 36vh;
+  height: auto;
   object-fit: contain;
-}
-.game-splash__rule {
-  position: relative;
-  display: block;
-  width: min(100%, 224px);
-  height: 1px;
-  margin: clamp(19px, 3vh, 27px) 0 17px;
-  background: linear-gradient(90deg, transparent, rgba(225, 190, 105, .72), transparent);
-}
-.game-splash__rule i {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  width: 6px;
-  height: 6px;
-  border: 1px solid #e7c772;
-  background: #17130d;
-  transform: translate(-50%, -50%) rotate(45deg);
-}
-.game-splash__presenter { margin: 13px 0 0; color: rgba(239, 213, 157, .6); font: 600 7px/1 var(--font-display); letter-spacing: .32em; }
-.game-splash__franchise { margin: 0 0 5px; color: rgba(239, 213, 157, .76); font: 700 9px/1.2 var(--font-display); letter-spacing: .34em; }
-.game-splash__title { margin: 0; color: #f2e4c4; font: 800 clamp(19px, 4.2vw, 29px)/1.15 var(--font-display); letter-spacing: .14em; text-indent: .14em; text-shadow: 0 3px 16px rgba(0, 0, 0, .7); }
-.game-splash__start {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 20px;
-  box-sizing: border-box;
-  min-width: 210px;
-  min-height: 52px;
-  margin-top: clamp(27px, 5vh, 40px);
-  padding: 11px 18px 11px 24px;
-  border: 1px solid rgba(235, 204, 130, .72);
-  color: #ffedc0;
-  background: linear-gradient(105deg, rgba(117, 82, 35, .45), rgba(20, 17, 15, .82));
-  box-shadow: inset 0 0 18px rgba(226, 184, 92, .08), 0 0 20px rgba(217, 178, 90, .1);
-  font: 700 11px/1 var(--font-display);
-  letter-spacing: .2em;
-  cursor: pointer;
-  transition: transform 180ms ease, border-color 180ms ease, background 180ms ease, box-shadow 180ms ease;
-  touch-action: manipulation;
-}
-.game-splash__start:hover:not(:disabled),
-.game-splash__start:focus-visible { transform: translateY(-2px); border-color: #ffe5a1; background: linear-gradient(105deg, rgba(151, 106, 43, .58), rgba(28, 22, 16, .9)); box-shadow: inset 0 0 18px rgba(226, 184, 92, .12), 0 0 24px rgba(217, 178, 90, .19); }
-.game-splash__start:focus-visible { outline: 2px solid #f1d488; outline-offset: 4px; }
-.game-splash__start:disabled { cursor: default; }
-.game-splash__arrow { color: #f1d488; font-size: 22px; line-height: .7; }
-.game-splash__hint { margin: 15px 0 0; color: rgba(230, 215, 180, .58); font: 600 8px/1.2 var(--font-display); letter-spacing: .18em; }
-.game-splash.is-leaving { pointer-events: none; }
-.game-splash.is-leaving .game-splash__content { opacity: 0; filter: blur(2px); transform: translateY(-8px) scale(.985); }
-.game-splash.is-leaving .game-splash__veil { opacity: .96; }
-.title-screen-enter {
-  animation: title-screen-appear 700ms ease-out both;
+  opacity: 0;
+  filter: drop-shadow(0 0 16px rgba(153, 0, 20, .34));
+  animation: game-splash-logo-reveal 2900ms ease-in-out both;
 }
 /* ---------- Menu principal ---------- */
 .main-menu-screen {
@@ -1696,7 +1586,7 @@ button:focus-visible {
 }
 .main-menu__layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(320px, 410px); align-items: center; gap: clamp(22px, 5vw, 68px); width: min(100%, 980px); margin: auto; }
 .main-menu__brand { position: relative; text-align: left; }
-.main-menu__brand-logo { display: block; box-sizing: border-box; width: clamp(120px, 17vw, 174px); height: auto; margin: 0 0 12px; padding: 3px 5px; border: 1px solid rgba(255, 253, 246, .82); background: linear-gradient(180deg, #fffefa, #e9e5dc); object-fit: contain; box-shadow: 0 5px 17px rgba(0, 0, 0, .28); }
+.main-menu__brand-logo { position: absolute; z-index: 1; left: max(18px, env(safe-area-inset-left)); bottom: max(16px, env(safe-area-inset-bottom)); display: block; width: clamp(82px, 8vw, 112px); height: auto; margin: 0; padding: 0; border: 0; opacity: .48; object-fit: contain; filter: drop-shadow(0 2px 7px rgba(0, 0, 0, .66)); pointer-events: none; }
 .main-menu__eyebrow { margin: 0 0 7px; color: rgba(239, 213, 157, .78); font: 700 9px/1.3 var(--font-display); letter-spacing: .32em; }
 .main-menu__title { margin: 0; text-shadow: 0 3px 18px rgba(0, 0, 0, .72); }
 .main-menu__title span { display: block; margin-bottom: 2px; color: #f5e8c9; font: 600 clamp(12px, 1.2vw, 15px)/1.1 var(--font-display); letter-spacing: .25em; }
@@ -1771,8 +1661,12 @@ button:focus-visible {
 .duel-entry__beam { pointer-events: none; }
 
 @keyframes main-menu-exit { to { opacity: 0; transform: scale(1.025); filter: brightness(.65); } }
-@keyframes game-splash-appear { from { opacity: 0; } to { opacity: 1; } }
-@keyframes game-splash-content-in { 0% { opacity: 0; transform: translateY(13px) scale(.985); filter: blur(3px); } 100% { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); } }
+@keyframes game-splash-logo-reveal {
+  0% { opacity: 0; transform: scale(.985); }
+  18% { opacity: 1; transform: scale(1); }
+  60% { opacity: 1; transform: scale(1); }
+  100% { opacity: 0; transform: scale(1.012); }
+}
 @keyframes duel-entry-veil { 0% { opacity: 0; } 10%, 78% { opacity: 1; } 100% { opacity: 0; } }
 @keyframes duel-entry-beam { 0%, 14% { opacity: 0; transform: translate(-50%, -50%) scaleX(0); } 25% { opacity: 1; transform: translate(-50%, -50%) scaleX(.12); } 48%, 70% { opacity: .92; transform: translate(-50%, -50%) scaleX(1); } 100% { opacity: 0; transform: translate(-50%, -50%) scaleX(1.08); } }
 @keyframes duel-entry-opponent { 0%, 5% { opacity: 0; transform: translate(-50%, -120vh) scale(.84); } 22% { opacity: 1; transform: translate(-50%, -50%) scale(1.045); } 30%, 73% { opacity: 1; transform: translate(-50%, -50%) scale(1); } 100% { opacity: 0; transform: translate(-50%, -50%) scale(1.025); } }
@@ -1800,7 +1694,7 @@ button:focus-visible {
   .main-menu-screen { padding: max(12px, env(safe-area-inset-top)) 14px max(12px, env(safe-area-inset-bottom)); }
   .main-menu__layout { grid-template-columns: minmax(0, 1fr); gap: clamp(10px, 1.8dvh, 16px); width: min(100%, 440px); }
   .main-menu__brand { display: flex; flex-direction: column; align-items: center; text-align: center; }
-  .main-menu__brand-logo { width: clamp(116px, 34vw, 148px); margin-bottom: 8px; }
+  .main-menu__brand-logo { left: max(12px, env(safe-area-inset-left)); bottom: max(12px, env(safe-area-inset-bottom)); width: 84px; }
   .main-menu__eyebrow { margin-bottom: 4px; font-size: 8px; }
   .main-menu__title span { margin-bottom: 2px; font-size: 11px; }
   .main-menu__title strong { font-size: clamp(27px, 8vw, 38px); }
@@ -1878,7 +1772,7 @@ button:focus-visible {
   .main-menu-screen { padding: 8px 14px; }
   .main-menu__layout { grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: 14px; width: min(100%, 860px); }
   .main-menu__brand { align-items: flex-start; text-align: left; }
-  .main-menu__brand-logo { width: 108px; margin-bottom: 5px; }
+  .main-menu__brand-logo { left: max(10px, env(safe-area-inset-left)); bottom: max(8px, env(safe-area-inset-bottom)); width: 72px; opacity: .4; }
   .main-menu__eyebrow { margin-bottom: 4px; font-size: 7px; }
   .main-menu__title span { font-size: 10px; }
   .main-menu__title strong { font-size: clamp(24px, 5vw, 34px); }
@@ -1931,8 +1825,7 @@ button:focus-visible {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .game-splash,
-  .game-splash__content { animation: none; transition-duration: 1ms; }
+  .game-splash__logo { animation: none; opacity: 1; }
   .simon-intro__character.is-visible,
   .simon-intro__continue span { animation: none; }
   .simon-intro__character.is-visible { opacity: 1; transform: translateX(0); }
