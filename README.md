@@ -10,6 +10,12 @@ npm run test
 npm run data:build # regenera src/data/*.json a partir de data-source/
 ```
 
+## Instalação como aplicativo (PWA)
+
+O jogo pode ser instalado em navegadores compatíveis e abre em modo independente, com o emblema do Olho fornecido. No Android e no Chrome/Edge para desktop, use **Instalar app** no menu do navegador ou o ícone de instalação na barra de endereço. No iPhone/iPad, abra o site no Safari e use **Compartilhar → Adicionar à Tela de Início** (ative **Abrir como App** se essa opção aparecer).
+
+A instalação exige que o site publicado use HTTPS; `localhost` também funciona durante o desenvolvimento. O app shell e os recursos essenciais ficam disponíveis offline depois da primeira carga, enquanto as imagens das cartas entram no cache à medida que são usadas, evitando baixar o acervo inteiro de uma vez.
+
 ## Fontes de dados
 - **sg4e/YGOFM-gamedata** (MIT) — fonte principal, vendorizada em `data-source/ygofm-gamedata/`: 722 cartas, 25.146 fusões, equips, rituais, duelistas, pools de deck, RNG e embaralhamento originais.
 - **rodrigoazlima/ygofm-app** (Apache-2.0) e **Eryux/ygofm-assist-ui** (LGPL-3): consultados; dados redundantes com a fonte principal. Suas imagens vêm de Yugipedia/Fandom (direitos da Konami) e **não são redistribuídas**.
@@ -27,7 +33,6 @@ npm run data:build # regenera src/data/*.json a partir de data-source/
 - Eternal Rest atinge Zumbis dos dois lados (o texto não diz "opponent"). Crush Card usa o ATK atual (com equip/terreno).
 - Fusão de monstro equipado perde os equips; fase de batalha após a jogada de cartas (decisão de design).
 - O deck inicial do jogador é escolha do app (os dados originais não o definem).
-- O CSS/React ainda não foi executado: o ambiente de desenvolvimento não tinha acesso ao npm.
 
 ## Etapa 2 — Interface do duelo
 
@@ -42,6 +47,6 @@ npm run data:build # regenera src/data/*.json a partir de data-source/
 
 ## Validação recente
 
-As dependências declaradas foram instaladas temporariamente neste ambiente. `npm test` passou com 95 testes; `npm run build` concluiu a checagem TypeScript e o build do Vite. A sequência completa da introdução e a chamada original `COMEÇAR BATALHA` foram exercitadas no navegador, e a composição responsiva foi conferida em celular (390×844), tablet (768×1024) e desktop (1280×720). Os dois WebPs responderam com HTTP 200 e mantêm a transparência do personagem.
+`npm run build` gerou o manifesto e o service worker do PWA; os ícones any, maskable e Apple Touch foram conferidos, e as imagens de cartas são armazenadas em cache conforme são acessadas. `npm test` passou com 110 testes.
 
 Rode você mesmo: `npm install && npm run test && npm run build && npm run dev`.
