@@ -279,7 +279,7 @@ export function playEquipRejection(attempt: EquipRejectionAttempt): void {
   const cleanupTimer = window.setTimeout(cleanup, 1250);
 }
 
-/** Reproduz voo/feixe da carta e pulso no monstro; nunca altera estado ou atributos de combate. */
+/** Reproduz o voo da carta, os anéis de luz e o brilho no monstro; não altera o estado do duelo. */
 export function playEquipActivation(activation: EquipActivation, previous: GameState | null): void {
   if (typeof document === 'undefined' || typeof window === 'undefined') return;
   const targetRect = targetRectFor(activation.player, activation.slot);
@@ -302,21 +302,6 @@ export function playEquipActivation(activation: EquipActivation, previous: GameS
   const endY = targetRect.top + targetRect.height / 2;
   const dx = endX - startX;
   const dy = endY - startY;
-  const length = Math.hypot(dx, dy);
-  const angle = Math.atan2(dy, dx) * (180 / Math.PI);
-
-  const link = document.createElement('div');
-  link.className = 'equip-energy-link';
-  Object.assign(link.style, {
-    position: 'fixed',
-    left: `${startX}px`,
-    top: `${startY}px`,
-    width: `${Math.max(1, length)}px`,
-    transformOrigin: 'left center',
-    pointerEvents: 'none',
-    zIndex: '2147483000',
-  });
-  document.body.appendChild(link);
 
   const flight = preparedEntry?.sourceCard ?? previousSet.card ?? document.createElement('div');
   if (!preparedEntry?.sourceCard && !previousSet.card) flight.classList.add('equip-energy-core');
@@ -341,13 +326,12 @@ export function playEquipActivation(activation: EquipActivation, previous: GameS
   const impact = document.createElement('div');
   impact.className = 'equip-target-impact';
   impact.setAttribute('aria-hidden', 'true');
-  const impactWidth = Math.max(58, targetRect.width * 1.28);
-  const impactHeight = Math.max(76, targetRect.height * 1.14);
+  const impactSize = Math.max(76, targetRect.width * 1.28, targetRect.height * 1.14);
   Object.assign(impact.style, {
     left: `${endX}px`,
     top: `${endY}px`,
-    width: `${impactWidth}px`,
-    height: `${impactHeight}px`,
+    width: `${impactSize}px`,
+    height: `${impactSize}px`,
   });
   document.body.appendChild(impact);
   let impactTimer: number | undefined;
@@ -359,15 +343,6 @@ export function playEquipActivation(activation: EquipActivation, previous: GameS
   impactTimer = window.setTimeout(removeImpact, 1700);
 
   const easing = 'cubic-bezier(0.18, 0.76, 0.2, 1)';
-  const connectionAnimation = link.animate(
-    [
-      { transform: `rotate(${angle}deg) scaleX(0.015)`, opacity: 0 },
-      { transform: `rotate(${angle}deg) scaleX(1)`, opacity: 0.92, offset: 0.62 },
-      { transform: `rotate(${angle}deg) scaleX(1)`, opacity: 0.58, offset: 0.82 },
-      { transform: `rotate(${angle}deg) scaleX(1.015)`, opacity: 0 },
-    ],
-    { duration: 720, easing, fill: 'both' },
-  );
   const flightAnimation = flight.animate(
     [
       { transform: 'translate3d(0, 0, 0) scale(1) rotate(0deg)', opacity: 1, filter: 'brightness(1.05)' },
@@ -382,12 +357,9 @@ export function playEquipActivation(activation: EquipActivation, previous: GameS
     if (cleaned) return;
     cleaned = true;
     window.clearTimeout(cleanupTimer);
-    link.remove();
     flight.remove();
   };
   const cleanupTimer = window.setTimeout(cleanup, 1500);
-  connectionAnimation.onfinish = cleanup;
-  connectionAnimation.oncancel = cleanup;
   flightAnimation.onfinish = cleanup;
   flightAnimation.oncancel = cleanup;
 }
