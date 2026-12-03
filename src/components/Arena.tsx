@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useGameStore } from '../store/gameStore';
-import { dispatchPlayer, startNewDuel } from '../ui/actions';
+import { dispatchPlayer } from '../ui/actions';
 import { useDelayedResult, useEventFx, useMediaQuery, useOpponentTurn } from '../ui/hooks';
 import { useUiStore } from '../ui/uiStore';
 import { ArrowLeftRight } from '../ui/icons';
@@ -69,7 +69,7 @@ function MagicActivationCinematic({
 }
 
 /** Mantém campo, mão e controles visíveis em todas as larguras de tela. */
-export function Arena() {
+export function Arena({ onRestart }: { onRestart: () => void }) {
   const storedGame = useGameStore((s) => s.game);
   const prevGame = useGameStore((s) => s.prevGame);
   const lastEvents = useGameStore((s) => s.lastEvents);
@@ -251,7 +251,7 @@ export function Arena() {
           {toast.text}
         </div>
       ) : null}
-      {showResult ? <ResultOverlay game={game} onRestart={startNewDuel} /> : null}
+      {showResult ? <ResultOverlay game={game} onRestart={onRestart} /> : null}
     </div>
   );
 }
