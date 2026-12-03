@@ -1571,7 +1571,7 @@ button:focus-visible {
 .main-menu__landscape,
 .main-menu__vignette { position: absolute; z-index: -1; inset: 0; pointer-events: none; }
 .main-menu__landscape {
-  background-image: url('/assets/menu/golden-portal-background.jpg');
+  background-image: url('/assets/menu/golden-portal-hieroglyphs.webp');
   background-position: center 38%;
   background-size: cover;
   filter: saturate(.84) contrast(1.08) brightness(.72);
