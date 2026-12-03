@@ -69,7 +69,7 @@ function MagicActivationCinematic({
 }
 
 /** Mantém campo, mão e controles visíveis em todas as larguras de tela. */
-export function Arena({ onRestart }: { onRestart: () => void }) {
+export function Arena({ onRestart, introActive = false }: { onRestart: () => void; introActive?: boolean }) {
   const storedGame = useGameStore((s) => s.game);
   const prevGame = useGameStore((s) => s.prevGame);
   const lastEvents = useGameStore((s) => s.lastEvents);
@@ -146,7 +146,7 @@ export function Arena({ onRestart }: { onRestart: () => void }) {
   );
 
   return (
-    <div className={`game-arena arena-vars bg-desert flex justify-center gap-2 p-2 sm:gap-3 sm:p-3 lg:gap-4 lg:p-3 ${tabletLayout ? 'arena-wide' : 'arena-mobile'}`} data-testid="arena">
+    <div className={`game-arena arena-vars bg-desert flex justify-center gap-2 p-2 sm:gap-3 sm:p-3 lg:gap-4 lg:p-3 ${tabletLayout ? 'arena-wide' : 'arena-mobile'} ${introActive ? 'is-entry-cinematic' : ''}`} data-testid="arena">
       {tabletLayout ? (
         desktopLayout ? (
           <div className="arena-wide-layout arena-desktop-layout" data-testid="wide-game-layout">

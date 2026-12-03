@@ -22,7 +22,7 @@ export function App() {
   if (game) {
     return (
       <>
-        <Arena onRestart={startDuel} />
+        <Arena onRestart={startDuel} introActive={duelEntryActive} />
         {duelEntryActive ? (
           <DuelEntry
             playerName={game.players.player.name}

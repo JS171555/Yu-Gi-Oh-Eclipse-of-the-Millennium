@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 
-const ENTRY_DURATION_MS = 2_420;
+const ENTRY_DURATION_MS = 3_400;
 
 interface Props {
   playerName: string;
