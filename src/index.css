@@ -1543,8 +1543,8 @@ button:focus-visible {
 }
 .game-splash__logo {
   display: block;
-  width: min(78vw, 560px);
-  max-height: 36vh;
+  width: min(54.6vw, 392px);
+  max-height: 25.2vh;
   height: auto;
   object-fit: contain;
   opacity: 0;
