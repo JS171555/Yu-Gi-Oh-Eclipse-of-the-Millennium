@@ -279,7 +279,7 @@ export function playEquipRejection(attempt: EquipRejectionAttempt): void {
   const cleanupTimer = window.setTimeout(cleanup, 1250);
 }
 
-/** Reproduz o voo da carta, os anéis de luz e o brilho no monstro; não altera o estado do duelo. */
+/** Reproduz o feixe, o voo da carta e um anel de impacto; não altera o estado do duelo. */
 export function playEquipActivation(activation: EquipActivation, previous: GameState | null): void {
   if (typeof document === 'undefined' || typeof window === 'undefined') return;
   const targetRect = targetRectFor(activation.player, activation.slot);
@@ -302,6 +302,21 @@ export function playEquipActivation(activation: EquipActivation, previous: GameS
   const endY = targetRect.top + targetRect.height / 2;
   const dx = endX - startX;
   const dy = endY - startY;
+  const length = Math.hypot(dx, dy);
+  const angle = Math.atan2(dy, dx) * (180 / Math.PI);
+
+  const link = document.createElement('div');
+  link.className = 'equip-energy-link';
+  Object.assign(link.style, {
+    position: 'fixed',
+    left: `${startX}px`,
+    top: `${startY}px`,
+    width: `${Math.max(1, length)}px`,
+    transformOrigin: 'left center',
+    pointerEvents: 'none',
+    zIndex: '2147483000',
+  });
+  document.body.appendChild(link);
 
   const flight = preparedEntry?.sourceCard ?? previousSet.card ?? document.createElement('div');
   if (!preparedEntry?.sourceCard && !previousSet.card) flight.classList.add('equip-energy-core');
@@ -343,6 +358,15 @@ export function playEquipActivation(activation: EquipActivation, previous: GameS
   impactTimer = window.setTimeout(removeImpact, 1700);
 
   const easing = 'cubic-bezier(0.18, 0.76, 0.2, 1)';
+  const connectionAnimation = link.animate(
+    [
+      { transform: `rotate(${angle}deg) scaleX(0.015)`, opacity: 0 },
+      { transform: `rotate(${angle}deg) scaleX(1)`, opacity: 0.92, offset: 0.62 },
+      { transform: `rotate(${angle}deg) scaleX(1)`, opacity: 0.58, offset: 0.82 },
+      { transform: `rotate(${angle}deg) scaleX(1.015)`, opacity: 0 },
+    ],
+    { duration: 720, easing, fill: 'both' },
+  );
   const flightAnimation = flight.animate(
     [
       { transform: 'translate3d(0, 0, 0) scale(1) rotate(0deg)', opacity: 1, filter: 'brightness(1.05)' },
@@ -357,9 +381,12 @@ export function playEquipActivation(activation: EquipActivation, previous: GameS
     if (cleaned) return;
     cleaned = true;
     window.clearTimeout(cleanupTimer);
+    link.remove();
     flight.remove();
   };
   const cleanupTimer = window.setTimeout(cleanup, 1500);
+  connectionAnimation.onfinish = cleanup;
+  connectionAnimation.oncancel = cleanup;
   flightAnimation.onfinish = cleanup;
   flightAnimation.oncancel = cleanup;
 }
