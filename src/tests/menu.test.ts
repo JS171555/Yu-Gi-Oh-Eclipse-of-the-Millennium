@@ -5,19 +5,13 @@ import { DuelEntry } from '../components/DuelEntry';
 import { TitleScreen } from '../components/TitleScreen';
 
 describe('fluxo do menu principal e abertura do duelo', () => {
-  it('exibe quatro modos, com apenas DEMO habilitado', () => {
+  it('exibe o desafio inicial e o botão COMEÇAR BATALHA', () => {
     const markup = renderToStaticMarkup(createElement(TitleScreen, { onStart: vi.fn() }));
-    const buttons = [...markup.matchAll(/<button\b[^>]*>/g)].map(([button]) => button);
 
-    expect(buttons).toHaveLength(4);
-    for (const mode of ['campaign', 'free-duel', 'deck']) {
-      const button = buttons.find((item) => item.includes(`data-testid="menu-${mode}"`));
-      expect(button).toBeDefined();
-      expect(button).toContain('disabled=""');
-    }
-    const demo = buttons.find((item) => item.includes('data-testid="menu-demo"'));
-    expect(demo).toBeDefined();
-    expect(demo).not.toContain('disabled=""');
+    expect(markup).toContain('data-testid="opponent-name">Simon Muran');
+    expect(markup).toContain('data-testid="start-battle"');
+    expect(markup).toContain('COMEÇAR BATALHA');
+    expect(markup).not.toContain('data-testid="menu-demo"');
   });
 
   it('apresenta os dois duelistas e usa retratos distintos na entrada da partida', () => {
