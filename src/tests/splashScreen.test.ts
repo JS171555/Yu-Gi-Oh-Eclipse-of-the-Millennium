@@ -14,10 +14,12 @@ describe('tela de entrada do jogo', () => {
     expect(markup).not.toContain('data-testid="game-splash-start"');
   });
 
-  it('é apresentada antes da introdução de Simon no fluxo inicial', () => {
+  it('é a primeira etapa, antes do menu, de Simon e do duelo', () => {
     const markup = renderToStaticMarkup(createElement(App));
 
     expect(markup).toContain('data-testid="game-splash"');
     expect(markup).not.toContain('data-testid="simon-intro"');
+    expect(markup).not.toContain('data-testid="main-menu"');
+    expect(markup).not.toContain('data-testid="duel-entry"');
   });
 });

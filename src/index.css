@@ -1598,6 +1598,7 @@ button:focus-visible {
 .main-menu__option.is-demo .main-menu__option-copy strong { color: #ffebad; }
 .main-menu__option.is-demo .main-menu__option-copy small { color: #e9cf88; }
 .main-menu__option.is-demo:hover:not(:disabled) { transform: translateX(3px); border-color: #ffe5a1; background: linear-gradient(105deg, rgba(182, 140, 59, .42), rgba(57, 41, 23, .84)); }
+.title-screen-enter { animation: title-screen-appear 650ms ease-out both; }
 .main-menu-screen.is-leaving { animation: main-menu-exit 520ms cubic-bezier(.4, 0, .8, .45) both; pointer-events: none; }
 
 /* ---------- Resultado do duelo: moldura e atmosfera do menu principal ---------- */
