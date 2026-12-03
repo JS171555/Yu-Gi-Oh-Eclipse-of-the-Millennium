@@ -69,7 +69,7 @@ function MagicActivationCinematic({
 }
 
 /** Mantém campo, mão e controles visíveis em todas as larguras de tela. */
-export function Arena({ onRestart, introActive = false }: { onRestart: () => void; introActive?: boolean }) {
+export function Arena({ onRestart, introActive = false, onIntroComplete }: { onRestart: () => void; introActive?: boolean; onIntroComplete?: () => void }) {
   const storedGame = useGameStore((s) => s.game);
   const prevGame = useGameStore((s) => s.prevGame);
   const lastEvents = useGameStore((s) => s.lastEvents);
@@ -89,6 +89,21 @@ export function Arena({ onRestart, introActive = false }: { onRestart: () => voi
   const showResult = useDelayedResult(isSpellCinematicPending ? 6500 : 1500);
   useEventFx(releasedMagicEvent);
   useOpponentTurn(isSpellCinematicPending);
+
+  const introCompleteRef = useRef(false);
+  useEffect(() => {
+    if (!introActive || !onIntroComplete) {
+      introCompleteRef.current = false;
+      return;
+    }
+    introCompleteRef.current = false;
+    const timeout = window.setTimeout(() => {
+      if (introCompleteRef.current) return;
+      introCompleteRef.current = true;
+      onIntroComplete();
+    }, 4400);
+    return () => window.clearTimeout(timeout);
+  }, [introActive, onIntroComplete]);
 
   useEffect(() => {
     const terrainEvent = lastEvents.find((event) => event.type === 'terrain');
@@ -146,7 +161,17 @@ export function Arena({ onRestart, introActive = false }: { onRestart: () => voi
   );
 
   return (
-    <div className={`game-arena arena-vars bg-desert flex justify-center gap-2 p-2 sm:gap-3 sm:p-3 lg:gap-4 lg:p-3 ${tabletLayout ? 'arena-wide' : 'arena-mobile'} ${introActive ? 'is-entry-cinematic' : ''}`} data-testid="arena">
+    <div
+      className={`game-arena arena-vars bg-desert flex justify-center gap-2 p-2 sm:gap-3 sm:p-3 lg:gap-4 lg:p-3 ${tabletLayout ? 'arena-wide' : 'arena-mobile'} ${introActive ? 'is-entry-cinematic' : ''}`}
+      data-testid="arena"
+      onAnimationEnd={(event) => {
+        if (!introActive || event.animationName !== 'duel-field-materialize') return;
+        if (!(event.target instanceof HTMLElement) || !event.target.classList.contains('duel-board-surface')) return;
+        if (introCompleteRef.current) return;
+        introCompleteRef.current = true;
+        onIntroComplete?.();
+      }}
+    >
       {tabletLayout ? (
         desktopLayout ? (
           <div className="arena-wide-layout arena-desktop-layout" data-testid="wide-game-layout">

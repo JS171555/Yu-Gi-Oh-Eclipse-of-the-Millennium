@@ -7,30 +7,37 @@ import { TitleScreen } from './components/TitleScreen';
 import { useGameStore } from './store/gameStore';
 import { startNewDuel } from './ui/actions';
 
+type EntryPhase = 'idle' | 'duelists' | 'field';
+
 /** Fluxo inicial: logo Konami, menu, diálogo de Simon e então a entrada do duelo. */
 export function App() {
   const game = useGameStore((s) => s.game);
   const [openingStep, setOpeningStep] = useState<'splash' | 'menu' | 'simon'>('splash');
-  const [duelEntryActive, setDuelEntryActive] = useState(false);
+  const [entryPhase, setEntryPhase] = useState<EntryPhase>('idle');
   const startDuel = useCallback(() => {
-    setDuelEntryActive(true);
+    setEntryPhase('duelists');
     startNewDuel();
   }, []);
   const enterSimonIntro = useCallback(() => setOpeningStep('simon'), []);
-  const finishDuelEntry = useCallback(() => setDuelEntryActive(false), []);
+  const finishDuelistPresentation = useCallback(() => setEntryPhase('field'), []);
+  const finishFieldEntry = useCallback(() => setEntryPhase('idle'), []);
 
   if (game) {
+    if (entryPhase === 'duelists') {
+      return (
+        <DuelEntry
+          playerName={game.players.player.name}
+          opponentName={game.players.opponent.name}
+          onComplete={finishDuelistPresentation}
+        />
+      );
+    }
     return (
-      <>
-        <Arena onRestart={startDuel} introActive={duelEntryActive} />
-        {duelEntryActive ? (
-          <DuelEntry
-            playerName={game.players.player.name}
-            opponentName={game.players.opponent.name}
-            onComplete={finishDuelEntry}
-          />
-        ) : null}
-      </>
+      <Arena
+        onRestart={startDuel}
+        introActive={entryPhase === 'field'}
+        onIntroComplete={finishFieldEntry}
+      />
     );
   }
   if (openingStep === 'splash') return <GameSplash onComplete={() => setOpeningStep('menu')} />;

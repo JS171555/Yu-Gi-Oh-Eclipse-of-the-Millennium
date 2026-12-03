@@ -1,6 +1,16 @@
-import { useEffect } from 'react';
+import { useCallback, useEffect, useRef } from 'react';
+import type { AnimationEvent as ReactAnimationEvent } from 'react';
 
 const ENTRY_DURATION_MS = 3_400;
+const ENTRY_FALLBACK_PADDING_MS = 1_000;
+const PRESENTATION_ANIMATIONS = new Set([
+  'duel-entry-shroud',
+  'duel-entry-underlight',
+  'duel-entry-beam',
+  'duel-entry-opponent',
+  'duel-entry-player',
+  'duel-entry-title',
+]);
 
 interface Props {
   playerName: string;
@@ -10,11 +20,32 @@ interface Props {
 
 /** Cena breve de abertura: os dois duelistas entram de lados opostos antes do campo ser revelado. */
 export function DuelEntry({ playerName, opponentName, onComplete }: Props) {
+  const completedAnimations = useRef(new Set<string>());
+  const completionCalled = useRef(false);
+  const onCompleteRef = useRef(onComplete);
+
+  useEffect(() => {
+    onCompleteRef.current = onComplete;
+  }, [onComplete]);
+
+  const completeOnce = useCallback(() => {
+    if (completionCalled.current) return;
+    completionCalled.current = true;
+    onCompleteRef.current();
+  }, []);
+
   useEffect(() => {
     const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
-    const timer = window.setTimeout(onComplete, reducedMotion ? 120 : ENTRY_DURATION_MS);
+    const fallbackDelay = reducedMotion ? ENTRY_FALLBACK_PADDING_MS : ENTRY_DURATION_MS + ENTRY_FALLBACK_PADDING_MS;
+    const timer = window.setTimeout(completeOnce, fallbackDelay);
     return () => window.clearTimeout(timer);
-  }, [onComplete]);
+  }, [completeOnce]);
+
+  const handleAnimationEnd = useCallback((event: ReactAnimationEvent<HTMLDivElement>) => {
+    if (!PRESENTATION_ANIMATIONS.has(event.animationName)) return;
+    completedAnimations.current.add(event.animationName);
+    if (completedAnimations.current.size === PRESENTATION_ANIMATIONS.size) completeOnce();
+  }, [completeOnce]);
 
   return (
     <div
@@ -22,6 +53,7 @@ export function DuelEntry({ playerName, opponentName, onComplete }: Props) {
       role="status"
       aria-label={`Duelo iniciado: ${playerName} contra ${opponentName}`}
       data-testid="duel-entry"
+      onAnimationEnd={handleAnimationEnd}
     >
       <div className="duel-entry__veil" aria-hidden="true" />
       <div className="duel-entry__beam" aria-hidden="true" />
