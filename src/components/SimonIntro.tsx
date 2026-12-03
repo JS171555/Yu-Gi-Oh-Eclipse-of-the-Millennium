@@ -86,7 +86,7 @@ export function SimonIntro({ onComplete }: { onComplete: () => void }) {
     >
       <img
         className="simon-intro__background"
-        src="/assets/intro/temple-night.webp"
+        src="/assets/intro/temple-night-simon.webp"
         alt=""
         aria-hidden="true"
         draggable={false}
