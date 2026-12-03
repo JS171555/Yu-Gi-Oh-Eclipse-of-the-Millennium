@@ -6,6 +6,7 @@ import { SimonIntro } from './components/SimonIntro';
 import { TitleScreen } from './components/TitleScreen';
 import { useGameStore } from './store/gameStore';
 import { startNewDuel } from './ui/actions';
+import { useUiStore } from './ui/uiStore';
 
 type EntryPhase = 'idle' | 'duelists' | 'field' | 'scene' | 'lp';
 
@@ -21,7 +22,11 @@ export function App() {
   const enterSimonIntro = useCallback(() => setOpeningStep('simon'), []);
   const finishDuelistPresentation = useCallback(() => setEntryPhase('field'), []);
   const finishFieldEntry = useCallback(() => setEntryPhase('scene'), []);
-  const finishSceneReveal = useCallback(() => setEntryPhase('lp'), []);
+  const finishSceneReveal = useCallback(() => {
+    const initialHandCount = useGameStore.getState().game?.players.player.hand.length ?? 0;
+    if (initialHandCount > 0) useUiStore.getState().setFreshDraw(initialHandCount);
+    setEntryPhase('lp');
+  }, []);
   const finishLpReveal = useCallback(() => setEntryPhase('idle'), []);
 
   if (game) {
