@@ -121,11 +121,11 @@
   position: absolute;
   bottom: 24%;
   left: 10%;
-  width: 4px;
-  height: 4px;
+  width: 5px;
+  height: 5px;
   border-radius: 50%;
   background: #fff;
-  box-shadow: 0 0 3px 1px color-mix(in srgb, var(--terrain-cinema-light) 48%, transparent), 0 0 7px 1px color-mix(in srgb, var(--terrain-cinema-light) 32%, transparent);
+  box-shadow: 0 0 8px 2px var(--terrain-cinema-light), 0 0 22px 5px color-mix(in srgb, var(--terrain-cinema-light) 75%, transparent);
   opacity: 0;
   animation: terrain-particle-lift var(--particle-duration, 2.7s) ease-out var(--particle-delay, 1.45s) both;
 }
@@ -149,7 +149,7 @@
 .terrain-energy-particle:nth-child(18) { left: 75%; bottom: 38%; --particle-delay: 2.05s; --particle-drift: 12px; width: 3px; height: 3px; }
 .terrain-transition[data-terrain-effect='yami'] .terrain-energy-particle {
   background: #dcc3fa;
-  box-shadow: 0 0 3px 1px rgba(172, 117, 213, 0.56), 0 0 7px 1px rgba(115, 71, 153, 0.34);
+  box-shadow: 0 0 8px 2px rgba(172, 117, 213, 0.9), 0 0 22px 5px rgba(115, 71, 153, 0.68);
 }
 .terrain-spell-card {
   position: relative;
@@ -189,8 +189,8 @@
 }
 @keyframes terrain-particle-lift {
   0% { opacity: 0; transform: translate3d(0, 0, 0) scale(0.3); }
-  12% { opacity: 0.46; }
-  76% { opacity: 0.34; }
+  12% { opacity: 0.95; }
+  76% { opacity: 0.86; }
   100% { opacity: 0; transform: translate3d(var(--particle-drift, 0px), -72vh, 0) scale(0.12); }
 }
 @keyframes terrain-card-sequence {
@@ -204,7 +204,7 @@
 }
 @media (max-width: 767px) {
   .terrain-spell-card { width: clamp(116px, 31vw, 190px); }
-  .terrain-energy-particle { width: 3px; height: 3px; }
+  .terrain-energy-particle { width: 4px; height: 4px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .terrain-transition,
