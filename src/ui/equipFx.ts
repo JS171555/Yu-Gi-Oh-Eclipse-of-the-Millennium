@@ -216,11 +216,12 @@ export function playEquipRejection(attempt: EquipRejectionAttempt): void {
   const impact = document.createElement('div');
   impact.className = 'equip-rejection-impact';
   impact.setAttribute('aria-hidden', 'true');
+  const impactSize = Math.max(78, targetRect.width * 1.28, targetRect.height * 1.16);
   Object.assign(impact.style, {
     left: `${centerX}px`,
     top: `${centerY}px`,
-    width: `${Math.max(62, targetRect.width * 1.28)}px`,
-    height: `${Math.max(78, targetRect.height * 1.16)}px`,
+    width: `${impactSize}px`,
+    height: `${impactSize}px`,
   });
   document.body.appendChild(impact);
 
