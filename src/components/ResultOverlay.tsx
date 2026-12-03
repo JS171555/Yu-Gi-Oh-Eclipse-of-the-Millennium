@@ -7,27 +7,38 @@ export function ResultOverlay({ game, onRestart }: { game: GameState; onRestart:
   if (!game.winner || !game.winReason) return null;
   const won = game.winner === 'player';
   const reason = WIN_REASON_PT[game.winReason][won ? 'win' : 'lose'];
+  const opponent = game.players.opponent;
+
   return (
     <div
-      className="overlay-in fixed inset-0 z-[70] grid place-items-center bg-black/80 px-4 backdrop-blur-sm"
+      className={`result-screen overlay-in ${won ? 'is-victory' : 'is-defeat'}`}
       role="dialog"
       aria-modal="true"
       aria-label={won ? 'Vitória' : 'Derrota'}
       data-testid="result-overlay"
     >
-      <div className={`result-pop panel flex max-w-md flex-col items-center gap-4 px-8 py-10 text-center ${won ? '' : 'saturate-50'}`}>
-        {won ? <Trophy className="h-14 w-14 text-gold" aria-hidden /> : <Skull className="h-14 w-14 text-crimson" aria-hidden />}
-        <h2 className={`font-display text-5xl font-black ${won ? 'victory-text' : 'defeat-text'}`} data-testid="result-title">
-          {won ? 'VITÓRIA' : 'DERROTA'}
+      <div className="result-screen__landscape" aria-hidden="true" />
+      <div className="result-screen__veil" aria-hidden="true" />
+
+      <section className="result-card result-pop" data-testid="result-panel">
+        <div className="result-card__crest" aria-hidden="true">
+          {won ? <Trophy /> : <Skull />}
+        </div>
+        <p className="result-card__eyebrow">RESULTADO DO DUELO</p>
+        <h2 className="result-card__title" data-testid="result-title">
+          {won ? 'YOU WIN' : 'YOU LOSE'}
         </h2>
-        <p className="text-sand/85">{reason}</p>
-        <p className="text-xs text-sand/60">
-          Turno {game.turn} · Você {game.players.player.lp} LP · {game.players.opponent.name} {game.players.opponent.lp} LP
-        </p>
-        <button type="button" onClick={onRestart} className="btn-gold mt-2 flex items-center gap-2 px-6 py-3" data-testid="play-again">
+        <div className="result-card__rule" aria-hidden="true"><span /></div>
+        <p className="result-card__reason">{reason}</p>
+        <div className="result-card__stats" aria-label="Resumo do duelo">
+          <span><small>TURNO</small><strong>{game.turn}</strong></span>
+          <span><small>SEUS LP</small><strong>{game.players.player.lp}</strong></span>
+          <span><small>{opponent.name} · LP</small><strong>{opponent.lp}</strong></span>
+        </div>
+        <button type="button" onClick={onRestart} className="result-card__button btn-gold" data-testid="play-again">
           <RotateCcw className="h-5 w-5" aria-hidden /> JOGAR NOVAMENTE
         </button>
-      </div>
+      </section>
     </div>
   );
 }

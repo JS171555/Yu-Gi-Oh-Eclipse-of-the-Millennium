@@ -2,7 +2,9 @@ import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
 import { DuelEntry } from '../components/DuelEntry';
+import { ResultOverlay } from '../components/ResultOverlay';
 import { TitleScreen } from '../components/TitleScreen';
+import type { GameState } from '../types/game';
 
 describe('fluxo do menu principal e abertura do duelo', () => {
   it('exibe quatro modos, com DEMO como botão COMEÇAR BATALHA', () => {
@@ -33,5 +35,34 @@ describe('fluxo do menu principal e abertura do duelo', () => {
     expect(markup).toContain('Simon Muran');
     expect(markup).toContain('/assets/portraits/yugi-muto.webp');
     expect(markup).toContain('/assets/portraits/simon-muran.webp');
+  });
+
+  it('exibe YOU WIN com resumo da partida e ação para jogar novamente', () => {
+    const game = {
+      winner: 'player',
+      winReason: 'life-points',
+      turn: 9,
+      players: { player: { lp: 8000 }, opponent: { name: 'Simon Muran', lp: 0 } },
+    } as unknown as GameState;
+    const markup = renderToStaticMarkup(createElement(ResultOverlay, { game, onRestart: vi.fn() }));
+
+    expect(markup).toContain('YOU WIN');
+    expect(markup).toContain('Os pontos de vida do oponente chegaram a zero.');
+    expect(markup).toContain('Simon Muran');
+    expect(markup).toContain('JOGAR NOVAMENTE');
+  });
+
+  it('exibe YOU LOSE com o motivo correspondente quando o oponente vence', () => {
+    const game = {
+      winner: 'opponent',
+      winReason: 'life-points',
+      turn: 12,
+      players: { player: { lp: 0 }, opponent: { name: 'Simon Muran', lp: 8000 } },
+    } as unknown as GameState;
+    const markup = renderToStaticMarkup(createElement(ResultOverlay, { game, onRestart: vi.fn() }));
+
+    expect(markup).toContain('YOU LOSE');
+    expect(markup).toContain('Seus pontos de vida chegaram a zero.');
+    expect(markup).toContain('data-testid="play-again"');
   });
 });
