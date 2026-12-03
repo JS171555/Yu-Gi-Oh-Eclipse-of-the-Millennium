@@ -17,9 +17,6 @@ export function ResultOverlay({ game, onRestart }: { game: GameState; onRestart:
       aria-label={won ? 'Vitória' : 'Derrota'}
       data-testid="result-overlay"
     >
-      <div className="result-screen__landscape" aria-hidden="true" />
-      <div className="result-screen__veil" aria-hidden="true" />
-
       <section className="result-card result-pop" data-testid="result-panel">
         <div className="result-card__crest" aria-hidden="true">
           {won ? <Trophy /> : <Skull />}
