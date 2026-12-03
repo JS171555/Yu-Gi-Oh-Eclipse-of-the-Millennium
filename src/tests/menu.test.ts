@@ -22,6 +22,7 @@ describe('fluxo do menu principal e abertura do duelo', () => {
     expect(demo).not.toContain('disabled=""');
     expect(markup).toContain('COMEÇAR BATALHA');
     expect(markup).toContain('data-testid="opponent-name">Simon Muran');
+    expect(markup).toContain('src="/assets/konami-logo.svg" alt="Konami"');
   });
 
   it('apresenta os dois duelistas e usa retratos distintos na entrada da partida', () => {

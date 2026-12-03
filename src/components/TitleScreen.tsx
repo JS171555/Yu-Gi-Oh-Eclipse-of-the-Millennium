@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
 import { db } from '../data';
-import { BookOpen, Layers, Play, Sparkles, Swords } from '../ui/icons';
+import { BookOpen, Layers, Play, Swords } from '../ui/icons';
 
 const MENU_EXIT_MS = 520;
 
@@ -29,7 +29,7 @@ export function TitleScreen({ onStart }: { onStart: () => void }) {
 
       <div className="main-menu__layout">
         <header className="main-menu__brand">
-          <span className="main-menu__crest" aria-hidden="true"><Sparkles size={20} /></span>
+          <img className="main-menu__brand-logo" src="/assets/konami-logo.svg" alt="Konami" />
           <p className="main-menu__eyebrow">YU-GI-OH!</p>
           <h1 className="main-menu__title" id="main-menu-title">
             <span>FORBIDDEN</span>
