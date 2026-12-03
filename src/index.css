@@ -1600,6 +1600,13 @@ button:focus-visible {
   opacity: .96;
   transform: scale(1.02);
 }
+@media (min-width: 768px) {
+  .main-menu__landscape {
+    background-image: url('/assets/menu/duel-menu-desktop.webp');
+    background-position: center 50%;
+    filter: saturate(.82) contrast(1.08) brightness(.64);
+  }
+}
 .main-menu__vignette {
   background:
     radial-gradient(ellipse at 50% 48%, rgba(5, 4, 8, .18), rgba(5, 4, 8, .32) 48%, rgba(3, 3, 8, .76) 100%),
