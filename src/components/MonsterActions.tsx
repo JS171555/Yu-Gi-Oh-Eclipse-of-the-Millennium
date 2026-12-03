@@ -1,7 +1,7 @@
 import { attackBlockReason, positionBlockReason } from '../engine/queries';
 import type { GameState } from '../types/game';
 import { dispatchPlayer } from '../ui/actions';
-import { Shield, Sword, Swords } from '../ui/icons';
+import { Shield, Sword, Swords, X } from '../ui/icons';
 import { useUiStore } from '../ui/uiStore';
 import { CardDetail } from './CardDetail';
 
@@ -30,7 +30,7 @@ export function MonsterActions({ game, slot, compact }: { game: GameState; slot:
             else setAttacker(slot);
           }}
         >
-          {attacking ? 'Cancelar ataque' : <Swords className="h-5 w-5" aria-hidden="true" />}
+          {attacking ? <X className="h-5 w-5" aria-hidden="true" /> : <Swords className="h-5 w-5" aria-hidden="true" />}
         </button>
         <button
           type="button"
