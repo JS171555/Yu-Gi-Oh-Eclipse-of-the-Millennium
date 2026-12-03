@@ -726,7 +726,7 @@ button:focus-visible {
 .fusion-light-burst--opponent .fusion-orbit-ring--outer { border-width: 1px; box-shadow: 0 0 4px rgba(255,215,126,.45), inset 0 0 4px rgba(255,204,103,.28); animation-duration: 780ms; }
 .fusion-light-burst--opponent .fusion-orbit-ring--middle { box-shadow: 0 0 5px rgba(255,230,159,.42), inset 0 0 4px rgba(255,210,119,.24); animation-duration: 740ms; }
 .fusion-light-burst--opponent .fusion-light-core { animation-duration: 780ms; }
-/* Impacto de fusão: ondas, anéis e partículas mantêm a geometria circular e o mesmo centro. */
+/* Impacto de fusão: ondas, anéis e brilho central mantêm a geometria circular e o mesmo centro. */
 .fusion-light-burst { perspective: none; transform-style: flat; }
 .fusion-orbit-ring { transform-style: flat; }
 @keyframes fusionEnergyWave {
@@ -734,20 +734,13 @@ button:focus-visible {
   20% { opacity: .72; }
   100% { opacity: 0; transform: scale(1.28); }
 }
-@keyframes fusionParticleBurst {
-  0% { opacity: 0; transform: translate(-50%, -50%) rotate(var(--fusion-particle-angle)) translateX(0) scale(.35); }
-  22% { opacity: .96; transform: translate(-50%, -50%) rotate(var(--fusion-particle-angle)) translateX(var(--fusion-particle-midpoint)) scale(1); }
-  100% { opacity: 0; transform: translate(-50%, -50%) rotate(var(--fusion-particle-angle)) translateX(var(--fusion-particle-distance)) scale(.52); }
-}
 .fusion-energy-wave { position: absolute; z-index: 1; border: 1px solid rgba(255, 231, 173, .58); border-radius: 50%; box-shadow: 0 0 8px rgba(255, 211, 126, .32), inset 0 0 5px rgba(255, 228, 166, .2); pointer-events: none; animation: fusionEnergyWave 860ms cubic-bezier(.16, .72, .24, 1) both; }
 .fusion-energy-wave--outer { inset: 5%; }
 .fusion-energy-wave--inner { inset: 22%; border-color: rgba(255, 250, 221, .72); animation-duration: 760ms; animation-delay: 105ms; }
 .fusion-orbit-ring--outer { border-style: dotted; }
 .fusion-orbit-ring--middle { border-style: dashed; }
-.fusion-impact-particle { position: absolute; z-index: 4; top: 50%; left: 50%; width: 5px; height: 5px; border: 1px solid rgba(255, 250, 218, .9); border-radius: 50%; background: radial-gradient(circle, rgba(255,255,244,.98) 0 18%, rgba(255,220,139,.76) 54%, rgba(255,177,72,.12) 78%); box-shadow: 0 0 7px rgba(255, 230, 167, .76); pointer-events: none; animation: fusionParticleBurst 720ms cubic-bezier(.18, .72, .24, 1) var(--fusion-particle-delay, 0ms) both; }
 .fusion-light-burst--opponent .fusion-energy-wave--outer { animation-duration: 690ms; }
 .fusion-light-burst--opponent .fusion-energy-wave--inner { animation-duration: 630ms; }
-.fusion-light-burst--opponent .fusion-impact-particle { width: 4px; height: 4px; animation-duration: 590ms; }
 @media (prefers-reduced-motion: reduce) {
   .fx-fusion, .fx-fusion-player, .fx-fusion-opponent { animation: none !important; clip-path: none !important; opacity: 1 !important; filter: none !important; transform: none !important; }
   .fusion-light-burst { display: none !important; }

@@ -106,8 +106,6 @@ function showFusionBurst(x: number, y: number, cardWidth: number, compact = fals
     width: `${size}px`,
     height: `${size}px`,
   });
-  burst.style.setProperty('--fusion-particle-midpoint', `${Math.round(size * 0.16)}px`);
-  burst.style.setProperty('--fusion-particle-distance', `${Math.round(size * 0.4)}px`);
 
   for (const waveClass of ['fusion-energy-wave--outer', 'fusion-energy-wave--inner']) {
     const wave = document.createElement('span');
@@ -123,15 +121,6 @@ function showFusionBurst(x: number, y: number, cardWidth: number, compact = fals
     const ring = document.createElement('span');
     ring.className = `fusion-orbit-ring ${ringClass}`;
     burst.appendChild(ring);
-  }
-
-  for (let index = 0; index < 6; index += 1) {
-    const particle = document.createElement('span');
-    particle.className = 'fusion-impact-particle';
-    particle.setAttribute('aria-hidden', 'true');
-    particle.style.setProperty('--fusion-particle-angle', `${index * 60}deg`);
-    particle.style.setProperty('--fusion-particle-delay', `${index * 22}ms`);
-    burst.appendChild(particle);
   }
 
   const lightCore = document.createElement('span');
