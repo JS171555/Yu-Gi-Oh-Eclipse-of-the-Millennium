@@ -204,6 +204,7 @@ button:focus-visible {
   pointer-events: none;
 }
 .fm-card.kind-monster { --frame: #98732f; --paper: #38291a; }
+/* No Forbidden Memories, Equip é uma categoria de Magic: ambas mantêm a moldura verde; o rótulo identifica o subtipo. */
 .fm-card.kind-magic,
 .fm-card.kind-equip { --frame: #28664c; --paper: #1d3025; }
 .fm-card.kind-ritual { --frame: #31547c; --paper: #202b3b; }
