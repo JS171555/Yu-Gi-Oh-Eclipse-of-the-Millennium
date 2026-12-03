@@ -97,7 +97,7 @@ function showFusionBurst(x: number, y: number, cardWidth: number, compact = fals
   const centerX = mobile ? x : Math.max(centerMargin, Math.min(window.innerWidth - centerMargin, x));
   const centerY = mobile ? y : Math.max(centerMargin, Math.min(window.innerHeight - centerMargin, y));
   const burst = document.createElement('div');
-  burst.className = compact ? 'fusion-starburst fusion-starburst--opponent' : 'fusion-starburst';
+  burst.className = compact ? 'fusion-light-burst fusion-light-burst--opponent' : 'fusion-light-burst';
   burst.setAttribute('aria-hidden', 'true');
   Object.assign(burst.style, {
     position: anchor ? 'absolute' : 'fixed',
@@ -117,34 +117,10 @@ function showFusionBurst(x: number, y: number, cardWidth: number, compact = fals
     burst.appendChild(ring);
   }
 
-  const svgNamespace = 'http://www.w3.org/2000/svg';
-  const star = document.createElementNS(svgNamespace, 'svg');
-  star.setAttribute('viewBox', '0 0 100 100');
-  star.setAttribute('class', 'fusion-center-star');
-  const starShape = document.createElementNS(svgNamespace, 'polygon');
-  const starPoints = Array.from({ length: 16 }, (_, index) => {
-    const angle = -Math.PI / 2 + (index * Math.PI) / 8;
-    const radius = index % 2 === 0 ? 46 : 18;
-    return `${(50 + Math.cos(angle) * radius).toFixed(2)},${(50 + Math.sin(angle) * radius).toFixed(2)}`;
-  }).join(' ');
-  starShape.setAttribute('points', starPoints);
-  starShape.setAttribute('fill', '#ffe49a');
-  starShape.setAttribute('stroke', '#fffbed');
-  starShape.setAttribute('stroke-width', '2.5');
-  star.appendChild(starShape);
-  burst.appendChild(star);
-
-  const sparkleCount = compact ? 4 : 12;
-  for (let index = 0; index < sparkleCount; index += 1) {
-    const sparkle = document.createElement('span');
-    sparkle.className = 'fusion-sparkle';
-    sparkle.setAttribute('aria-hidden', 'true');
-    sparkle.style.setProperty('--sparkle-angle', `${(index * 360) / sparkleCount}deg`);
-    sparkle.style.setProperty('--sparkle-distance', `${size * 0.34}px`);
-    sparkle.style.setProperty('--sparkle-distance-end', `${size * 0.49}px`);
-    sparkle.style.setProperty('--sparkle-delay', `${(index % 4) * 24}ms`);
-    burst.appendChild(sparkle);
-  }
+  const lightCore = document.createElement('span');
+  lightCore.className = 'fusion-light-core';
+  lightCore.setAttribute('aria-hidden', 'true');
+  burst.appendChild(lightCore);
 
   burst.addEventListener('animationend', (event) => {
     if (event.target === burst && (event as AnimationEvent).animationName === 'fusionBurstLife') burst.remove();

@@ -578,16 +578,12 @@ button:focus-visible {
   22% { opacity: 0.9; }
   100% { opacity: 0; transform: rotateX(69deg) rotateZ(-285deg) scale(1.02); }
 }
-@keyframes fusionStarTurn {
-  0% { opacity: 0; transform: scale(0.18) rotate(-38deg); }
-  24% { opacity: 1; transform: scale(1.12) rotate(92deg); }
-  62% { opacity: 1; transform: scale(1) rotate(238deg); }
-  100% { opacity: 0; transform: scale(0.72) rotate(360deg); }
-}
-@keyframes fusionSparkOrbit {
-  0% { opacity: 0; transform: translate(-50%, -50%) rotate(var(--sparkle-angle)) translateX(0) scale(0.25); }
-  18% { opacity: 1; transform: translate(-50%, -50%) rotate(calc(var(--sparkle-angle) + 72deg)) translateX(var(--sparkle-distance)) scale(1.1); }
-  100% { opacity: 0; transform: translate(-50%, -50%) rotate(calc(var(--sparkle-angle) + 230deg)) translateX(var(--sparkle-distance-end)) scale(0.12); }
+@keyframes fusionLightBloom {
+  0% { opacity: 0; transform: scale(.28); filter: blur(12px); }
+  22% { opacity: .72; transform: scale(.72); filter: blur(8px); }
+  48% { opacity: 1; transform: scale(1); filter: blur(3px); }
+  70% { opacity: .78; transform: scale(1.08); filter: blur(5px); }
+  100% { opacity: 0; transform: scale(1.3); filter: blur(10px); }
 }
 @keyframes ritualReveal { 0% { transform: scale(0.3) rotate(-200deg); opacity: 0; filter: brightness(4) hue-rotate(0deg); } 55% { transform: scale(1.25) rotate(8deg); opacity: 1; filter: brightness(2) hue-rotate(160deg); } 100% { transform: scale(1) rotate(0); filter: none; } }
 @keyframes summonFromPlayer {
@@ -721,30 +717,29 @@ button:focus-visible {
 .fusion-material-flight { transform-origin: center center; will-change: transform, opacity, filter; filter: drop-shadow(0 0 7px rgba(255, 227, 150, 0.9)) drop-shadow(0 0 17px rgba(130, 178, 255, 0.6)); }
 .fusion-material-flight .fm-card { box-shadow: inset 0 0 0 1cqw rgba(0, 0, 0, 0.35), 0 0 2cqw rgba(255, 244, 198, 0.88), 0 1.5cqw 8cqw rgba(0, 0, 0, 0.72); }
 .fusion-material-converge { filter: drop-shadow(0 0 5px rgba(255, 250, 226, 0.58)); }
-.fusion-starburst { position: fixed; z-index: 2147483002; display: grid; place-items: center; pointer-events: none; overflow: visible; border-radius: 50%; background: radial-gradient(circle, rgba(255,255,255,.9) 0 3%, rgba(255,238,181,.6) 18%, rgba(255,193,80,.2) 42%, transparent 72%); mix-blend-mode: screen; isolation: isolate; perspective: 900px; transform-style: preserve-3d; animation: fusionBurstLife 1080ms cubic-bezier(.16,.72,.25,1) both; }
-.fusion-starburst::before { position: absolute; z-index: 0; inset: 8%; border-radius: 50%; background: radial-gradient(circle, rgba(255,245,208,.56), rgba(255,197,88,.2) 42%, transparent 72%); box-shadow: 0 0 24px rgba(255,215,125,.54); filter: blur(8px); content: ''; animation: fusionHaloPulse 920ms ease-out both; }
-.fusion-starburst::after { position: absolute; z-index: 1; inset: 7%; border: 1px solid rgba(255,228,151,.62); border-radius: 50%; box-shadow: 0 0 10px rgba(255,217,129,.72), inset 0 0 9px rgba(255,223,146,.36); content: ''; }
+.fusion-light-burst { position: fixed; z-index: 2147483002; display: grid; place-items: center; pointer-events: none; overflow: visible; border-radius: 50%; background: radial-gradient(circle, rgba(255,250,231,.5) 0 4%, rgba(255,230,169,.3) 16%, rgba(255,193,80,.1) 38%, transparent 70%); mix-blend-mode: screen; isolation: isolate; perspective: 900px; transform-style: preserve-3d; animation: fusionBurstLife 1080ms cubic-bezier(.2,.72,.25,1) both; }
+.fusion-light-burst::before { position: absolute; z-index: 0; inset: 8%; border-radius: 50%; background: radial-gradient(circle, rgba(255,245,208,.42), rgba(255,197,88,.16) 42%, transparent 72%); box-shadow: 0 0 22px rgba(255,215,125,.38); filter: blur(9px); content: ''; animation: fusionHaloPulse 920ms ease-out both; }
+.fusion-light-burst::after { position: absolute; z-index: 1; inset: 7%; border: 1px solid rgba(255,228,151,.52); border-radius: 50%; box-shadow: 0 0 9px rgba(255,217,129,.58), inset 0 0 8px rgba(255,223,146,.28); content: ''; }
 .fusion-orbit-ring { position: absolute; z-index: 2; border-radius: 50%; transform-style: preserve-3d; }
 .fusion-orbit-ring--outer { inset: 8%; border: 1.5px solid rgba(255,197,89,.92); box-shadow: 0 0 7px rgba(255,215,126,.86), inset 0 0 8px rgba(255,204,103,.6); animation: fusionOrbitSpin 1080ms cubic-bezier(.16,.72,.25,1) both; }
 .fusion-orbit-ring--middle { inset: 16%; border: 1px solid rgba(255,239,190,.88); box-shadow: 0 0 10px rgba(255,230,159,.8), inset 0 0 8px rgba(255,210,119,.5); animation: fusionOrbitReverse 1020ms cubic-bezier(.16,.72,.25,1) 35ms both; }
-.fusion-orbit-ring--inner { inset: 25%; border: 1px dashed rgba(255,176,66,.92); box-shadow: 0 0 8px rgba(255,198,92,.78); animation: fusionOrbitSpin 970ms cubic-bezier(.16,.72,.25,1) 70ms reverse both; }
-.fusion-center-star { position: absolute; z-index: 3; width: 52%; height: 52%; overflow: visible; filter: drop-shadow(0 0 5px #fff5c7) drop-shadow(0 0 15px rgba(255,198,77,.94)) drop-shadow(0 0 26px rgba(255,129,34,.7)); transform-origin: 50% 50%; animation: fusionStarTurn 1080ms cubic-bezier(.16,.72,.25,1) both; }
-.fusion-center-star polygon { stroke-linejoin: round; }
-.fusion-sparkle { position: absolute; z-index: 4; top: 50%; left: 50%; width: 5px; height: 5px; pointer-events: none; border-radius: 50%; background: radial-gradient(circle, #fff 0 20%, #fff2b4 42%, rgba(255,174,60,.15) 80%); box-shadow: 0 0 7px rgba(255,250,223,.98), 0 0 16px rgba(255,184,65,.88); animation: fusionSparkOrbit 930ms cubic-bezier(.18,.66,.3,1) var(--sparkle-delay, 0ms) both; }
+.fusion-orbit-ring--inner { inset: 25%; border: 1px solid rgba(255,196,112,.58); box-shadow: 0 0 7px rgba(255,198,92,.52); animation: fusionOrbitSpin 970ms cubic-bezier(.16,.72,.25,1) 70ms reverse both; }
+.fusion-light-core { position: absolute; z-index: 3; width: 42%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle, rgba(255,255,246,.98) 0 8%, rgba(255,244,207,.94) 18%, rgba(255,219,145,.68) 34%, rgba(255,183,75,.3) 55%, rgba(255,164,56,.08) 72%, transparent 82%); box-shadow: 0 0 10px rgba(255,249,218,.72), 0 0 24px rgba(255,207,113,.48); animation: fusionLightBloom 1080ms cubic-bezier(.2,.72,.25,1) both; }
+.fusion-light-core::before { position: absolute; inset: -42%; border-radius: 50%; background: radial-gradient(circle, rgba(255,238,183,.22) 0 18%, rgba(255,200,93,.13) 44%, transparent 74%); filter: blur(7px); content: ''; }
+.fusion-light-core::after { position: absolute; inset: 34%; border-radius: 50%; background: rgba(255,255,244,.78); box-shadow: 0 0 12px rgba(255,255,237,.7); filter: blur(3px); content: ''; }
 .fusion-vortex { position: fixed; z-index: 2147483000; pointer-events: none; border: 2px solid rgba(255, 239, 177, 0.92); border-radius: 50%; background: radial-gradient(circle, rgba(255, 247, 207, 0.95) 0 4%, rgba(255, 200, 99, 0.82) 5% 12%, rgba(73, 142, 255, 0.45) 22%, rgba(152, 72, 213, 0.3) 43%, transparent 72%); box-shadow: 0 0 12px rgba(255, 224, 148, 0.88), 0 0 32px rgba(110, 147, 255, 0.78), inset 0 0 20px rgba(255, 244, 194, 0.75); mix-blend-mode: screen; }
 .fusion-vortex::before, .fusion-vortex::after { position: absolute; inset: 9%; border: 2px dotted rgba(255, 242, 189, 0.9); border-radius: 50%; content: ''; box-shadow: 0 0 10px rgba(255, 216, 130, 0.72); }
 .fusion-vortex::after { inset: 25%; border: 1px solid rgba(255, 255, 232, 0.92); background: radial-gradient(circle, rgba(255, 255, 228, 0.94), rgba(255, 195, 93, 0.5) 38%, transparent 73%); }
 .fusion-vortex.is-failed { border-color: rgba(255, 161, 115, 0.85); background: radial-gradient(circle, rgba(255, 215, 162, 0.85) 0 5%, rgba(214, 72, 60, 0.6) 14%, rgba(118, 22, 39, 0.45) 44%, transparent 72%); box-shadow: 0 0 12px rgba(247, 113, 81, 0.8), 0 0 28px rgba(144, 32, 48, 0.72), inset 0 0 15px rgba(255, 213, 170, 0.6); }
-.fusion-starburst--opponent { animation-duration: 780ms; background: radial-gradient(circle, rgba(255,255,255,.68) 0 3%, rgba(255,238,181,.34) 18%, rgba(255,193,80,.12) 42%, transparent 72%); }
-.fusion-starburst--opponent::before { background: radial-gradient(circle, rgba(255,245,208,.36), rgba(255,197,88,.12) 42%, transparent 72%); box-shadow: 0 0 12px rgba(255,215,125,.32); filter: blur(5px); animation-duration: 700ms; }
-.fusion-starburst--opponent::after { border-color: rgba(255,228,151,.42); box-shadow: 0 0 5px rgba(255,217,129,.42), inset 0 0 4px rgba(255,223,146,.2); }
-.fusion-starburst--opponent .fusion-orbit-ring--outer { border-width: 1px; box-shadow: 0 0 4px rgba(255,215,126,.55), inset 0 0 4px rgba(255,204,103,.34); animation-duration: 780ms; }
-.fusion-starburst--opponent .fusion-orbit-ring--middle { box-shadow: 0 0 5px rgba(255,230,159,.52), inset 0 0 4px rgba(255,210,119,.3); animation-duration: 740ms; }
-.fusion-starburst--opponent .fusion-center-star { filter: drop-shadow(0 0 3px #fff5c7) drop-shadow(0 0 9px rgba(255,198,77,.72)); animation-duration: 780ms; }
-.fusion-starburst--opponent .fusion-sparkle { width: 3px; height: 3px; box-shadow: 0 0 4px rgba(255,250,223,.74), 0 0 9px rgba(255,184,65,.58); animation-duration: 700ms; }
+.fusion-light-burst--opponent { animation-duration: 780ms; background: radial-gradient(circle, rgba(255,255,255,.42) 0 4%, rgba(255,238,181,.22) 18%, rgba(255,193,80,.08) 42%, transparent 72%); }
+.fusion-light-burst--opponent::before { background: radial-gradient(circle, rgba(255,245,208,.28), rgba(255,197,88,.1) 42%, transparent 72%); box-shadow: 0 0 12px rgba(255,215,125,.24); filter: blur(6px); animation-duration: 700ms; }
+.fusion-light-burst--opponent::after { border-color: rgba(255,228,151,.34); box-shadow: 0 0 5px rgba(255,217,129,.3), inset 0 0 4px rgba(255,223,146,.14); }
+.fusion-light-burst--opponent .fusion-orbit-ring--outer { border-width: 1px; box-shadow: 0 0 4px rgba(255,215,126,.45), inset 0 0 4px rgba(255,204,103,.28); animation-duration: 780ms; }
+.fusion-light-burst--opponent .fusion-orbit-ring--middle { box-shadow: 0 0 5px rgba(255,230,159,.42), inset 0 0 4px rgba(255,210,119,.24); animation-duration: 740ms; }
+.fusion-light-burst--opponent .fusion-light-core { animation-duration: 780ms; }
 @media (prefers-reduced-motion: reduce) {
   .fx-fusion, .fx-fusion-player, .fx-fusion-opponent { animation: none !important; clip-path: none !important; opacity: 1 !important; filter: none !important; transform: none !important; }
-  .fusion-starburst, .fusion-sparkle { display: none !important; }
+  .fusion-light-burst { display: none !important; }
   .fx-equip { animation: none !important; }
   .fx-equip::before { animation: none !important; opacity: 0.55; }
   .fx-equip::after { animation: none !important; opacity: 0.38; }
