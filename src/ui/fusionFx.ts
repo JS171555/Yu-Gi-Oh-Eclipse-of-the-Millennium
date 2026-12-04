@@ -167,7 +167,7 @@ export function playFusionArrival(owner: FusionOwner, resultSlot: number): void 
   }
 }
 
-function animateConvergence(sources: readonly FusionSource[], x: number, y: number): void {
+function animateConvergence(sources: readonly FusionSource[], x: number, y: number, targetWidth?: number): void {
   sources.forEach((source, index) => {
     const clone = source.clone;
     clone.classList.add('fusion-material-converge');
@@ -175,13 +175,21 @@ function animateConvergence(sources: readonly FusionSource[], x: number, y: numb
     const dx = x - source.left - source.width / 2;
     const dy = y - source.top - source.height / 2;
     const staysAtTarget = source.isFieldMaterial && Math.hypot(dx, dy) < 2;
+    const targetScale = targetWidth && source.width > 0 ? targetWidth / source.width : 1.015;
     const frames = staysAtTarget
       ? [
           { transform: 'translate3d(0,0,0) scale(1)', opacity: 1, filter: 'brightness(1)' },
           { transform: 'translate3d(0,-7px,0) scale(1.025)', opacity: 1, filter: 'brightness(1.25)', offset: 0.62 },
           { transform: 'translate3d(0,-2px,0) scale(.96)', opacity: 0, filter: 'brightness(2.2)' },
         ]
-      : [
+      : targetWidth
+        ? [
+            { transform: 'translate3d(0,0,0) scale(1) rotate(0deg)', opacity: 1, filter: 'brightness(1)' },
+            { transform: `translate3d(${dx * 0.18}px,${dy * 0.18 - 10}px,0) scale(${1 + (targetScale - 1) * 0.42}) rotate(-4deg)`, opacity: 1, filter: 'brightness(1.18)', offset: 0.24 },
+            { transform: `translate3d(${dx}px,${dy}px,0) scale(${targetScale}) rotate(0deg)`, opacity: 1, filter: 'brightness(1.65)', offset: 0.78 },
+            { transform: `translate3d(${dx}px,${dy}px,0) scale(${targetScale * 1.04}) rotate(0deg)`, opacity: 0, filter: 'brightness(2.3)' },
+          ]
+        : [
           { transform: 'translate3d(0,0,0) scale(1) rotate(0deg)', opacity: 1, filter: 'brightness(1)' },
           { transform: `translate3d(${dx * 0.18}px,${dy * 0.18 - 10}px,0) scale(1.025) rotate(-4deg)`, opacity: 1, filter: 'brightness(1.18)', offset: 0.24 },
           { transform: `translate3d(${dx}px,${dy}px,0) scale(1.015) rotate(0deg)`, opacity: 1, filter: 'brightness(1.45)', offset: 0.78 },
@@ -229,7 +237,10 @@ export function playFusionPreviewSequence(handIndices: readonly number[], onComp
     window.setTimeout(complete, 0);
     return;
   }
-  sources.forEach((source) => document.body.appendChild(source.clone));
+  sources.forEach((source) => {
+    source.clone.style.zIndex = '2147483003';
+    document.body.appendChild(source.clone);
+  });
 
   afterPaint(() => {
     try {
@@ -247,7 +258,7 @@ export function playFusionPreviewSequence(handIndices: readonly number[], onComp
         64,
         Math.min(148, window.innerWidth * 0.34, bounds.width * 0.4, bounds.height * 0.62 * 59 / 86),
       );
-      animateConvergence(sources, x, y);
+      animateConvergence(sources, x, y, previewCardWidth);
       window.setTimeout(() => showFusionBurst(x, y, previewCardWidth), 300);
       window.setTimeout(complete, 640);
     } catch {
