@@ -135,11 +135,12 @@ export function PlayBuilder({ game }: { game: GameState }) {
   const fusionPreviewEligible = fused && sel.length >= 2 && fieldTarget === null && Boolean(result);
   const awaitingPreview = (shouldAnimateInvocation && !invocationPreviewActive)
     || (fusionPreviewEligible && fusionPreviewPhase === 'idle');
-  const showPlacementPicker = result && !preview.inPlace && (
-    fusionPreviewEligible
-      ? fusionPreviewPhase === 'result'
-      : shouldAnimateInvocation ? invocationPreviewActive : true
-  );
+  const placementPreviewVisible = fusionPreviewEligible
+    ? fusionPreviewPhase === 'result'
+    : shouldAnimateInvocation
+      ? invocationPreviewActive
+      : sel.length === 1 && !preview.fallbackPlay;
+  const showPlacementPicker = result && !preview.inPlace && !preview.fallbackPlay && placementPreviewVisible;
   const buttonLabel = fusionPreviewEligible
     ? fusionPreviewPhase === 'result' ? 'Confirmar invocação' : fusionPreviewPhase === 'combining' ? 'Unindo cartas' : 'Iniciar fusão'
     : shouldAnimateInvocation
