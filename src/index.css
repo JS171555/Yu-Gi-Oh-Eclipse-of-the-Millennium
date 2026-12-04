@@ -1174,6 +1174,20 @@ button:focus-visible {
   }
 }
 
+@media (min-width: 768px) {
+  .end-turn-button,
+  .direct-attack-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.55rem;
+  }
+  .end-turn-icon,
+  .direct-attack-icon { display: inline-block; flex: 0 0 auto; }
+  .end-turn-label,
+  .direct-attack-label { display: inline; }
+}
+
 /* Retrato mobile: o conjunto fica centrado, e o campo adversário cede antes da faixa jogador/turno. */
 @media (max-width: 767px) and (orientation: portrait) {
   .mobile-game-layout {
@@ -1273,8 +1287,9 @@ button:focus-visible {
     padding-top: clamp(2px, 0.45vh, 8px);
   }
   .arena-opponent-column .direct-attack-below {
-    display: block;
-    width: clamp(180px, 16vw, 280px);
+    display: flex;
+    box-sizing: border-box;
+    width: 100%;
     margin-top: clamp(8px, 1vh, 14px);
   }
   .arena-opponent-column .duelist-bar,
