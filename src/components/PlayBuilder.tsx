@@ -146,7 +146,8 @@ export function PlayBuilder({ game }: { game: GameState }) {
   );
   const shouldAnimateInvocation = sel.length === 1 && fieldTarget === null && first.kind === 'monster'
     && resultIsSelectedCard && !fused && !preview.fallbackPlay;
-  const fusionPreviewEligible = fused && sel.length >= 2 && fieldTarget === null && Boolean(result);
+  // Fallbacks vão direto ao dispatch para capturar e animar os materiais descartados.
+  const fusionPreviewEligible = fused && !preview.fallbackPlay && sel.length >= 2 && fieldTarget === null && Boolean(result);
   const awaitingPreview = (shouldAnimateInvocation && !invocationPreviewActive)
     || (fusionPreviewEligible && fusionPreviewPhase === 'idle');
   const placementPreviewVisible = fusionPreviewEligible
