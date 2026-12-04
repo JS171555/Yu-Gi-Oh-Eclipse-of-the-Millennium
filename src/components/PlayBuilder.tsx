@@ -35,6 +35,7 @@ export function PlayBuilder({ game }: { game: GameState }) {
   const first = cards[0];
   if (!first) return null;
   const block = playBlockReason(game, 'player');
+  const showMaterialSequence = fusionMode || sel.length > 1;
   const selectionCount = <span>{sel.length} {sel.length === 1 ? 'carta' : 'cartas'} selecionada{sel.length === 1 ? '' : 's'}</span>;
 
   const chips = (
@@ -151,15 +152,15 @@ export function PlayBuilder({ game }: { game: GameState }) {
         <p className="play-hint" role="status">
           {fusionPreviewPhase === 'combining' ? 'Unindo os materiais de fusão…' : `Prévia do resultado: ${result?.name ?? 'monstro fundido'}`}
         </p>
-      ) : awaitingPreview ? null : fusionMode ? (
+      ) : awaitingPreview ? null : showMaterialSequence ? (
         <div className="play-selection-summary" data-testid="chain-chips">
           {selectionCount}
           <div className="play-selected-materials" aria-label="Cartas selecionadas para fusão">
-            {cards.map((card, index) => <span key={`${card.id}:${index}`}>{card.name}</span>)}
+            {cards.map((card, index) => <span key={`${card.id}:${index}`}><b>{index + 1}.</b> {card.name}</span>)}
           </div>
         </div>
       ) : chips}
-      {preview.fallbackPlay || (fused && fusionPreviewPhase !== 'result') ? null : result && resultStats ? (
+      {preview.fallbackPlay || (sel.length > 1 && !fusionPreviewEligible) || (fused && fusionPreviewPhase !== 'result') ? null : result && resultStats ? (
         resultRepeatsSelection ? null : (
           <div className="play-result" data-testid="fusion-result">
             <span aria-hidden="true">→</span>
