@@ -69,6 +69,21 @@
   content: '';
   pointer-events: none;
 }
+.duel-board-surface::after {
+  position: absolute;
+  z-index: 20;
+  inset: 0;
+  background:
+    radial-gradient(ellipse at 50% 48%, rgba(255, 252, 224, 0.58) 0%, rgba(255, 255, 255, 0.2) 42%, transparent 82%),
+    linear-gradient(108deg, transparent 22%, rgba(255, 255, 255, 0.26) 49%, transparent 76%);
+  background-size: 100% 100%, 220% 100%;
+  background-position: center center, 140% 0;
+  mix-blend-mode: screen;
+  opacity: 0;
+  content: '';
+  pointer-events: none;
+}
+.duel-board-surface[data-terrain-activation='active']::after { animation: terrain-field-flash 4.8s cubic-bezier(0.18, 0.72, 0.2, 1) both; }
 .duel-board-surface[data-terrain='forest'] { --terrain-color: #365537; --terrain-light: #617544; --terrain-deep: #182c20; --terrain-zone-tint: #3d603a; --terrain-wash: rgba(105, 133, 50, 0.28); --terrain-tint: rgba(24, 67, 31, 0.16); --terrain-flash: rgba(115, 159, 57, 0.64); --terrain-sheen: rgba(160, 187, 93, 0.72); --terrain-pattern: url('/assets/terrain-textures/forest.webp'); }
 .duel-board-surface[data-terrain='wasteland'] { --terrain-color: #76573a; --terrain-light: #a17a4c; --terrain-deep: #34271f; --terrain-zone-tint: #76543a; --terrain-wash: rgba(189, 129, 62, 0.27); --terrain-tint: rgba(85, 49, 28, 0.13); --terrain-flash: rgba(213, 150, 73, 0.66); --terrain-sheen: rgba(225, 177, 97, 0.72); --terrain-pattern: url('/assets/terrain-textures/wasteland.webp'); }
 .duel-board-surface[data-terrain='mountain'] { --terrain-color: #686e6c; --terrain-light: #96958a; --terrain-deep: #30383b; --terrain-zone-tint: #666d6e; --terrain-wash: rgba(169, 172, 163, 0.24); --terrain-tint: rgba(41, 60, 65, 0.12); --terrain-flash: rgba(164, 177, 176, 0.62); --terrain-sheen: rgba(193, 195, 181, 0.7); --terrain-pattern: url('/assets/terrain-textures/mountain.webp'); }
@@ -175,6 +190,15 @@
   4%, 91% { opacity: 1; }
   97% { opacity: 0.35; }
 }
+@keyframes terrain-field-flash {
+  0%, 10%, 100% { opacity: 0; background-position: center center, 140% 0; }
+  24% { opacity: 0.06; }
+  42% { opacity: 0.16; background-position: center center, 74% 0; }
+  57% { opacity: 0.4; background-position: center center, 24% 0; }
+  66% { opacity: 0.72; background-position: center center, -28% 0; }
+  77% { opacity: 0.34; background-position: center center, -86% 0; }
+  89% { opacity: 0.04; background-position: center center, -100% 0; }
+}
 @keyframes terrain-ground-charge {
   0%, 8%, 100% { opacity: 0; transform: scale(0.74); }
   22% { opacity: 0.18; transform: scale(0.96); }
@@ -214,6 +238,7 @@
   .terrain-energy-particle { width: 4px; height: 4px; }
 }
 @media (prefers-reduced-motion: reduce) {
+  .duel-board-surface[data-terrain-activation='active']::after,
   .terrain-transition,
   .terrain-transition::before,
   .terrain-transition::after,

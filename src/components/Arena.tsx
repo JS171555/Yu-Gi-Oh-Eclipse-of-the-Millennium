@@ -249,6 +249,7 @@ export function Arena({ onRestart, introActive = false, onIntroComplete, sceneRe
               className="arena-board duel-board-surface"
               aria-label="Campo de batalha e cartas"
               data-terrain={game.terrain ?? 'none'}
+              data-terrain-activation={spellActivation?.terrain ? 'active' : undefined}
             >
               <FieldSide game={game} owner="opponent" monsterOverlay={opponentMonsterOverlay} />
               <CenterStrip game={game} />
@@ -275,6 +276,7 @@ export function Arena({ onRestart, introActive = false, onIntroComplete, sceneRe
               className="arena-board duel-board-surface"
               aria-label="Campo de batalha e cartas"
               data-terrain={game.terrain ?? 'none'}
+              data-terrain-activation={spellActivation?.terrain ? 'active' : undefined}
             >
               <FieldSide game={game} owner="opponent" monsterOverlay={opponentMonsterOverlay} />
               <CenterStrip game={game} />
@@ -300,6 +302,7 @@ export function Arena({ onRestart, introActive = false, onIntroComplete, sceneRe
             className="mobile-field-stack duel-board-surface"
             aria-label="Campo de batalha"
             data-terrain={game.terrain ?? 'none'}
+            data-terrain-activation={spellActivation?.terrain ? 'active' : undefined}
           >
             <div className="mobile-field-units">
               <div className="mobile-opponent-field">
