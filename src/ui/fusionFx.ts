@@ -242,9 +242,13 @@ export function playFusionPreviewSequence(handIndices: readonly number[], onComp
       const rect = field?.getBoundingClientRect();
       const x = rect ? rect.left + rect.width / 2 : window.innerWidth / 2;
       const y = rect ? rect.top + rect.height / 2 : window.innerHeight / 2;
-      const cardWidth = sources.reduce((width, source) => Math.max(width, source.width), 96);
+      const bounds = rect ?? { width: window.innerWidth, height: window.innerHeight };
+      const previewCardWidth = Math.max(
+        64,
+        Math.min(148, window.innerWidth * 0.34, bounds.width * 0.4, bounds.height * 0.62 * 59 / 86),
+      );
       animateConvergence(sources, x, y);
-      window.setTimeout(() => showFusionBurst(x, y, cardWidth), 300);
+      window.setTimeout(() => showFusionBurst(x, y, previewCardWidth), 300);
       window.setTimeout(complete, 640);
     } catch {
       sources.forEach((source) => source.clone.remove());
