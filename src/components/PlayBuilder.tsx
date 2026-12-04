@@ -154,10 +154,11 @@ export function PlayBuilder({ game }: { game: GameState }) {
         </p>
       ) : awaitingPreview ? null : showMaterialSequence ? (
         <div className="play-selection-summary" data-testid="chain-chips">
-          {selectionCount}
+          <span>Cartas selecionadas</span>
           <div className="play-selected-materials" aria-label="Cartas selecionadas para fusão">
             {cards.map((card, index) => <span key={`${card.id}:${index}`}><b>{index + 1}.</b> {card.name}</span>)}
           </div>
+          <button type="button" disabled={invocationInProgress} onClick={clearSelection} className="play-clear-selection">Limpar</button>
         </div>
       ) : chips}
       {preview.fallbackPlay || (sel.length > 1 && !fusionPreviewEligible) || (fused && fusionPreviewPhase !== 'result') ? null : result && resultStats ? (
