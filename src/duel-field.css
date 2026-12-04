@@ -32,6 +32,8 @@
 .duel-board-surface {
   --terrain-wash: rgba(120, 139, 72, 0.18);
   --terrain-tint: rgba(0, 0, 0, 0);
+  --terrain-pattern: none;
+  --terrain-pattern-size: 64px 64px;
   --terrain-zone-tint: #46533b;
   --terrain-color: #46533b;
   --terrain-light: #596347;
@@ -58,16 +60,20 @@
   position: absolute;
   z-index: -1;
   inset: 5px;
-  display: none;
+  display: block;
+  background-image: var(--terrain-pattern);
+  background-position: 0 0;
+  background-size: var(--terrain-pattern-size);
+  background-repeat: repeat;
   content: '';
   pointer-events: none;
 }
-.duel-board-surface[data-terrain='forest'] { --terrain-color: #365537; --terrain-light: #617544; --terrain-deep: #182c20; --terrain-zone-tint: #3d603a; --terrain-wash: rgba(105, 133, 50, 0.28); --terrain-tint: rgba(24, 67, 31, 0.16); --terrain-flash: rgba(115, 159, 57, 0.64); --terrain-sheen: rgba(160, 187, 93, 0.72); }
-.duel-board-surface[data-terrain='wasteland'] { --terrain-color: #76573a; --terrain-light: #a17a4c; --terrain-deep: #34271f; --terrain-zone-tint: #76543a; --terrain-wash: rgba(189, 129, 62, 0.27); --terrain-tint: rgba(85, 49, 28, 0.13); --terrain-flash: rgba(213, 150, 73, 0.66); --terrain-sheen: rgba(225, 177, 97, 0.72); }
-.duel-board-surface[data-terrain='mountain'] { --terrain-color: #686e6c; --terrain-light: #96958a; --terrain-deep: #30383b; --terrain-zone-tint: #666d6e; --terrain-wash: rgba(169, 172, 163, 0.24); --terrain-tint: rgba(41, 60, 65, 0.12); --terrain-flash: rgba(164, 177, 176, 0.62); --terrain-sheen: rgba(193, 195, 181, 0.7); }
-.duel-board-surface[data-terrain='sogen'] { --terrain-color: #547840; --terrain-light: #89a14d; --terrain-deep: #263c2a; --terrain-zone-tint: #557a3f; --terrain-wash: rgba(164, 178, 61, 0.28); --terrain-tint: rgba(77, 101, 35, 0.12); --terrain-flash: rgba(178, 188, 74, 0.66); --terrain-sheen: rgba(202, 204, 103, 0.73); }
-.duel-board-surface[data-terrain='umi'] { --terrain-color: #315d70; --terrain-light: #4b8190; --terrain-deep: #182d3b; --terrain-zone-tint: #315c6d; --terrain-wash: rgba(59, 128, 151, 0.28); --terrain-tint: rgba(17, 57, 78, 0.14); --terrain-flash: rgba(76, 157, 177, 0.68); --terrain-sheen: rgba(117, 182, 190, 0.74); }
-.duel-board-surface[data-terrain='yami'] { --terrain-color: #393447; --terrain-light: #5a4c69; --terrain-deep: #191923; --terrain-zone-tint: #383246; --terrain-wash: rgba(113, 76, 137, 0.27); --terrain-tint: rgba(22, 18, 38, 0.2); --terrain-flash: rgba(133, 91, 158, 0.67); --terrain-sheen: rgba(165, 120, 184, 0.74); }
+.duel-board-surface[data-terrain='forest'] { --terrain-color: #365537; --terrain-light: #617544; --terrain-deep: #182c20; --terrain-zone-tint: #3d603a; --terrain-wash: rgba(105, 133, 50, 0.28); --terrain-tint: rgba(24, 67, 31, 0.16); --terrain-flash: rgba(115, 159, 57, 0.64); --terrain-sheen: rgba(160, 187, 93, 0.72); --terrain-pattern: radial-gradient(ellipse 12px 5px at 12px 12px, transparent 0 4px, rgba(235, 237, 218, 0.1) 5px 6px, transparent 7px), repeating-linear-gradient(135deg, transparent 0 17px, rgba(12, 26, 15, 0.08) 17px 18px, transparent 18px 36px); --terrain-pattern-size: 36px 36px; }
+.duel-board-surface[data-terrain='wasteland'] { --terrain-color: #76573a; --terrain-light: #a17a4c; --terrain-deep: #34271f; --terrain-zone-tint: #76543a; --terrain-wash: rgba(189, 129, 62, 0.27); --terrain-tint: rgba(85, 49, 28, 0.13); --terrain-flash: rgba(213, 150, 73, 0.66); --terrain-sheen: rgba(225, 177, 97, 0.72); --terrain-pattern: repeating-linear-gradient(132deg, transparent 0 29px, rgba(30, 21, 15, 0.14) 29px 30px, transparent 30px 57px), repeating-linear-gradient(42deg, transparent 0 37px, rgba(240, 222, 190, 0.08) 37px 38px, transparent 38px 69px); --terrain-pattern-size: 71px 71px; }
+.duel-board-surface[data-terrain='mountain'] { --terrain-color: #686e6c; --terrain-light: #96958a; --terrain-deep: #30383b; --terrain-zone-tint: #666d6e; --terrain-wash: rgba(169, 172, 163, 0.24); --terrain-tint: rgba(41, 60, 65, 0.12); --terrain-flash: rgba(164, 177, 176, 0.62); --terrain-sheen: rgba(193, 195, 181, 0.7); --terrain-pattern: repeating-linear-gradient(0deg, transparent 0 22px, rgba(245, 244, 228, 0.07) 22px 23px, transparent 23px 45px), repeating-linear-gradient(90deg, transparent 0 31px, rgba(22, 29, 31, 0.09) 31px 32px, transparent 32px 63px); --terrain-pattern-size: 63px 45px; }
+.duel-board-surface[data-terrain='sogen'] { --terrain-color: #547840; --terrain-light: #89a14d; --terrain-deep: #263c2a; --terrain-zone-tint: #557a3f; --terrain-wash: rgba(164, 178, 61, 0.28); --terrain-tint: rgba(77, 101, 35, 0.12); --terrain-flash: rgba(178, 188, 74, 0.66); --terrain-sheen: rgba(202, 204, 103, 0.73); --terrain-pattern: repeating-linear-gradient(0deg, transparent 0 11px, rgba(235, 239, 198, 0.08) 11px 12px, transparent 12px 25px), repeating-linear-gradient(90deg, transparent 0 44px, rgba(20, 37, 22, 0.11) 44px 45px, transparent 45px 89px); --terrain-pattern-size: 89px 25px; }
+.duel-board-surface[data-terrain='umi'] { --terrain-color: #315d70; --terrain-light: #4b8190; --terrain-deep: #182d3b; --terrain-zone-tint: #315c6d; --terrain-wash: rgba(59, 128, 151, 0.28); --terrain-tint: rgba(17, 57, 78, 0.14); --terrain-flash: rgba(76, 157, 177, 0.68); --terrain-sheen: rgba(117, 182, 190, 0.74); --terrain-pattern: radial-gradient(ellipse 22px 8px at 24px 24px, transparent 60%, rgba(225, 241, 236, 0.12) 62% 65%, transparent 67%), radial-gradient(ellipse 22px 8px at 0 0, transparent 60%, rgba(13, 34, 47, 0.12) 62% 65%, transparent 67%); --terrain-pattern-size: 48px 32px; }
+.duel-board-surface[data-terrain='yami'] { --terrain-color: #393447; --terrain-light: #5a4c69; --terrain-deep: #191923; --terrain-zone-tint: #383246; --terrain-wash: rgba(113, 76, 137, 0.27); --terrain-tint: rgba(22, 18, 38, 0.2); --terrain-flash: rgba(133, 91, 158, 0.67); --terrain-sheen: rgba(165, 120, 184, 0.74); --terrain-pattern: radial-gradient(circle at 32px 32px, transparent 0 14px, rgba(237, 226, 245, 0.08) 15px 16px, transparent 17px 28px, rgba(17, 13, 25, 0.11) 29px 30px, transparent 31px), linear-gradient(45deg, transparent 49.5%, rgba(237, 226, 245, 0.045) 50%, transparent 50.5%); --terrain-pattern-size: 64px 64px; }
 .terrain-transition {
   --terrain-cinema-light: #fff2c4;
   --terrain-cinema-flash: rgba(255, 250, 228, 0.42);
