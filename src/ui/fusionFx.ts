@@ -237,10 +237,8 @@ export function playFusionPreviewSequence(handIndices: readonly number[], onComp
     window.setTimeout(complete, 0);
     return;
   }
-  sources.forEach((source) => {
-    source.clone.style.zIndex = '2147483003';
-    document.body.appendChild(source.clone);
-  });
+  // Mantém os materiais abaixo do clarão (z-index 2147483002), como na fusão padrão.
+  sources.forEach((source) => document.body.appendChild(source.clone));
 
   afterPaint(() => {
     try {
