@@ -36,11 +36,25 @@ export function PlayBuilder({ game }: { game: GameState }) {
   if (!first) return null;
   const block = playBlockReason(game, 'player');
   const showMaterialSequence = fusionMode || sel.length > 1;
-  const selectionCount = <span>{sel.length} {sel.length === 1 ? 'carta' : 'cartas'} selecionada{sel.length === 1 ? '' : 's'}</span>;
+  const materialNames = (
+    <div className="play-selected-materials" aria-label="Cartas selecionadas">
+      {cards.map((card, index) => <span key={`${card.id}:${index}`}><b>{index + 1}.</b> {card.name}</span>)}
+    </div>
+  );
+  const selectionSummary = (
+    <div className="play-selection-summary" data-testid="chain-chips">
+      <span>Cartas selecionadas</span>
+      {materialNames}
+      {fusionPreviewPhase === 'idle' ? (
+        <button type="button" disabled={invocationInProgress} onClick={clearSelection} className="play-clear-selection">Limpar</button>
+      ) : null}
+    </div>
+  );
 
   const chips = (
     <div className="play-selection-summary" data-testid="chain-chips">
-      {selectionCount}
+      <span>Cartas selecionadas</span>
+      {materialNames}
       {fieldTarget !== null && game.players.player.monsters[fieldTarget] ? (
         <button type="button" disabled={invocationInProgress} onClick={() => toggleFieldTarget(fieldTarget)} className="btn-ghost play-target-chip" title="Remover monstro do campo da jogada">
           Campo: {name((game.players.player.monsters[fieldTarget] as { cardId: number }).cardId)} ×
@@ -150,18 +164,13 @@ export function PlayBuilder({ game }: { game: GameState }) {
   return (
     <div className="play-builder" data-testid="play-builder">
       {fusionPreviewPhase !== 'idle' ? (
-        <p className="play-hint" role="status">
-          {fusionPreviewPhase === 'combining' ? 'Unindo os materiais de fusão…' : `Prévia do resultado: ${result?.name ?? 'monstro fundido'}`}
-        </p>
-      ) : awaitingPreview ? null : showMaterialSequence ? (
-        <div className="play-selection-summary" data-testid="chain-chips">
-          <span>Cartas selecionadas</span>
-          <div className="play-selected-materials" aria-label="Cartas selecionadas para fusão">
-            {cards.map((card, index) => <span key={`${card.id}:${index}`}><b>{index + 1}.</b> {card.name}</span>)}
-          </div>
-          <button type="button" disabled={invocationInProgress} onClick={clearSelection} className="play-clear-selection">Limpar</button>
-        </div>
-      ) : chips}
+        <>
+          <p className="play-hint" role="status">
+            {fusionPreviewPhase === 'combining' ? 'Unindo os materiais de fusão…' : `Prévia do resultado: ${result?.name ?? 'monstro fundido'}`}
+          </p>
+          {selectionSummary}
+        </>
+      ) : awaitingPreview || showMaterialSequence || shouldAnimateInvocation ? selectionSummary : chips}
       {preview.fallbackPlay || (sel.length > 1 && !fusionPreviewEligible) || (fused && fusionPreviewPhase !== 'result') ? null : result && resultStats ? (
         resultRepeatsSelection ? null : (
           <div className="play-result" data-testid="fusion-result">

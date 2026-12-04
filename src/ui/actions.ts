@@ -14,7 +14,7 @@ export function dispatchPlayer(action: GameAction, options: { fusionAlreadyPrevi
   const ui = useUiStore.getState();
   const fusionAlreadyPreviewed = options.fusionAlreadyPreviewed ?? false;
   if (fusionAlreadyPreviewed) ui.setFusionPreviewCommitPending(true);
-  const fusionSources = action.type === 'play' && !fusionAlreadyPreviewed
+  const fusionSources = action.type === 'play'
     ? captureFusionSources(action.handIndices, action.fieldSlot)
     : [];
   const preparedEquipActivations = store.game ? prepareEquipActivations(action, store.game) : [];
@@ -54,7 +54,7 @@ export function dispatchPlayer(action: GameAction, options: { fusionAlreadyPrevi
           (event) => event.type === 'summon' && event.player === 'player' && event.cardId === fusion.resultId,
         );
         const resultSlot = (summon?.type === 'summon' ? summon.slot : undefined) ?? action.fieldSlot;
-        if (resultSlot !== undefined && !fusionAlreadyPreviewed) playFusionSequence(fusionSources, resultSlot);
+        if (resultSlot !== undefined) playFusionSequence(fusionSources, resultSlot);
       }
     }
   }
