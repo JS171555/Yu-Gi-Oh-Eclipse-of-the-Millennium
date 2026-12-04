@@ -119,9 +119,9 @@ function showFusionBurst(x: number, y: number, cardWidth: number, compact = fals
   burst.setAttribute('aria-hidden', 'true');
   Object.assign(burst.style, {
     position: anchor ? 'absolute' : 'fixed',
-    left: anchor ? '50%' : `${centerX - size / 2}px`,
-    top: anchor ? '50%' : `${centerY - size / 2}px`,
-    transform: anchor ? 'translate(-50%, -50%)' : '',
+    left: anchor ? '50%' : `${centerX}px`,
+    top: anchor ? '50%' : `${centerY}px`,
+    transform: 'translate(-50%, -50%)',
     width: `${size}px`,
     height: `${size}px`,
   });
