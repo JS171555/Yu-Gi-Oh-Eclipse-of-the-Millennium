@@ -146,8 +146,11 @@ export function PlayBuilder({ game }: { game: GameState }) {
   );
   const shouldAnimateInvocation = sel.length === 1 && fieldTarget === null && first.kind === 'monster'
     && resultIsSelectedCard && !fused && !preview.fallbackPlay;
+  const fusionBlockedByFullField = fused && !preview.fallbackPlay && !preview.inPlace
+    && fieldTarget === null && game.players.player.monsters.every((monster) => monster !== null);
   // Fallbacks vão direto ao dispatch para capturar e animar os materiais descartados.
-  const fusionPreviewEligible = fused && !preview.fallbackPlay && sel.length >= 2 && fieldTarget === null && Boolean(result);
+  const fusionPreviewEligible = fused && !preview.fallbackPlay && sel.length >= 2 && fieldTarget === null
+    && !fusionBlockedByFullField && Boolean(result);
   const discardedCounts = new Map<number, number>();
   for (const id of preview.chain?.discarded ?? []) discardedCounts.set(id, (discardedCounts.get(id) ?? 0) + 1);
   const discardedHandIndices = sel.filter((index) => {
@@ -198,9 +201,10 @@ export function PlayBuilder({ game }: { game: GameState }) {
         ? <PlacementPicker card={result} disabled={invocationInProgress} />
         : null}
       {blocked}
+      {fusionBlockedByFullField ? <p className="play-blocked" role="alert">Não há espaço livre para monstros</p> : null}
       <button
         type="button"
-        disabled={invocationInProgress || fusionPreviewPhase === 'combining' || Boolean(block) || (!preview.valid && !equipTargetAttempt)}
+        disabled={invocationInProgress || fusionPreviewPhase === 'combining' || Boolean(block) || fusionBlockedByFullField || (!preview.valid && !equipTargetAttempt)}
         aria-label={buttonLabel}
         title={buttonLabel}
         data-testid={shouldAnimateInvocation || (fusionPreviewEligible && fusionPreviewPhase === 'result') ? 'invoke-card-action' : undefined}

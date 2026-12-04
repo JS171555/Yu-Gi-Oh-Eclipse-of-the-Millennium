@@ -143,9 +143,12 @@ describe('fusão', () => {
   });
 
   it('não invoca com campo cheio, mas permite fundir sobre um monstro do campo', () => {
-    const full = [mon(4), mon(4), mon(4), mon(4), mon(4)];
+    const full = [mon(elf), mon(4), mon(4), mon(4), mon(4)];
     const s = setup(baseGame(), 'player', { hand: [leg, 4, 5, 6, 7], monsters: full });
-    expect(() => applyAction(s, { type: 'play', handIndices: [1] })).toThrow();
+    expect(() => applyAction(s, { type: 'play', handIndices: [1] })).toThrow('Não há espaço livre para monstros');
+    const fusedOnField = applyAction(s, { type: 'play', handIndices: [0], fieldSlot: 0 });
+    expect(fusedOnField.state.players.player.monsters[0]?.cardId).toBe(darkElf);
+    expect(fusedOnField.state.players.player.monsters.every(Boolean)).toBe(true);
   });
 });
 
