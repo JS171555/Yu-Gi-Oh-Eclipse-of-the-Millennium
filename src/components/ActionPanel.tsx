@@ -67,7 +67,7 @@ export function ActionPanel({ game, embedded = false, mobile = false }: { game: 
         <CardInformation focus={focus} game={game} />
         {canActivateSetSpell
           ? isSetEquip
-            ? <SetEquipActivation game={game} />
+            ? <SetEquipActivation game={game} spellSlot={focus.slot} />
             : <SetMagicActivation game={game} spellSlot={focus.slot} />
           : null}
       </div>
@@ -134,16 +134,47 @@ function SetMagicActivation({ game, spellSlot }: { game: GameState; spellSlot: n
   );
 }
 
-function SetEquipActivation({ game }: { game: GameState }) {
-  const message = game.active === 'player'
-    ? game.players.player.monsters.some(Boolean)
-      ? 'Toque em um dos seus monstros para ativar e equipar esta carta.'
-      : 'Invoque um monstro antes de ativar este equipamento.'
-    : 'Não é o seu turno';
+function SetEquipActivation({ game, spellSlot }: { game: GameState; spellSlot: number }) {
+  const equipId = game.players.player.spells[spellSlot]?.cardId;
+  const targetSlots = equipId === undefined
+    ? []
+    : game.players.player.monsters.flatMap((monster, slot) => (
+        monster && db.canEquip(monster.cardId, equipId) ? [slot] : []
+      ));
+  const message = game.active !== 'player'
+    ? 'Não é o seu turno'
+    : game.phase !== 'main'
+      ? 'Só é possível ativar cartas na fase principal.'
+      : game.hasActivatedSet
+        ? 'Você já ativou uma carta baixada neste turno.'
+        : targetSlots.length === 0
+          ? 'Não há monstro compatível para este equipamento.'
+          : `Selecione o monstro que receberá ${equipId === undefined ? 'este equipamento' : db.getCard(equipId).name}.`;
 
   return (
     <div className="play-builder" data-testid="set-equip-actions">
       <p className="play-blocked" role="status">{message}</p>
+      {targetSlots.length > 0 ? (
+        <div className="grid grid-cols-2 gap-1" data-testid="set-equip-targets">
+          {targetSlots.map((targetSlot) => {
+            const action = { type: 'activateSet' as const, spellSlot, targetSlot };
+            const result = game.active === 'player' ? tryAction(game, action) : null;
+            return (
+              <button
+                key={targetSlot}
+                type="button"
+                className="btn-gold min-w-0 px-2 py-2 text-xs"
+                disabled={!result?.ok}
+                aria-label={`Ativar equipamento no monstro ${targetSlot + 1}`}
+                data-testid={`activate-set-equip-${targetSlot}`}
+                onClick={() => dispatchPlayer(action)}
+              >
+                Ativar no monstro {targetSlot + 1}
+              </button>
+            );
+          })}
+        </div>
+      ) : null}
     </div>
   );
 }

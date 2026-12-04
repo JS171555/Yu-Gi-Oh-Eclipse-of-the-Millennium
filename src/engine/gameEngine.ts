@@ -66,6 +66,7 @@ export function createGame(opts: NewGameOptions): ActionResult {
     active: 'player',
     phase: 'main',
     hasPlayed: false,
+    hasActivatedSet: false,
     terrain: null,
     players: {
       player: base('player', opts.playerName ?? 'Jogador', decks.player, PLAYER_HAND_SIZE),
@@ -205,6 +206,11 @@ function assertMainPhase(state: GameState): void {
 function assertCanPlay(state: GameState): void {
   assertMainPhase(state);
   if (state.hasPlayed) throw new RuleError('Já jogou uma carta neste turno');
+}
+
+function assertCanActivateSet(state: GameState): void {
+  assertMainPhase(state);
+  if (state.hasActivatedSet) throw new RuleError('Você já ativou uma carta baixada neste turno');
 }
 
 function destroyList(state: GameState, who: PlayerId, slots: number[], events: GameEvent[]): void {
@@ -472,7 +478,7 @@ function doPlay(state: GameState, who: PlayerId, a: Extract<GameAction, { type: 
 }
 
 function doActivateSet(state: GameState, who: PlayerId, a: Extract<GameAction, { type: 'activateSet' }>, events: GameEvent[]): void {
-  assertCanPlay(state);
+  assertCanActivateSet(state);
   const p = state.players[who];
   const slot = p.spells[a.spellSlot];
   if (!slot || !slot.faceDown) throw new RuleError('Não há carta virada para baixo nesse espaço');
@@ -499,7 +505,7 @@ function doActivateSet(state: GameState, who: PlayerId, a: Extract<GameAction, {
     }
     resolveMagic(state, who, card.id, effect, events);
   }
-  state.hasPlayed = true;
+  state.hasActivatedSet = true;
 }
 
 function doSetPosition(state: GameState, who: PlayerId, a: Extract<GameAction, { type: 'setPosition' }>, events: GameEvent[]): void {

@@ -16,6 +16,8 @@ export interface GameState {
   phase: Phase;
   /** Já usou a jogada única de cartas neste turno. */
   hasPlayed: boolean;
+  /** Já ativou uma carta baixada neste turno. */
+  hasActivatedSet: boolean;
   terrain: Terrain | null;
   players: Record<PlayerId, PlayerState>;
   winner: PlayerId | null;

@@ -58,6 +58,7 @@ export function isAttackBlocked(state: GameState, who: PlayerId): boolean {
 export function startTurn(state: GameState, events: GameEvent[]): void {
   state.phase = 'main';
   state.hasPlayed = false;
+  state.hasActivatedSet = false;
   for (const m of state.players[state.active].monsters) if (m) m.hasAttacked = false;
   events.push({ type: 'turn-start', player: state.active, turn: state.turn });
   drawToHandSize(state, state.active, events);

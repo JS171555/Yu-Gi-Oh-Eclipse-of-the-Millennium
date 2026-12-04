@@ -53,5 +53,6 @@ export function asActive(state: GameState, who: PlayerId): GameState {
   state.turn = Math.max(state.turn, 2);
   state.phase = 'main';
   state.hasPlayed = false;
+  state.hasActivatedSet = false;
   return state;
 }

@@ -118,6 +118,16 @@ export function PlayBuilder({ game }: { game: GameState }) {
         {chips}
         <p className="play-hint" role="status">Toque em um monstro seu para equipar {first.name}.</p>
         {blocked}
+        <div className="play-actions">
+          <button
+            type="button"
+            disabled={invocationInProgress || Boolean(block)}
+            className="btn-gold flex-1 py-2 text-sm"
+            onClick={() => dispatchPlayer({ type: 'play', handIndices: sel, faceDown: true })}
+          >
+            Baixar
+          </button>
+        </div>
       </div>
     );
   }

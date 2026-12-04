@@ -194,6 +194,32 @@ describe('mágicas', () => {
     expect(used.players.player.spells[0]).toBeNull();
   });
 
+  it('permite ativar uma mágica baixada no mesmo turno da jogada', () => {
+    const state = setup(baseGame(), 'player', { hand: [idOf('Raigeki'), 4, 5, 6, 7] });
+    setup(state, 'opponent', { monsters: [mon(petit)] });
+    const set = applyAction(state, { type: 'play', handIndices: [0], faceDown: true }).state;
+    expect(set.hasPlayed).toBe(true);
+
+    const activated = applyAction(set, { type: 'activateSet', spellSlot: 0 }).state;
+    expect(activated.players.opponent.monsters[0]).toBeNull();
+    expect(activated.hasPlayed).toBe(true);
+    expect(activated.hasActivatedSet).toBe(true);
+  });
+
+  it('limita a uma ativação de carta baixada por turno e libera no próximo', () => {
+    const state = baseGame();
+    state.players.player.spells[0] = { uid: 9001, cardId: idOf('Sparks'), faceDown: true, turnsLeft: null };
+    state.players.player.spells[1] = { uid: 9002, cardId: idOf('Hinotama'), faceDown: true, turnsLeft: null };
+    const activated = applyAction(state, { type: 'activateSet', spellSlot: 0 }).state;
+    expect(activated.hasActivatedSet).toBe(true);
+    expect(() => applyAction(activated, { type: 'activateSet', spellSlot: 1 }))
+      .toThrow('Você já ativou uma carta baixada neste turno');
+
+    const nextPlayerTurn = applyAction(applyAction(activated, { type: 'endTurn' }).state, { type: 'endTurn' }).state;
+    expect(nextPlayerTurn.hasActivatedSet).toBe(false);
+    expect(applyAction(nextPlayerTurn, { type: 'activateSet', spellSlot: 1 }).state.hasActivatedSet).toBe(true);
+  });
+
   it('cartas não suportadas (armadilhas) são recusadas', () => {
     const trap = db.cards.find((c) => c.kind === 'trap')!.id;
     const s = setup(baseGame(), 'player', { hand: [trap, 4, 5, 6, 7] });
@@ -211,7 +237,22 @@ describe('mágicas', () => {
 describe('equipamentos', () => {
   const equipId = idOf('Legendary Sword');
   const incompatible = db.cards.find((card) => card.kind === 'monster' && !db.canEquip(card.id, equipId));
+  const compatible = db.cards.find((card) => card.kind === 'monster' && db.canEquip(card.id, equipId));
   expect(incompatible).toBeDefined();
+  expect(compatible).toBeDefined();
+
+  it('permite baixar e ativar um equipamento no mesmo turno', () => {
+    const state = setup(baseGame(), 'player', {
+      hand: [equipId, 4, 5, 6, 7],
+      monsters: [mon(compatible!.id)],
+    });
+    const set = applyAction(state, { type: 'play', handIndices: [0], faceDown: true }).state;
+    const activated = applyAction(set, { type: 'activateSet', spellSlot: 0, targetSlot: 0 }).state;
+
+    expect(activated.players.player.spells[0]).toBeNull();
+    expect(activated.players.player.monsters[0]?.equipCardIds).toContain(equipId);
+    expect(activated.hasActivatedSet).toBe(true);
+  });
 
   for (const owner of ['player', 'opponent'] as const) {
     it(`recusa Equip incompatível da mão de ${owner} sem consumir a carta`, () => {
