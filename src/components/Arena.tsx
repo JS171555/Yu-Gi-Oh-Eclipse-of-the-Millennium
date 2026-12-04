@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type CSSProperties } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import { useGameStore } from '../store/gameStore';
 import { dispatchPlayer } from '../ui/actions';
 import { useDelayedResult, useEventFx, useMediaQuery, useOpponentTurn } from '../ui/hooks';
@@ -94,6 +94,67 @@ function MagicActivationCinematic({
           <CardView cardId={activation.cardId} className="terrain-spell-card-view" />
         </div>
       ) : null}
+    </div>
+  );
+}
+
+function TurnBannerAnchor({ banner }: { banner: { id: number; text: string } }) {
+  const anchorRef = useRef<HTMLDivElement>(null);
+
+  useLayoutEffect(() => {
+    const anchor = anchorRef.current;
+    if (!anchor) return;
+
+    const updatePosition = () => {
+      const board = document.querySelector<HTMLElement>('.duel-board-surface');
+      const playerField = board?.querySelector<HTMLElement>('.field-side--player');
+      if (!board || !playerField) return;
+
+      const boardRect = board.getBoundingClientRect();
+      const playerRect = playerField.getBoundingClientRect();
+      const handRect = board.querySelector<HTMLElement>('.hand-zone')?.getBoundingClientRect() ?? null;
+      const bannerHeight = anchor.getBoundingClientRect().height;
+      const bannerHalfHeight = bannerHeight / 2;
+      const handTop = handRect?.top ?? boardRect.bottom;
+      const freeSpace = Math.max(0, handTop - playerRect.bottom);
+      let centerY = playerRect.bottom + freeSpace / 2;
+
+      if (freeSpace < bannerHeight + 16) {
+        centerY = handRect
+          ? handTop - bannerHalfHeight - 8
+          : Math.min(
+              boardRect.bottom - bannerHalfHeight - 8,
+              playerRect.bottom + Math.max(28, Math.min(80, boardRect.height * 0.07)),
+            );
+      }
+
+      anchor.style.left = `${boardRect.left + boardRect.width / 2}px`;
+      anchor.style.top = `${centerY}px`;
+    };
+
+    updatePosition();
+    const board = document.querySelector<HTMLElement>('.duel-board-surface');
+    const playerField = board?.querySelector<HTMLElement>('.field-side--player');
+    const hand = board?.querySelector<HTMLElement>('.hand-zone');
+    const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(updatePosition);
+    if (board) observer?.observe(board);
+    if (playerField) observer?.observe(playerField);
+    if (hand) observer?.observe(hand);
+    window.addEventListener('resize', updatePosition);
+    window.addEventListener('scroll', updatePosition, true);
+
+    return () => {
+      observer?.disconnect();
+      window.removeEventListener('resize', updatePosition);
+      window.removeEventListener('scroll', updatePosition, true);
+    };
+  }, [banner.id]);
+
+  return (
+    <div ref={anchorRef} className="turn-banner-anchor">
+      <div key={`banner-${banner.id}`} className="banner pointer-events-none mx-auto w-max rounded-lg border border-gold bg-night/95 px-6 py-2 text-center font-display text-lg font-bold text-gold shadow-lg" role="status">
+        {banner.text}
+      </div>
     </div>
   );
 }
@@ -353,13 +414,7 @@ export function Arena({ onRestart, introActive = false, onIntroComplete, sceneRe
           }}
         />
       ) : null}
-      {banner && isTurnBanner ? (
-        <div className="turn-banner-anchor">
-          <div key={`banner-${banner.id}`} className="banner pointer-events-none mx-auto w-max rounded-lg border border-gold bg-night/95 px-6 py-2 text-center font-display text-lg font-bold text-gold shadow-lg" role="status">
-            {banner.text}
-          </div>
-        </div>
-      ) : null}
+      {banner && isTurnBanner ? <TurnBannerAnchor banner={banner} /> : null}
       {toast ? (
         <div key={toast.id} className="fx-shake fixed left-1/2 top-3 z-[80] w-[min(92vw,420px)] -translate-x-1/2 rounded-lg border border-crimson bg-night/95 px-4 py-2 text-center text-sm text-red-200 shadow-xl" role="alert" data-testid="toast">
           {toast.text}

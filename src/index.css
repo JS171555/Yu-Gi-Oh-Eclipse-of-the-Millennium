@@ -773,13 +773,16 @@ button:focus-visible {
 .floater.heal { color: #7df0b4; }
 .banner { animation: bannerIn 1.6s ease-in-out forwards; }
 .turn-banner-anchor {
-  position: absolute;
-  inset: 0;
+  position: fixed;
+  top: 50%;
+  left: 50%;
   z-index: 40;
   display: flex;
   align-items: center;
   justify-content: center;
+  max-width: calc(100vw - 24px);
   pointer-events: none;
+  transform: translate(-50%, -50%);
 }
 .overlay-in { animation: overlayIn 0.5s ease-out; }
 .result-pop { animation: resultPop 0.7s ease-out; }
