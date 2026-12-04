@@ -212,6 +212,47 @@ export function playFusionSequence(sources: readonly FusionSource[], resultSlot:
   });
 }
 
+/** Une os materiais no centro do tabuleiro e abre espaço para uma prévia do resultado. */
+export function playFusionPreviewSequence(handIndices: readonly number[], onComplete: () => void): void {
+  const sources = captureFusionSources(handIndices);
+  let completed = false;
+  const complete = () => {
+    if (completed) return;
+    completed = true;
+    onComplete();
+  };
+  if (typeof window === 'undefined') {
+    complete();
+    return;
+  }
+  if (reducedMotion()) {
+    window.setTimeout(complete, 0);
+    return;
+  }
+  sources.forEach((source) => document.body.appendChild(source.clone));
+
+  afterPaint(() => {
+    try {
+      if (reducedMotion()) {
+        sources.forEach((source) => source.clone.remove());
+        complete();
+        return;
+      }
+      const field = document.querySelector<HTMLElement>('.duel-board-surface');
+      const rect = field?.getBoundingClientRect();
+      const x = rect ? rect.left + rect.width / 2 : window.innerWidth / 2;
+      const y = rect ? rect.top + rect.height / 2 : window.innerHeight / 2;
+      const cardWidth = sources.reduce((width, source) => Math.max(width, source.width), 96);
+      animateConvergence(sources, x, y);
+      window.setTimeout(() => showFusionBurst(x, y, cardWidth), 300);
+      window.setTimeout(complete, 640);
+    } catch {
+      sources.forEach((source) => source.clone.remove());
+      complete();
+    }
+  });
+}
+
 /** Anima os materiais de uma fusão inválida para um núcleo que colapsa, acompanhando o descarte. */
 export function playFusionDiscard(sources: readonly FusionSource[]): void {
   if (typeof window === 'undefined' || !sources.length) return;

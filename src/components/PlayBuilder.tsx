@@ -4,6 +4,7 @@ import { previewChain } from '../engine/gameEngine';
 import { playBlockReason } from '../engine/queries';
 import type { GameAction, GameState } from '../types/game';
 import { dispatchPlayer } from '../ui/actions';
+import { playFusionPreviewSequence } from '../ui/fusionFx';
 import { ArrowUp, RefreshCw } from '../ui/icons';
 import { useUiStore } from '../ui/uiStore';
 import { PlacementPicker, buildPlacement } from './PlacementPicker';
@@ -17,10 +18,13 @@ export function PlayBuilder({ game }: { game: GameState }) {
   const posChoice = useUiStore((s) => s.posChoice);
   const starIndex = useUiStore((s) => s.starIndex);
   const fusionMode = useUiStore((s) => s.fusionMode);
+  const fusionPreviewPhase = useUiStore((s) => s.fusionPreviewPhase);
   const invocationPreviewActive = useUiStore((s) => s.invocationPreviewActive);
   const clearSelection = useUiStore((s) => s.clearSelection);
   const toggleFieldTarget = useUiStore((s) => s.toggleFieldTarget);
   const enableFusionMode = useUiStore((s) => s.enableFusionMode);
+  const startFusionPreview = useUiStore((s) => s.startFusionPreview);
+  const finishFusionPreviewAnimation = useUiStore((s) => s.finishFusionPreviewAnimation);
   const setInvocationPreviewActive = useUiStore((s) => s.setInvocationPreviewActive);
   const setInvocationInProgress = useUiStore((s) => s.setInvocationInProgress);
   const invocationInProgress = useUiStore((s) => s.invocationInProgress);
@@ -126,10 +130,25 @@ export function PlayBuilder({ game }: { game: GameState }) {
   );
   const shouldAnimateInvocation = sel.length === 1 && fieldTarget === null && first.kind === 'monster'
     && resultIsSelectedCard && !fused && !preview.fallbackPlay;
+  const fusionPreviewEligible = fused && sel.length >= 2 && fieldTarget === null && Boolean(result);
+  const showPlacementPicker = result && !preview.inPlace && (
+    fusionPreviewEligible
+      ? fusionPreviewPhase === 'result'
+      : shouldAnimateInvocation ? invocationPreviewActive : true
+  );
+  const buttonLabel = fusionPreviewEligible
+    ? fusionPreviewPhase === 'result' ? 'Confirmar invocação' : fusionPreviewPhase === 'combining' ? 'Unindo cartas' : 'Iniciar fusão'
+    : shouldAnimateInvocation
+      ? invocationPreviewActive ? 'Confirmar invocação' : 'Pré-visualizar invocação'
+      : verb === 'Invocar' || verb === 'Fundir e invocar' ? verb : undefined;
 
   return (
     <div className="play-builder" data-testid="play-builder">
-      {chips}
+      {fusionPreviewPhase === 'idle' ? chips : (
+        <p className="play-hint" role="status">
+          {fusionPreviewPhase === 'combining' ? 'Unindo os materiais de fusão…' : `Prévia do resultado: ${result?.name ?? 'monstro fundido'}`}
+        </p>
+      )}
       {preview.fallbackPlay ? (
         <p className="play-discard-warning" role="status">Combinação incompatível. Ao confirmar, as cartas anteriores serão descartadas e a última seleção será jogada normalmente.</p>
       ) : result && resultStats ? (
@@ -146,23 +165,38 @@ export function PlayBuilder({ game }: { game: GameState }) {
       ) : (
         <p className="play-blocked" role="alert">{preview.reason}</p>
       )}
-      {result && !preview.inPlace && (!shouldAnimateInvocation || invocationPreviewActive)
+      {showPlacementPicker
         ? <PlacementPicker card={result} disabled={invocationInProgress} />
         : null}
       {blocked}
       <button
         type="button"
-        disabled={invocationInProgress || Boolean(block) || (!preview.valid && !equipTargetAttempt)}
-        aria-label={shouldAnimateInvocation
-          ? invocationPreviewActive ? 'Confirmar invocação' : 'Pré-visualizar invocação'
-          : verb === 'Invocar' || verb === 'Fundir e invocar' ? verb : undefined}
-        title={shouldAnimateInvocation
-          ? invocationPreviewActive ? 'Confirmar invocação' : 'Pré-visualizar invocação'
-          : verb === 'Invocar' || verb === 'Fundir e invocar' ? verb : undefined}
-        data-testid={shouldAnimateInvocation ? 'invoke-card-action' : undefined}
+        disabled={invocationInProgress || fusionPreviewPhase === 'combining' || Boolean(block) || (!preview.valid && !equipTargetAttempt)}
+        aria-label={buttonLabel}
+        title={buttonLabel}
+        data-testid={shouldAnimateInvocation || (fusionPreviewEligible && fusionPreviewPhase === 'result') ? 'invoke-card-action' : undefined}
         className={`${preview.fallbackPlay ? 'btn-discard' : 'btn-gold'} w-full py-2 text-sm`}
         onClick={() => {
           const action: GameAction = { type: 'play', handIndices: sel, fieldSlot: fieldTarget ?? undefined, placement };
+          if (fusionPreviewEligible) {
+            if (fusionPreviewPhase === 'idle') {
+              if (preview.resultCardId === undefined) return;
+              playFusionPreviewSequence(sel, finishFusionPreviewAnimation);
+              startFusionPreview(preview.resultCardId);
+              return;
+            }
+            if (fusionPreviewPhase === 'combining' || invocationInProgress) return;
+
+            const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+            setInvocationInProgress(true);
+            const accepted = dispatchPlayer(action, { fusionAlreadyPreviewed: true });
+            if (!accepted) {
+              setInvocationInProgress(false);
+              return;
+            }
+            window.setTimeout(() => setInvocationInProgress(false), reduceMotion ? 50 : 820);
+            return;
+          }
           if (!shouldAnimateInvocation || invocationInProgress) {
             if (!invocationInProgress) dispatchPlayer(action);
             return;
@@ -182,7 +216,7 @@ export function PlayBuilder({ game }: { game: GameState }) {
           window.setTimeout(() => setInvocationInProgress(false), reduceMotion ? 50 : 820);
         }}
       >
-        {verb === 'Invocar' ? (
+        {verb === 'Invocar' || (fusionPreviewEligible && fusionPreviewPhase === 'result') ? (
           <span className="flex justify-center"><ArrowUp aria-hidden="true" className="h-5 w-5" /></span>
         ) : verb === 'Fundir e invocar' ? (
           <span className="flex justify-center"><RefreshCw aria-hidden="true" className="h-5 w-5" /></span>

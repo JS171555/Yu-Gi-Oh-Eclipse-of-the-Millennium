@@ -22,6 +22,7 @@ export function MonsterSlot({ game, owner, slot }: Props) {
   const attackerSlot = useUiStore((s) => s.attackerSlot);
   const selection = useUiStore((s) => s.selection);
   const invocationInProgress = useUiStore((s) => s.invocationInProgress);
+  const fusionPreviewPhase = useUiStore((s) => s.fusionPreviewPhase);
   const fieldTarget = useUiStore((s) => s.fieldTarget);
   const focus = useUiStore((s) => s.focus);
   const setFocus = useUiStore((s) => s.setFocus);
@@ -69,7 +70,7 @@ export function MonsterSlot({ game, owner, slot }: Props) {
       {m ? (
         <button
           type="button"
-          disabled={isOwn && invocationInProgress}
+          disabled={invocationInProgress || fusionPreviewPhase !== 'idle'}
           onClick={onClick}
           aria-label={hiddenFoe ? 'Monstro oculto do oponente' : `Monstro ${slot + 1}`}
           className={`absolute inset-0 ${m.position === 'defense' ? 'is-defense' : ''} ${focused ? 'is-selected' : ''} ${m.hasAttacked && isOwn ? 'opacity-80' : ''} ${fxClass ?? ''}`}

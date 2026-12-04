@@ -10,6 +10,7 @@ export type Focus =
   | { kind: 'spell'; owner: PlayerId; slot: number };
 
 export type PosChoice = 'attack' | 'defense' | 'facedown' | 'attack-facedown';
+export type FusionPreviewPhase = 'idle' | 'combining' | 'result';
 
 export interface Ghost {
   id: number;
@@ -28,6 +29,9 @@ export interface Floater {
 export interface UiStore {
   selection: number[];
   fusionMode: boolean;
+  fusionPreviewPhase: FusionPreviewPhase;
+  fusionPreviewCardId: number | null;
+  fusionPreviewCommitPending: boolean;
   invocationPreviewActive: boolean;
   invocationPreviewReturning: boolean;
   invocationInProgress: boolean;
@@ -50,6 +54,10 @@ export interface UiStore {
   setFocus: (f: Focus | null) => void;
   toggleHand: (index: number) => void;
   enableFusionMode: () => void;
+  startFusionPreview: (cardId: number) => void;
+  finishFusionPreviewAnimation: () => void;
+  setFusionPreviewCommitPending: (pending: boolean) => void;
+  consumeFusionPreviewCommitPending: () => boolean;
   setInvocationPreviewActive: (active: boolean) => void;
   finishInvocationPreviewReturn: () => void;
   setInvocationInProgress: (inProgress: boolean) => void;
@@ -76,6 +84,9 @@ const next = () => seq++;
 const EMPTY = {
   selection: [] as number[],
   fusionMode: false,
+  fusionPreviewPhase: 'idle' as FusionPreviewPhase,
+  fusionPreviewCardId: null as number | null,
+  fusionPreviewCommitPending: false,
   invocationPreviewActive: false,
   invocationPreviewReturning: false,
   invocationInProgress: false,
@@ -100,8 +111,8 @@ export const useUiStore = create<UiStore>((set, get) => ({
   setFocus: (focus) => set({ focus, panelOpen: focus !== null }),
 
   toggleHand: (index) => {
-    const { selection, fusionMode, invocationPreviewActive } = get();
-    if (!selection.includes(index) && invocationPreviewActive) return;
+    const { selection, fusionMode, invocationPreviewActive, fusionPreviewPhase } = get();
+    if (fusionPreviewPhase !== 'idle' || (!selection.includes(index) && invocationPreviewActive)) return;
     const nextSel = selection.includes(index) ? selection.filter((i) => i !== index) : [...selection, index];
     set({
       selection: nextSel,
@@ -117,8 +128,28 @@ export const useUiStore = create<UiStore>((set, get) => ({
   },
 
   enableFusionMode: () => {
-    if (get().selection.length === 0) return;
+    if (get().selection.length === 0 || get().fusionPreviewPhase !== 'idle') return;
     set({ fusionMode: true, invocationPreviewActive: false, invocationPreviewReturning: false });
+  },
+
+  startFusionPreview: (fusionPreviewCardId) => set({
+    fusionPreviewPhase: 'combining',
+    fusionPreviewCardId,
+    fusionPreviewCommitPending: false,
+    invocationPreviewActive: false,
+    invocationPreviewReturning: false,
+  }),
+
+  finishFusionPreviewAnimation: () => set((state) => (
+    state.fusionPreviewPhase === 'combining' ? { fusionPreviewPhase: 'result' } : state
+  )),
+
+  setFusionPreviewCommitPending: (fusionPreviewCommitPending) => set({ fusionPreviewCommitPending }),
+
+  consumeFusionPreviewCommitPending: () => {
+    const pending = get().fusionPreviewCommitPending;
+    if (pending) set({ fusionPreviewCommitPending: false });
+    return pending;
   },
 
   setInvocationPreviewActive: (invocationPreviewActive) => set({ invocationPreviewActive }),
@@ -137,14 +168,15 @@ export const useUiStore = create<UiStore>((set, get) => ({
     set({ fieldTarget: fieldTarget === slot ? null : slot, focus: { kind: 'own', slot }, panelOpen: true, posChoice: 'attack', starIndex: 0 });
   },
 
-  clearSelection: () => set({ selection: [], fusionMode: false, invocationPreviewActive: false, invocationPreviewReturning: false, fieldTarget: null, posChoice: 'attack', starIndex: 0 }),
+  clearSelection: () => set({ selection: [], fusionMode: false, fusionPreviewPhase: 'idle', fusionPreviewCardId: null, invocationPreviewActive: false, invocationPreviewReturning: false, fieldTarget: null, posChoice: 'attack', starIndex: 0 }),
 
   setAttacker: (slot) => set({ attackerSlot: slot }),
   setPosChoice: (posChoice) => set({ posChoice }),
   setStarIndex: (starIndex) => set({ starIndex }),
   closePanel: () => set({ panelOpen: false, focus: null, attackerSlot: null }),
   dismissPanel: () => {
-    const { invocationPreviewActive, invocationPreviewReturning } = get();
+    const { fusionPreviewPhase, invocationPreviewActive, invocationPreviewReturning } = get();
+    if (fusionPreviewPhase !== 'idle') return;
     if (invocationPreviewActive && !invocationPreviewReturning) {
       set({ panelOpen: false, focus: null, invocationPreviewReturning: true });
       return;

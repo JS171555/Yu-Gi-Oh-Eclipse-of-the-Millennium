@@ -191,6 +191,7 @@ export function describeEvents(events: readonly GameEvent[], game: GameState, pr
 /** Converte eventos do motor em mensagens, classes de animação, fantasmas e números flutuantes. */
 export function runEventFx(events: readonly GameEvent[], game: GameState, prev: GameState | null): void {
   const ui = useUiStore.getState();
+  const playerFusionWasPreviewed = ui.consumeFusionPreviewCommitPending();
   const fx: Record<string, string> = {};
   const put = (key: string, cls: string) => {
     if (!(key in fx)) fx[key] = cls;
@@ -208,7 +209,7 @@ export function runEventFx(events: readonly GameEvent[], game: GameState, prev: 
         if (e.player === 'player') drawn++;
         break;
       case 'fusion':
-        pendingReveal = 'fusion';
+        pendingReveal = e.player === 'player' && playerFusionWasPreviewed ? null : 'fusion';
         break;
       case 'fusion-failed':
         pendingReveal = null;

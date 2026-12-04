@@ -14,6 +14,7 @@ interface Props {
 export function SpellSlot({ game, owner, slot }: Props) {
   const spell = game.players[owner].spells[slot] ?? null;
   const setFocus = useUiStore((s) => s.setFocus);
+  const fusionPreviewPhase = useUiStore((s) => s.fusionPreviewPhase);
   const fxClass = useUiStore((s) => s.fx[`${owner}:spell:${slot}`]);
   if (!spell) return <div className="slot slot-spell is-empty" data-testid={`${owner}-spell-${slot}`} />;
   const hidden = spell.faceDown;
@@ -22,6 +23,7 @@ export function SpellSlot({ game, owner, slot }: Props) {
     <div className="slot slot-spell" data-testid={`${owner}-spell-${slot}`}>
       <button
         type="button"
+        disabled={fusionPreviewPhase !== 'idle'}
         onClick={() => setFocus({ kind: 'spell', owner, slot })}
         aria-label={hidden ? 'Carta virada para baixo' : card.name}
         className={`absolute inset-0 grid place-items-center overflow-hidden rounded-md text-[9px] leading-tight ${fxClass ?? ''}`}

@@ -9,16 +9,21 @@ import { useUiStore } from './uiStore';
  * Único caminho de ações do jogador humano: a interface monta a ação e o motor decide.
  * Se o motor recusar, mostra o motivo (toast + tremor) e mantém a seleção para o jogador corrigir.
  */
-export function dispatchPlayer(action: GameAction): boolean {
+export function dispatchPlayer(action: GameAction, options: { fusionAlreadyPreviewed?: boolean } = {}): boolean {
   const store = useGameStore.getState();
   const ui = useUiStore.getState();
-  const fusionSources = action.type === 'play' ? captureFusionSources(action.handIndices, action.fieldSlot) : [];
+  const fusionAlreadyPreviewed = options.fusionAlreadyPreviewed ?? false;
+  if (fusionAlreadyPreviewed) ui.setFusionPreviewCommitPending(true);
+  const fusionSources = action.type === 'play' && !fusionAlreadyPreviewed
+    ? captureFusionSources(action.handIndices, action.fieldSlot)
+    : [];
   const preparedEquipActivations = store.game ? prepareEquipActivations(action, store.game) : [];
   const attackVisual = action.type === 'attack' && action.target !== 'direct'
     ? captureAttackVisual('player', action.attackerSlot, action.target)
     : null;
   const ok = store.dispatch(action);
   if (!ok) {
+    if (fusionAlreadyPreviewed) ui.setFusionPreviewCommitPending(false);
     cancelPreparedEquipActivations(preparedEquipActivations);
     try {
       const rejection = store.game ? getEquipRejectionAttempt(store.game, action) : null;
@@ -49,7 +54,7 @@ export function dispatchPlayer(action: GameAction): boolean {
           (event) => event.type === 'summon' && event.player === 'player' && event.cardId === fusion.resultId,
         );
         const resultSlot = (summon?.type === 'summon' ? summon.slot : undefined) ?? action.fieldSlot;
-        if (resultSlot !== undefined) playFusionSequence(fusionSources, resultSlot);
+        if (resultSlot !== undefined && !fusionAlreadyPreviewed) playFusionSequence(fusionSources, resultSlot);
       }
     }
   }

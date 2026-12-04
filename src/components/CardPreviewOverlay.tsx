@@ -9,12 +9,17 @@ import { CardView } from './CardView';
 export function CardPreviewOverlay({ game }: { game: GameState }) {
   const selection = useUiStore((s) => s.selection);
   const fusionMode = useUiStore((s) => s.fusionMode);
+  const fusionPreviewPhase = useUiStore((s) => s.fusionPreviewPhase);
+  const fusionPreviewCardId = useUiStore((s) => s.fusionPreviewCardId);
   const invocationPreviewActive = useUiStore((s) => s.invocationPreviewActive);
   const invocationPreviewReturning = useUiStore((s) => s.invocationPreviewReturning);
   const finishPreviewReturn = useUiStore((s) => s.finishInvocationPreviewReturn);
   const posChoice = useUiStore((s) => s.posChoice);
+  const fusionResultActive = fusionPreviewPhase === 'result' && fusionPreviewCardId !== null;
   const cardIndex = invocationPreviewActive && selection.length === 1 && !fusionMode ? selection[0] : null;
-  const cardId = cardIndex === null ? undefined : game.players.player.hand[cardIndex];
+  const cardId: number | undefined = fusionResultActive
+    ? fusionPreviewCardId ?? undefined
+    : cardIndex === null ? undefined : game.players.player.hand[cardIndex];
   const card = cardId === undefined ? undefined : db.getCard(cardId);
   const isMonster = card?.kind === 'monster';
   const faceDown = isMonster && (posChoice === 'attack-facedown' || posChoice === 'facedown');
@@ -22,13 +27,9 @@ export function CardPreviewOverlay({ game }: { game: GameState }) {
 
   useLayoutEffect(() => {
     const overlay = overlayRef.current;
-    if (!overlay || cardIndex === null || cardId === undefined) return;
+    if (!overlay || cardId === undefined) return;
     if (invocationPreviewReturning) return;
 
-    const source = document.querySelector<HTMLElement>(`[data-testid="hand-card-${cardIndex}"]`);
-    const sourceRect = source?.getBoundingClientRect();
-    const sourceWidth = sourceRect?.width ?? 0;
-    const sourceHeight = sourceRect?.height ?? 0;
     const field = document.querySelector<HTMLElement>('.duel-board-surface');
     const fieldRect = field?.getBoundingClientRect();
     const bounds = fieldRect ?? { left: 0, top: 0, width: window.innerWidth, height: window.innerHeight };
@@ -38,6 +39,25 @@ export function CardPreviewOverlay({ game }: { game: GameState }) {
     const top = Math.max(bounds.top, Math.min(bounds.top + bounds.height - height, bounds.top + (bounds.height - height) / 2));
     Object.assign(overlay.style, { left: `${left}px`, top: `${top}px`, width: `${width}px`, height: `${height}px` });
 
+    if (fusionResultActive) {
+      const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+      if (reduceMotion || typeof overlay.animate !== 'function') return;
+      const animation = overlay.animate(
+        [
+          { transform: 'scale(.2) rotateY(-80deg)', opacity: 0, filter: 'brightness(2.2)' },
+          { transform: 'scale(1.06) rotateY(8deg)', opacity: 1, filter: 'brightness(1.35)', offset: 0.76 },
+          { transform: 'scale(1) rotateY(0deg)', opacity: 1, filter: 'brightness(1)' },
+        ],
+        { duration: 480, easing: 'cubic-bezier(0.2, 0.75, 0.25, 1)' },
+      );
+      return () => animation.cancel();
+    }
+    if (cardIndex === null) return;
+
+    const source = document.querySelector<HTMLElement>(`[data-testid="hand-card-${cardIndex}"]`);
+    const sourceRect = source?.getBoundingClientRect();
+    const sourceWidth = sourceRect?.width ?? 0;
+    const sourceHeight = sourceRect?.height ?? 0;
     if (!sourceRect || sourceWidth <= 0 || sourceHeight <= 0) return;
     const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
     if (reduceMotion || typeof overlay.animate !== 'function') return;
@@ -51,7 +71,7 @@ export function CardPreviewOverlay({ game }: { game: GameState }) {
       { duration: 480, easing: 'cubic-bezier(0.2, 0.75, 0.25, 1)' },
     );
     return () => animation.cancel();
-  }, [cardIndex, cardId, invocationPreviewReturning]);
+  }, [cardIndex, cardId, fusionResultActive, invocationPreviewReturning]);
 
   useLayoutEffect(() => {
     if (!invocationPreviewReturning) return;
@@ -90,12 +110,12 @@ export function CardPreviewOverlay({ game }: { game: GameState }) {
     return () => animation.cancel();
   }, [invocationPreviewReturning, cardIndex, cardId, finishPreviewReturn]);
 
-  if (typeof document === 'undefined' || cardIndex === null || cardId === undefined) return null;
+  if (typeof document === 'undefined' || cardId === undefined) return null;
 
   return createPortal(
     <div
       ref={overlayRef}
-      className="card-preview-overlay"
+      className={`card-preview-overlay ${fusionResultActive ? 'is-fusion-result-preview' : ''}`}
       data-testid="card-preview-overlay"
       data-card-id={cardId}
       aria-hidden="true"

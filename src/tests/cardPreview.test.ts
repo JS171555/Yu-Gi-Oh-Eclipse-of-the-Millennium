@@ -63,4 +63,30 @@ describe('prévia e posição da carta', () => {
     expect(useUiStore.getState().selection).toEqual([1]);
     expect(useUiStore.getState().fusionMode).toBe(false);
   });
+
+  it('mantém os materiais bloqueados até a confirmação da prévia de fusão', () => {
+    const store = useUiStore.getState();
+    store.toggleHand(2);
+    store.toggleHand(4);
+    store.startFusionPreview(903);
+
+    expect(useUiStore.getState().fusionPreviewPhase).toBe('combining');
+    expect(useUiStore.getState().fusionPreviewCardId).toBe(903);
+    store.toggleHand(2);
+    store.dismissPanel();
+    expect(useUiStore.getState().selection).toEqual([2, 4]);
+    expect(useUiStore.getState().panelOpen).toBe(true);
+
+    useUiStore.getState().finishFusionPreviewAnimation();
+    expect(useUiStore.getState().fusionPreviewPhase).toBe('result');
+    expect(useUiStore.getState().fusionPreviewCardId).toBe(903);
+
+    useUiStore.getState().setFusionPreviewCommitPending(true);
+    expect(useUiStore.getState().consumeFusionPreviewCommitPending()).toBe(true);
+    expect(useUiStore.getState().consumeFusionPreviewCommitPending()).toBe(false);
+
+    useUiStore.getState().clearSelection();
+    expect(useUiStore.getState().fusionPreviewPhase).toBe('idle');
+    expect(useUiStore.getState().fusionPreviewCardId).toBeNull();
+  });
 });

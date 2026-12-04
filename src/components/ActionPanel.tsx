@@ -14,6 +14,7 @@ export function ActionPanel({ game, embedded = false, mobile = false }: { game: 
   const focus = useUiStore((s) => s.focus);
   const selection = useUiStore((s) => s.selection);
   const panelOpen = useUiStore((s) => s.panelOpen);
+  const fusionPreviewPhase = useUiStore((s) => s.fusionPreviewPhase);
   const dismissPanel = useUiStore((s) => s.dismissPanel);
   const fxClass = useUiStore((s) => s.fx['panel']);
 
@@ -86,15 +87,17 @@ export function ActionPanel({ game, embedded = false, mobile = false }: { game: 
     >
       <header className="card-modal-header">
         <h2 className="card-modal-title">{title}</h2>
-        <button
-          type="button"
-          aria-label="Fechar detalhes"
-          className="btn-ghost grid h-7 w-7 shrink-0 place-items-center rounded-full"
-          onClick={dismissPanel}
-          data-testid="close-action-modal"
-        >
-          <X className="h-5 w-5" />
-        </button>
+        {fusionPreviewPhase === 'idle' ? (
+          <button
+            type="button"
+            aria-label="Fechar detalhes"
+            className="btn-ghost grid h-7 w-7 shrink-0 place-items-center rounded-full"
+            onClick={dismissPanel}
+            data-testid="close-action-modal"
+          >
+            <X className="h-5 w-5" />
+          </button>
+        ) : null}
       </header>
       <div className="card-modal-content">{body}</div>
     </section>
