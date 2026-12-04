@@ -24,14 +24,19 @@ export function MonsterSlot({ game, owner, slot }: Props) {
   const invocationInProgress = useUiStore((s) => s.invocationInProgress);
   const fusionPreviewPhase = useUiStore((s) => s.fusionPreviewPhase);
   const fieldTarget = useUiStore((s) => s.fieldTarget);
+  const equipActivationTarget = useUiStore((s) => s.equipActivationTarget);
   const focus = useUiStore((s) => s.focus);
   const setFocus = useUiStore((s) => s.setFocus);
   const toggleFieldTarget = useUiStore((s) => s.toggleFieldTarget);
+  const setEquipActivationTarget = useUiStore((s) => s.setEquipActivationTarget);
+  const showToast = useUiStore((s) => s.showToast);
 
   const isTarget = !isOwn && m !== null && attackerSlot !== null;
   const badge = isTarget ? battleBadge(previewBattle(game, 'player', attackerSlot, slot)) : null;
   const isChain = isOwn && fieldTarget === slot;
-  const focused = (focus?.kind === 'own' && isOwn && focus.slot === slot) || (focus?.kind === 'foe' && !isOwn && focus.slot === slot);
+  const focused = (focus?.kind === 'own' && isOwn && focus.slot === slot)
+    || (focus?.kind === 'foe' && !isOwn && focus.slot === slot)
+    || (isOwn && equipActivationTarget === slot);
   const myGhosts = ghosts.filter((g) => g.player === owner && g.slot === slot);
 
   const onClick = () => {
@@ -40,8 +45,11 @@ export function MonsterSlot({ game, owner, slot }: Props) {
       if (game.active === 'player' && focus?.kind === 'spell' && focus.owner === 'player') {
         const spell = game.players.player.spells[focus.slot];
         if (spell?.faceDown && db.getCard(spell.cardId).kind === 'equip') {
-          const action = { type: 'activateSet' as const, spellSlot: focus.slot, targetSlot: slot };
-          dispatchPlayer(action);
+          if (db.canEquip(m.cardId, spell.cardId)) setEquipActivationTarget(slot);
+          else {
+            setEquipActivationTarget(null);
+            showToast('Esse equipamento não pode ser usado nesse monstro');
+          }
           return;
         }
       }

@@ -2,7 +2,7 @@ import { useEffect } from 'react';
 import { db } from '../data';
 import { tryAction } from '../engine/gameEngine';
 import { dispatchPlayer } from '../ui/actions';
-import { X } from '../ui/icons';
+import { Sword, X } from '../ui/icons';
 import { useUiStore, type Focus } from '../ui/uiStore';
 import type { GameState } from '../types/game';
 import { CardDetail } from './CardDetail';
@@ -135,12 +135,16 @@ function SetMagicActivation({ game, spellSlot }: { game: GameState; spellSlot: n
 }
 
 function SetEquipActivation({ game, spellSlot }: { game: GameState; spellSlot: number }) {
+  const requestedTarget = useUiStore((s) => s.equipActivationTarget);
   const equipId = game.players.player.spells[spellSlot]?.cardId;
   const targetSlots = equipId === undefined
     ? []
     : game.players.player.monsters.flatMap((monster, slot) => (
         monster && db.canEquip(monster.cardId, equipId) ? [slot] : []
       ));
+  const targetSlot = requestedTarget !== null && targetSlots.includes(requestedTarget) ? requestedTarget : null;
+  const action = targetSlot === null ? null : { type: 'activateSet' as const, spellSlot, targetSlot };
+  const result = action && game.active === 'player' ? tryAction(game, action) : null;
   const message = game.active !== 'player'
     ? 'Não é o seu turno'
     : game.phase !== 'main'
@@ -149,32 +153,25 @@ function SetEquipActivation({ game, spellSlot }: { game: GameState; spellSlot: n
         ? 'Você já ativou uma carta baixada neste turno.'
         : targetSlots.length === 0
           ? 'Não há monstro compatível para este equipamento.'
-          : `Selecione o monstro que receberá ${equipId === undefined ? 'este equipamento' : db.getCard(equipId).name}.`;
+          : targetSlot === null
+            ? `Toque em um monstro compatível para equipar ${equipId === undefined ? 'esta carta' : db.getCard(equipId).name}.`
+            : `Monstro ${targetSlot + 1} selecionado. Confirme no botão de equipar.`;
 
   return (
     <div className="play-builder" data-testid="set-equip-actions">
       <p className="play-blocked" role="status">{message}</p>
-      {targetSlots.length > 0 ? (
-        <div className="grid grid-cols-2 gap-1" data-testid="set-equip-targets">
-          {targetSlots.map((targetSlot) => {
-            const action = { type: 'activateSet' as const, spellSlot, targetSlot };
-            const result = game.active === 'player' ? tryAction(game, action) : null;
-            return (
-              <button
-                key={targetSlot}
-                type="button"
-                className="btn-gold min-w-0 px-2 py-2 text-xs"
-                disabled={!result?.ok}
-                aria-label={`Ativar equipamento no monstro ${targetSlot + 1}`}
-                data-testid={`activate-set-equip-${targetSlot}`}
-                onClick={() => dispatchPlayer(action)}
-              >
-                Ativar no monstro {targetSlot + 1}
-              </button>
-            );
-          })}
-        </div>
-      ) : null}
+      <div className="play-actions justify-center">
+        <button
+          type="button"
+          className="btn-gold grid h-10 w-10 place-items-center p-0"
+          disabled={!result?.ok}
+          aria-label="Equipar no monstro selecionado"
+          data-testid="activate-set-equip"
+          onClick={() => { if (action) dispatchPlayer(action); }}
+        >
+          <Sword className="h-5 w-5" aria-hidden="true" />
+        </button>
+      </div>
     </div>
   );
 }

@@ -36,6 +36,7 @@ export interface UiStore {
   invocationPreviewReturning: boolean;
   invocationInProgress: boolean;
   fieldTarget: number | null;
+  equipActivationTarget: number | null;
   focus: Focus | null;
   attackerSlot: number | null;
   posChoice: PosChoice;
@@ -62,6 +63,7 @@ export interface UiStore {
   finishInvocationPreviewReturn: () => void;
   setInvocationInProgress: (inProgress: boolean) => void;
   toggleFieldTarget: (slot: number) => void;
+  setEquipActivationTarget: (slot: number | null) => void;
   clearSelection: () => void;
   setAttacker: (slot: number | null) => void;
   setPosChoice: (p: PosChoice) => void;
@@ -91,6 +93,7 @@ const EMPTY = {
   invocationPreviewReturning: false,
   invocationInProgress: false,
   fieldTarget: null as number | null,
+  equipActivationTarget: null as number | null,
   focus: null as Focus | null,
   attackerSlot: null as number | null,
   posChoice: 'attack' as PosChoice,
@@ -108,7 +111,7 @@ export const useUiStore = create<UiStore>((set, get) => ({
   floaters: [],
   freshDraw: { id: 0, count: 0 },
 
-  setFocus: (focus) => set({ focus, panelOpen: focus !== null }),
+  setFocus: (focus) => set({ focus, panelOpen: focus !== null, equipActivationTarget: null }),
 
   toggleHand: (index) => {
     const { selection, fusionMode, invocationPreviewActive, fusionPreviewPhase } = get();
@@ -122,6 +125,7 @@ export const useUiStore = create<UiStore>((set, get) => ({
       focus: { kind: 'hand', index },
       panelOpen: true,
       attackerSlot: null,
+      equipActivationTarget: null,
       posChoice: 'attack',
       starIndex: 0,
     });
@@ -159,29 +163,31 @@ export const useUiStore = create<UiStore>((set, get) => ({
     invocationPreviewReturning: false,
     panelOpen: false,
     focus: null,
+    equipActivationTarget: null,
   }),
 
   setInvocationInProgress: (invocationInProgress) => set({ invocationInProgress }),
 
   toggleFieldTarget: (slot) => {
     const { fieldTarget } = get();
-    set({ fieldTarget: fieldTarget === slot ? null : slot, focus: { kind: 'own', slot }, panelOpen: true, posChoice: 'attack', starIndex: 0 });
+    set({ fieldTarget: fieldTarget === slot ? null : slot, focus: { kind: 'own', slot }, panelOpen: true, equipActivationTarget: null, posChoice: 'attack', starIndex: 0 });
   },
 
-  clearSelection: () => set({ selection: [], fusionMode: false, fusionPreviewPhase: 'idle', fusionPreviewCardId: null, invocationPreviewActive: false, invocationPreviewReturning: false, fieldTarget: null, posChoice: 'attack', starIndex: 0 }),
+  setEquipActivationTarget: (equipActivationTarget) => set({ equipActivationTarget }),
+  clearSelection: () => set({ selection: [], fusionMode: false, fusionPreviewPhase: 'idle', fusionPreviewCardId: null, invocationPreviewActive: false, invocationPreviewReturning: false, fieldTarget: null, equipActivationTarget: null, posChoice: 'attack', starIndex: 0 }),
 
   setAttacker: (slot) => set({ attackerSlot: slot }),
   setPosChoice: (posChoice) => set({ posChoice }),
   setStarIndex: (starIndex) => set({ starIndex }),
-  closePanel: () => set({ panelOpen: false, focus: null, attackerSlot: null }),
+  closePanel: () => set({ panelOpen: false, focus: null, attackerSlot: null, equipActivationTarget: null }),
   dismissPanel: () => {
     const { fusionPreviewPhase, invocationPreviewActive, invocationPreviewReturning } = get();
     if (fusionPreviewPhase !== 'idle') return;
     if (invocationPreviewActive && !invocationPreviewReturning) {
-      set({ panelOpen: false, focus: null, invocationPreviewReturning: true });
+      set({ panelOpen: false, focus: null, invocationPreviewReturning: true, equipActivationTarget: null });
       return;
     }
-    set({ panelOpen: false, focus: null });
+    set({ panelOpen: false, focus: null, equipActivationTarget: null });
   },
 
   showToast: (text) => {
