@@ -131,6 +131,8 @@ export function PlayBuilder({ game }: { game: GameState }) {
   const shouldAnimateInvocation = sel.length === 1 && fieldTarget === null && first.kind === 'monster'
     && resultIsSelectedCard && !fused && !preview.fallbackPlay;
   const fusionPreviewEligible = fused && sel.length >= 2 && fieldTarget === null && Boolean(result);
+  const awaitingPreview = (shouldAnimateInvocation && !invocationPreviewActive)
+    || (fusionPreviewEligible && fusionPreviewPhase === 'idle');
   const showPlacementPicker = result && !preview.inPlace && (
     fusionPreviewEligible
       ? fusionPreviewPhase === 'result'
@@ -144,11 +146,11 @@ export function PlayBuilder({ game }: { game: GameState }) {
 
   return (
     <div className="play-builder" data-testid="play-builder">
-      {fusionPreviewPhase === 'idle' ? chips : (
+      {fusionPreviewPhase !== 'idle' ? (
         <p className="play-hint" role="status">
           {fusionPreviewPhase === 'combining' ? 'Unindo os materiais de fusão…' : `Prévia do resultado: ${result?.name ?? 'monstro fundido'}`}
         </p>
-      )}
+      ) : awaitingPreview ? null : chips}
       {preview.fallbackPlay ? (
         <p className="play-discard-warning" role="status">Combinação incompatível. Ao confirmar, as cartas anteriores serão descartadas e a última seleção será jogada normalmente.</p>
       ) : result && resultStats ? (
