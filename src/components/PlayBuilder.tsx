@@ -162,7 +162,7 @@ export function PlayBuilder({ game }: { game: GameState }) {
     ? fusionPreviewPhase === 'result'
     : shouldAnimateInvocation
       ? invocationPreviewActive
-      : sel.length === 1 && !preview.fallbackPlay;
+      : sel.length === 1 && fieldTarget === null && !preview.fallbackPlay;
   const showPlacementPicker = result && !preview.inPlace && !preview.fallbackPlay && placementPreviewVisible;
   const buttonLabel = fusionPreviewEligible
     ? fusionPreviewPhase === 'result' ? 'Confirmar invocação' : fusionPreviewPhase === 'combining' ? 'Unindo cartas' : 'Iniciar fusão'
