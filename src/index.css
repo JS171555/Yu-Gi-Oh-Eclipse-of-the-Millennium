@@ -358,7 +358,7 @@ button:focus-visible {
   z-index: 2147483646;
   left: 50%;
   top: 50%;
-  width: min(52vw, 260px);
+  width: min(34vw, 148px);
   aspect-ratio: 59 / 86;
   perspective: 1200px;
   pointer-events: none;

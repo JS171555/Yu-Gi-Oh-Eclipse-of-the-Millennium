@@ -18,9 +18,11 @@ export function PlayBuilder({ game }: { game: GameState }) {
   const posChoice = useUiStore((s) => s.posChoice);
   const starIndex = useUiStore((s) => s.starIndex);
   const fusionMode = useUiStore((s) => s.fusionMode);
+  const invocationPreviewActive = useUiStore((s) => s.invocationPreviewActive);
   const clearSelection = useUiStore((s) => s.clearSelection);
   const toggleFieldTarget = useUiStore((s) => s.toggleFieldTarget);
   const enableFusionMode = useUiStore((s) => s.enableFusionMode);
+  const setInvocationPreviewActive = useUiStore((s) => s.setInvocationPreviewActive);
   const setInvocationInProgress = useUiStore((s) => s.setInvocationInProgress);
   const [invoking, setInvoking] = useState(false);
   const invocationLock = useRef(false);
@@ -124,6 +126,8 @@ export function PlayBuilder({ game }: { game: GameState }) {
   const resultRepeatsSelection = Boolean(
     resultIsSelectedCard && resultStats?.atk === first.atk && resultStats?.def === first.def,
   );
+  const shouldAnimateInvocation = sel.length === 1 && fieldTarget === null && first.kind === 'monster'
+    && resultIsSelectedCard && !fused && !preview.fallbackPlay;
 
   return (
     <div className="play-builder" data-testid="play-builder">
@@ -149,15 +153,22 @@ export function PlayBuilder({ game }: { game: GameState }) {
       <button
         type="button"
         disabled={invoking || Boolean(block) || (!preview.valid && !equipTargetAttempt)}
-        aria-label={verb === 'Invocar' || verb === 'Fundir e invocar' ? verb : undefined}
-        title={verb === 'Invocar' || verb === 'Fundir e invocar' ? verb : undefined}
+        aria-label={shouldAnimateInvocation
+          ? invocationPreviewActive ? 'Confirmar invocação' : 'Pré-visualizar invocação'
+          : verb === 'Invocar' || verb === 'Fundir e invocar' ? verb : undefined}
+        title={shouldAnimateInvocation
+          ? invocationPreviewActive ? 'Confirmar invocação' : 'Pré-visualizar invocação'
+          : verb === 'Invocar' || verb === 'Fundir e invocar' ? verb : undefined}
+        data-testid={shouldAnimateInvocation ? 'invoke-card-action' : undefined}
         className={`${preview.fallbackPlay ? 'btn-discard' : 'btn-gold'} w-full py-2 text-sm`}
         onClick={() => {
           const action: GameAction = { type: 'play', handIndices: sel, fieldSlot: fieldTarget ?? undefined, placement };
-          const shouldAnimate = sel.length === 1 && fieldTarget === null && first.kind === 'monster'
-            && resultIsSelectedCard && !fused && !preview.fallbackPlay;
-          if (!shouldAnimate || invocationLock.current) {
+          if (!shouldAnimateInvocation || invocationLock.current) {
             if (!invocationLock.current) dispatchPlayer(action);
+            return;
+          }
+          if (!invocationPreviewActive) {
+            setInvocationPreviewActive(true);
             return;
           }
 

@@ -9,12 +9,13 @@ export function Hand({ game }: { game: GameState }) {
   const hand = game.players.player.hand;
   const selection = useUiStore((s) => s.selection);
   const fusionMode = useUiStore((s) => s.fusionMode);
+  const invocationPreviewActive = useUiStore((s) => s.invocationPreviewActive);
   const invocationInProgress = useUiStore((s) => s.invocationInProgress);
   const freshDraw = useUiStore((s) => s.freshDraw);
   const toggleHand = useUiStore((s) => s.toggleHand);
   const setFocus = useUiStore((s) => s.setFocus);
   const myTurn = game.active === 'player' && !game.winner;
-  const previewActive = selection.length === 1 && !fusionMode;
+  const previewActive = invocationPreviewActive && selection.length === 1 && !fusionMode;
   const selectionLocked = selection.length > 0 && !fusionMode;
   const firstFresh = hand.length - freshDraw.count;
   const handRef = useRef<HTMLElement>(null);

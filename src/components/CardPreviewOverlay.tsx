@@ -9,8 +9,9 @@ import { CardView } from './CardView';
 export function CardPreviewOverlay({ game }: { game: GameState }) {
   const selection = useUiStore((s) => s.selection);
   const fusionMode = useUiStore((s) => s.fusionMode);
+  const invocationPreviewActive = useUiStore((s) => s.invocationPreviewActive);
   const posChoice = useUiStore((s) => s.posChoice);
-  const cardIndex = selection.length === 1 && !fusionMode ? selection[0] : null;
+  const cardIndex = invocationPreviewActive && selection.length === 1 && !fusionMode ? selection[0] : null;
   const cardId = cardIndex === null ? undefined : game.players.player.hand[cardIndex];
   const card = cardId === undefined ? undefined : db.getCard(cardId);
   const isMonster = card?.kind === 'monster';
@@ -25,10 +26,13 @@ export function CardPreviewOverlay({ game }: { game: GameState }) {
     const sourceRect = source?.getBoundingClientRect();
     const sourceWidth = sourceRect?.width ?? 0;
     const sourceHeight = sourceRect?.height ?? 0;
-    const width = Math.max(112, Math.min(260, window.innerWidth * 0.52, window.innerHeight * 0.46 * 59 / 86));
+    const field = document.querySelector<HTMLElement>('.duel-board-surface');
+    const fieldRect = field?.getBoundingClientRect();
+    const bounds = fieldRect ?? { left: 0, top: 0, width: window.innerWidth, height: window.innerHeight };
+    const width = Math.max(64, Math.min(148, window.innerWidth * 0.34, bounds.width * 0.4, bounds.height * 0.62 * 59 / 86));
     const height = width * 86 / 59;
-    const left = (window.innerWidth - width) / 2;
-    const top = (window.innerHeight - height) / 2;
+    const left = bounds.left + (bounds.width - width) / 2;
+    const top = Math.max(bounds.top, Math.min(bounds.top + bounds.height - height, bounds.top + (bounds.height - height) / 2));
     Object.assign(overlay.style, { left: `${left}px`, top: `${top}px`, width: `${width}px`, height: `${height}px` });
 
     if (!sourceRect || sourceWidth <= 0 || sourceHeight <= 0) return;
