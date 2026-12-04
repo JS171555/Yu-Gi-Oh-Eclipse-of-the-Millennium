@@ -2,7 +2,7 @@ import { useEffect } from 'react';
 import { db } from '../data';
 import { tryAction } from '../engine/gameEngine';
 import { dispatchPlayer } from '../ui/actions';
-import { Sword, X } from '../ui/icons';
+import { Shield, X } from '../ui/icons';
 import { useUiStore, type Focus } from '../ui/uiStore';
 import type { GameState } from '../types/game';
 import { CardDetail } from './CardDetail';
@@ -160,16 +160,16 @@ function SetEquipActivation({ game, spellSlot }: { game: GameState; spellSlot: n
   return (
     <div className="play-builder" data-testid="set-equip-actions">
       <p className="play-blocked" role="status">{message}</p>
-      <div className="play-actions justify-center">
+      <div className="play-actions w-full">
         <button
           type="button"
-          className="btn-gold grid h-10 w-10 place-items-center p-0"
+          className="btn-gold flex w-full items-center justify-center py-2"
           disabled={!result?.ok}
           aria-label="Equipar no monstro selecionado"
           data-testid="activate-set-equip"
           onClick={() => { if (action) dispatchPlayer(action); }}
         >
-          <Sword className="h-5 w-5" aria-hidden="true" />
+          <Shield className="h-5 w-5" aria-hidden="true" />
         </button>
       </div>
     </div>
