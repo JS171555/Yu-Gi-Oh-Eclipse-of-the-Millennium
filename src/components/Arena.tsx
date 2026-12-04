@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { useGameStore } from '../store/gameStore';
 import { dispatchPlayer } from '../ui/actions';
 import { useDelayedResult, useEventFx, useMediaQuery, useOpponentTurn } from '../ui/hooks';
@@ -68,7 +68,26 @@ function MagicActivationCinematic({
       }}
     >
       <div className="terrain-energy-particles">
-        {Array.from({ length: 18 }, (_, index) => <i className="terrain-energy-particle" key={index} />)}
+        {Array.from({ length: 30 }, (_, index) => {
+          const isStar = index % 6 === 0;
+          const isStreak = index % 4 === 1;
+          const size = isStar ? 7 : 3 + (index % 3);
+          return (
+            <i
+              className={`terrain-energy-particle${isStar ? ' is-star' : ''}${isStreak ? ' is-streak' : ''}`}
+              key={index}
+              style={{
+                left: `${7 + ((index * 37) % 86)}%`,
+                bottom: `${14 + ((index * 19) % 38)}%`,
+                width: `${isStreak ? 2 : size}px`,
+                height: `${isStreak ? size * 2.4 : size}px`,
+                '--particle-drift': `${((index * 17) % 55) - 27}px`,
+                '--particle-duration': `${2.2 + ((index * 7) % 6) / 10}s`,
+                '--particle-delay': `${0.7 + ((index * 11) % 13) / 10}s`,
+              } as CSSProperties}
+            />
+          );
+        })}
       </div>
       {activation.cardId !== null ? (
         <div className="terrain-spell-card">
