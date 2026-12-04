@@ -8,10 +8,14 @@ import { CardView } from './CardView';
 export function Hand({ game }: { game: GameState }) {
   const hand = game.players.player.hand;
   const selection = useUiStore((s) => s.selection);
+  const fusionMode = useUiStore((s) => s.fusionMode);
+  const invocationInProgress = useUiStore((s) => s.invocationInProgress);
   const freshDraw = useUiStore((s) => s.freshDraw);
   const toggleHand = useUiStore((s) => s.toggleHand);
   const setFocus = useUiStore((s) => s.setFocus);
   const myTurn = game.active === 'player' && !game.winner;
+  const previewActive = selection.length === 1 && !fusionMode;
+  const selectionLocked = selection.length > 0 && !fusionMode;
   const firstFresh = hand.length - freshDraw.count;
   const handRef = useRef<HTMLElement>(null);
   const previousRects = useRef(new Map<string, { left: number; top: number }>());
@@ -69,12 +73,13 @@ export function Hand({ game }: { game: GameState }) {
             data-hand-card-key={key}
             style={{ ['--i' as string]: fresh ? i - firstFresh : 0 }}
           >
-            {order >= 0 ? <span className="order-badge" aria-hidden>{order + 1}</span> : null}
+            {order >= 0 && !previewActive ? <span className="order-badge" aria-hidden>{order + 1}</span> : null}
             <button
               type="button"
-              className={`hand-card hand-w block ${order >= 0 ? 'is-selected' : ''} ${myTurn ? '' : 'is-dim'} ${fresh ? (game.turn === 1 ? 'fx-deal' : 'fx-draw') : ''}`}
+              className={`hand-card hand-w block ${order >= 0 ? 'is-selected' : ''} ${previewActive && order >= 0 ? 'is-preview-source' : ''} ${myTurn ? '' : 'is-dim'} ${fresh ? (game.turn === 1 ? 'fx-deal' : 'fx-draw') : ''}`}
+              disabled={invocationInProgress || (myTurn && selectionLocked && order < 0)}
               aria-pressed={order >= 0}
-              aria-label={`${db.getCard(id).name}${order >= 0 ? `, selecionada em ${order + 1}º` : ''}`}
+              aria-label={`${db.getCard(id).name}${order >= 0 ? `, selecionada em ${order + 1}º` : selectionLocked && myTurn ? ', indisponível durante a prévia da carta selecionada' : ''}`}
               data-testid={`hand-card-${i}`}
               onClick={() => (myTurn ? toggleHand(i) : setFocus({ kind: 'hand', index: i }))}
             >

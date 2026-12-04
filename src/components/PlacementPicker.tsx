@@ -1,13 +1,13 @@
 import { STRONG_AGAINST } from '../engine/guardianStars';
 import type { Card } from '../types/card';
 import type { Placement } from '../types/game';
+import { RotateCcw } from '../ui/icons';
 import { STAR_INFO } from '../ui/labels';
 import { useUiStore, type PosChoice } from '../ui/uiStore';
 
-const POS: { id: PosChoice; label: string }[] = [
-  { id: 'attack-facedown', label: 'Ataque oculto' },
-  { id: 'facedown', label: 'Defesa oculta' },
-];
+export function nextPreviewPosition(pos: PosChoice): PosChoice {
+  return pos === 'attack-facedown' ? 'attack' : 'attack-facedown';
+}
 
 /** Converte as escolhas visuais no pedido de posicionamento enviado ao motor. */
 export function buildPlacement(card: Card, pos: PosChoice, starIndex: 0 | 1): Placement {
@@ -19,32 +19,35 @@ export function buildPlacement(card: Card, pos: PosChoice, starIndex: 0 | 1): Pl
 }
 
 /** Escolha de posição e estrela guardiã do monstro que será invocado. */
-export function PlacementPicker({ card }: { card: Card }) {
+export function PlacementPicker({ card, disabled = false }: { card: Card; disabled?: boolean }) {
   const posChoice = useUiStore((s) => s.posChoice);
   const starIndex = useUiStore((s) => s.starIndex);
   const setPosChoice = useUiStore((s) => s.setPosChoice);
   const setStarIndex = useUiStore((s) => s.setStarIndex);
+  const faceDown = posChoice === 'attack-facedown' || posChoice === 'facedown';
   return (
     <div className="space-y-2" data-testid="placement-picker">
-      <div className="flex gap-1" role="group" aria-label="Posição">
-        {POS.map((p) => (
-          <button
-            key={p.id}
-            type="button"
-            onClick={() => setPosChoice(p.id)}
-            className={`btn-ghost flex-1 px-1 py-1.5 text-xs ${posChoice === p.id ? 'is-on' : ''}`}
-            aria-pressed={posChoice === p.id}
-          >
-            {p.label}
-          </button>
-        ))}
-      </div>
+      {card.stars ? (
+        <button
+          type="button"
+          disabled={disabled}
+          onClick={() => setPosChoice(nextPreviewPosition(posChoice))}
+          className="btn-ghost flex w-full items-center justify-center gap-2 px-2 py-1.5 text-xs"
+          aria-label={faceDown ? 'Girar para Invocação Normal' : 'Girar para Ataque Oculto'}
+          aria-pressed={faceDown}
+          data-testid="toggle-card-preview-face"
+        >
+          <RotateCcw aria-hidden="true" className="h-4 w-4" />
+          {faceDown ? 'Girar para Invocação Normal' : 'Girar para Ataque Oculto'}
+        </button>
+      ) : null}
       {card.stars ? (
         <div className="flex gap-1" role="group" aria-label="Estrela guardiã">
           {card.stars.map((s, i) => (
             <button
               key={s}
               type="button"
+              disabled={disabled}
               onClick={() => setStarIndex(i as 0 | 1)}
               className={`btn-ghost flex-1 px-1 py-1 text-xs ${starIndex === i ? 'is-on' : ''}`}
               aria-pressed={starIndex === i}

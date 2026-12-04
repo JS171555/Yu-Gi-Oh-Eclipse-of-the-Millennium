@@ -7,6 +7,7 @@ import { ArrowLeftRight } from '../ui/icons';
 import { ActionPanel } from './ActionPanel';
 import { CardView } from './CardView';
 import { CenterStrip } from './CenterStrip';
+import { CardPreviewOverlay } from './CardPreviewOverlay';
 import { DuelistBar } from './DuelistBar';
 import { FieldSide } from './FieldSide';
 import { Hand } from './Hand';
@@ -85,6 +86,7 @@ export function Arena({ onRestart, introActive = false, onIntroComplete, sceneRe
   const lastEvents = useGameStore((s) => s.lastEvents);
   const toast = useUiStore((s) => s.toast);
   const banner = useUiStore((s) => s.banner);
+  const invocationInProgress = useUiStore((s) => s.invocationInProgress);
   const tabletLayout = useMediaQuery('(min-width: 768px)');
   const desktopLayout = useMediaQuery('(min-width: 1280px)');
   const spellActivationSequence = useRef(0);
@@ -190,7 +192,7 @@ export function Arena({ onRestart, introActive = false, onIntroComplete, sceneRe
     <button
       type="button"
       className="btn-gold end-turn-button shrink-0 px-2 py-1.5 text-[10px] sm:px-4 sm:py-2 sm:text-xs"
-      disabled={!myTurn}
+      disabled={!myTurn || invocationInProgress}
       onClick={() => dispatchPlayer({ type: 'endTurn' })}
       data-testid="end-turn"
       aria-label="Encerrar turno"
@@ -341,6 +343,7 @@ export function Arena({ onRestart, introActive = false, onIntroComplete, sceneRe
         </div>
       ) : null}
       {showResult ? <ResultOverlay game={game} onRestart={onRestart} /> : null}
+      <CardPreviewOverlay game={game} />
     </div>
   );
 }

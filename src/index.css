@@ -352,6 +352,27 @@ button:focus-visible {
   transition: transform 0.14s ease, filter 0.14s;
   touch-action: manipulation;
 }
+.hand-card.is-preview-source { opacity: 0; }
+.card-preview-overlay {
+  position: fixed;
+  z-index: 2147483646;
+  left: 50%;
+  top: 50%;
+  width: min(52vw, 260px);
+  aspect-ratio: 59 / 86;
+  perspective: 1200px;
+  pointer-events: none;
+  filter: drop-shadow(0 18px 34px rgba(0, 0, 0, 0.78)) drop-shadow(0 0 18px rgba(217, 178, 90, 0.36));
+  will-change: left, top, width, height, transform;
+}
+.card-preview-flipper,
+.card-preview-face { position: absolute; inset: 0; }
+.card-preview-flipper { transform-style: preserve-3d; transition: transform 520ms cubic-bezier(0.2, 0.75, 0.25, 1); }
+.card-preview-flipper.is-face-down { transform: rotateY(180deg); }
+.card-preview-face { backface-visibility: hidden; overflow: hidden; border-radius: 5%; }
+.card-preview-front { transform: rotateY(0deg); }
+.card-preview-back { transform: rotateY(180deg); }
+.card-preview-face > .card-wrap { width: 100%; height: 100%; }
 .hand-card.fx-draw,
 .hand-card.fx-deal { position: relative; }
 .card-modal-backdrop {

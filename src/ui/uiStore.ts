@@ -27,6 +27,8 @@ export interface Floater {
 
 export interface UiStore {
   selection: number[];
+  fusionMode: boolean;
+  invocationInProgress: boolean;
   fieldTarget: number | null;
   focus: Focus | null;
   attackerSlot: number | null;
@@ -45,6 +47,8 @@ export interface UiStore {
 
   setFocus: (f: Focus | null) => void;
   toggleHand: (index: number) => void;
+  enableFusionMode: () => void;
+  setInvocationInProgress: (inProgress: boolean) => void;
   toggleFieldTarget: (slot: number) => void;
   clearSelection: () => void;
   setAttacker: (slot: number | null) => void;
@@ -67,6 +71,8 @@ const next = () => seq++;
 
 const EMPTY = {
   selection: [] as number[],
+  fusionMode: false,
+  invocationInProgress: false,
   fieldTarget: null as number | null,
   focus: null as Focus | null,
   attackerSlot: null as number | null,
@@ -88,10 +94,12 @@ export const useUiStore = create<UiStore>((set, get) => ({
   setFocus: (focus) => set({ focus, panelOpen: focus !== null }),
 
   toggleHand: (index) => {
-    const { selection } = get();
+    const { selection, fusionMode } = get();
+    if (!selection.includes(index) && selection.length > 0 && !fusionMode) return;
     const nextSel = selection.includes(index) ? selection.filter((i) => i !== index) : [...selection, index];
     set({
       selection: nextSel,
+      fusionMode: nextSel.length <= 1 ? false : fusionMode,
       focus: { kind: 'hand', index },
       panelOpen: true,
       attackerSlot: null,
@@ -100,12 +108,19 @@ export const useUiStore = create<UiStore>((set, get) => ({
     });
   },
 
+  enableFusionMode: () => {
+    if (get().selection.length === 0) return;
+    set({ fusionMode: true });
+  },
+
+  setInvocationInProgress: (invocationInProgress) => set({ invocationInProgress }),
+
   toggleFieldTarget: (slot) => {
     const { fieldTarget } = get();
     set({ fieldTarget: fieldTarget === slot ? null : slot, focus: { kind: 'own', slot }, panelOpen: true, posChoice: 'attack', starIndex: 0 });
   },
 
-  clearSelection: () => set({ selection: [], fieldTarget: null, posChoice: 'attack', starIndex: 0 }),
+  clearSelection: () => set({ selection: [], fusionMode: false, fieldTarget: null, posChoice: 'attack', starIndex: 0 }),
 
   setAttacker: (slot) => set({ attackerSlot: slot }),
   setPosChoice: (posChoice) => set({ posChoice }),
