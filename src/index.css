@@ -488,6 +488,8 @@ button:focus-visible {
 }
 .play-builder { display: grid; min-width: 0; gap: 5px; }
 .play-selection-summary { display: flex; min-width: 0; flex-wrap: wrap; align-items: center; gap: 4px 7px; color: rgba(236, 220, 174, 0.7); font-size: 12px; }
+.play-selected-materials { display: flex; min-width: 0; flex-wrap: wrap; gap: 3px; }
+.play-selected-materials > span { border: 1px solid rgba(217, 178, 90, 0.28); border-radius: 4px; background: rgba(0, 0, 0, 0.2); padding: 2px 5px; color: var(--color-sand); font-size: 11px; }
 .play-target-chip { max-width: 100%; overflow: hidden; padding: 2px 5px; font-size: 11px; text-overflow: ellipsis; white-space: nowrap; }
 .play-clear-selection { color: rgba(236, 220, 174, 0.68); font-size: 11px; text-decoration: underline; }
 .play-result { display: flex; min-width: 0; align-items: center; gap: 6px; border-radius: 5px; background: rgba(0, 0, 0, 0.25); padding: 4px 6px; color: var(--color-sand); font-size: 13px; line-height: 1.25; }

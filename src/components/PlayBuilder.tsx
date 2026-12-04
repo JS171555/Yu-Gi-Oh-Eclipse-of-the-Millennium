@@ -152,9 +152,14 @@ export function PlayBuilder({ game }: { game: GameState }) {
           {fusionPreviewPhase === 'combining' ? 'Unindo os materiais de fusão…' : `Prévia do resultado: ${result?.name ?? 'monstro fundido'}`}
         </p>
       ) : awaitingPreview ? null : fusionMode ? (
-        <div className="play-selection-summary" data-testid="chain-chips">{selectionCount}</div>
+        <div className="play-selection-summary" data-testid="chain-chips">
+          {selectionCount}
+          <div className="play-selected-materials" aria-label="Cartas selecionadas para fusão">
+            {cards.map((card, index) => <span key={`${card.id}:${index}`}>{card.name}</span>)}
+          </div>
+        </div>
       ) : chips}
-      {preview.fallbackPlay ? null : result && resultStats ? (
+      {preview.fallbackPlay || (fused && fusionPreviewPhase !== 'result') ? null : result && resultStats ? (
         resultRepeatsSelection ? null : (
           <div className="play-result" data-testid="fusion-result">
             <span aria-hidden="true">→</span>
