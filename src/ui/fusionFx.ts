@@ -1,25 +1,42 @@
-interface FusionSource {
+export interface FusionSource {
   clone: HTMLElement;
   left: number;
   top: number;
   width: number;
   height: number;
   isFieldMaterial: boolean;
+  handIndex?: number;
+  cardIds: readonly number[];
 }
 
 type FusionOwner = 'player' | 'opponent';
 
 /** Captura os materiais visíveis antes que o estado remova as cartas do DOM. */
-export function captureFusionSources(handIndices: readonly number[], fieldSlot?: number): FusionSource[] {
+export function captureFusionSources(
+  handIndices: readonly number[],
+  fieldSlot?: number,
+  cardSources: { handCardIds?: readonly (number | undefined)[]; fieldCardIds?: readonly number[] } = {},
+): FusionSource[] {
   if (typeof document === 'undefined') return [];
-  const selectors = [
-    ...(fieldSlot === undefined
-      ? []
-      : [{ selector: `[data-testid="player-monster-${fieldSlot}"] .card-wrap`, isFieldMaterial: true }]),
-    ...handIndices.map((index) => ({ selector: `[data-testid="hand-card-${index}"] .card-wrap`, isFieldMaterial: false })),
-  ];
+  const selectors: { selector: string; isFieldMaterial: boolean; handIndex?: number; cardIds: readonly number[] }[] = [];
+  if (fieldSlot !== undefined) {
+    selectors.push({
+      selector: `[data-testid="player-monster-${fieldSlot}"] .card-wrap`,
+      isFieldMaterial: true,
+      cardIds: cardSources.fieldCardIds ?? [],
+    });
+  }
+  handIndices.forEach((index, order) => {
+    const cardId = cardSources.handCardIds?.[order];
+    selectors.push({
+      selector: `[data-testid="hand-card-${index}"] .card-wrap`,
+      isFieldMaterial: false,
+      handIndex: index,
+      cardIds: cardId === undefined ? [] : [cardId],
+    });
+  });
   const sources: FusionSource[] = [];
-  for (const { selector, isFieldMaterial } of selectors) {
+  for (const { selector, isFieldMaterial, handIndex, cardIds } of selectors) {
     const element = document.querySelector<HTMLElement>(selector);
     if (!element) continue;
     const rect = element.getBoundingClientRect();
@@ -44,6 +61,8 @@ export function captureFusionSources(handIndices: readonly number[], fieldSlot?:
       width: rect.width,
       height: rect.height,
       isFieldMaterial,
+      handIndex,
+      cardIds,
     });
   }
   return sources;
@@ -221,7 +240,11 @@ export function playFusionSequence(sources: readonly FusionSource[], resultSlot:
 }
 
 /** Une os materiais no centro do tabuleiro e abre espaço para uma prévia do resultado. */
-export function playFusionPreviewSequence(handIndices: readonly number[], onComplete: () => void): void {
+export function playFusionPreviewSequence(
+  handIndices: readonly number[],
+  onComplete: () => void,
+  discardedHandIndices: readonly number[] = [],
+): void {
   const sources = captureFusionSources(handIndices);
   let completed = false;
   const complete = () => {
@@ -237,13 +260,17 @@ export function playFusionPreviewSequence(handIndices: readonly number[], onComp
     window.setTimeout(complete, 0);
     return;
   }
+  const discardedSet = new Set(discardedHandIndices);
+  const discardedSources = sources.filter((source) => source.handIndex !== undefined && discardedSet.has(source.handIndex));
+  const fusionSources = sources.filter((source) => !discardedSources.includes(source));
   // Mantém os materiais abaixo do clarão (z-index 2147483002), como na fusão padrão.
-  sources.forEach((source) => document.body.appendChild(source.clone));
+  fusionSources.forEach((source) => document.body.appendChild(source.clone));
+  playFusionDiscard(discardedSources);
 
   afterPaint(() => {
     try {
       if (reducedMotion()) {
-        sources.forEach((source) => source.clone.remove());
+        fusionSources.forEach((source) => source.clone.remove());
         complete();
         return;
       }
@@ -256,11 +283,11 @@ export function playFusionPreviewSequence(handIndices: readonly number[], onComp
         64,
         Math.min(148, window.innerWidth * 0.34, bounds.width * 0.4, bounds.height * 0.62 * 59 / 86),
       );
-      animateConvergence(sources, x, y, previewCardWidth);
+      animateConvergence(fusionSources, x, y, previewCardWidth);
       window.setTimeout(() => showFusionBurst(x, y, previewCardWidth), 300);
       window.setTimeout(complete, 640);
     } catch {
-      sources.forEach((source) => source.clone.remove());
+      fusionSources.forEach((source) => source.clone.remove());
       complete();
     }
   });

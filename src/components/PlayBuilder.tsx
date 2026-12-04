@@ -148,6 +148,14 @@ export function PlayBuilder({ game }: { game: GameState }) {
     && resultIsSelectedCard && !fused && !preview.fallbackPlay;
   // Fallbacks vão direto ao dispatch para capturar e animar os materiais descartados.
   const fusionPreviewEligible = fused && !preview.fallbackPlay && sel.length >= 2 && fieldTarget === null && Boolean(result);
+  const discardedCounts = new Map<number, number>();
+  for (const id of preview.chain?.discarded ?? []) discardedCounts.set(id, (discardedCounts.get(id) ?? 0) + 1);
+  const discardedHandIndices = sel.filter((index) => {
+    const id = hand[index];
+    if (id === undefined || (discardedCounts.get(id) ?? 0) === 0) return false;
+    discardedCounts.set(id, (discardedCounts.get(id) ?? 1) - 1);
+    return true;
+  });
   const awaitingPreview = (shouldAnimateInvocation && !invocationPreviewActive)
     || (fusionPreviewEligible && fusionPreviewPhase === 'idle');
   const placementPreviewVisible = fusionPreviewEligible
@@ -202,7 +210,7 @@ export function PlayBuilder({ game }: { game: GameState }) {
           if (fusionPreviewEligible) {
             if (fusionPreviewPhase === 'idle') {
               if (preview.resultCardId === undefined) return;
-              playFusionPreviewSequence(sel, finishFusionPreviewAnimation);
+              playFusionPreviewSequence(sel, finishFusionPreviewAnimation, discardedHandIndices);
               startFusionPreview(preview.resultCardId);
               return;
             }

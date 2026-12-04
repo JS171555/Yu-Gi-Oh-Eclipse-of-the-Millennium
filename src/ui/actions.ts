@@ -1,9 +1,24 @@
 import { useGameStore } from '../store/gameStore';
+import { previewChain } from '../engine/gameEngine';
 import type { GameAction } from '../types/game';
 import { captureAttackVisual, playAttackVisual } from './attackFx';
 import { captureFusionSources, playFusionDiscard, playFusionSequence } from './fusionFx';
 import { cancelPreparedEquipActivations, getEquipRejectionAttempt, newlyAttachedEquips, playEquipRejection, prepareEquipActivations, retainAppliedEquipActivations } from './equipFx';
 import { useUiStore } from './uiStore';
+
+function sourcesDiscardedByChain(
+  sources: ReturnType<typeof captureFusionSources>,
+  discardedCardIds: readonly number[],
+) {
+  const counts = new Map<number, number>();
+  for (const id of discardedCardIds) counts.set(id, (counts.get(id) ?? 0) + 1);
+  return sources.filter((source) => {
+    const id = source.cardIds.find((cardId) => (counts.get(cardId) ?? 0) > 0);
+    if (id === undefined) return false;
+    counts.set(id, (counts.get(id) ?? 1) - 1);
+    return true;
+  });
+}
 
 /**
  * Único caminho de ações do jogador humano: a interface monta a ação e o motor decide.
@@ -14,8 +29,18 @@ export function dispatchPlayer(action: GameAction, options: { fusionAlreadyPrevi
   const ui = useUiStore.getState();
   const fusionAlreadyPreviewed = options.fusionAlreadyPreviewed ?? false;
   if (fusionAlreadyPreviewed) ui.setFusionPreviewCommitPending(true);
+  const playerBefore = store.game?.players.player;
+  const playPreview = action.type === 'play' && store.game
+    ? previewChain(store.game, 'player', action.handIndices, action.fieldSlot)
+    : null;
+  const fieldMaterial = action.type === 'play' && action.fieldSlot !== undefined
+    ? playerBefore?.monsters[action.fieldSlot]
+    : null;
   const fusionSources = action.type === 'play' && !fusionAlreadyPreviewed
-    ? captureFusionSources(action.handIndices, action.fieldSlot)
+    ? captureFusionSources(action.handIndices, action.fieldSlot, {
+        handCardIds: playerBefore ? action.handIndices.map((index) => playerBefore.hand[index]) : [],
+        fieldCardIds: fieldMaterial ? [fieldMaterial.cardId, ...fieldMaterial.equipCardIds] : [],
+      })
     : [];
   const preparedEquipActivations = store.game ? prepareEquipActivations(action, store.game) : [];
   const attackVisual = action.type === 'attack' && action.target !== 'direct'
@@ -46,15 +71,19 @@ export function dispatchPlayer(action: GameAction, options: { fusionAlreadyPrevi
       (event) => event.type === 'fusion-failed' && event.player === 'player',
     );
     if (failedFusion) {
-      playFusionDiscard(fusionSources);
+      const lastHandIndex = action.handIndices.at(-1);
+      playFusionDiscard(fusionSources.filter((source) => source.isFieldMaterial || source.handIndex !== lastHandIndex));
     } else {
+      const discardedSources = sourcesDiscardedByChain(fusionSources, playPreview?.chain?.discarded ?? []);
+      if (discardedSources.length > 0) playFusionDiscard(discardedSources);
       const fusion = events.find((event) => event.type === 'fusion' && event.player === 'player');
       if (fusion?.type === 'fusion') {
         const summon = events.find(
           (event) => event.type === 'summon' && event.player === 'player' && event.cardId === fusion.resultId,
         );
         const resultSlot = (summon?.type === 'summon' ? summon.slot : undefined) ?? action.fieldSlot;
-        if (resultSlot !== undefined && !fusionAlreadyPreviewed) playFusionSequence(fusionSources, resultSlot);
+        const mergedSources = fusionSources.filter((source) => !discardedSources.includes(source));
+        if (resultSlot !== undefined && !fusionAlreadyPreviewed) playFusionSequence(mergedSources, resultSlot);
       }
     }
   }
