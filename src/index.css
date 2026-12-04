@@ -496,8 +496,7 @@ button:focus-visible {
 .play-ritual-info { display: grid; gap: 3px; font-size: 12px; line-height: 1.25; }
 .play-ritual-info > p { margin: 0; }
 .play-ritual-materials { display: flex; flex-wrap: wrap; gap: 2px 7px; }
-.play-hint, .play-blocked, .play-discard-warning { margin: 0; font-size: 12px; line-height: 1.25; }
-.play-discard-warning { border-left: 2px solid #e39a62; border-radius: 3px; background: rgba(116, 35, 39, 0.34); padding: 4px 6px; color: #ffd9b8; }
+.play-hint, .play-blocked { margin: 0; font-size: 12px; line-height: 1.25; }
 .play-actions { display: flex; gap: 5px; }
 .card-modal-actions {
   min-width: 0;

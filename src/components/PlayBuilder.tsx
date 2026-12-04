@@ -115,7 +115,7 @@ export function PlayBuilder({ game }: { game: GameState }) {
   const verb = equipTargetAttempt
     ? 'Equipar'
     : preview.fallbackPlay
-      ? 'Jogar última carta'
+      ? 'Fundir e invocar'
       : preview.inPlace
         ? 'Equipar'
         : fused
@@ -151,9 +151,7 @@ export function PlayBuilder({ game }: { game: GameState }) {
           {fusionPreviewPhase === 'combining' ? 'Unindo os materiais de fusão…' : `Prévia do resultado: ${result?.name ?? 'monstro fundido'}`}
         </p>
       ) : awaitingPreview ? null : chips}
-      {preview.fallbackPlay ? (
-        <p className="play-discard-warning" role="status">Combinação incompatível. Ao confirmar, as cartas anteriores serão descartadas e a última seleção será jogada normalmente.</p>
-      ) : result && resultStats ? (
+      {preview.fallbackPlay ? null : result && resultStats ? (
         resultRepeatsSelection ? null : (
           <div className="play-result" data-testid="fusion-result">
             <span aria-hidden="true">→</span>
@@ -177,7 +175,7 @@ export function PlayBuilder({ game }: { game: GameState }) {
         aria-label={buttonLabel}
         title={buttonLabel}
         data-testid={shouldAnimateInvocation || (fusionPreviewEligible && fusionPreviewPhase === 'result') ? 'invoke-card-action' : undefined}
-        className={`${preview.fallbackPlay ? 'btn-discard' : 'btn-gold'} w-full py-2 text-sm`}
+        className="btn-gold w-full py-2 text-sm"
         onClick={() => {
           const action: GameAction = { type: 'play', handIndices: sel, fieldSlot: fieldTarget ?? undefined, placement };
           if (fusionPreviewEligible) {
