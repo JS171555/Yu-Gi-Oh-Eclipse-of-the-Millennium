@@ -10,6 +10,8 @@ export function CardPreviewOverlay({ game }: { game: GameState }) {
   const selection = useUiStore((s) => s.selection);
   const fusionMode = useUiStore((s) => s.fusionMode);
   const invocationPreviewActive = useUiStore((s) => s.invocationPreviewActive);
+  const invocationPreviewReturning = useUiStore((s) => s.invocationPreviewReturning);
+  const finishPreviewReturn = useUiStore((s) => s.finishInvocationPreviewReturn);
   const posChoice = useUiStore((s) => s.posChoice);
   const cardIndex = invocationPreviewActive && selection.length === 1 && !fusionMode ? selection[0] : null;
   const cardId = cardIndex === null ? undefined : game.players.player.hand[cardIndex];
@@ -21,6 +23,7 @@ export function CardPreviewOverlay({ game }: { game: GameState }) {
   useLayoutEffect(() => {
     const overlay = overlayRef.current;
     if (!overlay || cardIndex === null || cardId === undefined) return;
+    if (invocationPreviewReturning) return;
 
     const source = document.querySelector<HTMLElement>(`[data-testid="hand-card-${cardIndex}"]`);
     const sourceRect = source?.getBoundingClientRect();
@@ -48,7 +51,44 @@ export function CardPreviewOverlay({ game }: { game: GameState }) {
       { duration: 480, easing: 'cubic-bezier(0.2, 0.75, 0.25, 1)' },
     );
     return () => animation.cancel();
-  }, [cardIndex, cardId]);
+  }, [cardIndex, cardId, invocationPreviewReturning]);
+
+  useLayoutEffect(() => {
+    if (!invocationPreviewReturning) return;
+    const overlay = overlayRef.current;
+    const source = cardIndex === null
+      ? null
+      : document.querySelector<HTMLElement>(`[data-testid="hand-card-${cardIndex}"]`);
+    const sourceRect = source?.getBoundingClientRect();
+    if (!overlay || !sourceRect || sourceRect.width <= 0 || sourceRect.height <= 0) {
+      finishPreviewReturn();
+      return;
+    }
+
+    const from = overlay.getBoundingClientRect();
+    const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+    if (reduceMotion || typeof overlay.animate !== 'function') {
+      finishPreviewReturn();
+      return;
+    }
+
+    Object.assign(overlay.style, {
+      left: `${from.left}px`,
+      top: `${from.top}px`,
+      width: `${from.width}px`,
+      height: `${from.height}px`,
+      transform: 'none',
+    });
+    const animation = overlay.animate(
+      [
+        { left: `${from.left}px`, top: `${from.top}px`, width: `${from.width}px`, height: `${from.height}px` },
+        { left: `${sourceRect.left}px`, top: `${sourceRect.top}px`, width: `${sourceRect.width}px`, height: `${sourceRect.height}px` },
+      ],
+      { duration: 380, easing: 'cubic-bezier(0.2, 0.75, 0.25, 1)' },
+    );
+    animation.onfinish = finishPreviewReturn;
+    return () => animation.cancel();
+  }, [invocationPreviewReturning, cardIndex, cardId, finishPreviewReturn]);
 
   if (typeof document === 'undefined' || cardIndex === null || cardId === undefined) return null;
 

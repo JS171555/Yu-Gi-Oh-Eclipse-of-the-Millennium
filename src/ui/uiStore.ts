@@ -29,6 +29,7 @@ export interface UiStore {
   selection: number[];
   fusionMode: boolean;
   invocationPreviewActive: boolean;
+  invocationPreviewReturning: boolean;
   invocationInProgress: boolean;
   fieldTarget: number | null;
   focus: Focus | null;
@@ -50,6 +51,7 @@ export interface UiStore {
   toggleHand: (index: number) => void;
   enableFusionMode: () => void;
   setInvocationPreviewActive: (active: boolean) => void;
+  finishInvocationPreviewReturn: () => void;
   setInvocationInProgress: (inProgress: boolean) => void;
   toggleFieldTarget: (slot: number) => void;
   clearSelection: () => void;
@@ -75,6 +77,7 @@ const EMPTY = {
   selection: [] as number[],
   fusionMode: false,
   invocationPreviewActive: false,
+  invocationPreviewReturning: false,
   invocationInProgress: false,
   fieldTarget: null as number | null,
   focus: null as Focus | null,
@@ -97,13 +100,14 @@ export const useUiStore = create<UiStore>((set, get) => ({
   setFocus: (focus) => set({ focus, panelOpen: focus !== null }),
 
   toggleHand: (index) => {
-    const { selection, fusionMode } = get();
-    if (!selection.includes(index) && selection.length > 0 && !fusionMode) return;
+    const { selection, fusionMode, invocationPreviewActive } = get();
+    if (!selection.includes(index) && invocationPreviewActive) return;
     const nextSel = selection.includes(index) ? selection.filter((i) => i !== index) : [...selection, index];
     set({
       selection: nextSel,
       fusionMode: nextSel.length <= 1 ? false : fusionMode,
       invocationPreviewActive: false,
+      invocationPreviewReturning: false,
       focus: { kind: 'hand', index },
       panelOpen: true,
       attackerSlot: null,
@@ -114,10 +118,17 @@ export const useUiStore = create<UiStore>((set, get) => ({
 
   enableFusionMode: () => {
     if (get().selection.length === 0) return;
-    set({ fusionMode: true, invocationPreviewActive: false });
+    set({ fusionMode: true, invocationPreviewActive: false, invocationPreviewReturning: false });
   },
 
   setInvocationPreviewActive: (invocationPreviewActive) => set({ invocationPreviewActive }),
+
+  finishInvocationPreviewReturn: () => set({
+    invocationPreviewActive: false,
+    invocationPreviewReturning: false,
+    panelOpen: false,
+    focus: null,
+  }),
 
   setInvocationInProgress: (invocationInProgress) => set({ invocationInProgress }),
 
@@ -126,13 +137,20 @@ export const useUiStore = create<UiStore>((set, get) => ({
     set({ fieldTarget: fieldTarget === slot ? null : slot, focus: { kind: 'own', slot }, panelOpen: true, posChoice: 'attack', starIndex: 0 });
   },
 
-  clearSelection: () => set({ selection: [], fusionMode: false, invocationPreviewActive: false, fieldTarget: null, posChoice: 'attack', starIndex: 0 }),
+  clearSelection: () => set({ selection: [], fusionMode: false, invocationPreviewActive: false, invocationPreviewReturning: false, fieldTarget: null, posChoice: 'attack', starIndex: 0 }),
 
   setAttacker: (slot) => set({ attackerSlot: slot }),
   setPosChoice: (posChoice) => set({ posChoice }),
   setStarIndex: (starIndex) => set({ starIndex }),
   closePanel: () => set({ panelOpen: false, focus: null, attackerSlot: null }),
-  dismissPanel: () => set({ panelOpen: false, focus: null, invocationPreviewActive: false }),
+  dismissPanel: () => {
+    const { invocationPreviewActive, invocationPreviewReturning } = get();
+    if (invocationPreviewActive && !invocationPreviewReturning) {
+      set({ panelOpen: false, focus: null, invocationPreviewReturning: true });
+      return;
+    }
+    set({ panelOpen: false, focus: null });
+  },
 
   showToast: (text) => {
     const id = next();

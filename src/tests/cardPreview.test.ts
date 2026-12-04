@@ -20,9 +20,15 @@ describe('prévia e posição da carta', () => {
     expect(useUiStore.getState().invocationPreviewActive).toBe(false);
   });
 
-  it('bloqueia outra carta durante a prévia e permite seleção múltipla no modo de fusão', () => {
+  it('permite selecionar cartas para fusão antes da prévia e bloqueia novas cartas enquanto ela está aberta', () => {
     const store = useUiStore.getState();
     store.toggleHand(2);
+    store.toggleHand(4);
+    expect(useUiStore.getState().selection).toEqual([2, 4]);
+    expect(useUiStore.getState().fusionMode).toBe(false);
+
+    useUiStore.getState().clearSelection();
+    useUiStore.getState().toggleHand(2);
     store.setInvocationPreviewActive(true);
     store.toggleHand(4);
     expect(useUiStore.getState().selection).toEqual([2]);
@@ -33,6 +39,20 @@ describe('prévia e posição da carta', () => {
     useUiStore.getState().toggleHand(4);
     expect(useUiStore.getState().selection).toEqual([2, 4]);
     expect(useUiStore.getState().fusionMode).toBe(true);
+  });
+
+  it('mantém a prévia montada ao fechar os detalhes e só encerra após concluir o retorno', () => {
+    useUiStore.getState().toggleHand(3);
+    useUiStore.getState().setInvocationPreviewActive(true);
+    useUiStore.getState().dismissPanel();
+
+    expect(useUiStore.getState().panelOpen).toBe(false);
+    expect(useUiStore.getState().invocationPreviewActive).toBe(true);
+    expect(useUiStore.getState().invocationPreviewReturning).toBe(true);
+
+    useUiStore.getState().finishInvocationPreviewReturn();
+    expect(useUiStore.getState().invocationPreviewActive).toBe(false);
+    expect(useUiStore.getState().invocationPreviewReturning).toBe(false);
   });
 
   it('retorna à prévia individual quando uma cadeia é reduzida a uma carta', () => {
