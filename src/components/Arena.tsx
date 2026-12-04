@@ -267,7 +267,6 @@ export function Arena({ onRestart, introActive = false, onIntroComplete, sceneRe
     ? <SwordsOfRevealingLightEffect targetOwner="opponent" />
     : null;
   const myTurn = game.active === 'player' && !game.winner;
-  const isTurnBanner = banner?.text === 'Seu turno' || banner?.text.startsWith('Turno de ') === true;
 
   const endTurn = (
     <button
@@ -414,7 +413,7 @@ export function Arena({ onRestart, introActive = false, onIntroComplete, sceneRe
           }}
         />
       ) : null}
-      {banner && isTurnBanner ? <TurnBannerAnchor banner={banner} /> : null}
+      {banner ? <TurnBannerAnchor banner={banner} /> : null}
       {toast ? (
         <div key={toast.id} className="fx-shake fixed left-1/2 top-3 z-[80] w-[min(92vw,420px)] -translate-x-1/2 rounded-lg border border-crimson bg-night/95 px-4 py-2 text-center text-sm text-red-200 shadow-xl" role="alert" data-testid="toast">
           {toast.text}
