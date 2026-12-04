@@ -35,10 +35,11 @@ export function PlayBuilder({ game }: { game: GameState }) {
   const first = cards[0];
   if (!first) return null;
   const block = playBlockReason(game, 'player');
+  const selectionCount = <span>{sel.length} {sel.length === 1 ? 'carta' : 'cartas'} selecionada{sel.length === 1 ? '' : 's'}</span>;
 
   const chips = (
     <div className="play-selection-summary" data-testid="chain-chips">
-      <span>{sel.length} {sel.length === 1 ? 'carta' : 'cartas'} selecionada{sel.length === 1 ? '' : 's'}</span>
+      {selectionCount}
       {fieldTarget !== null && game.players.player.monsters[fieldTarget] ? (
         <button type="button" disabled={invocationInProgress} onClick={() => toggleFieldTarget(fieldTarget)} className="btn-ghost play-target-chip" title="Remover monstro do campo da jogada">
           Campo: {name((game.players.player.monsters[fieldTarget] as { cardId: number }).cardId)} ×
@@ -150,7 +151,9 @@ export function PlayBuilder({ game }: { game: GameState }) {
         <p className="play-hint" role="status">
           {fusionPreviewPhase === 'combining' ? 'Unindo os materiais de fusão…' : `Prévia do resultado: ${result?.name ?? 'monstro fundido'}`}
         </p>
-      ) : awaitingPreview ? null : chips}
+      ) : awaitingPreview ? null : fusionMode ? (
+        <div className="play-selection-summary" data-testid="chain-chips">{selectionCount}</div>
+      ) : chips}
       {preview.fallbackPlay ? null : result && resultStats ? (
         resultRepeatsSelection ? null : (
           <div className="play-result" data-testid="fusion-result">
