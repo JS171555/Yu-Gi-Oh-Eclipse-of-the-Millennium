@@ -5,7 +5,7 @@ import { playBlockReason } from '../engine/queries';
 import type { GameAction, GameState } from '../types/game';
 import { dispatchPlayer } from '../ui/actions';
 import { playFusionPreviewSequence } from '../ui/fusionFx';
-import { ArrowUp, RefreshCw } from '../ui/icons';
+import { ArrowDown, ArrowUp, RefreshCw, Sparkles } from '../ui/icons';
 import { useUiStore } from '../ui/uiStore';
 import { PlacementPicker, buildPlacement } from './PlacementPicker';
 
@@ -71,9 +71,11 @@ export function PlayBuilder({ game }: { game: GameState }) {
 
   // Magia ou ritual (carta única, sem monstro do campo)
   if (cards.length === 1 && fieldTarget === null && (first.kind === 'magic' || first.kind === 'ritual')) {
+    const isMagic = first.kind === 'magic';
     const ritual = first.kind === 'ritual' ? db.getRitual(first.id) : null;
     const resultCard = ritual ? db.getCard(ritual.result) : null;
     const placement = resultCard ? buildPlacement(resultCard, posChoice, starIndex) : undefined;
+    const magicButtonClass = 'flex h-10 flex-1 items-center justify-center p-0';
     return (
       <div className="play-builder" data-testid="play-builder">
         {chips}
@@ -98,13 +100,20 @@ export function PlayBuilder({ game }: { game: GameState }) {
           <button
             type="button"
             disabled={invocationInProgress}
-            className="btn-gold flex-1 py-2 text-sm"
+            className={isMagic ? `btn-gold ${magicButtonClass}` : 'btn-gold flex-1 py-2 text-sm'}
+            aria-label={isMagic ? 'Ativar magia' : undefined}
             onClick={() => dispatchPlayer({ type: 'play', handIndices: sel, placement })}
           >
-            {ritual ? 'Realizar ritual' : 'Ativar'}
+            {isMagic ? <Sparkles className="h-5 w-5" aria-hidden="true" /> : ritual ? 'Realizar ritual' : 'Ativar'}
           </button>
-          <button type="button" disabled={invocationInProgress} className="btn-ghost px-3 py-2 text-sm" onClick={() => dispatchPlayer({ type: 'play', handIndices: sel, faceDown: true })}>
-            Baixar
+          <button
+            type="button"
+            disabled={invocationInProgress}
+            className={isMagic ? `btn-ghost ${magicButtonClass}` : 'btn-ghost px-3 py-2 text-sm'}
+            aria-label={isMagic ? 'Baixar carta de magia' : undefined}
+            onClick={() => dispatchPlayer({ type: 'play', handIndices: sel, faceDown: true })}
+          >
+            {isMagic ? <ArrowDown className="h-5 w-5" aria-hidden="true" /> : 'Baixar'}
           </button>
         </div>
       </div>
