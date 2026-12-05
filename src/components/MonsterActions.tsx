@@ -31,6 +31,7 @@ export function MonsterActions({ game, slot, compact }: { game: GameState; slot:
           }}
         >
           {attacking ? <X className="h-5 w-5" aria-hidden="true" /> : <Swords className="h-5 w-5" aria-hidden="true" />}
+          <span className="desktop-button-label">{attacking ? 'Cancelar ataque' : 'Atacar'}</span>
         </button>
         <button
           type="button"
@@ -41,6 +42,7 @@ export function MonsterActions({ game, slot, compact }: { game: GameState; slot:
           onClick={() => dispatchPlayer({ type: 'setPosition', slot, position: nextPosition })}
         >
           {nextPosition === 'attack' ? <Sword className="h-5 w-5" aria-hidden="true" /> : <Shield className="h-5 w-5" aria-hidden="true" />}
+          <span className="desktop-button-label">{nextPosition === 'attack' ? 'Mudar para ataque' : 'Mudar para defesa'}</span>
         </button>
       </div>
       {attacking ? (

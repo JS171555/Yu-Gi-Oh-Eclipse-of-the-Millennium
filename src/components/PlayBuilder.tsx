@@ -105,7 +105,7 @@ export function PlayBuilder({ game }: { game: GameState }) {
             aria-label={isMagic ? 'Ativar magia' : undefined}
             onClick={() => dispatchPlayer({ type: 'play', handIndices: sel, placement })}
           >
-            {isMagic ? <Sparkles className="h-5 w-5" aria-hidden="true" /> : ritual ? 'Realizar ritual' : 'Ativar'}
+            {isMagic ? <><Sparkles className="h-5 w-5" aria-hidden="true" /><span className="desktop-button-label">Ativar magia</span></> : ritual ? 'Realizar ritual' : 'Ativar'}
           </button>
           <button
             type="button"
@@ -114,7 +114,7 @@ export function PlayBuilder({ game }: { game: GameState }) {
             aria-label={isMagic ? 'Baixar carta de magia' : undefined}
             onClick={() => dispatchPlayer({ type: 'play', handIndices: sel, faceDown: true })}
           >
-            {isMagic ? <LayerArrowDownIcon className="h-5 w-5" aria-hidden="true" /> : (
+            {isMagic ? <><LayerArrowDownIcon className="h-5 w-5" aria-hidden="true" /><span className="desktop-button-label">Baixar magia</span></> : (
               <>
                 <LayerArrowDownIcon className="h-5 w-5" aria-hidden="true" />
                 <span>Baixar</span>
@@ -142,6 +142,7 @@ export function PlayBuilder({ game }: { game: GameState }) {
             onClick={() => dispatchPlayer({ type: 'play', handIndices: sel, faceDown: true })}
           >
             <LayerArrowDownIcon className="h-5 w-5" aria-hidden="true" />
+            <span className="desktop-button-label">Baixar equipamento</span>
           </button>
         </div>
       </div>
@@ -228,7 +229,7 @@ export function PlayBuilder({ game }: { game: GameState }) {
         aria-label={buttonLabel}
         title={buttonLabel}
         data-testid={shouldAnimateInvocation || (fusionPreviewEligible && fusionPreviewPhase === 'result') ? 'invoke-card-action' : undefined}
-        className="btn-gold w-full py-2 text-sm"
+        className="btn-gold w-full py-2 text-sm inline-flex items-center justify-center gap-2"
         onClick={() => {
           const action: GameAction = { type: 'play', handIndices: sel, fieldSlot: fieldTarget ?? undefined, placement };
           if (fusionPreviewEligible) {
@@ -270,10 +271,10 @@ export function PlayBuilder({ game }: { game: GameState }) {
         }}
       >
         {verb === 'Invocar' || (fusionPreviewEligible && fusionPreviewPhase === 'result' && result?.kind === 'monster') ? (
-          <span className="flex justify-center"><LayerArrowUpIcon aria-hidden="true" className="h-5 w-5" /></span>
+          <><LayerArrowUpIcon aria-hidden="true" className="h-5 w-5" /><span className="desktop-button-label">{buttonLabel ?? 'Invocar'}</span></>
         ) : verb === 'Fundir e invocar' || verb === 'Combinar cartas' ? (
-          <span className="flex justify-center"><RefreshCw aria-hidden="true" className="h-5 w-5" /></span>
-        ) : verb}
+          <><RefreshCw aria-hidden="true" className="h-5 w-5" /><span className="desktop-button-label">{buttonLabel ?? verb}</span></>
+        ) : <>{verb === 'Equipar' ? <LayerArrowUpIcon aria-hidden="true" className="h-5 w-5" /> : null}<span className="desktop-button-label">{buttonLabel ?? verb}</span></>}
       </button>
     </div>
   );

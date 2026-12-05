@@ -130,6 +130,7 @@ function SetMagicActivation({ game, spellSlot }: { game: GameState; spellSlot: n
           onClick={() => dispatchPlayer(action)}
         >
           <Sparkles className="h-5 w-5" aria-hidden="true" />
+          <span className="desktop-button-label">Ativar magia</span>
         </button>
       </div>
     </div>
@@ -172,6 +173,7 @@ function SetEquipActivation({ game, spellSlot }: { game: GameState; spellSlot: n
           onClick={() => { if (action) dispatchPlayer(action); }}
         >
           <LayerArrowUpIcon className="h-5 w-5" aria-hidden="true" />
+          <span className="desktop-button-label">Equipar</span>
         </button>
       </div>
     </div>
