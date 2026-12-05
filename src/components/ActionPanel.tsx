@@ -2,7 +2,7 @@ import { useEffect } from 'react';
 import { db } from '../data';
 import { tryAction } from '../engine/gameEngine';
 import { dispatchPlayer } from '../ui/actions';
-import { Shield, X } from '../ui/icons';
+import { Shield, Sparkles, X } from '../ui/icons';
 import { useUiStore, type Focus } from '../ui/uiStore';
 import type { GameState } from '../types/game';
 import { CardDetail } from './CardDetail';
@@ -122,12 +122,13 @@ function SetMagicActivation({ game, spellSlot }: { game: GameState; spellSlot: n
       <div className="play-actions">
         <button
           type="button"
-          className="btn-gold w-full py-2 text-sm"
+          className="btn-gold flex w-full items-center justify-center py-2.5"
           disabled={!result?.ok}
+          aria-label="Ativar magia"
           data-testid="activate-set-magic"
           onClick={() => dispatchPlayer(action)}
         >
-          Ativar
+          <Sparkles className="h-5 w-5" aria-hidden="true" />
         </button>
       </div>
     </div>
