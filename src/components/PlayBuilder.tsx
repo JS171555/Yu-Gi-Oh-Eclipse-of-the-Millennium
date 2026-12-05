@@ -110,11 +110,16 @@ export function PlayBuilder({ game }: { game: GameState }) {
           <button
             type="button"
             disabled={invocationInProgress}
-            className={isMagic ? `btn-ghost ${magicButtonClass}` : 'btn-ghost px-3 py-2 text-sm'}
+            className={isMagic ? `btn-ghost ${magicButtonClass}` : 'btn-ghost inline-flex items-center justify-center gap-1.5 px-3 py-2 text-sm'}
             aria-label={isMagic ? 'Baixar carta de magia' : undefined}
             onClick={() => dispatchPlayer({ type: 'play', handIndices: sel, faceDown: true })}
           >
-            {isMagic ? <LayerArrowDownIcon className="h-5 w-5" aria-hidden="true" /> : 'Baixar'}
+            {isMagic ? <LayerArrowDownIcon className="h-5 w-5" aria-hidden="true" /> : (
+              <>
+                <LayerArrowDownIcon className="h-5 w-5" aria-hidden="true" />
+                <span>Baixar</span>
+              </>
+            )}
           </button>
         </div>
       </div>

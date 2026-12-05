@@ -32,7 +32,7 @@
 .duel-board-surface {
   --terrain-wash: rgba(176, 145, 48, 0.2);
   --terrain-tint: rgba(36, 26, 7, 0.045);
-  --terrain-pattern: none;
+  --terrain-pattern: url('/assets/terrain-textures/duel-gold-stone.webp');
   --terrain-zone-tint: #897733;
   --terrain-color: #8f7a32;
   --terrain-light: #b8a653;
@@ -267,6 +267,21 @@
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.36);
 }
 .field-side::before { display: none; }
+.duel-board-surface[data-terrain='none'] .field-side::before {
+  position: absolute;
+  z-index: 0;
+  inset: 1px;
+  display: block;
+  border-radius: inherit;
+  background-image: var(--terrain-pattern);
+  background-position: center;
+  background-size: cover;
+  background-repeat: no-repeat;
+  mix-blend-mode: luminosity;
+  opacity: 0.18;
+  content: '';
+  pointer-events: none;
+}
 .field-row { position: relative; z-index: 1; width: 100%; max-width: calc(var(--field-slot-w, var(--slot-w)) * 5 + min(1.4vw, 8px) * 4); }
 .swords-revealing-light-overlay { position: absolute; z-index: 80; inset: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); grid-template-rows: minmax(0, 1fr); column-gap: min(1.4vw, 8px); overflow: visible; pointer-events: none; }
 .swords-revealing-light-sword { position: relative; grid-row: 1; align-self: stretch; justify-self: stretch; display: block; width: 100%; height: 100%; min-width: 0; min-height: 0; }
