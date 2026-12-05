@@ -3,7 +3,7 @@ import { buildPlacement } from '../components/PlacementPicker';
 import { db } from '../data';
 import { applyAction, evaluateChain, previewChain } from '../engine/gameEngine';
 import { fuseOrNull, resolveChain } from '../engine/fusionEngine';
-import { equipLevelsOf } from '../engine/cardEffects';
+import { equipLevelsOf, isSupported } from '../engine/cardEffects';
 import { baseGame, idOf, mon, setup } from './helpers';
 
 const elf = idOf('Mystical Elf');
@@ -45,8 +45,59 @@ describe('fusão', () => {
     expect(evaluateChain([idOf('Dragon Treasure')]).valid).toBe(false);
   });
 
-  it('mágicas não entram em cadeias', () => {
-    expect(evaluateChain([elf, idOf('Raigeki')]).valid).toBe(false);
+  it('preserva o monstro e descarta a magia incompatível, qualquer que seja a ordem', () => {
+    const monster = idOf('Petit Dragon');
+    const magic = idOf('Sparks');
+    expect(fuseOrNull(monster, magic)).toBeNull();
+    for (const pair of [[monster, magic], [magic, monster]]) {
+      const result = resolveChain(pair, equipLevelsOf);
+      expect(result.monster?.cardId).toBe(monster);
+      expect(result.discarded).toEqual([magic]);
+    }
+
+    const s = setup(baseGame(), 'player', { hand: [monster, magic, 4, 5, 6] });
+    const preview = previewChain(s, 'player', [0, 1]);
+    expect(preview.valid).toBe(true);
+    expect(preview.fallbackPlay).toBeUndefined();
+    expect(preview.resultCardId).toBe(monster);
+    expect(preview.chain?.discarded).toEqual([magic]);
+    const result = applyAction(s, { type: 'play', handIndices: [0, 1] });
+    expect(result.state.players.player.monsters[0]?.cardId).toBe(monster);
+    expect(result.state.players.player.graveyard).toEqual([magic]);
+    expect(result.state.players.opponent.lp).toBe(8000);
+  });
+
+  it('usa a tabela do jogo para uma fusão válida entre monstro e magia', () => {
+    const monster = idOf('Zanki');
+    const magic = idOf('Warrior Elimination');
+    const resultId = idOf('Armored Zombie');
+    expect(fuseOrNull(monster, magic)).toBe(resultId);
+    const s = setup(baseGame(), 'player', { hand: [monster, magic, 4, 5, 6] });
+    const preview = previewChain(s, 'player', [0, 1]);
+    expect(preview.valid).toBe(true);
+    expect(preview.resultCardId).toBe(resultId);
+    const result = applyAction(s, { type: 'play', handIndices: [0, 1] });
+    expect(result.state.players.player.monsters[0]?.cardId).toBe(resultId);
+    expect(result.events.some((event) => event.type === 'fusion' && event.resultId === resultId)).toBe(true);
+  });
+
+  it('joga normalmente uma magia suportada produzida por uma fusão válida', () => {
+    const harpie = idOf('Harpie Lady');
+    const featherDuster = idOf("Harpie's Feather Duster");
+    expect(fuseOrNull(harpie, harpie)).toBe(featherDuster);
+    const s = setup(baseGame(), 'player', { hand: [harpie, harpie, 4, 5, 6] });
+    const preview = previewChain(s, 'player', [0, 1]);
+    expect(preview.valid).toBe(true);
+    expect(preview.resultCardId).toBe(featherDuster);
+    const result = applyAction(s, { type: 'play', handIndices: [0, 1] });
+    expect(result.state.players.player.graveyard).toEqual([harpie, harpie, featherDuster]);
+    expect(result.events.some((event) => event.type === 'magic' && event.cardId === featherDuster)).toBe(true);
+  });
+
+  it('mantém armadilhas fora da cadeia enquanto não forem suportadas', () => {
+    const trap = db.cards.find((card) => card.kind === 'trap')!;
+    expect(isSupported(trap)).toBe(false);
+    expect(evaluateChain([idOf('Petit Dragon'), trap.id]).valid).toBe(false);
   });
 
   it('jogar uma fusão consome as cartas, invoca o resultado e usa a jogada do turno', () => {
@@ -91,16 +142,20 @@ describe('fusão', () => {
     expect(r.state.players.player.monsters[0]?.cardId).toBe(a);
   });
 
-  it('magia comum incompatível descarta as anteriores e resolve a última como jogada normal', () => {
-    const monster = idOf('Petit Dragon');
-    const magic = idOf('Sparks');
-    const s = setup(baseGame(), 'player', { hand: [monster, magic, 4, 5, 6] });
+  it('sem monstro no par incompatível descarta a primeira carta e joga a última normalmente', () => {
+    const lastMagic = idOf('Sparks');
+    const firstMagic = db.cards.find((card) => card.kind === 'magic'
+      && card.id !== lastMagic
+      && isSupported(card)
+      && fuseOrNull(card.id, lastMagic) === null)?.id;
+    expect(firstMagic).toBeDefined();
+    const s = setup(baseGame(), 'player', { hand: [firstMagic!, lastMagic, 4, 5, 6] });
     const preview = previewChain(s, 'player', [0, 1]);
     expect(preview.valid).toBe(true);
     expect(preview.fallbackPlay).toBe(true);
     const r = applyAction(s, { type: 'play', handIndices: [0, 1] });
     expect(r.state.players.player.hand).toEqual([4, 5, 6]);
-    expect(r.state.players.player.graveyard).toEqual([monster, magic]);
+    expect(r.state.players.player.graveyard).toEqual([firstMagic, lastMagic]);
     expect(r.state.players.opponent.lp).toBe(7950);
     expect(r.state.players.player.monsters.every((slot) => slot === null)).toBe(true);
   });

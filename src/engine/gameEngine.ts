@@ -91,9 +91,9 @@ export interface PlayPreview {
   valid: boolean;
   reason?: string;
   chain?: ChainResult;
-  /** A combinação falhou; as cartas anteriores são descartadas e a última é jogada normalmente. */
+  /** A cadeia terminou sem monstro; a carta não-monstro final é jogada normalmente. */
   fallbackPlay?: boolean;
-  /** Carta final (monstro resultante). */
+  /** Carta final resultante, que pode ser um monstro ou uma carta não-monstro suportada. */
   resultCardId?: number;
   /** A cadeia apenas equipou um monstro que já estava no campo. */
   inPlace?: boolean;
@@ -114,7 +114,6 @@ export function evaluateChain(ids: readonly number[], start?: ChainMonster): Pla
   if (ids.length === 0) return { valid: false, reason: 'Selecione ao menos uma carta' };
   for (const id of ids) {
     const card = db.getCard(id);
-    if (card.kind !== 'monster' && card.kind !== 'equip') return { valid: false, reason: 'Só monstros e equipamentos podem ser combinados' };
     if (!isSupported(card)) return { valid: false, reason: 'Carta não suportada' };
   }
   const first = db.getCard(ids[0] as number);
@@ -136,7 +135,25 @@ export function evaluateChain(ids: readonly number[], start?: ChainMonster): Pla
       resultCardId: ids.at(-1),
     };
   }
-  if (chain.monster === null) return { valid: false, reason: 'A combinação não gera um monstro', chain };
+  const failedFinalNonMonsterPair = hasMultipleMaterials
+    && lastStep?.kind === 'none'
+    && chain.monster === null
+    && chain.trailingCardId !== null;
+  if (failedFinalNonMonsterPair) {
+    return {
+      valid: true,
+      reason: 'Combinação incompatível — a primeira carta do par será descartada e a última será jogada normalmente.',
+      chain,
+      fallbackPlay: true,
+      resultCardId: ids.at(-1),
+    };
+  }
+  if (chain.monster === null) {
+    if (chain.trailingCardId !== null && chain.steps.some((step) => step.kind === 'fusion')) {
+      return { valid: true, chain, resultCardId: chain.trailingCardId };
+    }
+    return { valid: false, reason: 'A combinação não gera uma carta jogável', chain };
+  }
   const inPlace =
     start !== undefined &&
     chain.monster.cardId === start.cardId &&
@@ -157,17 +174,6 @@ export function previewChain(state: GameState, who: PlayerId, handIndices: reado
   const ids = handIndices.map((i) => hand[i] as number);
   const cards = ids.map((id) => db.getCard(id));
   if (cards.some((card) => !isSupported(card))) return { valid: false, reason: 'Carta não suportada' };
-  // Magias comuns não participam de fusões nem se comportam como equipamentos.
-  // Se selecionadas em uma combinação, as cartas anteriores são descartadas e
-  // a última é executada por meio do fluxo normal de jogada.
-  if (ids.length > 1 && cards.some((card) => card.kind === 'magic')) {
-    return {
-      valid: true,
-      reason: 'Magia incompatível — as cartas anteriores serão descartadas e a última será jogada normalmente.',
-      fallbackPlay: true,
-      ...(cards.at(-1)?.kind === 'monster' ? { resultCardId: ids.at(-1) } : {}),
-    };
-  }
   return evaluateChain(ids, start);
 }
 
@@ -426,9 +432,35 @@ function doPlay(state: GameState, who: PlayerId, a: Extract<GameAction, { type: 
     }, events);
     return;
   }
-  if (!preview.valid || !preview.chain?.monster) throw new RuleError(preview.reason ?? 'Jogada inválida');
+  if (!preview.valid || !preview.chain) throw new RuleError(preview.reason ?? 'Jogada inválida');
   const chain = preview.chain;
-  const cm = chain.monster as ChainMonster;
+  if (!chain.monster) {
+    const resultId = chain.trailingCardId;
+    if (resultId === null || !chain.steps.some((step) => step.kind === 'fusion')) {
+      throw new RuleError(preview.reason ?? 'Jogada inválida');
+    }
+    const resultCard = db.getCard(resultId);
+    if (!isSupported(resultCard)) throw new RuleError(`${resultCard.name} não é suportada pelo motor`);
+
+    const consumed = ids.slice();
+    const oldFieldMonster = a.fieldSlot === undefined ? null : p.monsters[a.fieldSlot];
+    if (oldFieldMonster && a.fieldSlot !== undefined) {
+      consumed.push(oldFieldMonster.cardId, ...oldFieldMonster.equipCardIds);
+      p.monsters[a.fieldSlot] = null;
+    }
+    removeFromHand();
+    p.graveyard.push(...consumed);
+    events.push({ type: 'fusion', player: who, steps: chain.steps, resultId });
+    p.hand.push(resultId);
+    const generatedIndex = p.hand.length - 1;
+    doPlay(state, who, {
+      type: 'play',
+      handIndices: [generatedIndex],
+      ...(resultCard.kind === 'equip' || resultCard.kind === 'ritual' ? { faceDown: true } : {}),
+    }, events);
+    return;
+  }
+  const cm: ChainMonster = chain.monster;
   const resultCard = db.getCard(cm.cardId);
 
   if (preview.inPlace && a.fieldSlot !== undefined) {

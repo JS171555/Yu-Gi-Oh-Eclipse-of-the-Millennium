@@ -154,9 +154,9 @@ export function PlayBuilder({ game }: { game: GameState }) {
       : preview.inPlace
         ? 'Equipar'
         : fused
-          ? 'Fundir e invocar'
+          ? result?.kind === 'monster' ? 'Fundir e invocar' : 'Combinar cartas'
           : 'Invocar';
-  const placement = result && !preview.inPlace ? buildPlacement(result, posChoice, starIndex) : undefined;
+  const placement = result?.kind === 'monster' && !preview.inPlace ? buildPlacement(result, posChoice, starIndex) : undefined;
   const resultIsSelectedCard = Boolean(
     cards.length === 1 && fieldTarget === null && !fused && result?.id === first.id,
   );
@@ -165,7 +165,7 @@ export function PlayBuilder({ game }: { game: GameState }) {
   );
   const shouldAnimateInvocation = sel.length === 1 && fieldTarget === null && first.kind === 'monster'
     && resultIsSelectedCard && !fused && !preview.fallbackPlay;
-  const fusionBlockedByFullField = fused && !preview.fallbackPlay && !preview.inPlace
+  const fusionBlockedByFullField = result?.kind === 'monster' && fused && !preview.fallbackPlay && !preview.inPlace
     && fieldTarget === null && game.players.player.monsters.every((monster) => monster !== null);
   // Fallbacks vão direto ao dispatch para capturar e animar os materiais descartados.
   const fusionPreviewEligible = fused && !preview.fallbackPlay && sel.length >= 2 && fieldTarget === null
@@ -185,9 +185,9 @@ export function PlayBuilder({ game }: { game: GameState }) {
     : shouldAnimateInvocation
       ? invocationPreviewActive
       : sel.length === 1 && fieldTarget === null && !preview.fallbackPlay;
-  const showPlacementPicker = result && !preview.inPlace && !preview.fallbackPlay && placementPreviewVisible;
+  const showPlacementPicker = result?.kind === 'monster' && !preview.inPlace && !preview.fallbackPlay && placementPreviewVisible;
   const buttonLabel = fusionPreviewEligible
-    ? fusionPreviewPhase === 'result' ? 'Confirmar invocação' : fusionPreviewPhase === 'combining' ? 'Unindo cartas' : 'Iniciar fusão'
+    ? fusionPreviewPhase === 'result' ? result?.kind === 'monster' ? 'Confirmar invocação' : 'Confirmar combinação' : fusionPreviewPhase === 'combining' ? 'Unindo cartas' : 'Iniciar fusão'
     : shouldAnimateInvocation
       ? invocationPreviewActive ? 'Confirmar invocação' : 'Pré-visualizar invocação'
       : verb === 'Invocar' || verb === 'Fundir e invocar' ? verb : undefined;
@@ -213,9 +213,9 @@ export function PlayBuilder({ game }: { game: GameState }) {
             </p>
           </div>
         )
-      ) : (
+      ) : !result ? (
         <p className="play-blocked" role="alert">{preview.reason}</p>
-      )}
+      ) : null}
       {showPlacementPicker
         ? <PlacementPicker card={result} disabled={invocationInProgress} />
         : null}
@@ -268,9 +268,9 @@ export function PlayBuilder({ game }: { game: GameState }) {
           window.setTimeout(() => setInvocationInProgress(false), reduceMotion ? 50 : 820);
         }}
       >
-        {verb === 'Invocar' || (fusionPreviewEligible && fusionPreviewPhase === 'result') ? (
+        {verb === 'Invocar' || (fusionPreviewEligible && fusionPreviewPhase === 'result' && result?.kind === 'monster') ? (
           <span className="flex justify-center"><ArrowUp aria-hidden="true" className="h-5 w-5" /></span>
-        ) : verb === 'Fundir e invocar' ? (
+        ) : verb === 'Fundir e invocar' || verb === 'Combinar cartas' ? (
           <span className="flex justify-center"><RefreshCw aria-hidden="true" className="h-5 w-5" /></span>
         ) : verb}
       </button>
