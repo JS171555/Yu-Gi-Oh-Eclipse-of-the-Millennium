@@ -41,6 +41,7 @@
   --terrain-sheen: rgba(255, 239, 169, 0.48);
   --zone-checker-dark: color-mix(in srgb, var(--terrain-zone-tint) 72%, var(--terrain-deep));
   --zone-checker-light: color-mix(in srgb, var(--terrain-zone-tint) 56%, var(--terrain-light));
+  --terrain-zone-border: color-mix(in srgb, var(--terrain-zone-tint) 18%, var(--terrain-deep));
   position: relative;
   isolation: isolate;
   overflow: hidden;
@@ -306,15 +307,15 @@
 .field-divider::before, .field-divider::after { display: none; }
 .slot {
   overflow: visible;
-  border: 2px solid rgba(112, 80, 17, 0.96);
+  border: 2px solid var(--terrain-zone-border);
   border-radius: 2px;
   background:
     linear-gradient(145deg, rgba(203, 189, 139, 0.13), transparent 48%, rgba(8, 15, 10, 0.35)),
     linear-gradient(160deg, color-mix(in srgb, var(--terrain-zone-tint) 32%, transparent), color-mix(in srgb, var(--terrain-deep) 42%, transparent) 74%);
-  box-shadow: inset 0 1px 0 rgba(224, 208, 155, 0.2), 0 2px 5px rgba(66, 45, 8, 0.28);
+  box-shadow: inset 0 1px 0 rgba(224, 208, 155, 0.2), 0 2px 5px color-mix(in srgb, var(--terrain-zone-border) 28%, transparent);
   transition: border-color 160ms ease, box-shadow 160ms ease;
 }
-.slot::before { position: absolute; z-index: 0; inset: 3px; border: 1px solid rgba(112, 80, 17, 0.68); border-radius: 1px; content: ''; pointer-events: none; }
+.slot::before { position: absolute; z-index: 0; inset: 3px; border: 1px solid color-mix(in srgb, var(--terrain-zone-border) 68%, transparent); border-radius: 1px; content: ''; pointer-events: none; }
 .slot.is-empty::after { position: absolute; z-index: 0; top: 50%; left: 50%; width: 9%; aspect-ratio: 1; border: 1px solid rgba(220, 204, 153, 0.3); box-shadow: 0 0 8px rgba(202, 180, 113, 0.14); content: ''; opacity: 0.72; pointer-events: none; transform: translate(-50%, -50%) rotate(45deg); }
 .slot-spell {
   opacity: 1;
