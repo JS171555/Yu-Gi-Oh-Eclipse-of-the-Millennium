@@ -34,6 +34,7 @@ export {
   Sword,
   Swords,
   Trophy,
+  Wifi,
   X,
   Zap,
 } from 'lucide-react';
