@@ -1608,7 +1608,7 @@ button:focus-visible {
   object-fit: contain;
   opacity: 0;
   filter: drop-shadow(0 0 16px rgba(153, 0, 20, .34));
-  animation: game-splash-logo-reveal 2900ms ease-in-out both;
+  animation: game-splash-logo-reveal 5000ms ease-in-out both;
 }
 /* ---------- Menu principal ---------- */
 .main-menu-screen {
@@ -1778,8 +1778,8 @@ button:focus-visible {
 @keyframes main-menu-exit { to { opacity: 0; transform: scale(1.025); filter: brightness(.65); } }
 @keyframes game-splash-logo-reveal {
   0% { opacity: 0; transform: scale(.985); }
-  18% { opacity: 1; transform: scale(1); }
-  60% { opacity: 1; transform: scale(1); }
+  14% { opacity: 1; transform: scale(1); }
+  78% { opacity: 1; transform: scale(1); }
   100% { opacity: 0; transform: scale(1.012); }
 }
 @keyframes duel-entry-shroud { 0%, 12% { opacity: 1; } 34% { opacity: .82; } 58% { opacity: .5; } 78% { opacity: .16; } 100% { opacity: 0; } }
