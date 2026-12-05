@@ -55,23 +55,23 @@ export function TitleScreen({ onStart }: { onStart: () => void }) {
             </h1>
           </header>
           <nav className="main-menu__options" aria-label="Modos de jogo">
-            <button type="button" className="main-menu__option is-demo" onClick={startDemo} disabled={leaving} data-testid="menu-demo" data-action="start-battle">
+            <button type="button" className="main-menu__option is-demo" onClick={startDemo} disabled={leaving} data-testid="menu-demo" data-action="start-battle" data-entry-side="left">
               <span className="main-menu__option-icon"><Play size={18} fill="currentColor" aria-hidden="true" /></span>
               <span className="main-menu__option-copy"><strong>DEMO</strong></span>
             </button>
-            <button type="button" className="main-menu__option is-locked" aria-disabled="true" onClick={showComingSoonNotice} data-testid="menu-campaign">
+            <button type="button" className="main-menu__option is-locked" aria-disabled="true" onClick={showComingSoonNotice} data-testid="menu-campaign" data-entry-side="right">
               <span className="main-menu__option-icon"><BookOpen size={18} aria-hidden="true" /></span>
               <span className="main-menu__option-copy"><strong>CAMPAIGN</strong></span>
             </button>
-            <button type="button" className="main-menu__option is-locked" aria-disabled="true" onClick={showComingSoonNotice} data-testid="menu-free-duel">
+            <button type="button" className="main-menu__option is-locked" aria-disabled="true" onClick={showComingSoonNotice} data-testid="menu-free-duel" data-entry-side="left">
               <span className="main-menu__option-icon"><Swords size={18} aria-hidden="true" /></span>
               <span className="main-menu__option-copy"><strong>FREE DUEL</strong></span>
             </button>
-            <button type="button" className="main-menu__option is-locked" aria-disabled="true" onClick={showComingSoonNotice} data-testid="menu-deck">
+            <button type="button" className="main-menu__option is-locked" aria-disabled="true" onClick={showComingSoonNotice} data-testid="menu-deck" data-entry-side="right">
               <span className="main-menu__option-icon"><Layers size={18} aria-hidden="true" /></span>
               <span className="main-menu__option-copy"><strong>DECK</strong></span>
             </button>
-            <button type="button" className="main-menu__option is-locked" aria-disabled="true" onClick={showComingSoonNotice} data-testid="menu-online-mode">
+            <button type="button" className="main-menu__option is-locked" aria-disabled="true" onClick={showComingSoonNotice} data-testid="menu-online-mode" data-entry-side="left">
               <span className="main-menu__option-icon"><Wifi size={18} aria-hidden="true" /></span>
               <span className="main-menu__option-copy"><strong>Online mode</strong></span>
             </button>

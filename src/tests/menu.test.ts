@@ -28,6 +28,8 @@ describe('fluxo do menu principal e abertura do duelo', () => {
     expect(markup).not.toContain('COMEÇAR BATALHA');
     expect(markup).toContain('Online mode');
     expect(markup).toContain('aria-label="Seleção de modos de jogo"');
+    expect(buttons.map((button) => button.match(/data-entry-side="(left|right)"/)?.[1]))
+      .toEqual(['left', 'right', 'left', 'right', 'left']);
     for (const removedContent of ['Yi-Gi-Oh Project', 'Inspirado no forbidden memories', 'FORBIDDEN', 'MEMORIES', 'PRIMEIRO OPONENTE', 'Simon Muran', 'Konami', 'MODO DE JOGO']) {
       expect(markup).not.toContain(removedContent);
     }
