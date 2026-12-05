@@ -296,6 +296,16 @@
     linear-gradient(145deg, rgba(177, 194, 142, 0.08), transparent 48%, rgba(10, 21, 15, 0.24)),
     linear-gradient(160deg, color-mix(in srgb, var(--terrain-zone-tint) 32%, transparent), color-mix(in srgb, var(--terrain-deep) 42%, transparent) 74%);
 }
+.duel-board-surface[data-terrain='none'] .field-row > .slot {
+  background:
+    linear-gradient(145deg, rgba(255, 235, 171, 0.2), transparent 48%, rgba(92, 56, 12, 0.14)),
+    linear-gradient(160deg, #d5a744, #bd852b 72%, #a87323);
+}
+.duel-board-surface[data-terrain='none'] .field-row > .slot:nth-child(even) {
+  background:
+    linear-gradient(145deg, rgba(255, 242, 190, 0.22), transparent 48%, rgba(104, 64, 13, 0.12)),
+    linear-gradient(160deg, #e4bb52, #ce9a38 72%, #b27b26);
+}
 .slot .card-wrap { transform-origin: center center; transition: transform 440ms cubic-bezier(0.22, 0.78, 0.24, 1); }
 .slot.is-target { border: 2px solid #be6850; background-color: rgba(111, 43, 33, 0.56); box-shadow: 0 0 0 2px rgba(185, 88, 69, 0.2), 0 0 14px rgba(185, 88, 69, 0.5); animation: targetPulseSoft 1.4s ease-in-out infinite; }
 .slot.is-chain { border: 2px solid #e5cf7c; box-shadow: 0 0 0 2px rgba(225, 192, 113, 0.2), 0 0 14px rgba(225, 192, 113, 0.46); }
