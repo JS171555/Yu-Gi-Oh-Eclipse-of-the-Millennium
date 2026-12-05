@@ -12,6 +12,7 @@ describe('fluxo do menu principal e abertura do duelo', () => {
     const buttons = [...markup.matchAll(/<button\b[^>]*>/g)].map(([button]) => button);
 
     expect(buttons).toHaveLength(5);
+    expect(buttons[0]).toContain('data-testid="menu-demo"');
     expect(markup).toContain('src="/assets/menu/duel-title-logo.webp"');
     expect(markup).toContain('alt="Yu-Gi-Oh! — Eclipse of the Millennium"');
     for (const mode of ['campaign', 'free-duel', 'deck', 'online-mode']) {
@@ -23,7 +24,8 @@ describe('fluxo do menu principal e abertura do duelo', () => {
     const demo = buttons.find((item) => item.includes('data-testid="menu-demo"'));
     expect(demo).toBeDefined();
     expect(demo).not.toContain('disabled=""');
-    expect(markup).toContain('COMEÇAR BATALHA');
+    expect(markup).toContain('<strong>DEMO</strong>');
+    expect(markup).not.toContain('COMEÇAR BATALHA');
     expect(markup).toContain('Online mode');
     expect(markup).toContain('aria-label="Seleção de modos de jogo"');
     for (const removedContent of ['Yi-Gi-Oh Project', 'Inspirado no forbidden memories', 'FORBIDDEN', 'MEMORIES', 'PRIMEIRO OPONENTE', 'Simon Muran', 'Konami', 'MODO DE JOGO']) {

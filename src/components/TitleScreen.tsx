@@ -55,13 +55,13 @@ export function TitleScreen({ onStart }: { onStart: () => void }) {
             </h1>
           </header>
           <nav className="main-menu__options" aria-label="Modos de jogo">
+            <button type="button" className="main-menu__option is-demo" onClick={startDemo} disabled={leaving} data-testid="menu-demo" data-action="start-battle">
+              <span className="main-menu__option-icon"><Play size={18} fill="currentColor" aria-hidden="true" /></span>
+              <span className="main-menu__option-copy"><strong>DEMO</strong></span>
+            </button>
             <button type="button" className="main-menu__option is-locked" aria-disabled="true" onClick={showComingSoonNotice} data-testid="menu-campaign">
               <span className="main-menu__option-icon"><BookOpen size={18} aria-hidden="true" /></span>
               <span className="main-menu__option-copy"><strong>CAMPAIGN</strong></span>
-            </button>
-            <button type="button" className="main-menu__option is-demo" onClick={startDemo} disabled={leaving} data-testid="menu-demo" data-action="start-battle">
-              <span className="main-menu__option-icon"><Play size={18} fill="currentColor" aria-hidden="true" /></span>
-              <span className="main-menu__option-copy"><small>DEMO</small><strong>COMEÇAR BATALHA</strong></span>
             </button>
             <button type="button" className="main-menu__option is-locked" aria-disabled="true" onClick={showComingSoonNotice} data-testid="menu-free-duel">
               <span className="main-menu__option-icon"><Swords size={18} aria-hidden="true" /></span>
