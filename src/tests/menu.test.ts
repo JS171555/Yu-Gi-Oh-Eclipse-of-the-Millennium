@@ -17,7 +17,8 @@ describe('fluxo do menu principal e abertura do duelo', () => {
     for (const mode of ['campaign', 'free-duel', 'deck', 'online-mode']) {
       const button = buttons.find((item) => item.includes(`data-testid="menu-${mode}"`));
       expect(button).toBeDefined();
-      expect(button).toContain('disabled=""');
+      expect(button).toContain('aria-disabled="true"');
+      expect(button).not.toContain('disabled=""');
     }
     const demo = buttons.find((item) => item.includes('data-testid="menu-demo"'));
     expect(demo).toBeDefined();

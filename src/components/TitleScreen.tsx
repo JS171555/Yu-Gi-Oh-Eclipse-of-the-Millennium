@@ -1,12 +1,30 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { BookOpen, Layers, Play, Swords, Wifi } from '../ui/icons';
 
 const MENU_EXIT_MS = 520;
+const FEEDBACK_DURATION_MS = 1400;
 
 /** Menu principal centralizado com modos de jogo e início do duelo demo. */
 export function TitleScreen({ onStart }: { onStart: () => void }) {
   const [leaving, setLeaving] = useState(false);
+  const [comingSoonKey, setComingSoonKey] = useState(0);
+  const [showComingSoon, setShowComingSoon] = useState(false);
   const launchStarted = useRef(false);
+  const feedbackTimer = useRef<number | null>(null);
+
+  useEffect(() => () => {
+    if (feedbackTimer.current !== null) window.clearTimeout(feedbackTimer.current);
+  }, []);
+
+  function showComingSoonNotice() {
+    if (feedbackTimer.current !== null) window.clearTimeout(feedbackTimer.current);
+    setComingSoonKey((key) => key + 1);
+    setShowComingSoon(true);
+    feedbackTimer.current = window.setTimeout(() => {
+      feedbackTimer.current = null;
+      setShowComingSoon(false);
+    }, FEEDBACK_DURATION_MS);
+  }
 
   function startDemo() {
     if (launchStarted.current) return;
@@ -33,7 +51,7 @@ export function TitleScreen({ onStart }: { onStart: () => void }) {
             <p>Inspirado no forbidden memories</p>
           </header>
           <nav className="main-menu__options" aria-label="Modos de jogo">
-            <button type="button" className="main-menu__option is-locked" disabled aria-disabled="true" data-testid="menu-campaign">
+            <button type="button" className="main-menu__option is-locked" aria-disabled="true" onClick={showComingSoonNotice} data-testid="menu-campaign">
               <span className="main-menu__option-icon"><BookOpen size={18} aria-hidden="true" /></span>
               <span className="main-menu__option-copy"><strong>CAMPAIGN</strong></span>
             </button>
@@ -41,21 +59,31 @@ export function TitleScreen({ onStart }: { onStart: () => void }) {
               <span className="main-menu__option-icon"><Play size={18} fill="currentColor" aria-hidden="true" /></span>
               <span className="main-menu__option-copy"><small>DEMO</small><strong>COMEÇAR BATALHA</strong></span>
             </button>
-            <button type="button" className="main-menu__option is-locked" disabled aria-disabled="true" data-testid="menu-free-duel">
+            <button type="button" className="main-menu__option is-locked" aria-disabled="true" onClick={showComingSoonNotice} data-testid="menu-free-duel">
               <span className="main-menu__option-icon"><Swords size={18} aria-hidden="true" /></span>
               <span className="main-menu__option-copy"><strong>FREE DUEL</strong></span>
             </button>
-            <button type="button" className="main-menu__option is-locked" disabled aria-disabled="true" data-testid="menu-deck">
+            <button type="button" className="main-menu__option is-locked" aria-disabled="true" onClick={showComingSoonNotice} data-testid="menu-deck">
               <span className="main-menu__option-icon"><Layers size={18} aria-hidden="true" /></span>
               <span className="main-menu__option-copy"><strong>DECK</strong></span>
             </button>
-            <button type="button" className="main-menu__option is-locked" disabled aria-disabled="true" data-testid="menu-online-mode">
+            <button type="button" className="main-menu__option is-locked" aria-disabled="true" onClick={showComingSoonNotice} data-testid="menu-online-mode">
               <span className="main-menu__option-icon"><Wifi size={18} aria-hidden="true" /></span>
               <span className="main-menu__option-copy"><strong>Online mode</strong></span>
             </button>
           </nav>
         </section>
       </div>
+      {showComingSoon ? (
+        <div
+          key={comingSoonKey}
+          className="main-menu__feedback"
+          role="status"
+          aria-live="polite"
+        >
+          Em breve
+        </div>
+      ) : null}
     </main>
   );
 }
