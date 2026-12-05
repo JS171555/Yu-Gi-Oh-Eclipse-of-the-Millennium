@@ -1652,7 +1652,7 @@ button:focus-visible {
 }
 .main-menu__layout { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; width: min(100%, 500px); max-height: 100%; margin: auto; overflow-y: auto; scrollbar-width: none; }
 .main-menu__layout::-webkit-scrollbar { display: none; }
-.main-menu__panel { box-sizing: border-box; width: 100%; padding: clamp(22px, 3vw, 30px); border: 1px solid rgba(218, 182, 100, .64); background: linear-gradient(145deg, rgba(22, 19, 19, .88), rgba(8, 8, 12, .9)); box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .65), inset 0 0 30px rgba(217, 178, 90, .07), 0 22px 64px rgba(0, 0, 0, .5); backdrop-filter: blur(6px); }
+.main-menu__panel { box-sizing: border-box; width: 100%; padding: 0; border: 0; background: transparent; box-shadow: none; backdrop-filter: none; }
 .main-menu__brand { display: grid; justify-items: center; margin: 0 0 20px; }
 .main-menu__brand h1 { display: block; width: 100%; margin: 0; }
 .main-menu__brand img { display: block; width: min(100%, 430px); height: auto; margin-inline: auto; filter: drop-shadow(0 8px 18px rgba(0, 0, 0, .78)) drop-shadow(0 0 16px rgba(218, 182, 100, .22)); }
@@ -1833,7 +1833,6 @@ button:focus-visible {
 @media (max-width: 767px) {
   .main-menu-screen { padding: max(12px, env(safe-area-inset-top)) 14px max(12px, env(safe-area-inset-bottom)); }
   .main-menu__layout { width: min(100%, 460px); }
-  .main-menu__panel { padding: clamp(16px, 4vw, 22px); }
   .main-menu__brand { margin-bottom: 14px; }
   .main-menu__brand img { width: min(100%, 400px); }
   .main-menu__options { gap: 12px; }
@@ -1902,7 +1901,6 @@ button:focus-visible {
 }
 
 @media (min-width: 768px) and (max-height: 800px) {
-  .main-menu__panel { padding: 14px 22px; }
   .main-menu__brand { margin-bottom: 10px; }
   .main-menu__brand img { width: min(100%, 370px); }
   .main-menu__options { gap: 10px; }
@@ -1914,7 +1912,6 @@ button:focus-visible {
 @media (max-width: 767px) and (max-height: 500px) and (orientation: landscape) {
   .main-menu-screen { padding: 8px 14px; }
   .main-menu__layout { grid-template-columns: minmax(0, 1fr); width: min(100%, 460px); }
-  .main-menu__panel { padding: 9px 12px; }
   .main-menu__brand { margin-bottom: 8px; }
   .main-menu__brand img { width: min(100%, 240px); }
   .main-menu__options { gap: 7px; }
