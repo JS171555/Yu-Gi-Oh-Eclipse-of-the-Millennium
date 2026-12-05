@@ -105,7 +105,7 @@ function showVortex(x: number, y: number, size: number): void {
   animation.oncancel = () => vortex.remove();
 }
 
-function showFusionBurst(x: number, y: number, cardWidth: number, compact = false, anchor?: HTMLElement): void {
+function showFusionBurst(x: number, y: number, cardWidth: number, compact = false, anchor?: HTMLElement, followFusionPreview = false): void {
   const mobile = mobileLayout();
   const sizeScale = compact ? 1.75 : 2.2;
   const minSize = mobile ? (compact ? 72 : 80) : compact ? 100 : 120;
@@ -151,6 +151,20 @@ function showFusionBurst(x: number, y: number, cardWidth: number, compact = fals
     if (event.target === burst && (event as AnimationEvent).animationName === 'fusionBurstLife') burst.remove();
   });
   (anchor ?? document.body).appendChild(burst);
+  if (followFusionPreview) {
+    const followTarget = () => {
+      if (!burst.isConnected) return;
+      const preview = document.querySelector<HTMLElement>('.card-preview-overlay.is-fusion-result-preview');
+      const field = document.querySelector<HTMLElement>('.duel-board-surface');
+      const rect = (preview ?? field)?.getBoundingClientRect();
+      if (rect && rect.width && rect.height) {
+        burst.style.left = `${rect.left + rect.width / 2}px`;
+        burst.style.top = `${rect.top + rect.height / 2}px`;
+      }
+      window.requestAnimationFrame(followTarget);
+    };
+    window.requestAnimationFrame(followTarget);
+  }
   window.setTimeout(() => burst.remove(), compact ? 940 : 1250);
 }
 
@@ -294,7 +308,7 @@ export function playFusionPreviewSequence(
         Math.min(148, window.innerWidth * 0.34, bounds.width * 0.4, bounds.height * 0.62 * 59 / 86),
       );
       animateConvergence(fusionSources, x, y, previewCardWidth);
-      window.setTimeout(() => showFusionBurst(x, y, previewCardWidth), 300);
+      window.setTimeout(() => showFusionBurst(x, y, previewCardWidth, false, undefined, true), 300);
       window.setTimeout(complete, 640);
     } catch {
       fusionSources.forEach((source) => source.clone.remove());
