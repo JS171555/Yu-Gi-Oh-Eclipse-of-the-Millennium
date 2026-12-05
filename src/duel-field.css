@@ -2,7 +2,7 @@
 @property --terrain-wash {
   syntax: '<color>';
   inherits: false;
-  initial-value: rgba(201, 166, 78, 0.16);
+  initial-value: rgba(220, 172, 58, 0.18);
 }
 @property --terrain-tint {
   syntax: '<color>';
@@ -12,39 +12,39 @@
 @property --terrain-zone-tint {
   syntax: '<color>';
   inherits: true;
-  initial-value: #a48743;
+  initial-value: #b38726;
 }
 @property --terrain-color {
   syntax: '<color>';
   inherits: true;
-  initial-value: #aa8c3d;
+  initial-value: #c79a2d;
 }
 @property --terrain-light {
   syntax: '<color>';
   inherits: true;
-  initial-value: #d0b765;
+  initial-value: #e6be53;
 }
 @property --terrain-deep {
   syntax: '<color>';
   inherits: true;
-  initial-value: #5b4823;
+  initial-value: #705011;
 }
 .duel-board-surface {
-  --terrain-wash: rgba(201, 166, 78, 0.16);
+  --terrain-wash: rgba(220, 172, 58, 0.18);
   --terrain-tint: rgba(34, 24, 7, 0.045);
   --terrain-pattern: url('/assets/terrain-textures/duel-gold-stone.webp');
-  --terrain-zone-tint: #a48743;
-  --terrain-color: #aa8c3d;
-  --terrain-light: #d0b765;
-  --terrain-deep: #5b4823;
-  --terrain-flash: rgba(238, 204, 113, 0.38);
-  --terrain-sheen: rgba(255, 239, 179, 0.46);
+  --terrain-zone-tint: #b38726;
+  --terrain-color: #c79a2d;
+  --terrain-light: #e6be53;
+  --terrain-deep: #705011;
+  --terrain-flash: rgba(248, 207, 95, 0.42);
+  --terrain-sheen: rgba(255, 239, 169, 0.48);
   position: relative;
   isolation: isolate;
   overflow: hidden;
   border: 0;
   border-radius: 4px;
-  background-color: #473a20;
+  background-color: #4b3711;
   transition: --terrain-wash 1.25s cubic-bezier(0.18, 0.72, 0.2, 1), --terrain-tint 1.25s cubic-bezier(0.18, 0.72, 0.2, 1), --terrain-zone-tint 1.25s cubic-bezier(0.18, 0.72, 0.2, 1), --terrain-color 1.25s cubic-bezier(0.18, 0.72, 0.2, 1), --terrain-light 1.25s cubic-bezier(0.18, 0.72, 0.2, 1), --terrain-deep 1.25s cubic-bezier(0.18, 0.72, 0.2, 1);
   background-image:
     linear-gradient(var(--terrain-tint), var(--terrain-tint)),
