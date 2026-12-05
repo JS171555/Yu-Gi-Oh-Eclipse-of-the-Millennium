@@ -46,9 +46,13 @@ export function TitleScreen({ onStart }: { onStart: () => void }) {
       <div className="main-menu__layout">
         <section className="main-menu__panel" aria-label="Seleção de modos de jogo">
           <header className="main-menu__brand">
-            <h1>Yi-Gi-Oh Project</h1>
-            <span className="main-menu__brand-rule" aria-hidden="true" />
-            <p>Inspirado no forbidden memories</p>
+            <h1>
+              <img
+                src="/assets/menu/duel-title-logo.webp"
+                alt="Yu-Gi-Oh! — Eclipse of the Millennium"
+                decoding="async"
+              />
+            </h1>
           </header>
           <nav className="main-menu__options" aria-label="Modos de jogo">
             <button type="button" className="main-menu__option is-locked" aria-disabled="true" onClick={showComingSoonNotice} data-testid="menu-campaign">
