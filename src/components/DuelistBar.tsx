@@ -30,8 +30,8 @@ export function DuelistBar({ game, owner, children, directAttackBelow = false }:
       onClick={() => dispatchPlayer({ type: 'attack', attackerSlot: attackerSlot as number, target: 'direct' })}
       aria-label="Ataque direto"
     >
-      <span className="direct-attack-label">ATAQUE DIRETO</span>
       <Swords className="direct-attack-icon" size={18} aria-hidden="true" />
+      <span className="direct-attack-label">ATAQUE DIRETO</span>
     </button>
   ) : null;
 

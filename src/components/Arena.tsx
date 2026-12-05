@@ -313,8 +313,8 @@ export function Arena({ onRestart, introActive = false, onIntroComplete, sceneRe
       data-testid="end-turn"
       aria-label="Encerrar turno"
     >
-      <span className="end-turn-label">ENCERRAR TURNO</span>
       <ArrowLeftRight className="end-turn-icon" size={18} strokeWidth={2.25} aria-hidden="true" />
+      <span className="end-turn-label">ENCERRAR TURNO</span>
     </button>
   );
 

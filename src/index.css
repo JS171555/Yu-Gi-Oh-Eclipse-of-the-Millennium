@@ -1186,13 +1186,14 @@ button:focus-visible {
 }
 
 @media (min-width: 768px) {
-  .desktop-button-label { display: inline; }
+  .desktop-button-label { display: inline; min-width: 0; line-height: 1.2; text-align: center; }
   .end-turn-button,
   .direct-attack-button {
     display: inline-flex;
     align-items: center;
     justify-content: center;
     gap: 0.55rem;
+    white-space: normal;
   }
   .end-turn-icon,
   .direct-attack-icon { display: inline-block; flex: 0 0 auto; }
@@ -1201,7 +1202,16 @@ button:focus-visible {
   [data-testid="monster-actions"] button,
   .play-actions button,
   [data-testid="set-magic-actions"] button,
-  [data-testid="set-equip-actions"] button { gap: 0.55rem; }
+  [data-testid="set-equip-actions"] button {
+    gap: 0.55rem;
+    min-width: 0;
+    max-width: 100%;
+    white-space: normal;
+  }
+  [data-testid="monster-actions"] button > svg,
+  .play-actions button > svg,
+  [data-testid="set-magic-actions"] button > svg,
+  [data-testid="set-equip-actions"] button > svg { flex: 0 0 auto; }
 }
 
 /* Retrato mobile: o conjunto fica centrado, e o campo adversário cede antes da faixa jogador/turno. */
