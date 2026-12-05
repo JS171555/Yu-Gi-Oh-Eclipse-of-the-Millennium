@@ -127,14 +127,15 @@ export function PlayBuilder({ game }: { game: GameState }) {
         {chips}
         <p className="play-hint" role="status">Toque em um monstro seu para equipar {first.name}.</p>
         {blocked}
-        <div className="play-actions">
+        <div className="play-actions w-full">
           <button
             type="button"
             disabled={invocationInProgress || Boolean(block)}
-            className="btn-gold flex-1 py-2 text-sm"
+            className="btn-ghost flex h-10 w-full items-center justify-center p-0"
+            aria-label="Baixar carta de equip"
             onClick={() => dispatchPlayer({ type: 'play', handIndices: sel, faceDown: true })}
           >
-            Baixar
+            <ArrowDown className="h-5 w-5" aria-hidden="true" />
           </button>
         </div>
       </div>
