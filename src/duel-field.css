@@ -1,8 +1,8 @@
-/* Tabuleiro: pedra egípcia, bronze envelhecido e mosaico verde do duelo clássico. */
+/* Tabuleiro: pedra egípcia, bronze envelhecido e mosaico dourado do duelo clássico. */
 @property --terrain-wash {
   syntax: '<color>';
   inherits: false;
-  initial-value: rgba(120, 139, 72, 0.18);
+  initial-value: rgba(176, 145, 48, 0.2);
 }
 @property --terrain-tint {
   syntax: '<color>';
@@ -12,46 +12,46 @@
 @property --terrain-zone-tint {
   syntax: '<color>';
   inherits: true;
-  initial-value: #46533b;
+  initial-value: #897733;
 }
 @property --terrain-color {
   syntax: '<color>';
   inherits: true;
-  initial-value: #46533b;
+  initial-value: #8f7a32;
 }
 @property --terrain-light {
   syntax: '<color>';
   inherits: true;
-  initial-value: #596347;
+  initial-value: #b8a653;
 }
 @property --terrain-deep {
   syntax: '<color>';
   inherits: true;
-  initial-value: #202a22;
+  initial-value: #433917;
 }
 .duel-board-surface {
-  --terrain-wash: rgba(120, 139, 72, 0.18);
-  --terrain-tint: rgba(0, 0, 0, 0);
+  --terrain-wash: rgba(176, 145, 48, 0.2);
+  --terrain-tint: rgba(36, 26, 7, 0.045);
   --terrain-pattern: none;
-  --terrain-zone-tint: #46533b;
-  --terrain-color: #46533b;
-  --terrain-light: #596347;
-  --terrain-deep: #202a22;
-  --terrain-flash: rgba(210, 204, 152, 0.34);
-  --terrain-sheen: rgba(255, 245, 206, 0.4);
+  --terrain-zone-tint: #897733;
+  --terrain-color: #8f7a32;
+  --terrain-light: #b8a653;
+  --terrain-deep: #433917;
+  --terrain-flash: rgba(236, 203, 109, 0.38);
+  --terrain-sheen: rgba(255, 241, 176, 0.46);
   position: relative;
   isolation: isolate;
   overflow: hidden;
   border: 0;
   border-radius: 4px;
-  background-color: #263426;
+  background-color: #3b3218;
   transition: --terrain-wash 1.25s cubic-bezier(0.18, 0.72, 0.2, 1), --terrain-tint 1.25s cubic-bezier(0.18, 0.72, 0.2, 1), --terrain-zone-tint 1.25s cubic-bezier(0.18, 0.72, 0.2, 1), --terrain-color 1.25s cubic-bezier(0.18, 0.72, 0.2, 1), --terrain-light 1.25s cubic-bezier(0.18, 0.72, 0.2, 1), --terrain-deep 1.25s cubic-bezier(0.18, 0.72, 0.2, 1);
   background-image:
     linear-gradient(var(--terrain-tint), var(--terrain-tint)),
     repeating-linear-gradient(45deg, rgba(205, 198, 147, 0.025) 0 1px, transparent 1px 5px),
-    linear-gradient(90deg, rgba(10, 17, 11, 0.42), transparent 9%, transparent 91%, rgba(10, 17, 11, 0.42)),
-    repeating-linear-gradient(0deg, transparent 0 52px, rgba(12, 20, 12, 0.32) 52px 54px),
-    repeating-linear-gradient(90deg, transparent 0 52px, rgba(12, 20, 12, 0.32) 52px 54px),
+    linear-gradient(90deg, rgba(20, 16, 7, 0.42), transparent 9%, transparent 91%, rgba(20, 16, 7, 0.42)),
+    repeating-linear-gradient(0deg, transparent 0 52px, rgba(24, 19, 8, 0.32) 52px 54px),
+    repeating-linear-gradient(90deg, transparent 0 52px, rgba(24, 19, 8, 0.32) 52px 54px),
     linear-gradient(145deg, var(--terrain-light) 0%, var(--terrain-color) 48%, var(--terrain-deep) 100%);
   box-shadow: inset 0 0 24px rgba(7, 12, 8, 0.64), 0 12px 30px rgba(0, 0, 0, 0.42);
 }

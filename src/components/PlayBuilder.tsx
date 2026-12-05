@@ -5,7 +5,8 @@ import { playBlockReason } from '../engine/queries';
 import type { GameAction, GameState } from '../types/game';
 import { dispatchPlayer } from '../ui/actions';
 import { playFusionPreviewSequence } from '../ui/fusionFx';
-import { ArrowDown, ArrowUp, RefreshCw, Sparkles } from '../ui/icons';
+import { LayerArrowDownIcon, LayerArrowUpIcon } from '../ui/LayerArrowIcons';
+import { RefreshCw, Sparkles } from '../ui/icons';
 import { useUiStore } from '../ui/uiStore';
 import { PlacementPicker, buildPlacement } from './PlacementPicker';
 
@@ -113,7 +114,7 @@ export function PlayBuilder({ game }: { game: GameState }) {
             aria-label={isMagic ? 'Baixar carta de magia' : undefined}
             onClick={() => dispatchPlayer({ type: 'play', handIndices: sel, faceDown: true })}
           >
-            {isMagic ? <ArrowDown className="h-5 w-5" aria-hidden="true" /> : 'Baixar'}
+            {isMagic ? <LayerArrowDownIcon className="h-5 w-5" aria-hidden="true" /> : 'Baixar'}
           </button>
         </div>
       </div>
@@ -135,7 +136,7 @@ export function PlayBuilder({ game }: { game: GameState }) {
             aria-label="Baixar carta de equip"
             onClick={() => dispatchPlayer({ type: 'play', handIndices: sel, faceDown: true })}
           >
-            <ArrowDown className="h-5 w-5" aria-hidden="true" />
+            <LayerArrowDownIcon className="h-5 w-5" aria-hidden="true" />
           </button>
         </div>
       </div>
@@ -270,7 +271,7 @@ export function PlayBuilder({ game }: { game: GameState }) {
         }}
       >
         {verb === 'Invocar' || (fusionPreviewEligible && fusionPreviewPhase === 'result' && result?.kind === 'monster') ? (
-          <span className="flex justify-center"><ArrowUp aria-hidden="true" className="h-5 w-5" /></span>
+          <span className="flex justify-center"><LayerArrowUpIcon aria-hidden="true" className="h-5 w-5" /></span>
         ) : verb === 'Fundir e invocar' || verb === 'Combinar cartas' ? (
           <span className="flex justify-center"><RefreshCw aria-hidden="true" className="h-5 w-5" /></span>
         ) : verb}

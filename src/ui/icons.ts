@@ -4,8 +4,6 @@ export {
   Bone,
   BookOpen,
   ArrowLeftRight,
-  ArrowDown,
-  ArrowUp,
   Bug,
   Check,
   ChevronDown,

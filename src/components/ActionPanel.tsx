@@ -2,7 +2,8 @@ import { useEffect } from 'react';
 import { db } from '../data';
 import { tryAction } from '../engine/gameEngine';
 import { dispatchPlayer } from '../ui/actions';
-import { Shield, Sparkles, X } from '../ui/icons';
+import { LayerArrowUpIcon } from '../ui/LayerArrowIcons';
+import { Sparkles, X } from '../ui/icons';
 import { useUiStore, type Focus } from '../ui/uiStore';
 import type { GameState } from '../types/game';
 import { CardDetail } from './CardDetail';
@@ -170,7 +171,7 @@ function SetEquipActivation({ game, spellSlot }: { game: GameState; spellSlot: n
           data-testid="activate-set-equip"
           onClick={() => { if (action) dispatchPlayer(action); }}
         >
-          <Shield className="h-5 w-5" aria-hidden="true" />
+          <LayerArrowUpIcon className="h-5 w-5" aria-hidden="true" />
         </button>
       </div>
     </div>
