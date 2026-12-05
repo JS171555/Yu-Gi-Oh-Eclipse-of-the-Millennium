@@ -17,6 +17,7 @@ import type { GameEvent } from '../types/game';
 import type { Terrain } from '../types/field';
 
 const SWORDS_OF_REVEALING_LIGHT_ID = 348;
+const FIELD_ENTRY_FALLBACK_MS = 7_000;
 
 type MagicEvent = Extract<GameEvent, { type: 'magic' }>;
 
@@ -186,6 +187,41 @@ export function Arena({ onRestart, introActive = false, onIntroComplete, sceneRe
   const introCompleteRef = useRef(false);
   const sceneRevealCompleteRef = useRef(false);
   const lpRevealCompleteRef = useRef(false);
+  const arenaRootRef = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    if (!introActive) return;
+    const board = arenaRootRef.current?.querySelector<HTMLElement>('.duel-board-surface');
+    if (!board) return;
+
+    const setSquareInsets = () => {
+      const width = board.offsetWidth;
+      const height = board.offsetHeight;
+      if (width <= 0 || height <= 0) return;
+
+      const horizontalInset = Math.max(0, (width - height) / (2 * width)) * 100;
+      const verticalInset = Math.max(0, (height - width) / (2 * height)) * 100;
+      for (const [axis, inset] of [['x', horizontalInset], ['y', verticalInset]] as const) {
+        board.style.setProperty(`--duel-entry-square-inset-${axis}`, `${inset}%`);
+        board.style.setProperty(`--duel-entry-square-inset-${axis}-half`, `${inset / 2}%`);
+        board.style.setProperty(`--duel-entry-square-inset-${axis}-quarter`, `${inset / 4}%`);
+      }
+    };
+
+    setSquareInsets();
+    const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(setSquareInsets);
+    observer?.observe(board);
+    window.addEventListener('resize', setSquareInsets);
+
+    return () => {
+      observer?.disconnect();
+      window.removeEventListener('resize', setSquareInsets);
+      for (const axis of ['x', 'y']) {
+        board.style.removeProperty(`--duel-entry-square-inset-${axis}`);
+        board.style.removeProperty(`--duel-entry-square-inset-${axis}-half`);
+        board.style.removeProperty(`--duel-entry-square-inset-${axis}-quarter`);
+      }
+    };
+  }, [introActive]);
   useEffect(() => {
     if (!introActive || !onIntroComplete) {
       introCompleteRef.current = false;
@@ -196,7 +232,7 @@ export function Arena({ onRestart, introActive = false, onIntroComplete, sceneRe
       if (introCompleteRef.current) return;
       introCompleteRef.current = true;
       onIntroComplete();
-    }, 4400);
+    }, FIELD_ENTRY_FALLBACK_MS);
     return () => window.clearTimeout(timeout);
   }, [introActive, onIntroComplete]);
 
@@ -284,6 +320,7 @@ export function Arena({ onRestart, introActive = false, onIntroComplete, sceneRe
 
   return (
     <div
+      ref={arenaRootRef}
       className={`game-arena arena-vars bg-desert flex justify-center gap-2 p-2 sm:gap-3 sm:p-3 lg:gap-4 lg:p-3 ${tabletLayout ? 'arena-wide' : 'arena-mobile'} ${introActive ? 'is-entry-cinematic is-entry-hiding-ui' : ''} ${sceneRevealActive ? 'is-entry-scene-settle is-entry-hiding-ui' : ''} ${lpRevealActive ? 'is-entry-lp-reveal' : ''}`}
       data-testid="arena"
       onAnimationEnd={(event) => {
