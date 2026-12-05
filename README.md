@@ -5,7 +5,7 @@
   <p><strong>Status: demo jogável - projeto em desenvolvimento.</strong></p>
 </div>
 
-> **Importante:** este repositório contém uma demo jogável, ainda em desenvolvimento. No momento, é possível iniciar um duelo demonstrativo contra Simon Muran. Campanha, duelo livre, editor de deck e salvamento de progresso ainda não estão disponíveis.
+**Importante:** este repositório contém uma demo jogável, ainda em desenvolvimento. No momento, é possível iniciar um duelo demonstrativo contra Simon Muran. Campanha, duelo livre, editor de deck e salvamento de progresso ainda não estão disponíveis.
 
 ## Sobre o projeto
 
