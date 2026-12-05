@@ -30,28 +30,28 @@
   initial-value: #705011;
 }
 .duel-board-surface {
-  --terrain-wash: rgba(220, 172, 58, 0.18);
-  --terrain-tint: rgba(34, 24, 7, 0.045);
-  --terrain-pattern: url('/assets/terrain-textures/duel-gold-stone.webp');
-  --terrain-zone-tint: #b38726;
-  --terrain-color: #c79a2d;
-  --terrain-light: #e6be53;
-  --terrain-deep: #705011;
-  --terrain-flash: rgba(248, 207, 95, 0.42);
-  --terrain-sheen: rgba(255, 239, 169, 0.48);
+  --terrain-wash: rgba(177, 181, 188, 0.15);
+  --terrain-tint: rgba(12, 15, 20, 0.08);
+  --terrain-pattern: url('/assets/terrain-textures/duel-eclipse-default.webp');
+  --terrain-zone-tint: #858b94;
+  --terrain-color: #575b63;
+  --terrain-light: #82868d;
+  --terrain-deep: #292c33;
+  --terrain-flash: rgba(220, 224, 232, 0.46);
+  --terrain-sheen: rgba(230, 234, 241, 0.56);
   position: relative;
   isolation: isolate;
   overflow: hidden;
   border: 0;
   border-radius: 4px;
-  background-color: #4b3711;
+  background-color: #2b2e35;
   transition: --terrain-wash 1.25s cubic-bezier(0.18, 0.72, 0.2, 1), --terrain-tint 1.25s cubic-bezier(0.18, 0.72, 0.2, 1), --terrain-zone-tint 1.25s cubic-bezier(0.18, 0.72, 0.2, 1), --terrain-color 1.25s cubic-bezier(0.18, 0.72, 0.2, 1), --terrain-light 1.25s cubic-bezier(0.18, 0.72, 0.2, 1), --terrain-deep 1.25s cubic-bezier(0.18, 0.72, 0.2, 1);
   background-image:
     linear-gradient(var(--terrain-tint), var(--terrain-tint)),
-    repeating-linear-gradient(45deg, rgba(205, 198, 147, 0.025) 0 1px, transparent 1px 5px),
-    linear-gradient(90deg, rgba(20, 16, 7, 0.42), transparent 9%, transparent 91%, rgba(20, 16, 7, 0.42)),
+    repeating-linear-gradient(45deg, rgba(208, 213, 221, 0.03) 0 1px, transparent 1px 5px),
+    linear-gradient(90deg, rgba(14, 16, 21, 0.44), transparent 9%, transparent 91%, rgba(14, 16, 21, 0.44)),
     linear-gradient(145deg, var(--terrain-light) 0%, var(--terrain-color) 48%, var(--terrain-deep) 100%);
-  box-shadow: inset 0 0 24px rgba(7, 12, 8, 0.64), 0 12px 30px rgba(0, 0, 0, 0.42);
+  box-shadow: inset 0 0 24px rgba(9, 11, 15, 0.68), 0 12px 30px rgba(0, 0, 0, 0.42);
 }
 .duel-board-surface::before {
   position: absolute;
@@ -66,6 +66,11 @@
   opacity: 0.32;
   content: '';
   pointer-events: none;
+}
+.duel-board-surface[data-terrain='none']::before {
+  background-position: center;
+  mix-blend-mode: normal;
+  opacity: 0.62;
 }
 .duel-board-surface::after {
   position: absolute;
