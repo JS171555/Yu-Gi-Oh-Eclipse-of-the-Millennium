@@ -1773,10 +1773,10 @@ button:focus-visible {
 .game-arena.is-entry-lp-reveal .duelist-bar { visibility: visible; pointer-events: auto; animation: duel-lp-reveal 720ms cubic-bezier(.18, .72, .24, 1) both; }
 .game-arena.is-entry-lp-reveal [data-testid="opponent-bar"] { --duel-lp-entry-y: -12px; }
 .game-arena.is-entry-lp-reveal [data-testid="player-bar"] { --duel-lp-entry-y: 12px; }
-.game-arena.is-entry-cinematic { --duel-entry-start-x: 34deg; --duel-entry-start-y: -27deg; --duel-entry-mid-x: 18deg; --duel-entry-mid-y: 13deg; --duel-entry-soft-x: 6deg; --duel-entry-soft-y: -5deg; --duel-entry-shift: 7vh; perspective: 1320px; perspective-origin: 50% 46%; }
+.game-arena.is-entry-cinematic { --duel-entry-start-x: 34deg; --duel-entry-start-y: -27deg; perspective: 1320px; perspective-origin: 50% 46%; }
 .game-arena.is-entry-cinematic .duel-board-surface { transform-origin: 50% 50%; transform-style: preserve-3d; backface-visibility: hidden; will-change: transform, opacity, filter; animation: duel-field-materialize 3400ms cubic-bezier(.18, .78, .2, 1) both; }
 @media (max-width: 767px) {
-  .game-arena.is-entry-cinematic { --duel-entry-start-x: 23deg; --duel-entry-start-y: -16deg; --duel-entry-mid-x: 12deg; --duel-entry-mid-y: 9deg; --duel-entry-soft-x: 4deg; --duel-entry-soft-y: -3deg; --duel-entry-shift: 4vh; perspective: 940px; }
+  .game-arena.is-entry-cinematic { --duel-entry-start-x: 23deg; --duel-entry-start-y: -16deg; perspective: 940px; }
 }
 
 @keyframes main-menu-exit { to { opacity: 0; transform: scale(1.025); filter: brightness(.65); } }
@@ -1800,11 +1800,12 @@ button:focus-visible {
   100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); filter: none; }
 }
 @keyframes duel-field-materialize {
-  0% { opacity: 0; transform: rotateX(var(--duel-entry-start-x, 34deg)) rotateY(var(--duel-entry-start-y, -27deg)) rotateZ(-5deg) translate3d(0, var(--duel-entry-shift, 7vh), -180px) scale(.58); filter: brightness(.06) saturate(.5) blur(9px); }
-  24% { opacity: .28; transform: rotateX(var(--duel-entry-mid-x, 18deg)) rotateY(var(--duel-entry-mid-y, 13deg)) rotateZ(1.8deg) translate3d(0, 3vh, -72px) scale(.76); filter: brightness(.34) saturate(.72) blur(5px); }
-  52% { opacity: .82; transform: rotateX(var(--duel-entry-soft-x, 6deg)) rotateY(var(--duel-entry-soft-y, -5deg)) rotateZ(-.8deg) translate3d(0, 1vh, -16px) scale(.94); filter: brightness(.8) saturate(.9) blur(1.5px); }
-  78% { opacity: 1; transform: rotateX(-1deg) rotateY(1.6deg) rotateZ(.2deg) translate3d(0, -.3vh, 6px) scale(1.015); filter: brightness(1.12) saturate(1.02) blur(0); }
-  100% { opacity: 1; transform: none; filter: none; }
+  0% { opacity: .34; transform: rotateX(var(--duel-entry-start-x, 34deg)) rotateY(var(--duel-entry-start-y, -27deg)) rotateZ(-360deg) translate3d(0, 0, -420px) scale(.24); filter: brightness(.12) saturate(.45) blur(7px); }
+  20% { opacity: .52; transform: rotateX(28deg) rotateY(-21deg) rotateZ(-288deg) translate3d(0, 0, -270px) scale(.36); filter: brightness(.2) saturate(.58) blur(5.2px); }
+  44% { opacity: .76; transform: rotateX(18deg) rotateY(-14deg) rotateZ(-202deg) translate3d(0, 0, -130px) scale(.58); filter: brightness(.45) saturate(.76) blur(3px); }
+  68% { opacity: .95; transform: rotateX(8deg) rotateY(-7deg) rotateZ(-115deg) translate3d(0, 0, -42px) scale(.82); filter: brightness(.78) saturate(.94) blur(1px); }
+  88% { opacity: 1; transform: rotateX(-1deg) rotateY(1deg) rotateZ(-18deg) translate3d(0, -.3vh, 8px) scale(1.015); filter: brightness(1.1) saturate(1.02) blur(0); }
+  100% { opacity: 1; transform: rotateX(0deg) rotateY(0deg) rotateZ(0deg) translate3d(0, 0, 0) scale(1); filter: none; }
 }
 
 @keyframes simon-arrive {
