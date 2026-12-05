@@ -48,7 +48,7 @@ export function TitleScreen({ onStart }: { onStart: () => void }) {
             <h1>
               <img
                 src="/assets/menu/duel-title-logo.webp"
-                alt="Yu-Gi-Oh! — Eclipse of the Millennium"
+                alt="Yu-Gi-Oh Eclipse of the Millennium"
                 decoding="async"
               />
             </h1>

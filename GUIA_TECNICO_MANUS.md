@@ -1,10 +1,10 @@
-# Guia técnico — Forbidden Memories Duel
+# Guia técnico — Yu-Gi-Oh Eclipse of the Millennium
 
 Este documento descreve a estrutura atualmente existente no repositório e serve como referência para manutenção, correções e desenvolvimento de funcionalidades. O projeto está em desenvolvimento: a interface apresenta uma demo jogável, enquanto opções como campanha, duelo livre e edição de deck estão desabilitadas.
 
 ## Visão geral
 
-Aplicação web client-side inspirada em *Yu-Gi-Oh! Forbidden Memories*. O frontend usa React 19, TypeScript, Vite, Zustand e Tailwind CSS 4. O motor de duelo, a IA e os dados do jogo são executados e armazenados no navegador; não há backend ou API de servidor configurados no código atual. O Vite PWA gera service worker e manifesto para instalação e cache offline.
+Aplicação web client-side Yu-Gi-Oh Eclipse of the Millennium. O frontend usa React 19, TypeScript, Vite, Zustand e Tailwind CSS 4. O motor de duelo, a IA e os dados do jogo são executados e armazenados no navegador; não há backend ou API de servidor configurados no código atual. O Vite PWA gera service worker e manifesto com a marca Yu-Gi-Oh Eclipse of the Millennium para instalação e cache offline.
 
 O fluxo principal é: `src/main.tsx` monta `src/App.tsx`; a interface envia ações pelo store Zustand; `src/engine/gameEngine.ts` valida e aplica regras, produzindo novo estado e eventos; a UI atualiza o tabuleiro, o log e as animações. A IA consulta uma observação filtrada do estado e usa o mesmo motor para executar ações.
 
@@ -132,7 +132,7 @@ O precache é limitado a arquivos menores que 3 MiB e usa padrões de arquivo de
 - Para alterações em dados, use a fonte e o gerador corretos; revise os JSONs derivados no diff.
 - Para efeitos novos, cubra alvos próprios/adversários, cartas viradas para baixo, cemitérios, turnos e condições de vitória conforme aplicável.
 - Não faça `npm audit fix --force` sem revisão: na instalação de verificação foram reportadas 7 vulnerabilidades nas dependências (5 moderadas e 2 críticas), e uma atualização forçada pode introduzir breaking changes. Consulte `npm audit` e avalie atualizações com lockfile e testes.
-- O README existente contém apenas “EM DESENVOLVIMENTO...”; mantenha este guia atualizado quando a arquitetura, scripts ou funcionalidades mudarem.
+- Mantenha o README e este guia atualizados quando a arquitetura, scripts, identidade do projeto ou funcionalidades mudarem.
 
 ## Licença e atribuição dos dados
 

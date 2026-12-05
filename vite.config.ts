@@ -13,9 +13,9 @@ export default defineConfig({
       includeAssets: ['favicon.ico'],
       manifest: {
         id: '/',
-        name: 'Yu-Gi-Oh! Forbidden Memories — Duel Experience',
-        short_name: 'FM Duel',
-        description: 'Duelo inspirado em Yu-Gi-Oh! Forbidden Memories.',
+        name: 'Yu-Gi-Oh Eclipse of the Millennium',
+        short_name: 'Yu-Gi-Oh Eclipse',
+        description: 'Duelos e fusões em Yu-Gi-Oh Eclipse of the Millennium.',
         lang: 'pt-BR',
         start_url: '/',
         scope: '/',
@@ -54,7 +54,7 @@ export default defineConfig({
             urlPattern: /\/cards\/\d+\.jpg$/i,
             handler: 'CacheFirst',
             options: {
-              cacheName: 'fm-duel-card-images-v1',
+              cacheName: 'eclipse-of-the-millennium-card-images-v1',
               cacheableResponse: { statuses: [200] },
               expiration: {
                 maxEntries: 800,
