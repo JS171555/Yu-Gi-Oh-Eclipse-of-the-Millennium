@@ -23,6 +23,8 @@ export interface ChainResult {
   steps: FusionStepLog[];
   /** Cartas descartadas pela resolução dos pares, em ordem. */
   discarded: number[];
+  /** Índices dos materiais originais da mão descartados; -1 representa o monstro inicial do campo. */
+  discardedInputIndices: number[];
 }
 
 const isMonster = (id: number) => db.getCard(id).kind === 'monster';
@@ -37,7 +39,7 @@ function supportedFusion(a: number, b: number): number | null {
  * Resolve cada par da cadeia na ordem selecionada.
  * Uma fusão válida substitui o par pelo resultado. Um equipamento compatível
  * fortalece o monstro. Se o par falha e contém exatamente um monstro, o monstro
- * permanece; nos demais casos, a primeira carta do par é descartada.
+ * permanece; nos demais casos, a primeira carta é descartada.
  *
  * `start` permite iniciar com um monstro que já está no campo.
  */
@@ -48,24 +50,40 @@ export function resolveChain(
 ): ChainResult {
   const steps: FusionStepLog[] = [];
   const discarded: number[] = [];
+  const discardedInputIndices: number[] = [];
   let monster: ChainMonster | null = start ? { ...start, equipCardIds: [...start.equipCardIds] } : null;
+  let monsterSources: number[] = start ? [-1] : [];
   let trailing: number | null = null;
+  let trailingSources: number[] = [];
 
   const fresh = (id: number): ChainMonster => ({ cardId: id, equipLevels: 0, equipCardIds: [], curseLevels: 0 });
-  const setFusionResult = (id: number): void => {
+  const discardSources = (ids: readonly number[], sources: readonly number[]) => {
+    discarded.push(...ids);
+    discardedInputIndices.push(...sources);
+  };
+  const setFusionResult = (id: number, sources: readonly number[]): void => {
     if (isMonster(id)) {
       monster = fresh(id);
+      monsterSources = [...sources];
       trailing = null;
+      trailingSources = [];
     } else {
       monster = null;
+      monsterSources = [];
       trailing = id;
+      trailingSources = [...sources];
     }
   };
 
-  for (const id of cardIds) {
+  for (const [inputIndex, id] of cardIds.entries()) {
     if (monster === null && trailing === null) {
-      if (isMonster(id)) monster = fresh(id);
-      else trailing = id;
+      if (isMonster(id)) {
+        monster = fresh(id);
+        monsterSources = [inputIndex];
+      } else {
+        trailing = id;
+        trailingSources = [inputIndex];
+      }
       continue;
     }
 
@@ -73,11 +91,12 @@ export function resolveChain(
       const fused = supportedFusion(monster.cardId, id);
       if (fused !== null) {
         steps.push({ inputs: [monster.cardId, id], output: fused, kind: 'fusion' });
-        setFusionResult(fused);
+        setFusionResult(fused, [...monsterSources, inputIndex]);
       } else if (isMonster(id)) {
         steps.push({ inputs: [monster.cardId, id], output: id, kind: 'none' });
-        discarded.push(monster.cardId, ...monster.equipCardIds);
+        discardSources([monster.cardId, ...monster.equipCardIds], monsterSources);
         monster = fresh(id);
+        monsterSources = [inputIndex];
       } else if (isEquip(id) && db.canEquip(monster.cardId, id)) {
         steps.push({ inputs: [monster.cardId, id], output: monster.cardId, kind: 'equip' });
         monster = {
@@ -85,10 +104,11 @@ export function resolveChain(
           equipLevels: monster.equipLevels + equipLevelOf(id),
           equipCardIds: [...monster.equipCardIds, id],
         };
+        monsterSources = [...monsterSources, inputIndex];
       } else {
         // Com exatamente um monstro, ele é preservado e a carta não-monstro é descartada.
         steps.push({ inputs: [monster.cardId, id], output: monster.cardId, kind: 'none' });
-        discarded.push(id);
+        discardSources([id], [inputIndex]);
       }
       continue;
     }
@@ -97,26 +117,31 @@ export function resolveChain(
     const fused = supportedFusion(previous, id);
     if (fused !== null) {
       steps.push({ inputs: [previous, id], output: fused, kind: 'fusion' });
-      setFusionResult(fused);
+      setFusionResult(fused, [...trailingSources, inputIndex]);
     } else if (isMonster(id)) {
       if (isEquip(previous) && db.canEquip(id, previous)) {
         steps.push({ inputs: [previous, id], output: id, kind: 'equip' });
         monster = { ...fresh(id), equipLevels: equipLevelOf(previous), equipCardIds: [previous] };
+        monsterSources = [...trailingSources, inputIndex];
         trailing = null;
+        trailingSources = [];
       } else {
         // Há exatamente um monstro: mantém-se o monstro, mesmo sendo a segunda carta.
         steps.push({ inputs: [previous, id], output: id, kind: 'none' });
-        discarded.push(previous);
+        discardSources([previous], trailingSources);
         monster = fresh(id);
+        monsterSources = [inputIndex];
         trailing = null;
+        trailingSources = [];
       }
     } else {
       // Sem monstro no par, a primeira carta é descartada e a segunda continua a cadeia.
       steps.push({ inputs: [previous, id], output: id, kind: 'none' });
-      discarded.push(previous);
+      discardSources([previous], trailingSources);
       trailing = id;
+      trailingSources = [inputIndex];
     }
   }
 
-  return { monster, trailingCardId: trailing, steps, discarded };
+  return { monster, trailingCardId: trailing, steps, discarded, discardedInputIndices };
 }

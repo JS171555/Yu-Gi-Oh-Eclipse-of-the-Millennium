@@ -156,7 +156,7 @@ function showFusionBurst(x: number, y: number, cardWidth: number, compact = fals
 
 function targetElement(owner: FusionOwner, resultSlot: number): HTMLElement | null {
   const slot = document.querySelector<HTMLElement>(`[data-testid="${owner}-monster-${resultSlot}"]`);
-  return mobileLayout() ? slot?.querySelector<HTMLElement>('.card-wrap') ?? slot : slot;
+  return slot?.querySelector<HTMLElement>('.card-wrap') ?? slot;
 }
 
 function targetRect(owner: FusionOwner, resultSlot: number): DOMRect | null {
@@ -175,8 +175,7 @@ export function playFusionArrival(owner: FusionOwner, resultSlot: number): void 
         const target = targetElement(owner, resultSlot);
         const rect = target?.getBoundingClientRect();
         if (!rect || !rect.width || !rect.height) return;
-        const anchor = owner === 'opponent' && mobileLayout() ? target ?? undefined : undefined;
-        showFusionBurst(rect.left + rect.width / 2, rect.top + rect.height / 2, rect.width, owner === 'opponent', anchor);
+        showFusionBurst(rect.left + rect.width / 2, rect.top + rect.height / 2, rect.width, owner === 'opponent', target ?? undefined);
       } catch {
         // O efeito de chegada é cosmético e não pode afetar a execução do duelo.
       }
@@ -235,7 +234,18 @@ export function playFusionSequence(sources: readonly FusionSource[], resultSlot:
     const x = rect.left + rect.width / 2;
     const y = rect.top + rect.height / 2;
     animateConvergence(sources, x, y);
-    window.setTimeout(() => showFusionBurst(x, y, rect.width), 330);
+    window.setTimeout(() => {
+      const target = targetElement('player', resultSlot);
+      const currentRect = target?.getBoundingClientRect();
+      if (!target || !currentRect || !currentRect.width || !currentRect.height) return;
+      showFusionBurst(
+        currentRect.left + currentRect.width / 2,
+        currentRect.top + currentRect.height / 2,
+        currentRect.width,
+        false,
+        target,
+      );
+    }, 330);
   });
 }
 

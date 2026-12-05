@@ -23,6 +23,20 @@ describe('fusão', () => {
     const r = resolveChain([a, b], equipLevelsOf);
     expect(r.monster?.cardId).toBe(b);
     expect(r.discarded).toEqual([a]);
+    expect(r.discardedInputIndices).toEqual([0]);
+  });
+
+  it('rastreia os materiais originais descartados depois de uma fusão intermediária', () => {
+    const chain = [
+      idOf('Mystical Elf'),
+      idOf('Mushroom Man'),
+      idOf('Hitotsu-me Giant'),
+      idOf('Baby Dragon'),
+    ];
+    const result = resolveChain(chain, equipLevelsOf);
+    expect(result.discarded).toEqual([idOf('Queen of Autumn Leaves')]);
+    expect(result.discardedInputIndices).toEqual([0, 1]);
+    expect(result.monster?.cardId).toBe(idOf('Koumori Dragon'));
   });
 
   it('equip legítimo adiciona níveis; equip ilegítimo é descartado', () => {
@@ -30,10 +44,12 @@ describe('fusão', () => {
     const treasure = idOf('Dragon Treasure');
     const ok = resolveChain([dragon, treasure], equipLevelsOf);
     expect(ok.monster?.equipLevels).toBe(1);
+    expect(ok.discardedInputIndices).toEqual([]);
     const elfCard = idOf('Mystical Elf');
     const bad = resolveChain([elfCard, treasure], equipLevelsOf);
     expect(bad.monster?.equipLevels).toBe(0);
     expect(bad.discarded).toEqual([treasure]);
+    expect(bad.discardedInputIndices).toEqual([1]);
   });
 
   it('equip antes do monstro também equipa', () => {

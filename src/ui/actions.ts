@@ -6,20 +6,6 @@ import { captureFusionSources, playFusionDiscard, playFusionSequence } from './f
 import { cancelPreparedEquipActivations, getEquipRejectionAttempt, newlyAttachedEquips, playEquipRejection, prepareEquipActivations, retainAppliedEquipActivations } from './equipFx';
 import { useUiStore } from './uiStore';
 
-function sourcesDiscardedByChain(
-  sources: ReturnType<typeof captureFusionSources>,
-  discardedCardIds: readonly number[],
-) {
-  const counts = new Map<number, number>();
-  for (const id of discardedCardIds) counts.set(id, (counts.get(id) ?? 0) + 1);
-  return sources.filter((source) => {
-    const id = source.cardIds.find((cardId) => (counts.get(cardId) ?? 0) > 0);
-    if (id === undefined) return false;
-    counts.set(id, (counts.get(id) ?? 1) - 1);
-    return true;
-  });
-}
-
 /**
  * Único caminho de ações do jogador humano: a interface monta a ação e o motor decide.
  * Se o motor recusar, mostra o motivo (toast + tremor) e mantém a seleção para o jogador corrigir.
@@ -74,7 +60,12 @@ export function dispatchPlayer(action: GameAction, options: { fusionAlreadyPrevi
       const lastHandIndex = action.handIndices.at(-1);
       playFusionDiscard(fusionSources.filter((source) => source.isFieldMaterial || source.handIndex !== lastHandIndex));
     } else {
-      const discardedSources = sourcesDiscardedByChain(fusionSources, playPreview?.chain?.discarded ?? []);
+      const discardedInputIndices = playPreview?.chain?.discardedInputIndices ?? [];
+      const discardedSources = fusionSources.filter((source) => {
+        if (source.isFieldMaterial) return discardedInputIndices.includes(-1);
+        const inputIndex = source.handIndex === undefined ? -1 : action.handIndices.indexOf(source.handIndex);
+        return inputIndex >= 0 && discardedInputIndices.includes(inputIndex);
+      });
       if (discardedSources.length > 0) playFusionDiscard(discardedSources);
       const fusion = events.find((event) => event.type === 'fusion' && event.player === 'player');
       if (fusion?.type === 'fusion') {

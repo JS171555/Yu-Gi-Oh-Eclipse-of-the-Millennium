@@ -177,14 +177,8 @@ export function PlayBuilder({ game }: { game: GameState }) {
   // Fallbacks vão direto ao dispatch para capturar e animar os materiais descartados.
   const fusionPreviewEligible = fused && !preview.fallbackPlay && sel.length >= 2 && fieldTarget === null
     && !fusionBlockedByFullField && Boolean(result);
-  const discardedCounts = new Map<number, number>();
-  for (const id of preview.chain?.discarded ?? []) discardedCounts.set(id, (discardedCounts.get(id) ?? 0) + 1);
-  const discardedHandIndices = sel.filter((index) => {
-    const id = hand[index];
-    if (id === undefined || (discardedCounts.get(id) ?? 0) === 0) return false;
-    discardedCounts.set(id, (discardedCounts.get(id) ?? 1) - 1);
-    return true;
-  });
+  const discardedInputIndices = new Set(preview.chain?.discardedInputIndices ?? []);
+  const discardedHandIndices = sel.filter((_, inputIndex) => discardedInputIndices.has(inputIndex));
   const awaitingPreview = (shouldAnimateInvocation && !invocationPreviewActive)
     || (fusionPreviewEligible && fusionPreviewPhase === 'idle');
   const placementPreviewVisible = fusionPreviewEligible
