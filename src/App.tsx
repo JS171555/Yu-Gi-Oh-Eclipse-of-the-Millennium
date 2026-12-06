@@ -10,7 +10,7 @@ import { SIMON_POST_DUEL_DIALOGUES } from './data/simonIntro';
 import { useGameStore } from './store/gameStore';
 import { startNewDuel } from './ui/actions';
 import { getSimonDefeatCount, hasDefeatedSimon, recordSimonVictory } from './ui/freeDuelProgress';
-import { shouldShowSimonPostDuelDialogue, type DuelOrigin } from './ui/storyFlow';
+import { getDuelReturnStep, shouldShowSimonPostDuelDialogue, type DuelOrigin } from './ui/storyFlow';
 import { useUiStore } from './ui/uiStore';
 
 type EntryPhase = 'idle' | 'duelists' | 'field' | 'scene' | 'lp';
@@ -79,12 +79,12 @@ export function App() {
   }, []);
   const returnToMenu = useCallback(() => {
     const currentGame = useGameStore.getState().game;
-    const continueSimonStory = shouldShowSimonPostDuelDialogue(duelOriginRef.current, currentGame);
+    const returnStep = getDuelReturnStep(duelOriginRef.current, currentGame);
     duelOriginRef.current = null;
     useGameStore.getState().leaveGame();
     setEntryPhase('idle');
     setMenuIntroSeen(true);
-    setOpeningStep(continueSimonStory ? 'simon-post-duel' : 'menu');
+    setOpeningStep(returnStep);
   }, []);
   const startSimonPostDuelTransition = useCallback(() => {
     if (!showSimonPostDuelDialogue || postDuelTransitionStartedRef.current) return;

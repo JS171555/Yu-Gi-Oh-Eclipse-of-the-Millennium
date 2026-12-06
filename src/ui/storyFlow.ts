@@ -1,10 +1,18 @@
 import type { GameState } from '../types/game';
 
 export type DuelOrigin = 'demo' | 'free-duel' | null;
+export type DuelReturnStep = 'simon-post-duel' | 'free-duel' | 'menu';
 
 /** O diálogo posterior pertence apenas à conclusão vitoriosa da Demo contra Simon. */
 export function shouldShowSimonPostDuelDialogue(origin: DuelOrigin, game: GameState | null): boolean {
   return origin === 'demo'
     && game?.winner === 'player'
     && game.players.opponent.name === 'Simon Muran';
+}
+
+/** Após fechar o resultado, retorna à tela de seleção que iniciou o duelo. */
+export function getDuelReturnStep(origin: DuelOrigin, game: GameState | null): DuelReturnStep {
+  if (shouldShowSimonPostDuelDialogue(origin, game)) return 'simon-post-duel';
+  if (origin === 'free-duel') return 'free-duel';
+  return 'menu';
 }

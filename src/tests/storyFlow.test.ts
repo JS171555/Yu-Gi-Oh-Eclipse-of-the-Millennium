@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { GameState } from '../types/game';
-import { shouldShowSimonPostDuelDialogue } from '../ui/storyFlow';
+import { getDuelReturnStep, shouldShowSimonPostDuelDialogue } from '../ui/storyFlow';
 
 function createGame(winner: GameState['winner'], opponentName = 'Simon Muran'): GameState {
   return {
@@ -16,5 +16,16 @@ describe('fluxo do epílogo de Simon', () => {
     expect(shouldShowSimonPostDuelDialogue('demo', createGame('player', 'Seto'))).toBe(false);
     expect(shouldShowSimonPostDuelDialogue('free-duel', createGame('player'))).toBe(false);
     expect(shouldShowSimonPostDuelDialogue('demo', null)).toBe(false);
+  });
+
+  it('retorna à tela Free Duel após qualquer resultado iniciado nesse modo', () => {
+    expect(getDuelReturnStep('free-duel', createGame('player'))).toBe('free-duel');
+    expect(getDuelReturnStep('free-duel', createGame('opponent'))).toBe('free-duel');
+  });
+
+  it('preserva os destinos da Demo e do menu principal', () => {
+    expect(getDuelReturnStep('demo', createGame('player'))).toBe('simon-post-duel');
+    expect(getDuelReturnStep('demo', createGame('opponent'))).toBe('menu');
+    expect(getDuelReturnStep(null, null)).toBe('menu');
   });
 });
