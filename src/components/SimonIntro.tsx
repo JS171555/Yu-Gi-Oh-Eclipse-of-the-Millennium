@@ -1,19 +1,33 @@
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
-import { SIMON_INTRO_DIALOGUES } from '../data/simonIntro';
+import { SIMON_INTRO_DIALOGUES, type SimonDialogueLine } from '../data/simonIntro';
 
 const ENTRY_DURATION_MS = 1_450;
 const EXIT_DURATION_MS = 950;
 const TYPEWRITER_STEP_MS = 24;
+const INTRO_DIALOGUE_LINES = SIMON_INTRO_DIALOGUES.map((text) => ({ speaker: 'SIMON MURAN' as const, text }));
 
-export function SimonIntro({ onComplete }: { onComplete: () => void }) {
+export function SimonIntro({
+  onComplete,
+  dialogues = INTRO_DIALOGUE_LINES,
+  sceneLabel = 'Introdução de Simon Muran',
+  dataTestId = 'simon-intro',
+  finalPrompt = 'TOQUE PARA CONTINUAR',
+}: {
+  onComplete: () => void;
+  dialogues?: readonly SimonDialogueLine[];
+  sceneLabel?: string;
+  dataTestId?: string;
+  finalPrompt?: string;
+}) {
   const [sceneVisible, setSceneVisible] = useState(false);
   const [entered, setEntered] = useState(false);
   const [lineIndex, setLineIndex] = useState(0);
   const [revealedCharacters, setRevealedCharacters] = useState(0);
   const [leaving, setLeaving] = useState(false);
   const completionCallback = useRef(onComplete);
-  const dialogue = SIMON_INTRO_DIALOGUES[lineIndex];
-  const isLastLine = lineIndex === SIMON_INTRO_DIALOGUES.length - 1;
+  const currentDialogue = dialogues[lineIndex];
+  const dialogue = currentDialogue.text;
+  const isLastLine = lineIndex === dialogues.length - 1;
   const lineComplete = revealedCharacters >= dialogue.length;
 
   useEffect(() => {
@@ -79,10 +93,10 @@ export function SimonIntro({ onComplete }: { onComplete: () => void }) {
       className={`simon-intro${sceneVisible ? ' is-scene-visible' : ''}${entered ? ' is-entered' : ''}${leaving ? ' is-leaving' : ''}`}
       role="button"
       tabIndex={0}
-      aria-label="Introdução de Simon Muran. Toque, clique ou pressione Enter para avançar."
+      aria-label={`${sceneLabel}. Toque, clique ou pressione Enter para avançar.`}
       onClick={advance}
       onKeyDown={handleKeyDown}
-      data-testid="simon-intro"
+      data-testid={dataTestId}
     >
       <img
         className="simon-intro__background"
@@ -109,11 +123,11 @@ export function SimonIntro({ onComplete }: { onComplete: () => void }) {
       <section className="simon-intro__dialogue" aria-hidden="true">
         <div className="simon-intro__dialogue-heading">
           <div>
-            <span className="simon-intro__eyebrow">O CONSELHEIRO DO REINO</span>
-            <h1 className="simon-intro__speaker">SIMON MURAN</h1>
+            <span className="simon-intro__eyebrow">{currentDialogue.speaker === 'ATEM' ? 'FALA DO JOGADOR' : 'O CONSELHEIRO DO REINO'}</span>
+            <h1 className="simon-intro__speaker">{currentDialogue.speaker}</h1>
           </div>
           <span className="simon-intro__counter">
-            {String(lineIndex + 1).padStart(2, '0')} <i /> {String(SIMON_INTRO_DIALOGUES.length).padStart(2, '0')}
+            {String(lineIndex + 1).padStart(2, '0')} <i /> {String(dialogues.length).padStart(2, '0')}
           </span>
         </div>
         <p className="simon-intro__text">
@@ -122,17 +136,17 @@ export function SimonIntro({ onComplete }: { onComplete: () => void }) {
         </p>
         <div className="simon-intro__footer">
           <span className="simon-intro__progress" aria-hidden="true">
-            <span style={{ width: `${((lineIndex + (lineComplete ? 1 : revealedCharacters / dialogue.length)) / SIMON_INTRO_DIALOGUES.length) * 100}%` }} />
+            <span style={{ width: `${((lineIndex + (lineComplete ? 1 : revealedCharacters / dialogue.length)) / dialogues.length) * 100}%` }} />
           </span>
           <span className="simon-intro__continue">
-            {isLastLine && lineComplete ? 'TOQUE PARA CONTINUAR' : lineComplete ? 'TOQUE PARA AVANÇAR' : 'TOQUE PARA REVELAR'}
+            {isLastLine && lineComplete ? finalPrompt : lineComplete ? 'TOQUE PARA AVANÇAR' : 'TOQUE PARA REVELAR'}
             <span aria-hidden="true"> ›</span>
           </span>
         </div>
       </section>
 
       <span className="sr-only" aria-live="polite" aria-atomic="true">
-        {entered ? `Simon Muran, fala ${lineIndex + 1} de ${SIMON_INTRO_DIALOGUES.length}: ${dialogue}` : 'Simon Muran está chegando.'}
+        {entered ? `${currentDialogue.speaker}, fala ${lineIndex + 1} de ${dialogues.length}: ${dialogue}` : 'Simon Muran está chegando.'}
       </span>
 
       <div className="simon-intro__fade" aria-hidden="true" />

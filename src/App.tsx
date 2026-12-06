@@ -6,13 +6,15 @@ import { FreeDuelScreen } from './components/FreeDuelScreen';
 import { GameSplash } from './components/GameSplash';
 import { SimonIntro } from './components/SimonIntro';
 import { TitleScreen } from './components/TitleScreen';
+import { SIMON_POST_DUEL_DIALOGUES } from './data/simonIntro';
 import { useGameStore } from './store/gameStore';
 import { startNewDuel } from './ui/actions';
 import { getSimonDefeatCount, hasDefeatedSimon, recordSimonVictory } from './ui/freeDuelProgress';
+import { shouldShowSimonPostDuelDialogue, type DuelOrigin } from './ui/storyFlow';
 import { useUiStore } from './ui/uiStore';
 
 type EntryPhase = 'idle' | 'duelists' | 'field' | 'scene' | 'lp';
-type OpeningStep = 'splash' | 'menu' | 'deck' | 'free-duel' | 'simon';
+type OpeningStep = 'splash' | 'menu' | 'deck' | 'free-duel' | 'simon' | 'simon-post-duel';
 
 /** Fluxo inicial e telas do menu; o Free Duel reutiliza o fluxo normal de duelo. */
 export function App() {
@@ -22,6 +24,7 @@ export function App() {
   const [simonUnlocked, setSimonUnlocked] = useState(() => hasDefeatedSimon());
   const [simonDefeatCount, setSimonDefeatCount] = useState(() => getSimonDefeatCount());
   const victoryRecordedForCurrentGame = useRef(false);
+  const duelOriginRef = useRef<DuelOrigin>(null);
   const [entryPhase, setEntryPhase] = useState<EntryPhase>('idle');
 
   useEffect(() => {
@@ -41,24 +44,37 @@ export function App() {
     setEntryPhase('duelists');
     startNewDuel();
   }, []);
-  const enterSimonIntro = useCallback(() => setOpeningStep('simon'), []);
+  const enterSimonIntro = useCallback(() => {
+    duelOriginRef.current = 'demo';
+    setOpeningStep('simon');
+  }, []);
+  const startFreeDuel = useCallback(() => {
+    duelOriginRef.current = 'free-duel';
+    startDuel();
+  }, [startDuel]);
   const enterDeckEditor = useCallback(() => {
+    duelOriginRef.current = null;
     setMenuIntroSeen(true);
     setOpeningStep('deck');
   }, []);
   const enterFreeDuel = useCallback(() => {
+    duelOriginRef.current = null;
     setMenuIntroSeen(true);
     setOpeningStep('free-duel');
   }, []);
   const backToMenu = useCallback(() => {
+    duelOriginRef.current = null;
     setMenuIntroSeen(true);
     setOpeningStep('menu');
   }, []);
   const returnToMenu = useCallback(() => {
+    const currentGame = useGameStore.getState().game;
+    const continueSimonStory = shouldShowSimonPostDuelDialogue(duelOriginRef.current, currentGame);
+    duelOriginRef.current = null;
     useGameStore.getState().leaveGame();
     setEntryPhase('idle');
     setMenuIntroSeen(true);
-    setOpeningStep('menu');
+    setOpeningStep(continueSimonStory ? 'simon-post-duel' : 'menu');
   }, []);
   const finishDuelistPresentation = useCallback(() => setEntryPhase('field'), []);
   const finishFieldEntry = useCallback(() => setEntryPhase('scene'), []);
@@ -99,7 +115,16 @@ export function App() {
   }
   if (openingStep === 'deck') return <DeckEditor onBack={backToMenu} />;
   if (openingStep === 'free-duel') {
-    return <FreeDuelScreen simonUnlocked={simonUnlocked} simonDefeatCount={simonDefeatCount} onBack={backToMenu} onSelectSimon={startDuel} />;
+    return <FreeDuelScreen simonUnlocked={simonUnlocked} simonDefeatCount={simonDefeatCount} onBack={backToMenu} onSelectSimon={startFreeDuel} />;
   }
-  return <SimonIntro onComplete={startDuel} />;
+  if (openingStep === 'simon') return <SimonIntro onComplete={startDuel} />;
+  return (
+    <SimonIntro
+      onComplete={backToMenu}
+      dialogues={SIMON_POST_DUEL_DIALOGUES}
+      sceneLabel="Diálogo após a vitória contra Simon Muran"
+      dataTestId="simon-post-duel-dialogue"
+      finalPrompt="TOQUE PARA VOLTAR AO MENU"
+    />
+  );
 }
