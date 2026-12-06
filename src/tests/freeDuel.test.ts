@@ -30,7 +30,8 @@ describe('Free Duel', () => {
     expect(markup).toContain('SIMON MURAN');
     expect(markup).toContain('/assets/portraits/simon-muran-centered.webp');
     expect(markup).toMatch(/data-testid="free-duel-simon-defeats"[^>]*>2<\/span>/);
-    expect(markup.indexOf('free-duel-simon-defeats')).toBeLessThan(markup.indexOf('free-duelist-card__portrait'));
+    expect(markup.indexOf('free-duelist-card__copy')).toBeLessThan(markup.indexOf('free-duel-simon-defeats'));
+    expect(markup.indexOf('free-duel-simon-defeats')).toBeLessThan(markup.indexOf('free-duelist-card__action'));
     expect(markup).not.toContain('DERROTADO 2 VEZES');
   });
 

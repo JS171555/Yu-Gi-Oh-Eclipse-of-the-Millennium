@@ -63,19 +63,19 @@ export function FreeDuelScreen({ simonUnlocked, simonDefeatCount, onBack, onSele
               data-testid="free-duel-simon"
               aria-label={`Iniciar duelo contra Simon Muran. Derrotado ${simonDefeatCount} ${simonDefeatCount === 1 ? 'vez' : 'vezes'}`}
             >
-              <span
-                className="free-duelist-card__wins"
-                data-testid="free-duel-simon-defeats"
-                aria-hidden="true"
-              >
-                {simonDefeatCount}
-              </span>
               <span className="free-duelist-card__portrait">
                 <img src="/assets/portraits/simon-muran-centered.webp" alt="" draggable={false} />
               </span>
               <span className="free-duelist-card__copy">
                 <strong>SIMON MURAN</strong>
                 <small>CONSELHEIRO DO REINO</small>
+              </span>
+              <span
+                className="free-duelist-card__wins"
+                data-testid="free-duel-simon-defeats"
+                aria-hidden="true"
+              >
+                {simonDefeatCount}
               </span>
               <Swords className="free-duelist-card__action" size={20} aria-hidden="true" />
             </button>
