@@ -4,8 +4,10 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { DeckEditor } from '../components/DeckEditor';
 import { db } from '../data';
 import {
+  COLLECTION_STORAGE_KEY,
   defaultCollection,
   deckOwnershipErrors,
+  loadCollection,
   useCollectionStore,
   validateCollectionDeck,
 } from '../store/collectionStore';
@@ -82,6 +84,49 @@ describe('coleção e deck', () => {
   it('detecta cópias acima do que o jogador possui', () => {
     expect(deckOwnershipErrors([2, 2], { 2: 1 }).length).toBe(1);
   });
+
+  it('salva o rascunho incompleto sem substituir o último deck válido', () => {
+    const partial = db.starterDeck.cards.slice(0, 39);
+    const errors = useCollectionStore.getState().saveDraft(partial);
+    expect(errors.length).toBeGreaterThan(0);
+    expect(useCollectionStore.getState().draftDeck).toEqual(partial);
+    expect(useCollectionStore.getState().deck).toEqual(db.starterDeck.cards);
+  });
+
+  it('salva automaticamente um rascunho válido como deck do duelo', () => {
+    const custom = [...db.starterDeck.cards.slice(1), db.starterDeck.cards[0] as number];
+    expect(useCollectionStore.getState().saveDraft(custom)).toEqual([]);
+    expect(useCollectionStore.getState().draftDeck).toEqual(custom);
+    expect(useCollectionStore.getState().deck).toEqual(custom);
+  });
+
+  it('preserva todas as cópias de drops duplicados ao recarregar', () => {
+    const storage = new Map<string, string>();
+    storage.set(COLLECTION_STORAGE_KEY, JSON.stringify({
+      version: 1,
+      owned: {},
+      drops: [2, 2],
+      deck: [],
+      draftDeck: [],
+    }));
+    const originalWindow = (globalThis as { window?: unknown }).window;
+    Object.defineProperty(globalThis, 'window', {
+      configurable: true,
+      value: { localStorage: { getItem: (key: string) => storage.get(key) ?? null } },
+    });
+    try {
+      const snapshot = loadCollection();
+      expect(snapshot.owned[2]).toBe(2);
+      expect(snapshot.drops).toEqual([2, 2]);
+      expect(snapshot.draftDeck).toEqual([]);
+    } finally {
+      if (originalWindow === undefined) {
+        delete (globalThis as { window?: unknown }).window;
+      } else {
+        Object.defineProperty(globalThis, 'window', { configurable: true, value: originalWindow });
+      }
+    }
+  });
 });
 
 describe('editor de deck', () => {
@@ -90,10 +135,14 @@ describe('editor de deck', () => {
   it('mostra a coleção de drops acima e o deck abaixo no DOM', () => {
     const markup = renderToStaticMarkup(createElement(DeckEditor, { onBack: vi.fn() }));
     expect(markup).toContain('data-testid="deck-editor"');
-    expect(markup).toContain('CARTAS DROPADAS');
+    expect(markup).toContain('COLEÇÃO');
     expect(markup).toContain('SEU DECK');
     expect(markup).toContain('data-testid="deck-count"');
-    expect(markup).toContain('40<i>/</i>40');
+    expect(markup).toContain('40<small> / 40</small>');
+    expect(markup.match(/data-testid="deck-count"/g)).toHaveLength(1);
+    expect(markup).not.toContain('data-testid="deck-save"');
+    expect(markup).not.toContain('SALVAR');
+    expect(markup).not.toContain('DECK ATUAL');
     expect(markup.indexOf('data-testid="deck-collection"')).toBeLessThan(markup.indexOf('data-testid="deck-list"'));
     expect([...markup.matchAll(/data-testid="deck-remove-/g)]).toHaveLength(40);
     expect(markup).toContain('Nenhuma carta dropada ainda');

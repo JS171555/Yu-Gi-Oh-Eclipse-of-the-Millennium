@@ -2058,7 +2058,6 @@ button:focus-visible {
   cursor: pointer;
 }
 .main-menu__option.is-deck .main-menu__option-copy strong { color: #f3dfae; }
-.main-menu__option.is-deck .main-menu__option-copy small { color: rgba(233, 207, 136, .78); }
 .main-menu__option.is-deck:hover:not(:disabled) {
   transform: translateY(-1px);
   border-color: #ffe5a1;
@@ -2143,7 +2142,7 @@ button:focus-visible {
   z-index: 3;
   display: grid;
   flex: 0 0 auto;
-  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   align-items: center;
   gap: 10px;
   padding: max(10px, env(safe-area-inset-top)) clamp(12px, 2.4vw, 28px) 10px;
@@ -2154,6 +2153,7 @@ button:focus-visible {
 }
 .deck-editor__back {
   display: flex;
+  justify-self: start;
   align-items: center;
   gap: 6px;
   min-height: 38px;
@@ -2162,42 +2162,15 @@ button:focus-visible {
   letter-spacing: .12em;
 }
 .deck-editor__heading { min-width: 0; text-align: center; }
-.deck-editor__heading p {
-  margin: 0;
-  color: rgba(239, 213, 157, .6);
-  font: 700 8px/1 var(--font-display);
-  letter-spacing: .28em;
-}
 .deck-editor__heading h1 {
-  margin: 3px 0 0;
+  margin: 0;
   color: #e7c772;
   font: 900 clamp(20px, 3vw, 30px)/1 var(--font-display);
   letter-spacing: .18em;
   text-indent: .18em;
   text-shadow: 0 0 18px rgba(221, 167, 74, .18), 0 3px 8px rgba(0, 0, 0, .7);
 }
-.deck-editor__header-actions { display: flex; align-items: center; gap: 8px; }
-.deck-editor__counter {
-  display: flex;
-  align-items: baseline;
-  gap: 1px;
-  padding: 7px 10px;
-  border: 1px solid rgba(217, 178, 90, .35);
-  border-radius: 4px;
-  color: #f4e6c2;
-  background: rgba(0, 0, 0, .28);
-  font: 800 16px/1 var(--font-display);
-}
-.deck-editor__counter i { color: rgba(239, 213, 157, .42); font-style: normal; font-size: 10px; }
-.deck-editor__counter.is-complete { border-color: rgba(146, 200, 156, .65); color: #b9e0be; box-shadow: 0 0 12px rgba(80, 160, 96, .12); }
-.deck-editor__save {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  min-height: 38px;
-  padding: 6px 13px;
-  font-size: 10px;
-}
+.deck-editor__header-spacer { min-width: 0; }
 .deck-editor__body {
   position: relative;
   z-index: 1;
@@ -2231,12 +2204,6 @@ button:focus-visible {
   padding: 11px 13px 9px;
   border-bottom: 1px solid rgba(217, 178, 90, .2);
   background: rgba(0, 0, 0, .18);
-}
-.deck-panel__eyebrow {
-  margin: 0 0 3px;
-  color: rgba(239, 213, 157, .55);
-  font: 700 7px/1 var(--font-display);
-  letter-spacing: .26em;
 }
 .deck-panel__header h2 {
   margin: 0;
@@ -2471,17 +2438,6 @@ button:focus-visible {
 }
 .deck-empty strong { color: #e8d6a8; font: 700 12px/1.3 var(--font-display); }
 .deck-empty span { max-width: 36ch; font: 500 10px/1.5 var(--font-body); }
-.deck-panel__footnote {
-  display: flex;
-  flex: 0 0 auto;
-  justify-content: space-between;
-  gap: 8px;
-  padding: 7px 12px;
-  border-top: 1px solid rgba(217, 178, 90, .14);
-  color: rgba(241, 230, 202, .42);
-  font: 600 7px/1.3 var(--font-body);
-  letter-spacing: .03em;
-}
 .deck-editor__notice {
   position: fixed;
   z-index: 5;
@@ -2505,11 +2461,7 @@ button:focus-visible {
 /* Mobile: cartas dropadas em cima, deck do jogador embaixo. */
 @media (max-width: 899px) {
   .deck-editor__header { gap: 7px; padding-inline: 10px; }
-  .deck-editor__heading p { display: none; }
-  .deck-editor__heading h1 { margin: 0; font-size: 18px; }
-  .deck-editor__counter { padding: 6px 8px; font-size: 14px; }
-  .deck-editor__save { padding: 6px 9px; }
-  .deck-editor__save span { display: none; }
+  .deck-editor__heading h1 { font-size: 18px; }
   .deck-editor__body {
     display: flex;
     flex-direction: column;
@@ -2523,8 +2475,6 @@ button:focus-visible {
   .deck-panel__toolbar { gap: 5px; padding: 6px 8px; }
   .deck-panel__list { padding: 7px 8px; }
   .deck-grid { grid-template-columns: repeat(auto-fill, minmax(50px, 1fr)); gap: 5px; }
-  .deck-panel__footnote { flex-direction: column; gap: 2px; padding: 5px 9px; }
-  .deck-panel__footnote span + span { display: none; }
   .deck-validation { padding: 5px 9px; font-size: 8px; }
   .deck-validation .is-error { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .deck-collection-row { padding: 4px 6px; gap: 7px; }
@@ -2545,10 +2495,8 @@ button:focus-visible {
   .deck-panel--deck { order: 1; }
   .deck-panel--collection { order: 2; }
   .deck-panel__header { padding: 6px 10px 5px; }
-  .deck-panel__eyebrow { display: none; }
   .deck-panel__toolbar { gap: 4px; padding: 5px 8px; }
   .deck-panel__list { padding: 6px 8px; }
-  .deck-panel__footnote { display: none; }
   .deck-validation { padding: 4px 8px; }
   .deck-tab { padding: 4px 7px; font-size: 8px; }
   .deck-small-button { min-height: 24px; padding: 2px 5px; font-size: 7px; }

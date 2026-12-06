@@ -20,6 +20,12 @@ export interface CollectionSnapshot {
   /** IDs na ordem em que foram obtidos por drops (duplicatas incluídas). */
   drops: number[];
   deck: number[];
+  /**
+   * Rascunho do editor. Pode estar incompleto; só vira `deck` quando passa
+   * na validação de 40 cartas. É salvo a cada alteração para que o jogador
+   * não perca edições ao sair do editor.
+   */
+  draftDeck: number[];
 }
 
 export interface AddDropResult {
@@ -30,6 +36,8 @@ export interface AddDropResult {
 export interface CollectionStore extends CollectionSnapshot {
   /** Adiciona uma carta dropada; só aceita IDs da tabela oficial do duelista. */
   addDrop: (cardId: number, duelistId?: number) => AddDropResult;
+  /** Salva o rascunho; se estiver válido, também atualiza o deck do duelo. */
+  saveDraft: (cardIds: readonly number[]) => string[];
   saveDeck: (cardIds: readonly number[]) => string[];
   restoreStarterDeck: () => void;
 }
@@ -42,10 +50,12 @@ export function starterOwned(): Record<number, number> {
 }
 
 export function defaultCollection(): CollectionSnapshot {
+  const deck = [...db.starterDeck.cards];
   return {
     owned: starterOwned(),
     drops: [],
-    deck: [...db.starterDeck.cards],
+    deck,
+    draftDeck: [...deck],
   };
 }
 
@@ -97,6 +107,7 @@ function sanitizeOwned(raw: unknown): Record<number, number> {
 function sanitizeDrops(raw: unknown, owned: Record<number, number>): number[] {
   if (!Array.isArray(raw)) return [];
   const drops: number[] = [];
+  const counts = new Map<number, number>();
   for (const value of raw) {
     const id = Number(value);
     if (!Number.isInteger(id)) continue;
@@ -106,10 +117,31 @@ function sanitizeDrops(raw: unknown, owned: Record<number, number>): number[] {
       continue;
     }
     drops.push(id);
-    // Uma carta dropada deve existir na coleção mesmo que o campo tenha sido perdido.
-    owned[id] = Math.max(owned[id] ?? 0, 1);
+    counts.set(id, (counts.get(id) ?? 0) + 1);
+  }
+  // O histórico pode conter mais cópias do que o campo `owned` (por exemplo,
+  // após uma gravação antiga ou corrompida); garanta ao menos uma por drop.
+  for (const [id, copies] of counts) {
+    owned[id] = Math.max(owned[id] ?? 0, copies);
   }
   return drops;
+}
+
+function sanitizeDraft(raw: unknown, fallback: readonly number[]): number[] {
+  if (!Array.isArray(raw)) return [...fallback];
+  const draft: number[] = [];
+  for (const value of raw) {
+    if (draft.length >= 40) break;
+    const id = Number(value);
+    if (!Number.isInteger(id)) continue;
+    try {
+      db.getCard(id);
+    } catch {
+      continue;
+    }
+    draft.push(id);
+  }
+  return draft;
 }
 
 export function loadCollection(): CollectionSnapshot {
@@ -123,7 +155,13 @@ export function loadCollection(): CollectionSnapshot {
     const owned = sanitizeOwned(parsed.owned);
     const drops = sanitizeDrops(parsed.drops, owned);
     const deck = Array.isArray(parsed.deck) ? parsed.deck.filter((id): id is number => Number.isInteger(id)) : [];
-    return { owned, drops, deck: isDeckUsable(deck, owned) ? deck : [...db.starterDeck.cards] };
+    const activeDeck = isDeckUsable(deck, owned) ? deck : [...db.starterDeck.cards];
+    return {
+      owned,
+      drops,
+      deck: activeDeck,
+      draftDeck: sanitizeDraft(parsed.draftDeck, activeDeck),
+    };
   } catch {
     return fallback;
   }
@@ -153,18 +191,28 @@ export const useCollectionStore = create<CollectionStore>((set, get) => ({
     const drops = [...get().drops, cardId];
     const deck = get().deck;
     set({ owned, drops });
-    persist({ owned, drops, deck });
+    persist({ owned, drops, deck, draftDeck: get().draftDeck });
     return { copies: owned[cardId], isNew: before === 0 };
+  },
+
+  saveDraft: (cardIds) => {
+    const owned = get().owned;
+    const errors = validateCollectionDeck(cardIds, owned);
+    const draftDeck = [...cardIds];
+    const deck = errors.length === 0 ? draftDeck : get().deck;
+    set({ draftDeck, deck });
+    persist({ owned, drops: get().drops, deck, draftDeck });
+    return errors;
   },
 
   saveDeck: (cardIds) => {
     const owned = get().owned;
     const errors = validateCollectionDeck(cardIds, owned);
-    if (errors.length > 0) return errors;
-    const deck = [...cardIds];
-    set({ deck });
-    persist({ owned, drops: get().drops, deck });
-    return [];
+    const draftDeck = [...cardIds];
+    const deck = errors.length === 0 ? draftDeck : get().deck;
+    set({ deck, draftDeck });
+    persist({ owned, drops: get().drops, deck, draftDeck });
+    return errors;
   },
 
   restoreStarterDeck: () => {
@@ -173,7 +221,8 @@ export const useCollectionStore = create<CollectionStore>((set, get) => ({
     for (const id of db.starterDeck.cards) starterCounts.set(id, (starterCounts.get(id) ?? 0) + 1);
     for (const [id, copies] of starterCounts) owned[id] = Math.max(owned[id] ?? 0, copies);
     const deck = [...db.starterDeck.cards];
-    set({ owned, deck });
-    persist({ owned, drops: get().drops, deck });
+    const draftDeck = [...deck];
+    set({ owned, deck, draftDeck });
+    persist({ owned, drops: get().drops, deck, draftDeck });
   },
 }));

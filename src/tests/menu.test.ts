@@ -26,7 +26,7 @@ describe('fluxo do menu principal e abertura do duelo', () => {
     expect(deck).not.toContain('aria-disabled="true"');
     expect(deck).not.toContain('disabled=""');
     expect(deck).toContain('is-deck');
-    expect(markup).toContain('MONTAR DECK');
+    expect(markup).not.toContain('MONTAR DECK');
     const demo = buttons.find((item) => item.includes('data-testid="menu-demo"'));
     expect(demo).toBeDefined();
     expect(demo).not.toContain('disabled=""');

@@ -28,7 +28,7 @@ npm run preview     # serve localmente o build já criado
 npm run data:build  # regenera os JSONs derivados das fontes de dados
 ```
 
-Antes de enviar uma alteração, rode `npm run typecheck`, `npm test` e `npm run build`. Em uma instalação verificada durante a elaboração deste guia, os três passaram e os 157 testes passaram. O build exibiu um aviso de bundle JavaScript acima de 500 kB; considere code splitting se a interface e os recursos continuarem crescendo.
+Antes de enviar uma alteração, rode `npm run typecheck`, `npm test` e `npm run build`. Em uma instalação verificada durante a elaboração deste guia, os três passaram e os 160 testes passaram. O build exibiu um aviso de bundle JavaScript acima de 500 kB; considere code splitting se a interface e os recursos continuarem crescendo.
 
 ## Mapa do repositório
 
@@ -37,8 +37,8 @@ Antes de enviar uma alteração, rode `npm run typecheck`, `npm test` e `npm run
 - `src/engine/`: regras determinísticas da partida, sem responsabilidade de apresentação.
 - `src/ai/`: observação do oponente e avaliação/escolha de ações.
 - `src/store/gameStore.ts`: estado de partida e integração do store com motor e IA.
-- `src/store/collectionStore.ts`: coleção persistida, drops acumulados, deck salvo e validação de propriedade.
-- `src/components/DeckEditor.tsx`: editor responsivo da coleção e do deck atual.
+- `src/store/collectionStore.ts`: coleção persistida, drops acumulados, deck válido, rascunho do editor e validação de propriedade.
+- `src/components/DeckEditor.tsx`: editor responsivo da coleção e do deck, com salvamento automático.
 - `src/store` e `src/ui/uiStore.ts`: separar o estado das regras do estado transitório da interface (seleção, foco, toasts, animações e log).
 - `src/ui/`: despacho das ações humanas, textos auxiliares e efeitos visuais de combate, fusão, equipamento e eventos.
 - `src/types/`: tipos TypeScript centrais para cartas, campo, jogador, ações e estado do duelo.
@@ -126,7 +126,7 @@ As regras e efeitos devem ser confirmados no código e nos testes antes de assum
 
 ### Deck e coleção
 
-O editor é aberto pelo botão **DECK** do menu. O deck salvo é usado em `startGame()`; se o snapshot persistido for inválido, o jogo volta ao deck inicial. As regras aplicadas por `validateDeck()`/`validateCollectionDeck()` são: exatamente 40 cartas, no máximo 3 cópias por carta, somente cartas possuídas e somente cartas com efeito suportado pelo motor. A coleção inicial é derivada do deck inicial, de modo que todas as cópias desse deck continuam disponíveis. `collectionStore` mantém `owned`, `drops` (histórico, com duplicatas) e `deck` em `localStorage` na chave `yugioh-eclipse:collection:v1`.
+O editor é aberto pelo botão **DECK** do menu e não possui botão **Salvar**: cada adição, remoção, restauração ou limpeza atualiza `draftDeck` imediatamente. Se o rascunho tiver 40 cartas válidas, ele também vira o `deck` usado por `startGame()`; se estiver incompleto ou inválido, o duelo mantém o último deck válido e o rascunho continua disponível na próxima abertura do editor. Ao sair, o rascunho mais recente já está persistido. As regras aplicadas por `validateDeck()`/`validateCollectionDeck()` são: exatamente 40 cartas, no máximo 3 cópias por carta, somente cartas possuídas e somente cartas com efeito suportado pelo motor. A coleção inicial é derivada do deck inicial, de modo que todas as cópias desse deck continuam disponíveis. `collectionStore` mantém `owned`, `drops` (histórico, com duplicatas), `deck` e `draftDeck` em `localStorage` na chave `yugioh-eclipse:collection:v1`.
 
 Algumas cartas da tabela oficial de Simon não têm efeito implementado (por exemplo, armadilhas). Elas podem ser dropadas e aparecem na coleção com o aviso “NÃO JOGÁVEL NA DEMO”, mas o editor e o início do duelo recusam incluí-las. Não remova essa validação sem implementar e testar os efeitos correspondentes.
 

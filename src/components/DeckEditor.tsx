@@ -3,7 +3,7 @@ import { db } from '../data';
 import { DECK_SIZE, MAX_COPIES } from '../engine/deckManager';
 import { isSupported } from '../engine/cardEffects';
 import { useCollectionStore, validateCollectionDeck } from '../store/collectionStore';
-import { ArrowLeft, Minus, Plus, RefreshCw, Save, Search, X } from '../ui/icons';
+import { ArrowLeft, Minus, Plus, RefreshCw, Search, X } from '../ui/icons';
 import { KIND_PT } from '../ui/labels';
 import type { Card } from '../types/card';
 import { CardView } from './CardView';
@@ -26,19 +26,20 @@ function countById(ids: readonly number[]): Map<number, number> {
 }
 
 /**
- * Editor de deck do jogador. O rascunho só vai para o duelo depois de salvo
- * com 40 cartas, no máximo 3 cópias de cada e apenas cartas possuídas.
+ * Editor de deck do jogador. Cada alteração é persistida imediatamente no
+ * rascunho; quando ele tem 40 cartas válidas, também vira o deck do duelo.
+ * Ao sair, o rascunho mais recente já está salvo, sem botão de confirmação.
  *
- * Layout: no mobile a coleção (cartas dropadas) fica acima e o deck abaixo;
- * no desktop o deck fica à esquerda e a coleção à direita (ver index.css).
+ * Layout: no mobile em retrato a coleção fica acima e o deck abaixo; no
+ * desktop o deck fica à esquerda e a coleção à direita (ver index.css).
  */
 export function DeckEditor({ onBack }: { onBack: () => void }) {
   const owned = useCollectionStore((s) => s.owned);
   const drops = useCollectionStore((s) => s.drops);
-  const savedDeck = useCollectionStore((s) => s.deck);
-  const saveDeck = useCollectionStore((s) => s.saveDeck);
+  const draftDeck = useCollectionStore((s) => s.draftDeck);
+  const saveDraft = useCollectionStore((s) => s.saveDraft);
   const restoreStarterDeck = useCollectionStore((s) => s.restoreStarterDeck);
-  const [draft, setDraft] = useState<number[]>(() => [...savedDeck]);
+  const [draft, setDraft] = useState<number[]>(() => [...draftDeck]);
   const [tab, setTab] = useState<CollectionTab>('drops');
   const [search, setSearch] = useState('');
   const [collectionSort, setCollectionSort] = useState<SortMode>('id');
@@ -48,10 +49,6 @@ export function DeckEditor({ onBack }: { onBack: () => void }) {
   const dropCounts = useMemo(() => countById(drops), [drops]);
   const deckCounts = useMemo(() => countById(draft), [draft]);
   const errors = useMemo(() => validateCollectionDeck(draft, owned), [draft, owned]);
-  const dirty = useMemo(
-    () => draft.length !== savedDeck.length || draft.some((id, i) => id !== savedDeck[i]),
-    [draft, savedDeck],
-  );
 
   const ownedCards = useMemo(() => {
     const ids = Object.keys(owned)
@@ -70,12 +67,17 @@ export function DeckEditor({ onBack }: { onBack: () => void }) {
     [draft, deckSort],
   );
 
-  const uniqueDrops = dropCounts.size;
   const totalDrops = drops.length;
 
   function showNotice(message: string) {
     setNotice(message);
     window.setTimeout(() => setNotice((current) => (current === message ? null : current)), 2200);
+  }
+
+  /** Atualiza a tela e persiste o rascunho; não há confirmação manual. */
+  function updateDraft(next: number[]) {
+    setDraft(next);
+    saveDraft(next);
   }
 
   function addCard(card: Card) {
@@ -97,36 +99,23 @@ export function DeckEditor({ onBack }: { onBack: () => void }) {
       showNotice(`${card.name} ainda não tem efeito implementado nesta demo.`);
       return;
     }
-    setDraft((current) => [...current, card.id]);
-    showNotice(`${card.name} adicionada ao deck.`);
+    updateDraft([...draft, card.id]);
   }
 
   function removeAt(index: number) {
-    const card = db.getCard(draft[index] as number);
-    setDraft((current) => current.filter((_, i) => i !== index));
-    showNotice(`${card.name} voltou para a coleção.`);
+    updateDraft(draft.filter((_, i) => i !== index));
   }
 
-  function handleSave() {
-    const result = saveDeck(draft);
-    if (result.length > 0) {
-      showNotice(result[0] ?? 'Não foi possível salvar o deck.');
-      return;
-    }
-    showNotice('Deck salvo. Ele será usado no próximo duelo.');
-  }
-
-  function loadStarter() {
-    setDraft([...db.starterDeck.cards]);
-    setDeckSort('id');
-    showNotice('Deck inicial carregado. Salve para confirmar.');
+  function handleBack() {
+    saveDraft(draft);
+    onBack();
   }
 
   function handleRestoreStarter() {
     restoreStarterDeck();
     setDraft([...db.starterDeck.cards]);
     setDeckSort('id');
-    showNotice('Deck inicial restaurado e salvo.');
+    showNotice('Deck inicial restaurado.');
   }
 
   return (
@@ -138,7 +127,7 @@ export function DeckEditor({ onBack }: { onBack: () => void }) {
         <button
           type="button"
           className="deck-editor__back btn-ghost"
-          onClick={onBack}
+          onClick={handleBack}
           aria-label="Voltar ao menu principal"
           data-testid="deck-back"
         >
@@ -146,37 +135,15 @@ export function DeckEditor({ onBack }: { onBack: () => void }) {
           <span>MENU</span>
         </button>
         <div className="deck-editor__heading">
-          <p>MONTE SEU DECK</p>
           <h1>DECK</h1>
         </div>
-        <div className="deck-editor__header-actions">
-          <span className={`deck-editor__counter${draft.length === DECK_SIZE ? ' is-complete' : ''}`} data-testid="deck-count">
-            {draft.length}<i>/</i>{DECK_SIZE}
-          </span>
-          <button
-            type="button"
-            className="btn-gold deck-editor__save"
-            onClick={handleSave}
-            disabled={errors.length > 0 || !dirty}
-            data-testid="deck-save"
-            aria-label="Salvar deck"
-          >
-            <Save size={17} aria-hidden />
-            <span>SALVAR</span>
-          </button>
-        </div>
+        <span className="deck-editor__header-spacer" aria-hidden="true" />
       </header>
 
       <div className="deck-editor__body">
         <section className="deck-panel deck-panel--collection" aria-label="Cartas dropadas e coleção" data-testid="deck-collection">
           <header className="deck-panel__header">
-            <div>
-              <p className="deck-panel__eyebrow">BAÚ DO DUELISTA</p>
-              <h2>{tab === 'drops' ? 'CARTAS DROPADAS' : 'TODAS AS CARTAS'}</h2>
-            </div>
-            <span className="deck-panel__badge" title="Cartas únicas obtidas em drops">
-              {uniqueDrops}<small> drops</small>
-            </span>
+            <h2>{tab === 'drops' ? 'COLEÇÃO' : 'TODAS AS CARTAS'}</h2>
           </header>
 
           <div className="deck-panel__toolbar">
@@ -282,20 +249,12 @@ export function DeckEditor({ onBack }: { onBack: () => void }) {
               );
             })}
           </div>
-
-          <footer className="deck-panel__footnote">
-            <span>Coleção: {Object.keys(owned).length} cartas únicas · {drops.length} drops</span>
-            <span>Drops oficiais de Simon Muran</span>
-          </footer>
         </section>
 
-        <section className="deck-panel deck-panel--deck" aria-label="Seu deck atual" data-testid="deck-list">
+        <section className="deck-panel deck-panel--deck" aria-label="Seu deck" data-testid="deck-list">
           <header className="deck-panel__header">
-            <div>
-              <p className="deck-panel__eyebrow">DECK ATUAL</p>
-              <h2>SEU DECK</h2>
-            </div>
-            <span className={`deck-panel__badge${draft.length === DECK_SIZE ? ' is-complete' : ''}`}>
+            <h2>SEU DECK</h2>
+            <span className={`deck-panel__badge${draft.length === DECK_SIZE ? ' is-complete' : ''}`} data-testid="deck-count">
               {draft.length}<small> / {DECK_SIZE}</small>
             </span>
           </header>
@@ -315,16 +274,18 @@ export function DeckEditor({ onBack }: { onBack: () => void }) {
               </select>
             </label>
             <div className="deck-deck-actions">
-              <button type="button" className="btn-ghost deck-small-button" onClick={loadStarter} data-testid="deck-load-starter">
-                <RefreshCw size={14} aria-hidden /> INICIAL
-              </button>
-              <button type="button" className="btn-ghost deck-small-button" onClick={handleRestoreStarter} data-testid="deck-restore-starter">
-                RESTAURAR
+              <button
+                type="button"
+                className="btn-ghost deck-small-button"
+                onClick={handleRestoreStarter}
+                data-testid="deck-restore-starter"
+              >
+                <RefreshCw size={14} aria-hidden /> RESTAURAR
               </button>
               <button
                 type="button"
                 className="btn-ghost deck-small-button"
-                onClick={() => setDraft([])}
+                onClick={() => updateDraft([])}
                 disabled={draft.length === 0}
                 data-testid="deck-clear"
               >
@@ -335,11 +296,10 @@ export function DeckEditor({ onBack }: { onBack: () => void }) {
 
           <div className="deck-validation" aria-live="polite">
             {errors.length === 0 ? (
-              <span className="is-ok">Deck válido · 40 cartas · máximo de 3 cópias</span>
+              <span className="is-ok">Deck válido</span>
             ) : (
               <span className="is-error">{errors.slice(0, 2).join(' · ')}</span>
             )}
-            {dirty ? <em>Alterações não salvas</em> : <em className="is-saved">Salvo</em>}
           </div>
 
           <div className="deck-panel__list deck-grid" role="list">
@@ -363,11 +323,6 @@ export function DeckEditor({ onBack }: { onBack: () => void }) {
               </button>
             ))}
           </div>
-
-          <footer className="deck-panel__footnote deck-panel__footnote--rules">
-            <span>Regras: 40 cartas · até 3 cópias · somente cartas possuídas</span>
-            <span>A ordem não altera o embaralhamento do duelo</span>
-          </footer>
         </section>
       </div>
 

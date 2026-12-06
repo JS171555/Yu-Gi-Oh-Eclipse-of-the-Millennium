@@ -64,7 +64,7 @@ export function TitleScreen({ onStart, onDeck }: { onStart: () => void; onDeck: 
               <span className="main-menu__option-copy"><strong>FREE DUEL</strong></span>
             </button>
             <button type="button" className="main-menu__option is-deck" onClick={onDeck} data-testid="menu-deck" data-entry-side="right">
-              <span className="main-menu__option-copy"><strong>DECK</strong><small>MONTAR DECK</small></span>
+              <span className="main-menu__option-copy"><strong>DECK</strong></span>
             </button>
             <button type="button" className="main-menu__option is-locked" aria-disabled="true" onClick={showComingSoonNotice} data-testid="menu-online-mode" data-entry-side="left">
               <span className="main-menu__option-copy"><strong>Online mode</strong></span>

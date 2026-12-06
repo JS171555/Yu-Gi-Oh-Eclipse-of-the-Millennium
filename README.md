@@ -27,7 +27,7 @@ A disponibilidade de efeitos e regras varia de carta para carta; nem todo o cont
 
 ## Editor de deck e drops
 
-O editor segue as regras de composição de *Forbidden Memories*: o deck usado no duelo tem exatamente 40 cartas, com no máximo 3 cópias de cada carta, e só pode usar cartas que o jogador possui e que o motor da demo consegue executar. A coleção começa com o deck inicial do aplicativo e cresce apenas com drops. Alterações de deck, cartas obtidas e cópias acumuladas ficam salvas no `localStorage` do navegador.
+O editor segue as regras de composição de *Forbidden Memories*: o deck usado no duelo tem exatamente 40 cartas, com no máximo 3 cópias de cada carta, e só pode usar cartas que o jogador possui e que o motor da demo consegue executar. A coleção começa com o deck inicial do aplicativo e cresce apenas com drops. As alterações do deck são salvas automaticamente no `localStorage` a cada edição e ao sair do editor, sem botão de confirmação; cartas obtidas e cópias acumuladas também ficam persistidas.
 
 Cada vitória contra Simon Muran concede exatamente uma carta sorteada entre os três pools oficiais dele (`SAPow`, `BCD` e `SATec`, somando 2048 cada). O pool é definido pelo rank do duelo, calculado a partir de turnos, ataques eficazes, vitórias defensivas, jogadas viradas para baixo, fusões, equipamentos, magias, armadilhas, cartas restantes e LP final. Nenhuma carta fora da tabela oficial de Simon é dropada. Algumas cartas da tabela ainda não têm efeito implementado no motor; elas podem ser obtidas e aparecem na coleção, mas ficam marcadas como não jogáveis e não entram no deck.
 
