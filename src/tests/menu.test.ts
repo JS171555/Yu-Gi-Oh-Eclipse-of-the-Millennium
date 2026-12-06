@@ -6,21 +6,28 @@ import { ResultOverlay } from '../components/ResultOverlay';
 import { TitleScreen } from '../components/TitleScreen';
 import type { GameState } from '../types/game';
 
+const menuProps = () => ({ onStart: vi.fn(), onDeck: vi.fn(), onOpenFreeDuel: vi.fn() });
+
 describe('fluxo do menu principal e abertura do duelo', () => {
-  it('exibe a marca do projeto, cinco modos e Online mode inativo', () => {
-    const markup = renderToStaticMarkup(createElement(TitleScreen, { onStart: vi.fn(), onDeck: vi.fn() }));
+  it('exibe a marca do projeto, cinco modos e Free Duel e Deck ativos', () => {
+    const markup = renderToStaticMarkup(createElement(TitleScreen, menuProps()));
     const buttons = [...markup.matchAll(/<button\b[^>]*>/g)].map(([button]) => button);
 
     expect(buttons).toHaveLength(5);
     expect(buttons[0]).toContain('data-testid="menu-demo"');
     expect(markup).toContain('src="/assets/menu/duel-title-logo.webp"');
     expect(markup).toContain('alt="Yu-Gi-Oh Eclipse of the Millennium"');
-    for (const mode of ['campaign', 'free-duel', 'online-mode']) {
+    for (const mode of ['campaign', 'online-mode']) {
       const button = buttons.find((item) => item.includes(`data-testid="menu-${mode}"`));
       expect(button).toBeDefined();
       expect(button).toContain('aria-disabled="true"');
       expect(button).not.toContain('disabled=""');
     }
+    const freeDuel = buttons.find((item) => item.includes('data-testid="menu-free-duel"'));
+    expect(freeDuel).toBeDefined();
+    expect(freeDuel).not.toContain('aria-disabled="true"');
+    expect(freeDuel).not.toContain('disabled=""');
+    expect(freeDuel).toContain('is-free-duel');
     const deck = buttons.find((item) => item.includes('data-testid="menu-deck"'));
     expect(deck).toBeDefined();
     expect(deck).not.toContain('aria-disabled="true"');
@@ -43,7 +50,7 @@ describe('fluxo do menu principal e abertura do duelo', () => {
   });
 
   it('usa entrada curta ao reaparecer depois do editor', () => {
-    const markup = renderToStaticMarkup(createElement(TitleScreen, { onStart: vi.fn(), onDeck: vi.fn(), skipIntro: true }));
+    const markup = renderToStaticMarkup(createElement(TitleScreen, { ...menuProps(), skipIntro: true }));
     expect(markup).toContain('is-returning');
   });
 

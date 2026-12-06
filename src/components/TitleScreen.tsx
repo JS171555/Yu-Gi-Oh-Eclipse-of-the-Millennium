@@ -4,9 +4,14 @@ const MENU_EXIT_MS = 520;
 const DECK_EXIT_MS = 320;
 const FEEDBACK_DURATION_MS = 1400;
 
-/** Menu principal centralizado com modos de jogo e início do duelo demo. */
-export function TitleScreen({ onStart, onDeck, skipIntro = false }: { onStart: () => void; onDeck: () => void; skipIntro?: boolean }) {
-  const [leavingTarget, setLeavingTarget] = useState<'demo' | 'deck' | null>(null);
+/** Menu principal centralizado com modos de jogo e entradas para o editor e Free Duel. */
+export function TitleScreen({ onStart, onDeck, onOpenFreeDuel, skipIntro = false }: {
+  onStart: () => void;
+  onDeck: () => void;
+  onOpenFreeDuel: () => void;
+  skipIntro?: boolean;
+}) {
+  const [leavingTarget, setLeavingTarget] = useState<'demo' | 'deck' | 'free-duel' | null>(null);
   const leaving = leavingTarget !== null;
   const [comingSoonKey, setComingSoonKey] = useState(0);
   const [showComingSoon, setShowComingSoon] = useState(false);
@@ -29,7 +34,7 @@ export function TitleScreen({ onStart, onDeck, skipIntro = false }: { onStart: (
     }, FEEDBACK_DURATION_MS);
   }
 
-  function leaveTo(target: 'demo' | 'deck', action: () => void) {
+  function leaveTo(target: 'demo' | 'deck' | 'free-duel', action: () => void) {
     if (leavingRef.current) return;
     leavingRef.current = true;
     setLeavingTarget(target);
@@ -43,6 +48,10 @@ export function TitleScreen({ onStart, onDeck, skipIntro = false }: { onStart: (
 
   function openDeck() {
     leaveTo('deck', onDeck);
+  }
+
+  function openFreeDuel() {
+    leaveTo('free-duel', onOpenFreeDuel);
   }
 
   return (
@@ -73,7 +82,7 @@ export function TitleScreen({ onStart, onDeck, skipIntro = false }: { onStart: (
             <button type="button" className="main-menu__option is-locked" aria-disabled="true" onClick={showComingSoonNotice} data-testid="menu-campaign" data-entry-side="right">
               <span className="main-menu__option-copy"><strong>CAMPAIGN</strong></span>
             </button>
-            <button type="button" className="main-menu__option is-locked" aria-disabled="true" onClick={showComingSoonNotice} data-testid="menu-free-duel" data-entry-side="left">
+            <button type="button" className="main-menu__option is-free-duel" onClick={openFreeDuel} disabled={leaving} data-testid="menu-free-duel" data-entry-side="left">
               <span className="main-menu__option-copy"><strong>FREE DUEL</strong></span>
             </button>
             <button type="button" className="main-menu__option is-deck" onClick={openDeck} disabled={leaving} data-testid="menu-deck" data-entry-side="right">

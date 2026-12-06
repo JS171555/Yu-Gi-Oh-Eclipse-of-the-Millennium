@@ -1,0 +1,85 @@
+import { useEffect, useRef, useState } from 'react';
+import { ArrowLeft, Swords } from '../ui/icons';
+
+const EXIT_MS = 420;
+
+interface Props {
+  simonUnlocked: boolean;
+  onBack: () => void;
+  onSelectSimon: () => void;
+}
+
+/** Lista mínima de duelistas desbloqueados; os duelos continuam usando o fluxo normal do App. */
+export function FreeDuelScreen({ simonUnlocked, onBack, onSelectSimon }: Props) {
+  const [leaving, setLeaving] = useState(false);
+  const transitionStarted = useRef(false);
+  const transitionTimer = useRef<number | null>(null);
+
+  useEffect(() => () => {
+    if (transitionTimer.current !== null) window.clearTimeout(transitionTimer.current);
+  }, []);
+
+  function leaveTo(next: () => void) {
+    if (transitionStarted.current) return;
+    transitionStarted.current = true;
+    setLeaving(true);
+    const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+    transitionTimer.current = window.setTimeout(next, reducedMotion ? 0 : EXIT_MS);
+  }
+
+  return (
+    <main
+      className={`free-duel-screen${leaving ? ' is-leaving' : ''}`}
+      data-testid="free-duel-screen"
+      aria-label="Duelo livre"
+    >
+      <div className="free-duel-screen__landscape" aria-hidden="true" />
+      <div className="free-duel-screen__vignette" aria-hidden="true" />
+      <button
+        type="button"
+        className="free-duel-screen__back"
+        onClick={() => leaveTo(onBack)}
+        disabled={leaving}
+        data-testid="free-duel-back"
+      >
+        <ArrowLeft size={18} aria-hidden="true" />
+        <span>MENU PRINCIPAL</span>
+      </button>
+
+      <section className="free-duel-screen__content" aria-labelledby="free-duel-title">
+        <p className="free-duel-screen__eyebrow">MODO DE JOGO</p>
+        <h1 id="free-duel-title">FREE DUEL</h1>
+        <div className="free-duel-screen__rule" aria-hidden="true"><span /></div>
+        <p className="free-duel-screen__caption">DUELISTAS DISPONÍVEIS</p>
+
+        {simonUnlocked ? (
+          <div className="free-duel-screen__roster" data-testid="free-duel-roster">
+            <button
+              type="button"
+              className="free-duelist-card"
+              onClick={() => leaveTo(onSelectSimon)}
+              disabled={leaving}
+              data-testid="free-duel-simon"
+              aria-label="Iniciar duelo contra Simon Muran"
+            >
+              <span className="free-duelist-card__portrait">
+                <img src="/assets/portraits/simon-muran.webp" alt="" draggable={false} />
+              </span>
+              <span className="free-duelist-card__copy">
+                <strong>SIMON MURAN</strong>
+                <small>CONSELHEIRO DO REINO</small>
+              </span>
+              <Swords className="free-duelist-card__action" size={20} aria-hidden="true" />
+            </button>
+          </div>
+        ) : (
+          <div className="free-duel-screen__empty" data-testid="free-duel-empty">
+            <span className="free-duel-screen__empty-mark" aria-hidden="true">✦</span>
+            <p>Nenhum duelista desbloqueado</p>
+            <small>Derrote um duelista para encontrá-lo aqui.</small>
+          </div>
+        )}
+      </section>
+    </main>
+  );
+}

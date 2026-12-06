@@ -1,23 +1,31 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Arena } from './components/Arena';
 import { DeckEditor } from './components/DeckEditor';
 import { DuelEntry } from './components/DuelEntry';
+import { FreeDuelScreen } from './components/FreeDuelScreen';
 import { GameSplash } from './components/GameSplash';
 import { SimonIntro } from './components/SimonIntro';
 import { TitleScreen } from './components/TitleScreen';
 import { useGameStore } from './store/gameStore';
 import { startNewDuel } from './ui/actions';
+import { hasDefeatedSimon, recordSimonVictory } from './ui/freeDuelProgress';
 import { useUiStore } from './ui/uiStore';
 
 type EntryPhase = 'idle' | 'duelists' | 'field' | 'scene' | 'lp';
-type OpeningStep = 'splash' | 'menu' | 'deck' | 'simon';
+type OpeningStep = 'splash' | 'menu' | 'deck' | 'free-duel' | 'simon';
 
-/** Fluxo inicial: logo Konami, menu, diálogo de Simon e então a entrada do duelo. */
+/** Fluxo inicial e telas do menu; o Free Duel reutiliza o fluxo normal de duelo. */
 export function App() {
   const game = useGameStore((s) => s.game);
   const [openingStep, setOpeningStep] = useState<OpeningStep>('splash');
   const [menuIntroSeen, setMenuIntroSeen] = useState(false);
+  const [simonUnlocked, setSimonUnlocked] = useState(() => hasDefeatedSimon());
   const [entryPhase, setEntryPhase] = useState<EntryPhase>('idle');
+
+  useEffect(() => {
+    if (game && recordSimonVictory(game, 'Simon Muran')) setSimonUnlocked(true);
+  }, [game]);
+
   const startDuel = useCallback(() => {
     setEntryPhase('duelists');
     startNewDuel();
@@ -26,6 +34,10 @@ export function App() {
   const enterDeckEditor = useCallback(() => {
     setMenuIntroSeen(true);
     setOpeningStep('deck');
+  }, []);
+  const enterFreeDuel = useCallback(() => {
+    setMenuIntroSeen(true);
+    setOpeningStep('free-duel');
   }, []);
   const backToMenu = useCallback(() => {
     setMenuIntroSeen(true);
@@ -69,10 +81,14 @@ export function App() {
       />
     );
   }
+
   if (openingStep === 'splash') return <GameSplash onComplete={() => setOpeningStep('menu')} />;
   if (openingStep === 'menu') {
-    return <TitleScreen onStart={enterSimonIntro} onDeck={enterDeckEditor} skipIntro={menuIntroSeen} />;
+    return <TitleScreen onStart={enterSimonIntro} onDeck={enterDeckEditor} onOpenFreeDuel={enterFreeDuel} skipIntro={menuIntroSeen} />;
   }
   if (openingStep === 'deck') return <DeckEditor onBack={backToMenu} />;
+  if (openingStep === 'free-duel') {
+    return <FreeDuelScreen simonUnlocked={simonUnlocked} onBack={backToMenu} onSelectSimon={startDuel} />;
+  }
   return <SimonIntro onComplete={startDuel} />;
 }
