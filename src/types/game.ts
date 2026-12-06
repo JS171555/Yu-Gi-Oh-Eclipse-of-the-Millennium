@@ -6,7 +6,32 @@ export type Phase = 'main' | 'battle' | 'ended';
 
 export type WinReason = 'life-points' | 'deck-out' | 'exodia';
 
+/**
+ * Estatísticas observadas pelo cálculo de rank de Forbidden Memories.
+ * Cada jogador tem as suas; apenas a do jogador define o rank/drop.
+ */
+export interface DuelStats {
+  /** Turnos do jogador (cada início de turno seu). */
+  turns: number;
+  /** Fusões executadas (cada etapa de fusão, não cada cadeia). */
+  fusions: number;
+  /** Ataques que destruíram um monstro adversário em posição de ataque. */
+  effectiveAttacks: number;
+  /** Ataques adversários contra um monstro seu em defesa que sobreviveu. */
+  defensiveWins: number;
+  /** Cartas suas colocadas viradas para baixo (monstros ou mágicas). */
+  faceDownPlays: number;
+  /** Equipamentos aplicados. */
+  equipMagics: number;
+  /** Magias puras resolvidas (não equipamento/ritual). */
+  pureMagics: number;
+  /** Armadilhas acionadas (o motor atual ainda não suporta armadilhas). */
+  trapsTriggered: number;
+}
+
 export interface GameState {
+  /** ID do duelista no banco original (1 = Simon Muran). */
+  opponentId: number;
   /** Estado do RNG original (LCG de 32 bits) — mantém a partida reproduzível. */
   rngSeed: number;
   rngDelta: number;
@@ -20,6 +45,7 @@ export interface GameState {
   hasActivatedSet: boolean;
   terrain: Terrain | null;
   players: Record<PlayerId, PlayerState>;
+  stats: Record<PlayerId, DuelStats>;
   winner: PlayerId | null;
   winReason: WinReason | null;
   nextUid: number;

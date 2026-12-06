@@ -62,6 +62,18 @@ for (const p of src('droppool.json')) {
 }
 for (const k of Object.keys(pools)) pools[k].sort((a, b) => a[0] - b[0]);
 
+// Pools de recompensa (drops): S/A POW, B/C/D (POW ou TEC) e S/A TEC.
+// São exatamente os três pools usados pelo jogo original ao vencer um duelo.
+const DROP_POOLS = ['SAPow', 'BCD', 'SATec'];
+const drops = {};
+for (const p of src('droppool.json')) {
+  if (!DROP_POOLS.includes(p.poolType)) continue;
+  ((drops[p.duelist] ??= {})[p.poolType] ??= []).push([p.cardId, p.cardProbability]);
+}
+for (const byDuelist of Object.values(drops)) {
+  for (const kind of DROP_POOLS) byDuelist[kind]?.sort((a, b) => a[0] - b[0]);
+}
+
 const starter = JSON.parse(readFileSync(join(root, 'data-source/app/starter-deck.json'), 'utf8'));
 const starterIds = starter.cards.flatMap(([id, n]) => Array(n).fill(id)).sort((a, b) => a - b);
 
@@ -82,6 +94,15 @@ for (const [d, pool] of Object.entries(pools)) {
   must(sum === 2048, `pool do duelista ${d} soma ${sum}`);
   for (const [id] of pool) must(ids.has(id), `pool ${d}: carta ${id}`);
 }
+for (const [d, byDuelist] of Object.entries(drops)) {
+  for (const kind of DROP_POOLS) {
+    const pool = byDuelist[kind];
+    must(pool !== undefined, `drop pool ${d}/${kind} ausente`);
+    const sum = pool.reduce((s, [, p]) => s + p, 0);
+    must(sum === 2048, `drop pool ${d}/${kind} soma ${sum}`);
+    for (const [id] of pool) must(ids.has(id), `drop pool ${d}/${kind}: carta ${id}`);
+  }
+}
 must(starterIds.length === 40, `deck inicial tem ${starterIds.length} cartas`);
 
 out('cards.json', cards);
@@ -90,8 +111,10 @@ out('equips.json', equips);
 out('rituals.json', rituals);
 out('duelists.json', duelists);
 out('decks.json', { starter: { name: starter.name, cards: starterIds }, pools });
+out('drops.json', drops);
 
 console.log(
   `OK: ${cards.length} cartas, ${fusions.length} fusões, ${Object.keys(equips).length} equips, ` +
-    `${rituals.length} rituais, ${duelists.length} duelistas, ${Object.keys(pools).length} pools de deck.`,
+    `${rituals.length} rituais, ${duelists.length} duelistas, ${Object.keys(pools).length} pools de deck, ` +
+    `${Object.keys(drops).length} duelistas com drops.`,
 );

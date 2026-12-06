@@ -45,3 +45,14 @@ export interface RitualInfo {
 }
 
 export type DeckPool = ReadonlyArray<readonly [cardId: number, probability: number]>;
+
+/**
+ * Pools de recompensa de Forbidden Memories. O jogo original sorteia a carta
+ * de um destes três pools conforme o rank do duelo:
+ * - SAPow: S/A POW (vitórias rápidas, agressivas);
+ * - SATec: S/A TEC (vitórias técnicas, com magias/fusões);
+ * - BCD: B/C/D POW ou TEC (todos os demais ranks).
+ */
+export type DropPoolKind = 'SAPow' | 'BCD' | 'SATec';
+
+export type DuelistDropPools = Readonly<Record<DropPoolKind, DeckPool>>;

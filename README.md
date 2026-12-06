@@ -5,7 +5,7 @@
   <p><strong>Status: demo jogável - projeto em desenvolvimento.</strong></p>
 </div>
 
-**Importante:** este repositório contém uma demo jogável, ainda em desenvolvimento. No momento, é possível iniciar um duelo demonstrativo contra Simon Muran. Campanha, duelo livre, editor de deck e salvamento de progresso ainda não estão disponíveis.
+**Importante:** este repositório contém uma demo jogável, ainda em desenvolvimento. No momento, é possível montar o deck, iniciar um duelo demonstrativo contra Simon Muran e receber drops oficiais ao vencer. Campanha, duelo livre, modo online e sincronização de progresso entre dispositivos ainda não estão disponíveis.
 
 ## Sobre o projeto
 
@@ -16,12 +16,22 @@ O projeto é construído como uma aplicação client-side: a partida, as regras 
 ## O que já dá para experimentar
 
 - Iniciar uma partida demonstrativa contra Simon Muran.
+- Abrir **DECK** no menu principal para visualizar a coleção, adicionar, remover e organizar as cartas do deck atual.
 - Jogar cartas e acompanhar o duelo em uma interface adaptada para telas pequenas e grandes.
 - Experimentar combate, pontos de vida, fusões, equipamentos, rituais, terrenos e estrelas guardiãs, conforme as regras atualmente implementadas.
 - Enfrentar a IA do oponente e acompanhar os eventos do duelo por meio de animações e mensagens na interface.
+- Vencer Simon Muran para receber uma carta da tabela oficial de drops dele, escolhida pelo rank POW/TEC do duelo.
 - Instalar a aplicação como PWA em navegadores compatíveis.
 
 A disponibilidade de efeitos e regras varia de carta para carta; nem todo o conteúdo do catálogo tem comportamento implementado. A demo não representa ainda o jogo completo nem garante equivalência integral com o título original.
+
+## Editor de deck e drops
+
+O editor segue as regras de composição de *Forbidden Memories*: o deck usado no duelo tem exatamente 40 cartas, com no máximo 3 cópias de cada carta, e só pode usar cartas que o jogador possui e que o motor da demo consegue executar. A coleção começa com o deck inicial do aplicativo e cresce apenas com drops. Alterações de deck, cartas obtidas e cópias acumuladas ficam salvas no `localStorage` do navegador.
+
+Cada vitória contra Simon Muran concede exatamente uma carta sorteada entre os três pools oficiais dele (`SAPow`, `BCD` e `SATec`, somando 2048 cada). O pool é definido pelo rank do duelo, calculado a partir de turnos, ataques eficazes, vitórias defensivas, jogadas viradas para baixo, fusões, equipamentos, magias, armadilhas, cartas restantes e LP final. Nenhuma carta fora da tabela oficial de Simon é dropada. Algumas cartas da tabela ainda não têm efeito implementado no motor; elas podem ser obtidas e aparecem na coleção, mas ficam marcadas como não jogáveis e não entram no deck.
+
+O layout do editor é responsivo: no mobile em retrato, as cartas dropadas ficam na parte superior e o deck do jogador na parte inferior; no desktop (e em mobile na horizontal, para não esmagar as listas), o deck fica à esquerda e as cartas dropadas à direita.
 
 ## Executar localmente
 

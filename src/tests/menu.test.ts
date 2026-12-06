@@ -8,19 +8,25 @@ import type { GameState } from '../types/game';
 
 describe('fluxo do menu principal e abertura do duelo', () => {
   it('exibe a marca do projeto, cinco modos e Online mode inativo', () => {
-    const markup = renderToStaticMarkup(createElement(TitleScreen, { onStart: vi.fn() }));
+    const markup = renderToStaticMarkup(createElement(TitleScreen, { onStart: vi.fn(), onDeck: vi.fn() }));
     const buttons = [...markup.matchAll(/<button\b[^>]*>/g)].map(([button]) => button);
 
     expect(buttons).toHaveLength(5);
     expect(buttons[0]).toContain('data-testid="menu-demo"');
     expect(markup).toContain('src="/assets/menu/duel-title-logo.webp"');
     expect(markup).toContain('alt="Yu-Gi-Oh Eclipse of the Millennium"');
-    for (const mode of ['campaign', 'free-duel', 'deck', 'online-mode']) {
+    for (const mode of ['campaign', 'free-duel', 'online-mode']) {
       const button = buttons.find((item) => item.includes(`data-testid="menu-${mode}"`));
       expect(button).toBeDefined();
       expect(button).toContain('aria-disabled="true"');
       expect(button).not.toContain('disabled=""');
     }
+    const deck = buttons.find((item) => item.includes('data-testid="menu-deck"'));
+    expect(deck).toBeDefined();
+    expect(deck).not.toContain('aria-disabled="true"');
+    expect(deck).not.toContain('disabled=""');
+    expect(deck).toContain('is-deck');
+    expect(markup).toContain('MONTAR DECK');
     const demo = buttons.find((item) => item.includes('data-testid="menu-demo"'));
     expect(demo).toBeDefined();
     expect(demo).not.toContain('disabled=""');

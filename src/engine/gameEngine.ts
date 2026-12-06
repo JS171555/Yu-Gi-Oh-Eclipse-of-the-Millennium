@@ -25,6 +25,7 @@ import type { MonsterInstance, SpellSlot } from '../types/field';
 import {
   RuleError,
   type ActionResult,
+  type DuelStats,
   type GameAction,
   type GameEvent,
   type GameState,
@@ -35,6 +36,19 @@ import { createRng } from '../utils/random';
 
 export const STARTING_LP = 8000;
 export const PLAYER_HAND_SIZE = 5;
+
+function emptyStats(): DuelStats {
+  return {
+    turns: 0,
+    fusions: 0,
+    effectiveAttacks: 0,
+    defensiveWins: 0,
+    faceDownPlays: 0,
+    equipMagics: 0,
+    pureMagics: 0,
+    trapsTriggered: 0,
+  };
+}
 
 export interface NewGameOptions {
   seed: number;
@@ -60,6 +74,7 @@ export function createGame(opts: NewGameOptions): ActionResult {
     ...newPlayerZones(),
   });
   const state: GameState = {
+    opponentId: opts.duelistId,
     rngSeed: rng.seed,
     rngDelta: rng.delta,
     turn: 1,
@@ -72,6 +87,7 @@ export function createGame(opts: NewGameOptions): ActionResult {
       player: base('player', opts.playerName ?? 'Jogador', decks.player, PLAYER_HAND_SIZE),
       opponent: base('opponent', duelist.name, decks.opponent, duelist.handSize),
     },
+    stats: { player: emptyStats(), opponent: emptyStats() },
     winner: null,
     winReason: null,
     nextUid: 1,
@@ -388,6 +404,7 @@ function doPlay(state: GameState, who: PlayerId, a: Extract<GameAction, { type: 
     if (faceDown) {
       removeFromHand();
       p.spells[slotIdx] = canonicalSpellSlot(state, first.id, true);
+      state.stats[who].faceDownPlays += 1;
       events.push({ type: 'set-spell', player: who, slot: slotIdx });
     } else if (first.kind === 'ritual') {
       assertRitualPlayable(state, who, first.id);
@@ -397,6 +414,7 @@ function doPlay(state: GameState, who: PlayerId, a: Extract<GameAction, { type: 
     } else {
       const effect = MAGIC_EFFECTS[first.id] as MagicEffect;
       removeFromHand();
+      state.stats[who].pureMagics += 1;
       if (first.id === SWORDS_CARD_ID) p.spells[slotIdx] = canonicalSpellSlot(state, first.id, false);
       else p.graveyard.push(first.id);
       resolveMagic(state, who, first.id, effect, events);
@@ -434,6 +452,11 @@ function doPlay(state: GameState, who: PlayerId, a: Extract<GameAction, { type: 
   }
   if (!preview.valid || !preview.chain) throw new RuleError(preview.reason ?? 'Jogada inválida');
   const chain = preview.chain;
+  // Cada animação de fusão/equipamento conta uma vez, inclusive em cadeias longas.
+  const fusionSteps = chain.steps.filter((step) => step.kind === 'fusion').length;
+  const equipSteps = chain.steps.filter((step) => step.kind === 'equip').length;
+  state.stats[who].fusions += fusionSteps;
+  state.stats[who].equipMagics += equipSteps;
   if (!chain.monster) {
     const resultId = chain.trailingCardId;
     if (resultId === null || !chain.steps.some((step) => step.kind === 'fusion')) {
@@ -500,6 +523,7 @@ function doPlay(state: GameState, who: PlayerId, a: Extract<GameAction, { type: 
   removeFromHand();
   p.graveyard.push(...consumed);
 
+  if (pl.faceDown) state.stats[who].faceDownPlays += 1;
   const m = newMonster(state, cm, pl);
   p.monsters[slot] = m;
   if (chain.steps.some((s) => s.kind === 'fusion')) {
@@ -518,6 +542,7 @@ function doActivateSet(state: GameState, who: PlayerId, a: Extract<GameAction, {
   if (card.kind === 'equip') {
     if (a.targetSlot === undefined) throw new RuleError('Escolha o monstro que receberá o equipamento');
     playEquipOnField(state, who, card.id, a.targetSlot, events);
+    state.stats[who].equipMagics += 1;
     p.spells[a.spellSlot] = null;
     p.graveyard.push(card.id);
   } else if (card.kind === 'ritual') {
@@ -528,6 +553,7 @@ function doActivateSet(state: GameState, who: PlayerId, a: Extract<GameAction, {
   } else {
     const effect = MAGIC_EFFECTS[card.id];
     if (!effect) throw new RuleError(`${card.name} não é suportada pelo motor`);
+    state.stats[who].pureMagics += 1;
     if (card.id === SWORDS_CARD_ID) {
       slot.faceDown = false;
       slot.turnsLeft = SWORDS_TURNS;
@@ -583,7 +609,11 @@ function doAttack(state: GameState, who: PlayerId, a: Extract<GameAction, { type
     defender.faceDown = false;
     events.push({ type: 'flip', player: foe, slot: a.target, cardId: defender.cardId });
   }
+  const defenderWasAttack = defender.position === 'attack';
+  const defenderWasDefense = defender.position === 'defense';
   const outcome = resolveBattle(attacker, defender, state.terrain);
+  if (outcome.defenderDestroyed && defenderWasAttack) state.stats[who].effectiveAttacks += 1;
+  if (defenderWasDefense && !outcome.defenderDestroyed) state.stats[foe].defensiveWins += 1;
   if (outcome.defenderDestroyed) destroyList(state, foe, [a.target], events);
   if (outcome.attackerDestroyed) destroyList(state, who, [a.attackerSlot], events);
   applyDamage(state, foe, outcome.damageToDefender, events);

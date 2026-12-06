@@ -4,7 +4,7 @@ const MENU_EXIT_MS = 520;
 const FEEDBACK_DURATION_MS = 1400;
 
 /** Menu principal centralizado com modos de jogo e início do duelo demo. */
-export function TitleScreen({ onStart }: { onStart: () => void }) {
+export function TitleScreen({ onStart, onDeck }: { onStart: () => void; onDeck: () => void }) {
   const [leaving, setLeaving] = useState(false);
   const [comingSoonKey, setComingSoonKey] = useState(0);
   const [showComingSoon, setShowComingSoon] = useState(false);
@@ -63,8 +63,8 @@ export function TitleScreen({ onStart }: { onStart: () => void }) {
             <button type="button" className="main-menu__option is-locked" aria-disabled="true" onClick={showComingSoonNotice} data-testid="menu-free-duel" data-entry-side="left">
               <span className="main-menu__option-copy"><strong>FREE DUEL</strong></span>
             </button>
-            <button type="button" className="main-menu__option is-locked" aria-disabled="true" onClick={showComingSoonNotice} data-testid="menu-deck" data-entry-side="right">
-              <span className="main-menu__option-copy"><strong>DECK</strong></span>
+            <button type="button" className="main-menu__option is-deck" onClick={onDeck} data-testid="menu-deck" data-entry-side="right">
+              <span className="main-menu__option-copy"><strong>DECK</strong><small>MONTAR DECK</small></span>
             </button>
             <button type="button" className="main-menu__option is-locked" aria-disabled="true" onClick={showComingSoonNotice} data-testid="menu-online-mode" data-entry-side="left">
               <span className="main-menu__option-copy"><strong>Online mode</strong></span>

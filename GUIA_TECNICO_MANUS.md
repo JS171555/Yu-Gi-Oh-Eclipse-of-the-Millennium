@@ -1,6 +1,6 @@
 # Guia técnico — Yu-Gi-Oh Eclipse of the Millennium
 
-Este documento descreve a estrutura atualmente existente no repositório e serve como referência para manutenção, correções e desenvolvimento de funcionalidades. O projeto está em desenvolvimento: a interface apresenta uma demo jogável, enquanto opções como campanha, duelo livre e edição de deck estão desabilitadas.
+Este documento descreve a estrutura atualmente existente no repositório e serve como referência para manutenção, correções e desenvolvimento de funcionalidades. O projeto está em desenvolvimento: a interface apresenta uma demo jogável com editor de deck e drops oficiais contra Simon Muran. Campanha, duelo livre e modo online continuam desabilitados.
 
 ## Visão geral
 
@@ -28,15 +28,17 @@ npm run preview     # serve localmente o build já criado
 npm run data:build  # regenera os JSONs derivados das fontes de dados
 ```
 
-Antes de enviar uma alteração, rode `npm run typecheck`, `npm test` e `npm run build`. Em uma instalação verificada durante a elaboração deste guia, os três passaram e os 115 testes passaram. O build exibiu um aviso de bundle JavaScript acima de 500 kB; considere code splitting se a interface e os recursos continuarem crescendo.
+Antes de enviar uma alteração, rode `npm run typecheck`, `npm test` e `npm run build`. Em uma instalação verificada durante a elaboração deste guia, os três passaram e os 157 testes passaram. O build exibiu um aviso de bundle JavaScript acima de 500 kB; considere code splitting se a interface e os recursos continuarem crescendo.
 
 ## Mapa do repositório
 
-- `src/App.tsx`: composição das telas e transição entre menu, entrada de duelo, arena e resultado.
+- `src/App.tsx`: composição das telas e transição entre menu, editor de deck, entrada de duelo, arena e resultado.
 - `src/components/`: componentes React da interface — menu, arena, cartas, slots, painéis, tela de resultado e efeitos de cena.
 - `src/engine/`: regras determinísticas da partida, sem responsabilidade de apresentação.
 - `src/ai/`: observação do oponente e avaliação/escolha de ações.
 - `src/store/gameStore.ts`: estado de partida e integração do store com motor e IA.
+- `src/store/collectionStore.ts`: coleção persistida, drops acumulados, deck salvo e validação de propriedade.
+- `src/components/DeckEditor.tsx`: editor responsivo da coleção e do deck atual.
 - `src/store` e `src/ui/uiStore.ts`: separar o estado das regras do estado transitório da interface (seleção, foco, toasts, animações e log).
 - `src/ui/`: despacho das ações humanas, textos auxiliares e efeitos visuais de combate, fusão, equipamento e eventos.
 - `src/types/`: tipos TypeScript centrais para cartas, campo, jogador, ações e estado do duelo.
@@ -62,6 +64,8 @@ Módulos especializados:
 - `cardEffects.ts`: catálogo de efeitos suportados, parâmetros de terreno/equipamento e lista de cartas não suportadas.
 - `turnManager.ts`: início e fim de turno, compra, LP, Exodia, Swords of Revealing Light e condições de vitória.
 - `deckManager.ts`: deck de 40 cartas, limite de cópias e preparação/embaralhamento.
+- `duelRank.ts`: pontuação POW/TEC do duelo e escolha do pool oficial de recompensa.
+- `drops.ts`: sorteio da carta de drop no pool oficial do duelista e montagem da recompensa.
 - `queries.ts`: consultas derivadas para regras e interface.
 
 Mantenha as validações no motor. Um componente não deve alterar diretamente o estado de jogo para “forçar” uma jogada; deve montar uma ação tipada e encaminhá-la por `dispatchPlayer()` ou pelo store. Erros esperados de regras devem usar `RuleError`, para que `tryAction()` apresente feedback sem encerrar a aplicação.
@@ -74,15 +78,17 @@ O estado durável do duelo pertence a `GameState` e `PlayerState`. O estado visu
 
 ### Interface e animações
 
-`src/App.tsx` organiza as etapas da experiência; `Arena.tsx`, `FieldSide.tsx`, `MonsterSlot.tsx`, `SpellSlot.tsx`, `Hand.tsx` e `ActionPanel.tsx` compõem o campo e a interação. `src/ui/actions.ts` é o ponto central para despachar ações humanas e iniciar efeitos visuais associados. `src/index.css` concentra a maior parte dos estilos; `src/duel-field.css` contém estilos específicos do campo.
+`src/App.tsx` organiza as etapas da experiência; `TitleScreen.tsx` abre o menu, `DeckEditor.tsx` monta a coleção/deck, e `Arena.tsx`, `FieldSide.tsx`, `MonsterSlot.tsx`, `SpellSlot.tsx`, `Hand.tsx` e `ActionPanel.tsx` compõem o campo e a interação. `ResultOverlay.tsx` apresenta o rank e a carta dropada. `src/ui/actions.ts` é o ponto central para despachar ações humanas e iniciar efeitos visuais associados. `src/index.css` concentra a maior parte dos estilos; `src/duel-field.css` contém estilos específicos do campo.
+
+No editor, o DOM mantém a coleção antes do deck para leitores de tela e testes; o CSS usa `order` para colocar o deck à esquerda no desktop e a coleção acima no mobile em retrato (breakpoint de 899 px). Em mobile na horizontal com altura até 520 px, o layout passa para duas colunas para manter as listas utilizáveis. Preserve essas ordens ao alterar o layout.
 
 Ao adicionar animações, mantenha-as desacopladas das regras: uma falha ou ausência de efeito visual não deve desfazer uma ação já aceita pelo motor. Respeite as preferências de movimento reduzido quando introduzir novas transições e preserve os atributos `data-testid` utilizados pelos testes.
 
 ## Dados de cartas e recursos
 
-Os dados utilizados durante o jogo são importados estaticamente de `src/data/`. Eles incluem 722 cartas, 25.146 entradas de fusão, 39 duelistas, 24 rituais, alvos de equipamento e pools de deck. `src/data/index.ts` expõe `db`, com buscas por ID, deck, fusão, equipamento e ritual.
+Os dados utilizados durante o jogo são importados estaticamente de `src/data/`. Eles incluem 722 cartas, 25.146 entradas de fusão, 39 duelistas, 24 rituais, alvos de equipamento, pools de deck e os três pools oficiais de drops de cada duelista. `src/data/index.ts` expõe `db`, com buscas por ID, deck, fusão, equipamento, ritual e drops (`getDropPool`, `getDropPools`).
 
-As fontes normalizadas vêm de `data-source/ygofm-gamedata/`; `scripts/build-data.mjs` converte esses arquivos para os formatos esperados pelo runtime e valida, entre outros pontos, referências de cartas, pools somando 2048 e deck inicial com 40 cartas. Para alterar o deck inicial, edite `data-source/app/starter-deck.json`. Para atualizar dados de origem, altere os arquivos de `data-source/ygofm-gamedata/`. Depois rode:
+As fontes normalizadas vêm de `data-source/ygofm-gamedata/`; `scripts/build-data.mjs` converte esses arquivos para os formatos esperados pelo runtime e valida, entre outros pontos, referências de cartas, pools de deck e de drops somando 2048 e deck inicial com 40 cartas. O gerador produz `drops.json` com os pools `SAPow`, `BCD` e `SATec` de cada duelista. Para alterar o deck inicial, edite `data-source/app/starter-deck.json`. Para atualizar dados de origem, altere os arquivos de `data-source/ygofm-gamedata/`. Depois rode:
 
 ```bash
 npm run data:build
@@ -102,7 +108,9 @@ A UI carrega recursos estáticos de `public/` por caminhos absolutos da raiz, co
 
 ## Testes e fluxo recomendado
 
-A configuração Vitest está em `vite.config.ts`: ambiente Node e descoberta de `src/tests/**/*.test.ts`. A suíte atual cobre combate, fusões, efeitos, decks, dados, consultas, IA, fluxo de menu e efeitos visuais. `src/tests/helpers.ts` oferece `baseGame()`, `setup()`, `mon()`, `idOf()` e `asActive()` para montar estados determinísticos; use seeds fixas nos testes sempre que o RNG fizer parte do cenário.
+A configuração Vitest está em `vite.config.ts`: ambiente Node e descoberta de `src/tests/**/*.test.ts`. A suíte atual cobre combate, fusões, efeitos, decks, dados, consultas, IA, fluxo de menu, efeitos visuais, drops oficiais, rank POW/TEC e editor de deck. `src/tests/helpers.ts` oferece `baseGame()`, `setup()`, `mon()`, `idOf()` e `asActive()` para montar estados determinísticos; use seeds fixas nos testes sempre que o RNG fizer parte do cenário.
+
+Os testes do editor usam `renderToStaticMarkup` para inspecionar o markup inicial. Lembre que o snapshot de servidor do Zustand não reflete mutações feitas no store depois da criação; para drops e persistência, teste as ações do store diretamente ou valide o comportamento no navegador.
 
 Fluxo para uma mudança de regra:
 
@@ -114,9 +122,21 @@ Fluxo para uma mudança de regra:
 
 ## Regras implementadas e limites atuais
 
-As regras e efeitos devem ser confirmados no código e nos testes antes de assumir equivalência integral com o jogo original. Há suporte para fusões, equipamentos, rituais, estrelas guardiãs, terrenos, combate, LP, compra e condições de vitória; vários efeitos mágicos estão implementados em `cardEffects.ts`. O primeiro turno não permite ataque; a mão do jogador é mantida em cinco cartas; o motor usa 8000 LP. O modo acessível pelo menu inicia a demo contra Simon Muran (ID 1) com o deck inicial configurado no store.
+As regras e efeitos devem ser confirmados no código e nos testes antes de assumir equivalência integral com o jogo original. Há suporte para fusões, equipamentos, rituais, estrelas guardiãs, terrenos, combate, LP, compra e condições de vitória; vários efeitos mágicos estão implementados em `cardEffects.ts`. O primeiro turno não permite ataque; a mão do jogador é mantida em cinco cartas; o motor usa 8000 LP. O modo acessível pelo menu inicia a demo contra Simon Muran (ID 1).
 
-Não há, neste snapshot, fluxo funcional de campanha, duelo livre, editor de deck ou persistência de progresso. Essas opções aparecem no menu como desabilitadas. A arquitetura de sessão de duelo é local; não pressuponha sincronização entre dispositivos ou salvamento entre recargas.
+### Deck e coleção
+
+O editor é aberto pelo botão **DECK** do menu. O deck salvo é usado em `startGame()`; se o snapshot persistido for inválido, o jogo volta ao deck inicial. As regras aplicadas por `validateDeck()`/`validateCollectionDeck()` são: exatamente 40 cartas, no máximo 3 cópias por carta, somente cartas possuídas e somente cartas com efeito suportado pelo motor. A coleção inicial é derivada do deck inicial, de modo que todas as cópias desse deck continuam disponíveis. `collectionStore` mantém `owned`, `drops` (histórico, com duplicatas) e `deck` em `localStorage` na chave `yugioh-eclipse:collection:v1`.
+
+Algumas cartas da tabela oficial de Simon não têm efeito implementado (por exemplo, armadilhas). Elas podem ser dropadas e aparecem na coleção com o aviso “NÃO JOGÁVEL NA DEMO”, mas o editor e o início do duelo recusam incluí-las. Não remova essa validação sem implementar e testar os efeitos correspondentes.
+
+### Drops e rank
+
+`drops.json` contém somente os pools de recompensa documentados em `data-source/ygofm-gamedata/droppool.json`. `drawDropCard()` replica o sorteio original com `rand() % 2048` e percorre a tabela de probabilidades; `rollVictoryDrop()` calcula o rank e escolhe o pool `SAPow`, `BCD` ou `SATec`. A vitória concede exatamente uma carta: `gameStore.commitResult()` usa `rewardAwarded` para impedir duplicação e `collectionStore.addDrop()` rejeita IDs que não pertençam à tabela oficial do duelista.
+
+O rank parte de 50 pontos e soma os modificadores de vitória, turnos, ataques eficazes, vitórias defensivas, jogadas viradas para baixo, fusões, equipamentos, magias puras, armadilhas, cartas restantes no deck e LP final. O total é limitado a 0–101 antes de mapear para as dez faixas oficiais (S/A POW, B/C/D POW ou TEC, S/A TEC). As estatísticas ficam em `GameState.stats` e são registradas pelo motor; ao adicionar novas ações, mantenha a contagem correspondente e um teste.
+
+O progresso é local ao navegador. Não há, neste snapshot, campanha, duelo livre, modo online nem sincronização de coleção entre dispositivos. O editor e a tela de resultado são responsivos; valide alterações de layout em pelo menos um viewport móvel e um desktop.
 
 ## PWA e implantação
 

@@ -2,6 +2,8 @@ import { create } from 'zustand';
 import { playAITurn, stepAI } from '../ai/opponentAI';
 import { db } from '../data';
 import { createGame, tryAction } from '../engine/gameEngine';
+import { rollVictoryDrop, type DuelReward } from '../engine/drops';
+import { useCollectionStore, validateCollectionDeck } from './collectionStore';
 import type { GameAction, GameEvent, GameState } from '../types/game';
 import { captureAttackVisual, playAttackVisual } from '../ui/attackFx';
 import { useUiStore } from '../ui/uiStore';
@@ -18,8 +20,12 @@ export interface GameStore {
   lastEvents: GameEvent[];
   /** Mensagem de erro da última ação inválida (feedback visual). */
   error: string | null;
+  /** Recompensa da vitória atual (rank + carta dropada), se houver. */
+  lastReward: DuelReward | null;
+  /** Garante que uma vitória conceda exatamente um drop. */
+  rewardAwarded: boolean;
 
-  startGame: (seed?: number) => void;
+  startGame: (seed?: number, playerDeck?: readonly number[]) => void;
   /** Ação do jogador humano. Devolve false (e preenche `error`) se for inválida. */
   dispatch: (action: GameAction) => boolean;
   /** Executa UMA ação da IA (para animar passo a passo). */
@@ -34,14 +40,28 @@ export const useGameStore = create<GameStore>((set, get) => ({
   prevGame: null,
   lastEvents: [],
   error: null,
+  lastReward: null,
+  rewardAwarded: false,
 
-  startGame: (seed = randomSeed()) => {
+  startGame: (seed = randomSeed(), playerDeck) => {
+    const collection = useCollectionStore.getState();
+    const requestedDeck = playerDeck ?? collection.deck;
+    const deck = validateCollectionDeck(requestedDeck, collection.owned).length === 0
+      ? requestedDeck
+      : db.starterDeck.cards;
     const { state, events } = createGame({
       seed,
-      playerDeck: db.starterDeck.cards,
+      playerDeck: deck,
       duelistId: FIRST_OPPONENT_ID,
     });
-    set({ game: state, prevGame: null, lastEvents: events, error: null });
+    set({
+      game: state,
+      prevGame: null,
+      lastEvents: events,
+      error: null,
+      lastReward: null,
+      rewardAwarded: false,
+    });
   },
 
   dispatch: (action) => {
@@ -55,7 +75,7 @@ export const useGameStore = create<GameStore>((set, get) => ({
       set({ error: r.error });
       return false;
     }
-    set({ game: r.result.state, prevGame: game, lastEvents: r.result.events, error: null });
+    commitResult(r.result.state, game, r.result.events);
     return true;
   },
 
@@ -66,7 +86,7 @@ export const useGameStore = create<GameStore>((set, get) => ({
     const attackVisual = step.action.type === 'attack' && step.action.target !== 'direct'
       ? captureAttackVisual('opponent', step.action.attackerSlot, step.action.target)
       : null;
-    set({ game: step.state, prevGame: game, lastEvents: step.events, error: null });
+    commitResult(step.state, game, step.events);
     if (step.action.type === 'attack' && step.action.target !== 'direct') {
       try {
         if (attackVisual) playAttackVisual(attackVisual);
@@ -82,8 +102,29 @@ export const useGameStore = create<GameStore>((set, get) => ({
     const game = get().game;
     if (!game || game.active !== 'opponent' || game.winner) return;
     const r = playAITurn(game, 'opponent');
-    set({ game: r.state, prevGame: game, lastEvents: r.events, error: null });
+    commitResult(r.state, game, r.events);
   },
 
   clearError: () => set({ error: null }),
 }));
+
+/**
+ * Aplica um resultado do motor e, na primeira vitória do jogador, concede o
+ * drop oficial do oponente de acordo com o rank POW/TEC calculado.
+ */
+function commitResult(state: GameState, prev: GameState, events: GameEvent[]): void {
+  const store = useGameStore.getState();
+  let reward: DuelReward | null = null;
+  if (state.winner === 'player' && !store.rewardAwarded) {
+    const drop = rollVictoryDrop(state);
+    const { copies, isNew } = useCollectionStore.getState().addDrop(drop.cardId);
+    reward = { ...drop, copies, isNew };
+  }
+  useGameStore.setState({
+    game: state,
+    prevGame: prev,
+    lastEvents: events,
+    error: null,
+    ...(reward ? { lastReward: reward, rewardAwarded: true } : {}),
+  });
+}

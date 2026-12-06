@@ -1,0 +1,179 @@
+import { create } from 'zustand';
+import { db } from '../data';
+import { validateDeck } from '../engine/deckManager';
+import { dropTableCardIds } from '../engine/drops';
+
+/**
+ * Coleção do jogador (cartas possuídas) + deck atual.
+ *
+ * A coleção começa com o deck inicial do app e cresce apenas com drops
+ * oficiais dos duelistas. O deck é mantido separado: remover uma carta do
+ * deck não a remove da coleção. Persistência local (localStorage) para que
+ * drops e edições sobrevivam a recarregamentos.
+ */
+
+export const COLLECTION_STORAGE_KEY = 'yugioh-eclipse:collection:v1';
+export const MAX_OWNED_COPIES = 999;
+
+export interface CollectionSnapshot {
+  owned: Record<number, number>;
+  /** IDs na ordem em que foram obtidos por drops (duplicatas incluídas). */
+  drops: number[];
+  deck: number[];
+}
+
+export interface AddDropResult {
+  copies: number;
+  isNew: boolean;
+}
+
+export interface CollectionStore extends CollectionSnapshot {
+  /** Adiciona uma carta dropada; só aceita IDs da tabela oficial do duelista. */
+  addDrop: (cardId: number, duelistId?: number) => AddDropResult;
+  saveDeck: (cardIds: readonly number[]) => string[];
+  restoreStarterDeck: () => void;
+}
+
+/** Quantidade inicial: cada cópia do deck inicial é uma carta possuída. */
+export function starterOwned(): Record<number, number> {
+  const owned: Record<number, number> = {};
+  for (const id of db.starterDeck.cards) owned[id] = (owned[id] ?? 0) + 1;
+  return owned;
+}
+
+export function defaultCollection(): CollectionSnapshot {
+  return {
+    owned: starterOwned(),
+    drops: [],
+    deck: [...db.starterDeck.cards],
+  };
+}
+
+/** Erros de propriedade: o deck não pode usar mais cópias do que o jogador possui. */
+export function deckOwnershipErrors(cardIds: readonly number[], owned: Readonly<Record<number, number>>): string[] {
+  const errors: string[] = [];
+  const counts = new Map<number, number>();
+  for (const id of cardIds) counts.set(id, (counts.get(id) ?? 0) + 1);
+  for (const [id, copies] of counts) {
+    const available = owned[id] ?? 0;
+    if (copies > available) {
+      const card = db.getCard(id);
+      errors.push(`${card.name}: ${copies} no deck, mas você possui ${available}`);
+    }
+  }
+  return errors;
+}
+
+/** Validação completa usada pelo editor e pelo início do duelo. */
+export function validateCollectionDeck(
+  cardIds: readonly number[],
+  owned: Readonly<Record<number, number>>,
+): string[] {
+  return [...validateDeck(cardIds, { requireSupported: true }), ...deckOwnershipErrors(cardIds, owned)];
+}
+
+export function isDeckUsable(cardIds: readonly number[], owned: Readonly<Record<number, number>>): boolean {
+  return validateCollectionDeck(cardIds, owned).length === 0;
+}
+
+function sanitizeOwned(raw: unknown): Record<number, number> {
+  const owned = starterOwned();
+  if (!raw || typeof raw !== 'object') return owned;
+  for (const [key, value] of Object.entries(raw as Record<string, unknown>)) {
+    const id = Number(key);
+    const copies = Number(value);
+    if (!Number.isInteger(id) || !Number.isInteger(copies) || copies <= 0) continue;
+    try {
+      db.getCard(id);
+    } catch {
+      continue;
+    }
+    // O deck inicial continua garantido mesmo se o armazenamento for antigo.
+    owned[id] = Math.max(owned[id] ?? 0, Math.min(MAX_OWNED_COPIES, copies));
+  }
+  return owned;
+}
+
+function sanitizeDrops(raw: unknown, owned: Record<number, number>): number[] {
+  if (!Array.isArray(raw)) return [];
+  const drops: number[] = [];
+  for (const value of raw) {
+    const id = Number(value);
+    if (!Number.isInteger(id)) continue;
+    try {
+      db.getCard(id);
+    } catch {
+      continue;
+    }
+    drops.push(id);
+    // Uma carta dropada deve existir na coleção mesmo que o campo tenha sido perdido.
+    owned[id] = Math.max(owned[id] ?? 0, 1);
+  }
+  return drops;
+}
+
+export function loadCollection(): CollectionSnapshot {
+  const fallback = defaultCollection();
+  try {
+    if (typeof window === 'undefined' || !window.localStorage) return fallback;
+    const raw = window.localStorage.getItem(COLLECTION_STORAGE_KEY);
+    if (!raw) return fallback;
+    const parsed = JSON.parse(raw) as Partial<CollectionSnapshot> | null;
+    if (!parsed || typeof parsed !== 'object') return fallback;
+    const owned = sanitizeOwned(parsed.owned);
+    const drops = sanitizeDrops(parsed.drops, owned);
+    const deck = Array.isArray(parsed.deck) ? parsed.deck.filter((id): id is number => Number.isInteger(id)) : [];
+    return { owned, drops, deck: isDeckUsable(deck, owned) ? deck : [...db.starterDeck.cards] };
+  } catch {
+    return fallback;
+  }
+}
+
+function persist(snapshot: CollectionSnapshot): void {
+  try {
+    if (typeof window === 'undefined' || !window.localStorage) return;
+    window.localStorage.setItem(COLLECTION_STORAGE_KEY, JSON.stringify({ version: 1, ...snapshot }));
+  } catch {
+    // Armazenamento indisponível (modo privado/cota): a sessão continua em memória.
+  }
+}
+
+const initial = loadCollection();
+
+export const useCollectionStore = create<CollectionStore>((set, get) => ({
+  ...initial,
+
+  addDrop: (cardId, duelistId = 1) => {
+    db.getCard(cardId);
+    if (!dropTableCardIds(duelistId).includes(cardId)) {
+      throw new Error(`Carta ${cardId} não pertence à tabela de drops do duelista ${duelistId}`);
+    }
+    const before = get().owned[cardId] ?? 0;
+    const owned = { ...get().owned, [cardId]: Math.min(MAX_OWNED_COPIES, before + 1) };
+    const drops = [...get().drops, cardId];
+    const deck = get().deck;
+    set({ owned, drops });
+    persist({ owned, drops, deck });
+    return { copies: owned[cardId], isNew: before === 0 };
+  },
+
+  saveDeck: (cardIds) => {
+    const owned = get().owned;
+    const errors = validateCollectionDeck(cardIds, owned);
+    if (errors.length > 0) return errors;
+    const deck = [...cardIds];
+    set({ deck });
+    persist({ owned, drops: get().drops, deck });
+    return [];
+  },
+
+  restoreStarterDeck: () => {
+    const owned = { ...get().owned };
+    const starterCounts = new Map<number, number>();
+    for (const id of db.starterDeck.cards) starterCounts.set(id, (starterCounts.get(id) ?? 0) + 1);
+    for (const [id, copies] of starterCounts) owned[id] = Math.max(owned[id] ?? 0, copies);
+    const deck = [...db.starterDeck.cards];
+    set({ owned, deck });
+    persist({ owned, drops: get().drops, deck });
+  },
+}));

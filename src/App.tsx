@@ -1,5 +1,6 @@
 import { useCallback, useState } from 'react';
 import { Arena } from './components/Arena';
+import { DeckEditor } from './components/DeckEditor';
 import { DuelEntry } from './components/DuelEntry';
 import { GameSplash } from './components/GameSplash';
 import { SimonIntro } from './components/SimonIntro';
@@ -9,17 +10,20 @@ import { startNewDuel } from './ui/actions';
 import { useUiStore } from './ui/uiStore';
 
 type EntryPhase = 'idle' | 'duelists' | 'field' | 'scene' | 'lp';
+type OpeningStep = 'splash' | 'menu' | 'deck' | 'simon';
 
 /** Fluxo inicial: logo Konami, menu, diálogo de Simon e então a entrada do duelo. */
 export function App() {
   const game = useGameStore((s) => s.game);
-  const [openingStep, setOpeningStep] = useState<'splash' | 'menu' | 'simon'>('splash');
+  const [openingStep, setOpeningStep] = useState<OpeningStep>('splash');
   const [entryPhase, setEntryPhase] = useState<EntryPhase>('idle');
   const startDuel = useCallback(() => {
     setEntryPhase('duelists');
     startNewDuel();
   }, []);
   const enterSimonIntro = useCallback(() => setOpeningStep('simon'), []);
+  const enterDeckEditor = useCallback(() => setOpeningStep('deck'), []);
+  const backToMenu = useCallback(() => setOpeningStep('menu'), []);
   const finishDuelistPresentation = useCallback(() => setEntryPhase('field'), []);
   const finishFieldEntry = useCallback(() => setEntryPhase('scene'), []);
   const finishSceneReveal = useCallback(() => {
@@ -52,6 +56,7 @@ export function App() {
     );
   }
   if (openingStep === 'splash') return <GameSplash onComplete={() => setOpeningStep('menu')} />;
-  if (openingStep === 'menu') return <TitleScreen onStart={enterSimonIntro} />;
+  if (openingStep === 'menu') return <TitleScreen onStart={enterSimonIntro} onDeck={enterDeckEditor} />;
+  if (openingStep === 'deck') return <DeckEditor onBack={backToMenu} />;
   return <SimonIntro onComplete={startDuel} />;
 }

@@ -4,7 +4,8 @@ import equipsJson from './equips.json';
 import ritualsJson from './rituals.json';
 import duelistsJson from './duelists.json';
 import decksJson from './decks.json';
-import type { Card, DeckPool, DuelistInfo, RitualInfo } from '../types/card';
+import dropsJson from './drops.json';
+import type { Card, DeckPool, DropPoolKind, DuelistDropPools, DuelistInfo, RitualInfo } from '../types/card';
 
 const cards = cardsJson as unknown as Card[];
 const duelists = duelistsJson as DuelistInfo[];
@@ -12,6 +13,7 @@ const rituals = ritualsJson as unknown as RitualInfo[];
 const equipTargets = equipsJson as unknown as Record<string, number[]>;
 const pools = (decksJson as unknown as { pools: Record<string, [number, number][]> }).pools;
 const starter = (decksJson as unknown as { starter: { name: string; cards: number[] } }).starter;
+const dropPools = dropsJson as unknown as Record<string, DuelistDropPools>;
 
 const cardById = new Map<number, Card>(cards.map((c) => [c.id, c]));
 const fusionMap = new Map<number, number>(
@@ -45,6 +47,19 @@ export const db = {
   getDeckPool(duelistId: number): DeckPool {
     const p = pools[String(duelistId)];
     if (!p) throw new Error(`Duelista sem pool de deck: ${duelistId}`);
+    return p;
+  },
+
+  /** Pool oficial de recompensa do duelista (S/A POW, B/C/D ou S/A TEC). */
+  getDropPool(duelistId: number, kind: DropPoolKind): DeckPool {
+    const p = dropPools[String(duelistId)]?.[kind];
+    if (!p) throw new Error(`Duelista sem pool de drop ${kind}: ${duelistId}`);
+    return p;
+  },
+
+  getDropPools(duelistId: number): DuelistDropPools {
+    const p = dropPools[String(duelistId)];
+    if (!p) throw new Error(`Duelista sem pools de drop: ${duelistId}`);
     return p;
   },
 

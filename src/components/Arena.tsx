@@ -165,6 +165,7 @@ export function Arena({ onRestart, introActive = false, onIntroComplete, sceneRe
   const storedGame = useGameStore((s) => s.game);
   const prevGame = useGameStore((s) => s.prevGame);
   const lastEvents = useGameStore((s) => s.lastEvents);
+  const reward = useGameStore((s) => s.lastReward);
   const toast = useUiStore((s) => s.toast);
   const banner = useUiStore((s) => s.banner);
   const invocationInProgress = useUiStore((s) => s.invocationInProgress);
@@ -456,7 +457,7 @@ export function Arena({ onRestart, introActive = false, onIntroComplete, sceneRe
           {toast.text}
         </div>
       ) : null}
-      {showResult ? <ResultOverlay game={game} onRestart={onRestart} /> : null}
+      {showResult ? <ResultOverlay game={game} onRestart={onRestart} reward={reward} /> : null}
       <CardPreviewOverlay game={game} />
     </div>
   );

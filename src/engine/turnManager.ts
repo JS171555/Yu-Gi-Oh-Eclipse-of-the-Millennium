@@ -56,6 +56,7 @@ export function isAttackBlocked(state: GameState, who: PlayerId): boolean {
 }
 
 export function startTurn(state: GameState, events: GameEvent[]): void {
+  state.stats[state.active].turns += 1;
   state.phase = 'main';
   state.hasPlayed = false;
   state.hasActivatedSet = false;

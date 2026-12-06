@@ -1,0 +1,12 @@
+node_modules/
+dist/
+coverage/
+.vite/
+*.local
+.DS_Store
+npm-debug.log*
+# O projeto não versiona lockfile (ver GUIA_TECNICO_MANUS.md).
+package-lock.json
+
+# Artefatos locais de QA visual.
+qa/
