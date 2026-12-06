@@ -2355,6 +2355,8 @@ button:focus-visible {
   display: flex;
   align-items: center;
 }
+.deck-panel--collection .deck-sort { margin-left: auto; }
+.deck-panel--deck .deck-sort { order: 2; margin-left: auto; }
 .deck-sort select {
   padding: 4px 6px;
   border: 1px solid rgba(217, 178, 90, .3);
@@ -2364,6 +2366,7 @@ button:focus-visible {
   font: 600 10px/1.2 var(--font-body);
 }
 .deck-deck-actions { display: flex; flex-wrap: wrap; gap: 4px; margin-left: auto; }
+.deck-panel--deck .deck-deck-actions { order: 1; margin-right: auto; margin-left: 0; }
 .deck-small-button {
   display: flex;
   align-items: center;
