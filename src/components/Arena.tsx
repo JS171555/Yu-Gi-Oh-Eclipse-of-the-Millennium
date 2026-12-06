@@ -189,6 +189,33 @@ export function Arena({ onRestart, onMenu, introActive = false, onIntroComplete,
   const introCompleteRef = useRef(false);
   const sceneRevealCompleteRef = useRef(false);
   const lpRevealCompleteRef = useRef(false);
+  const arenaRootRef = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    if (!introActive) return;
+    const board = arenaRootRef.current?.querySelector<HTMLElement>('.duel-board-surface');
+    if (!board) return;
+
+    const setSquareInsets = () => {
+      const width = board.offsetWidth;
+      const height = board.offsetHeight;
+      if (width <= 0 || height <= 0) return;
+      const horizontalInset = Math.max(0, (width - height) / (2 * width)) * 100;
+      const verticalInset = Math.max(0, (height - width) / (2 * height)) * 100;
+      board.style.setProperty('--duel-entry-square-inset-x', `${horizontalInset}%`);
+      board.style.setProperty('--duel-entry-square-inset-y', `${verticalInset}%`);
+    };
+
+    setSquareInsets();
+    const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(setSquareInsets);
+    observer?.observe(board);
+    window.addEventListener('resize', setSquareInsets);
+    return () => {
+      observer?.disconnect();
+      window.removeEventListener('resize', setSquareInsets);
+      board.style.removeProperty('--duel-entry-square-inset-x');
+      board.style.removeProperty('--duel-entry-square-inset-y');
+    };
+  }, [introActive]);
   useEffect(() => {
     if (!introActive || !onIntroComplete) {
       introCompleteRef.current = false;
@@ -287,6 +314,7 @@ export function Arena({ onRestart, onMenu, introActive = false, onIntroComplete,
 
   return (
     <div
+      ref={arenaRootRef}
       className={`game-arena arena-vars bg-desert flex justify-center gap-2 p-2 sm:gap-3 sm:p-3 lg:gap-4 lg:p-3 ${tabletLayout ? 'arena-wide' : 'arena-mobile'} ${introActive ? 'is-entry-cinematic is-entry-hiding-ui' : ''} ${sceneRevealActive ? 'is-entry-scene-settle is-entry-hiding-ui' : ''} ${lpRevealActive ? 'is-entry-lp-reveal' : ''}`}
       data-testid="arena"
       onAnimationEnd={(event) => {
