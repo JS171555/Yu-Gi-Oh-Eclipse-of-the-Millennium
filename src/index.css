@@ -1606,6 +1606,26 @@ button:focus-visible {
   transition: opacity 400ms ease;
   opacity: 0;
 }
+.simon-post-duel-transition {
+  position: fixed;
+  z-index: 1000;
+  inset: 0;
+  background: radial-gradient(ellipse at center, rgba(17, 15, 11, 0.92), #020203 72%);
+  opacity: 0;
+  pointer-events: auto;
+  animation: simon-post-duel-crossfade 1.9s cubic-bezier(0.42, 0, 0.2, 1) forwards;
+  will-change: opacity;
+}
+@keyframes simon-post-duel-crossfade {
+  0%, 8% { opacity: 0; }
+  36%, 62% { opacity: 1; }
+  100% { opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .simon-post-duel-transition {
+    animation-duration: 700ms;
+  }
+}
 /* ---------- Abertura: logo isolada sobre preto ---------- */
 .game-splash {
   position: fixed;

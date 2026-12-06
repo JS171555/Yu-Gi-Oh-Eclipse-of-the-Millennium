@@ -16,6 +16,8 @@ import { useUiStore } from './ui/uiStore';
 type EntryPhase = 'idle' | 'duelists' | 'field' | 'scene' | 'lp';
 type OpeningStep = 'splash' | 'menu' | 'deck' | 'free-duel' | 'simon' | 'simon-post-duel';
 
+const POST_DUEL_TRANSITION_SWAP_MS = 900;
+
 /** Fluxo inicial e telas do menu; o Free Duel reutiliza o fluxo normal de duelo. */
 export function App() {
   const game = useGameStore((s) => s.game);
@@ -25,7 +27,10 @@ export function App() {
   const [simonDefeatCount, setSimonDefeatCount] = useState(() => getSimonDefeatCount());
   const victoryRecordedForCurrentGame = useRef(false);
   const duelOriginRef = useRef<DuelOrigin>(null);
+  const postDuelTransitionStartedRef = useRef(false);
   const [entryPhase, setEntryPhase] = useState<EntryPhase>('idle');
+  const [postDuelTransition, setPostDuelTransition] = useState(false);
+  const showSimonPostDuelDialogue = shouldShowSimonPostDuelDialogue(duelOriginRef.current, game);
 
   useEffect(() => {
     if (!game?.winner) {
@@ -39,6 +44,25 @@ export function App() {
       setSimonDefeatCount((count) => Math.max(count + 1, getSimonDefeatCount()));
     }
   }, [game]);
+
+  useEffect(() => {
+    if (!showSimonPostDuelDialogue) {
+      if (!game?.winner) postDuelTransitionStartedRef.current = false;
+      return;
+    }
+    if (postDuelTransitionStartedRef.current) return;
+
+    postDuelTransitionStartedRef.current = true;
+    setPostDuelTransition(true);
+    const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+    window.setTimeout(() => {
+      duelOriginRef.current = null;
+      useGameStore.getState().leaveGame();
+      setEntryPhase('idle');
+      setMenuIntroSeen(true);
+      setOpeningStep('simon-post-duel');
+    }, reducedMotion ? 240 : POST_DUEL_TRANSITION_SWAP_MS);
+  }, [showSimonPostDuelDialogue]);
 
   const startDuel = useCallback(() => {
     setEntryPhase('duelists');
@@ -85,6 +109,19 @@ export function App() {
   }, []);
   const finishLpReveal = useCallback(() => setEntryPhase('idle'), []);
 
+  const postDuelTransitionLayer = postDuelTransition ? (
+    <div
+      className="simon-post-duel-transition"
+      data-testid="simon-post-duel-transition"
+      aria-hidden="true"
+      onAnimationEnd={(event) => {
+        if (event.target === event.currentTarget && event.animationName === 'simon-post-duel-crossfade') {
+          setPostDuelTransition(false);
+        }
+      }}
+    />
+  ) : null;
+
   if (game) {
     if (entryPhase === 'duelists') {
       return (
@@ -96,16 +133,20 @@ export function App() {
       );
     }
     return (
-      <Arena
-        onRestart={startDuel}
-        onMenu={returnToMenu}
-        introActive={entryPhase === 'field'}
-        onIntroComplete={finishFieldEntry}
-        sceneRevealActive={entryPhase === 'scene'}
-        onSceneRevealComplete={finishSceneReveal}
-        lpRevealActive={entryPhase === 'lp'}
-        onLpRevealComplete={finishLpReveal}
-      />
+      <>
+        <Arena
+          onRestart={startDuel}
+          onMenu={returnToMenu}
+          suppressResult={showSimonPostDuelDialogue}
+          introActive={entryPhase === 'field'}
+          onIntroComplete={finishFieldEntry}
+          sceneRevealActive={entryPhase === 'scene'}
+          onSceneRevealComplete={finishSceneReveal}
+          lpRevealActive={entryPhase === 'lp'}
+          onLpRevealComplete={finishLpReveal}
+        />
+        {postDuelTransitionLayer}
+      </>
     );
   }
 
@@ -119,12 +160,15 @@ export function App() {
   }
   if (openingStep === 'simon') return <SimonIntro onComplete={startDuel} />;
   return (
-    <SimonIntro
-      onComplete={backToMenu}
-      dialogues={SIMON_POST_DUEL_DIALOGUES}
-      sceneLabel="Diálogo após a vitória contra Simon Muran"
-      dataTestId="simon-post-duel-dialogue"
-      finalPrompt="TOQUE PARA VOLTAR AO MENU"
-    />
+    <>
+      <SimonIntro
+        onComplete={backToMenu}
+        dialogues={SIMON_POST_DUEL_DIALOGUES}
+        sceneLabel="Diálogo após a vitória contra Simon Muran"
+        dataTestId="simon-post-duel-dialogue"
+        finalPrompt="TOQUE PARA VOLTAR AO MENU"
+      />
+      {postDuelTransitionLayer}
+    </>
   );
 }
