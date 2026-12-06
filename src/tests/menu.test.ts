@@ -78,7 +78,10 @@ describe('fluxo do menu principal e abertura do duelo', () => {
 
     expect(markup).toContain('YOU WIN');
     expect(markup).toContain('Os pontos de vida do oponente chegaram a zero.');
-    expect(markup).toContain('Simon Muran');
+    expect(markup).not.toContain('TURNO');
+    expect(markup).not.toContain('SEUS LP');
+    expect(markup).not.toContain('Simon Muran · LP');
+    expect(markup).not.toContain('result-card__stats');
     expect(markup).toContain('JOGAR NOVAMENTE');
     expect(markup).toContain('data-testid="result-menu"');
     expect(markup).toContain('Voltar ao menu');

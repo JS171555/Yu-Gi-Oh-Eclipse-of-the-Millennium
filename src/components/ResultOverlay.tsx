@@ -30,7 +30,6 @@ export function ResultOverlay({
   if (!game.winner || !game.winReason) return null;
   const won = game.winner === 'player';
   const reason = WIN_REASON_PT[game.winReason][won ? 'win' : 'lose'];
-  const opponent = game.players.opponent;
   const droppedCard = won && reward ? db.getCard(reward.cardId) : null;
 
   function handleMenu() {
@@ -59,11 +58,6 @@ export function ResultOverlay({
         </h2>
         <div className="result-card__rule" aria-hidden="true"><span /></div>
         <p className="result-card__reason">{reason}</p>
-        <div className="result-card__stats" aria-label="Resumo do duelo">
-          <span><small>TURNO</small><strong>{game.turn}</strong></span>
-          <span><small>SEUS LP</small><strong>{game.players.player.lp}</strong></span>
-          <span><small>{opponent.name} · LP</small><strong>{opponent.lp}</strong></span>
-        </div>
         {droppedCard && reward ? (
           <div className="result-card__reward" data-testid="drop-reward">
             <div className="result-card__reward-copy">
