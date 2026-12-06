@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Arena } from './components/Arena';
 import { DeckEditor } from './components/DeckEditor';
 import { DuelEntry } from './components/DuelEntry';
@@ -8,7 +8,7 @@ import { SimonIntro } from './components/SimonIntro';
 import { TitleScreen } from './components/TitleScreen';
 import { useGameStore } from './store/gameStore';
 import { startNewDuel } from './ui/actions';
-import { hasDefeatedSimon, recordSimonVictory } from './ui/freeDuelProgress';
+import { getSimonDefeatCount, hasDefeatedSimon, recordSimonVictory } from './ui/freeDuelProgress';
 import { useUiStore } from './ui/uiStore';
 
 type EntryPhase = 'idle' | 'duelists' | 'field' | 'scene' | 'lp';
@@ -20,10 +20,21 @@ export function App() {
   const [openingStep, setOpeningStep] = useState<OpeningStep>('splash');
   const [menuIntroSeen, setMenuIntroSeen] = useState(false);
   const [simonUnlocked, setSimonUnlocked] = useState(() => hasDefeatedSimon());
+  const [simonDefeatCount, setSimonDefeatCount] = useState(() => getSimonDefeatCount());
+  const victoryRecordedForCurrentGame = useRef(false);
   const [entryPhase, setEntryPhase] = useState<EntryPhase>('idle');
 
   useEffect(() => {
-    if (game && recordSimonVictory(game, 'Simon Muran')) setSimonUnlocked(true);
+    if (!game?.winner) {
+      victoryRecordedForCurrentGame.current = false;
+      return;
+    }
+    if (victoryRecordedForCurrentGame.current) return;
+    if (recordSimonVictory(game, 'Simon Muran')) {
+      victoryRecordedForCurrentGame.current = true;
+      setSimonUnlocked(true);
+      setSimonDefeatCount((count) => Math.max(count + 1, getSimonDefeatCount()));
+    }
   }, [game]);
 
   const startDuel = useCallback(() => {
@@ -88,7 +99,7 @@ export function App() {
   }
   if (openingStep === 'deck') return <DeckEditor onBack={backToMenu} />;
   if (openingStep === 'free-duel') {
-    return <FreeDuelScreen simonUnlocked={simonUnlocked} onBack={backToMenu} onSelectSimon={startDuel} />;
+    return <FreeDuelScreen simonUnlocked={simonUnlocked} simonDefeatCount={simonDefeatCount} onBack={backToMenu} onSelectSimon={startDuel} />;
   }
   return <SimonIntro onComplete={startDuel} />;
 }

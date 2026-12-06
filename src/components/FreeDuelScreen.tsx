@@ -5,12 +5,13 @@ const EXIT_MS = 420;
 
 interface Props {
   simonUnlocked: boolean;
+  simonDefeatCount: number;
   onBack: () => void;
   onSelectSimon: () => void;
 }
 
 /** Lista mínima de duelistas desbloqueados; os duelos continuam usando o fluxo normal do App. */
-export function FreeDuelScreen({ simonUnlocked, onBack, onSelectSimon }: Props) {
+export function FreeDuelScreen({ simonUnlocked, simonDefeatCount, onBack, onSelectSimon }: Props) {
   const [leaving, setLeaving] = useState(false);
   const transitionStarted = useRef(false);
   const transitionTimer = useRef<number | null>(null);
@@ -60,14 +61,17 @@ export function FreeDuelScreen({ simonUnlocked, onBack, onSelectSimon }: Props) 
               onClick={() => leaveTo(onSelectSimon)}
               disabled={leaving}
               data-testid="free-duel-simon"
-              aria-label="Iniciar duelo contra Simon Muran"
+              aria-label={`Iniciar duelo contra Simon Muran. Derrotado ${simonDefeatCount} ${simonDefeatCount === 1 ? 'vez' : 'vezes'}`}
             >
               <span className="free-duelist-card__portrait">
                 <img src="/assets/portraits/simon-muran-centered.webp" alt="" draggable={false} />
               </span>
               <span className="free-duelist-card__copy">
-                <strong>SIMON MURAN</strong>
-                <small>CONSELHEIRO DO REINO</small>
+                  <strong>SIMON MURAN</strong>
+                  <small>CONSELHEIRO DO REINO</small>
+                  <small className="free-duelist-card__wins" data-testid="free-duel-simon-defeats">
+                    DERROTADO {simonDefeatCount} {simonDefeatCount === 1 ? 'VEZ' : 'VEZES'}
+                  </small>
               </span>
               <Swords className="free-duelist-card__action" size={20} aria-hidden="true" />
             </button>

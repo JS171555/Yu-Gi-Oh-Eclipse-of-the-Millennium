@@ -1,6 +1,7 @@
 import type { GameState } from '../types/game';
 
 const SIMON_DEFEATED_KEY = 'eclipse-millennium:simon-defeated';
+const SIMON_DEFEAT_COUNT_KEY = 'eclipse-millennium:simon-defeat-count';
 
 type ProgressStorage = Pick<Storage, 'getItem' | 'setItem'>;
 
@@ -14,9 +15,23 @@ function browserStorage(): ProgressStorage | null {
 
 export function hasDefeatedSimon(storage: ProgressStorage | null = browserStorage()): boolean {
   try {
-    return storage?.getItem(SIMON_DEFEATED_KEY) === 'true';
+    return storage?.getItem(SIMON_DEFEATED_KEY) === 'true' || getSimonDefeatCount(storage) > 0;
   } catch {
     return false;
+  }
+}
+
+/** Reads old saves that only stored the unlock flag as one recorded win. */
+export function getSimonDefeatCount(storage: ProgressStorage | null = browserStorage()): number {
+  try {
+    const stored = storage?.getItem(SIMON_DEFEAT_COUNT_KEY);
+    if (stored !== null && stored !== undefined) {
+      const count = Number(stored);
+      return Number.isSafeInteger(count) && count >= 0 ? count : 0;
+    }
+    return storage?.getItem(SIMON_DEFEATED_KEY) === 'true' ? 1 : 0;
+  } catch {
+    return 0;
   }
 }
 
@@ -34,6 +49,12 @@ export function recordSimonVictory(
   storage: ProgressStorage | null = browserStorage(),
 ): boolean {
   if (game.winner !== 'player' || game.players.opponent.name !== simonName) return false;
+  const nextCount = getSimonDefeatCount(storage) + 1;
   markSimonDefeated(storage);
+  try {
+    storage?.setItem(SIMON_DEFEAT_COUNT_KEY, String(nextCount));
+  } catch {
+    // A vitória ainda conta na sessão; a persistência local pode estar indisponível.
+  }
   return true;
 }
