@@ -16,6 +16,7 @@ import { useUiStore } from './ui/uiStore';
 type EntryPhase = 'idle' | 'duelists' | 'field' | 'scene' | 'lp';
 type OpeningStep = 'splash' | 'menu' | 'deck' | 'free-duel' | 'simon' | 'simon-post-duel';
 
+const SIMON_RESULT_HOLD_MS = 3_000;
 const POST_DUEL_TRANSITION_SWAP_MS = 900;
 
 /** Fluxo inicial e telas do menu; o Free Duel reutiliza o fluxo normal de duelo. */
@@ -46,23 +47,8 @@ export function App() {
   }, [game]);
 
   useEffect(() => {
-    if (!showSimonPostDuelDialogue) {
-      if (!game?.winner) postDuelTransitionStartedRef.current = false;
-      return;
-    }
-    if (postDuelTransitionStartedRef.current) return;
-
-    postDuelTransitionStartedRef.current = true;
-    setPostDuelTransition(true);
-    const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
-    window.setTimeout(() => {
-      duelOriginRef.current = null;
-      useGameStore.getState().leaveGame();
-      setEntryPhase('idle');
-      setMenuIntroSeen(true);
-      setOpeningStep('simon-post-duel');
-    }, reducedMotion ? 240 : POST_DUEL_TRANSITION_SWAP_MS);
-  }, [showSimonPostDuelDialogue]);
+    if (!game?.winner) postDuelTransitionStartedRef.current = false;
+  }, [game?.winner]);
 
   const startDuel = useCallback(() => {
     setEntryPhase('duelists');
@@ -100,6 +86,20 @@ export function App() {
     setMenuIntroSeen(true);
     setOpeningStep(continueSimonStory ? 'simon-post-duel' : 'menu');
   }, []);
+  const startSimonPostDuelTransition = useCallback(() => {
+    if (!showSimonPostDuelDialogue || postDuelTransitionStartedRef.current) return;
+
+    postDuelTransitionStartedRef.current = true;
+    setPostDuelTransition(true);
+    const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+    window.setTimeout(() => {
+      duelOriginRef.current = null;
+      useGameStore.getState().leaveGame();
+      setEntryPhase('idle');
+      setMenuIntroSeen(true);
+      setOpeningStep('simon-post-duel');
+    }, reducedMotion ? 240 : POST_DUEL_TRANSITION_SWAP_MS);
+  }, [showSimonPostDuelDialogue]);
   const finishDuelistPresentation = useCallback(() => setEntryPhase('field'), []);
   const finishFieldEntry = useCallback(() => setEntryPhase('scene'), []);
   const finishSceneReveal = useCallback(() => {
@@ -137,7 +137,8 @@ export function App() {
         <Arena
           onRestart={startDuel}
           onMenu={returnToMenu}
-          suppressResult={showSimonPostDuelDialogue}
+          resultAutoContinueAfterMs={showSimonPostDuelDialogue ? SIMON_RESULT_HOLD_MS : undefined}
+          onResultAutoContinue={startSimonPostDuelTransition}
           introActive={entryPhase === 'field'}
           onIntroComplete={finishFieldEntry}
           sceneRevealActive={entryPhase === 'scene'}

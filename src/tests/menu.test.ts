@@ -88,6 +88,28 @@ describe('fluxo do menu principal e abertura do duelo', () => {
     expect(markup).toContain('aria-label="Voltar ao menu principal"');
   });
 
+  it('mantém a tela de resultado sem botões quando a continuação automática está ativa', () => {
+    const game = {
+      winner: 'player',
+      winReason: 'life-points',
+      turn: 9,
+      players: { player: { lp: 8000 }, opponent: { name: 'Simon Muran', lp: 0 } },
+    } as unknown as GameState;
+    const markup = renderToStaticMarkup(createElement(ResultOverlay, {
+      game,
+      onRestart: vi.fn(),
+      onMenu: vi.fn(),
+      autoContinueAfterMs: 3000,
+      onAutoContinue: vi.fn(),
+    }));
+
+    expect(markup).toContain('data-testid="result-overlay"');
+    expect(markup).toContain('YOU WIN');
+    expect(markup).not.toContain('JOGAR NOVAMENTE');
+    expect(markup).not.toContain('data-testid="result-menu"');
+    expect(markup).not.toContain('Voltar ao menu');
+  });
+
   it('exibe YOU LOSE com o motivo correspondente quando o oponente vence', () => {
     const game = {
       winner: 'opponent',

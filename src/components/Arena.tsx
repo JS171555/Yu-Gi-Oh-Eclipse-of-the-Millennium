@@ -31,7 +31,8 @@ interface MagicActivation {
 interface ArenaProps {
   onRestart: () => void;
   onMenu: () => void;
-  suppressResult?: boolean;
+  resultAutoContinueAfterMs?: number;
+  onResultAutoContinue?: () => void;
   introActive?: boolean;
   onIntroComplete?: () => void;
   sceneRevealActive?: boolean;
@@ -163,7 +164,7 @@ function TurnBannerAnchor({ banner }: { banner: { id: number; text: string } }) 
 }
 
 /** Mantém campo, mão e controles visíveis em todas as larguras de tela. */
-export function Arena({ onRestart, onMenu, suppressResult = false, introActive = false, onIntroComplete, sceneRevealActive = false, onSceneRevealComplete, lpRevealActive = false, onLpRevealComplete }: ArenaProps) {
+export function Arena({ onRestart, onMenu, resultAutoContinueAfterMs, onResultAutoContinue, introActive = false, onIntroComplete, sceneRevealActive = false, onSceneRevealComplete, lpRevealActive = false, onLpRevealComplete }: ArenaProps) {
   const storedGame = useGameStore((s) => s.game);
   const prevGame = useGameStore((s) => s.prevGame);
   const lastEvents = useGameStore((s) => s.lastEvents);
@@ -451,7 +452,16 @@ export function Arena({ onRestart, onMenu, suppressResult = false, introActive =
           {toast.text}
         </div>
       ) : null}
-      {showResult && !suppressResult ? <ResultOverlay game={game} onRestart={onRestart} onMenu={onMenu} reward={reward} /> : null}
+      {showResult ? (
+        <ResultOverlay
+          game={game}
+          onRestart={onRestart}
+          onMenu={onMenu}
+          reward={reward}
+          autoContinueAfterMs={resultAutoContinueAfterMs}
+          onAutoContinue={onResultAutoContinue}
+        />
+      ) : null}
       <CardPreviewOverlay game={game} />
     </div>
   );

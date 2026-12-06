@@ -14,11 +14,15 @@ export function ResultOverlay({
   onRestart,
   onMenu,
   reward = null,
+  autoContinueAfterMs,
+  onAutoContinue,
 }: {
   game: GameState;
   onRestart: () => void;
   onMenu: () => void;
   reward?: DuelReward | null;
+  autoContinueAfterMs?: number;
+  onAutoContinue?: () => void;
 }) {
   const [leaving, setLeaving] = useState(false);
   const leaveTimer = useRef<number | null>(null);
@@ -26,6 +30,12 @@ export function ResultOverlay({
   useEffect(() => () => {
     if (leaveTimer.current !== null) window.clearTimeout(leaveTimer.current);
   }, []);
+
+  useEffect(() => {
+    if (autoContinueAfterMs === undefined || !onAutoContinue) return;
+    const timer = window.setTimeout(onAutoContinue, autoContinueAfterMs);
+    return () => window.clearTimeout(timer);
+  }, [autoContinueAfterMs, onAutoContinue]);
 
   if (!game.winner || !game.winReason) return null;
   const won = game.winner === 'player';
@@ -73,21 +83,23 @@ export function ResultOverlay({
             </div>
           </div>
         ) : null}
-        <div className="result-card__actions">
-          <button type="button" onClick={onRestart} className="result-card__button btn-gold" data-testid="play-again">
-            <RotateCcw className="h-5 w-5" aria-hidden /> JOGAR NOVAMENTE
-          </button>
-          <button
-            type="button"
-            onClick={handleMenu}
-            className="result-card__menu-button btn-ghost"
-            data-testid="result-menu"
-            aria-label="Voltar ao menu principal"
-          >
-            <ArrowLeft size={17} aria-hidden />
-            <span className="result-card__menu-label">Voltar ao menu</span>
-          </button>
-        </div>
+        {autoContinueAfterMs !== undefined && onAutoContinue ? null : (
+          <div className="result-card__actions">
+            <button type="button" onClick={onRestart} className="result-card__button btn-gold" data-testid="play-again">
+              <RotateCcw className="h-5 w-5" aria-hidden /> JOGAR NOVAMENTE
+            </button>
+            <button
+              type="button"
+              onClick={handleMenu}
+              className="result-card__menu-button btn-ghost"
+              data-testid="result-menu"
+              aria-label="Voltar ao menu principal"
+            >
+              <ArrowLeft size={17} aria-hidden />
+              <span className="result-card__menu-label">Voltar ao menu</span>
+            </button>
+          </div>
+        )}
       </section>
     </div>
   );
