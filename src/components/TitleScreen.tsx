@@ -1,18 +1,22 @@
 import { useEffect, useRef, useState } from 'react';
 
 const MENU_EXIT_MS = 520;
+const DECK_EXIT_MS = 320;
 const FEEDBACK_DURATION_MS = 1400;
 
 /** Menu principal centralizado com modos de jogo e início do duelo demo. */
-export function TitleScreen({ onStart, onDeck }: { onStart: () => void; onDeck: () => void }) {
-  const [leaving, setLeaving] = useState(false);
+export function TitleScreen({ onStart, onDeck, skipIntro = false }: { onStart: () => void; onDeck: () => void; skipIntro?: boolean }) {
+  const [leavingTarget, setLeavingTarget] = useState<'demo' | 'deck' | null>(null);
+  const leaving = leavingTarget !== null;
   const [comingSoonKey, setComingSoonKey] = useState(0);
   const [showComingSoon, setShowComingSoon] = useState(false);
-  const launchStarted = useRef(false);
+  const leavingRef = useRef(false);
+  const exitTimer = useRef<number | null>(null);
   const feedbackTimer = useRef<number | null>(null);
 
   useEffect(() => () => {
     if (feedbackTimer.current !== null) window.clearTimeout(feedbackTimer.current);
+    if (exitTimer.current !== null) window.clearTimeout(exitTimer.current);
   }, []);
 
   function showComingSoonNotice() {
@@ -25,19 +29,28 @@ export function TitleScreen({ onStart, onDeck }: { onStart: () => void; onDeck: 
     }, FEEDBACK_DURATION_MS);
   }
 
-  function startDemo() {
-    if (launchStarted.current) return;
-    launchStarted.current = true;
-    setLeaving(true);
+  function leaveTo(target: 'demo' | 'deck', action: () => void) {
+    if (leavingRef.current) return;
+    leavingRef.current = true;
+    setLeavingTarget(target);
     const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
-    window.setTimeout(onStart, reducedMotion ? 0 : MENU_EXIT_MS);
+    exitTimer.current = window.setTimeout(action, reducedMotion ? 0 : target === 'deck' ? DECK_EXIT_MS : MENU_EXIT_MS);
+  }
+
+  function startDemo() {
+    leaveTo('demo', onStart);
+  }
+
+  function openDeck() {
+    leaveTo('deck', onDeck);
   }
 
   return (
     <main
-      className={`main-menu-screen title-screen-enter${leaving ? ' is-leaving' : ''}`}
+      className={`main-menu-screen title-screen-enter${skipIntro ? ' is-returning' : ''}${leaving ? ' is-leaving' : ''}${leavingTarget === 'deck' ? ' is-deck-leaving' : ''}`}
       data-testid="main-menu"
       aria-label="Menu principal"
+      aria-busy={leaving}
     >
       <div className="main-menu__landscape" aria-hidden="true" />
       <div className="main-menu__vignette" aria-hidden="true" />
@@ -63,7 +76,7 @@ export function TitleScreen({ onStart, onDeck }: { onStart: () => void; onDeck: 
             <button type="button" className="main-menu__option is-locked" aria-disabled="true" onClick={showComingSoonNotice} data-testid="menu-free-duel" data-entry-side="left">
               <span className="main-menu__option-copy"><strong>FREE DUEL</strong></span>
             </button>
-            <button type="button" className="main-menu__option is-deck" onClick={onDeck} data-testid="menu-deck" data-entry-side="right">
+            <button type="button" className="main-menu__option is-deck" onClick={openDeck} disabled={leaving} data-testid="menu-deck" data-entry-side="right">
               <span className="main-menu__option-copy"><strong>DECK</strong></span>
             </button>
             <button type="button" className="main-menu__option is-locked" aria-disabled="true" onClick={showComingSoonNotice} data-testid="menu-online-mode" data-entry-side="left">

@@ -1,15 +1,17 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { db } from '../data';
 import { DECK_SIZE, MAX_COPIES } from '../engine/deckManager';
 import { isSupported } from '../engine/cardEffects';
 import { useCollectionStore, validateCollectionDeck } from '../store/collectionStore';
-import { ArrowLeft, Minus, Plus, RefreshCw, Search, X } from '../ui/icons';
+import { ArrowLeft, Minus, Plus, RefreshCw, X } from '../ui/icons';
 import { KIND_PT } from '../ui/labels';
 import type { Card } from '../types/card';
 import { CardView } from './CardView';
 
 type CollectionTab = 'drops' | 'all';
 type SortMode = 'id' | 'name' | 'atk';
+
+const DECK_EXIT_MS = 320;
 
 function sortCards(cards: Card[], mode: SortMode): Card[] {
   return [...cards].sort((a, b) => {
@@ -41,10 +43,16 @@ export function DeckEditor({ onBack }: { onBack: () => void }) {
   const restoreStarterDeck = useCollectionStore((s) => s.restoreStarterDeck);
   const [draft, setDraft] = useState<number[]>(() => [...draftDeck]);
   const [tab, setTab] = useState<CollectionTab>('drops');
-  const [search, setSearch] = useState('');
   const [collectionSort, setCollectionSort] = useState<SortMode>('id');
   const [deckSort, setDeckSort] = useState<SortMode>('id');
   const [notice, setNotice] = useState<string | null>(null);
+  const [leaving, setLeaving] = useState(false);
+  const leavingRef = useRef(false);
+  const leaveTimer = useRef<number | null>(null);
+
+  useEffect(() => () => {
+    if (leaveTimer.current !== null) window.clearTimeout(leaveTimer.current);
+  }, []);
 
   const dropCounts = useMemo(() => countById(drops), [drops]);
   const deckCounts = useMemo(() => countById(draft), [draft]);
@@ -55,12 +63,9 @@ export function DeckEditor({ onBack }: { onBack: () => void }) {
       .map(Number)
       .filter((id) => (owned[id] ?? 0) > 0);
     const cards = ids.map((id) => db.getCard(id));
-    const filtered = cards.filter((card) => {
-      if (tab === 'drops' && (dropCounts.get(card.id) ?? 0) === 0) return false;
-      return card.name.toLocaleLowerCase('pt-BR').includes(search.trim().toLocaleLowerCase('pt-BR'));
-    });
+    const filtered = cards.filter((card) => tab !== 'drops' || (dropCounts.get(card.id) ?? 0) > 0);
     return sortCards(filtered, collectionSort);
-  }, [owned, tab, search, collectionSort, dropCounts]);
+  }, [owned, tab, collectionSort, dropCounts]);
 
   const sortedDraft = useMemo(
     () => sortCards(draft.map((id) => db.getCard(id)), deckSort),
@@ -107,8 +112,12 @@ export function DeckEditor({ onBack }: { onBack: () => void }) {
   }
 
   function handleBack() {
+    if (leavingRef.current) return;
+    leavingRef.current = true;
     saveDraft(draft);
-    onBack();
+    setLeaving(true);
+    const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+    leaveTimer.current = window.setTimeout(onBack, reducedMotion ? 0 : DECK_EXIT_MS);
   }
 
   function handleRestoreStarter() {
@@ -119,7 +128,12 @@ export function DeckEditor({ onBack }: { onBack: () => void }) {
   }
 
   return (
-    <main className="deck-editor" data-testid="deck-editor" aria-label="Editar Deck">
+    <main
+      className={`deck-editor${leaving ? ' is-leaving' : ''}`}
+      data-testid="deck-editor"
+      aria-label="Editar Deck"
+      aria-busy={leaving}
+    >
       <div className="deck-editor__landscape" aria-hidden="true" />
       <div className="deck-editor__vignette" aria-hidden="true" />
 
@@ -169,23 +183,11 @@ export function DeckEditor({ onBack }: { onBack: () => void }) {
                 Todas <span>{Object.keys(owned).length}</span>
               </button>
             </div>
-            <label className="deck-search">
-              <Search size={15} aria-hidden />
-              <input
-                type="search"
-                value={search}
-                onChange={(event) => setSearch(event.target.value)}
-                placeholder="Buscar carta"
-                aria-label="Buscar carta na coleção"
-                data-testid="deck-search"
-              />
-            </label>
             <label className="deck-sort">
-              <span>Ordenar</span>
               <select
                 value={collectionSort}
                 onChange={(event) => setCollectionSort(event.target.value as SortMode)}
-                aria-label="Ordenar coleção"
+                aria-label="Classificar coleção"
               >
                 <option value="id">Nº</option>
                 <option value="name">Nome</option>
@@ -205,7 +207,7 @@ export function DeckEditor({ onBack }: { onBack: () => void }) {
                 ) : (
                   <>
                     <strong>Nenhuma carta encontrada.</strong>
-                    <span>Ajuste a busca para ver sua coleção.</span>
+                    <span>Sua coleção ainda está vazia.</span>
                   </>
                 )}
               </div>
@@ -261,11 +263,10 @@ export function DeckEditor({ onBack }: { onBack: () => void }) {
 
           <div className="deck-panel__toolbar">
             <label className="deck-sort">
-              <span>Organizar</span>
               <select
                 value={deckSort}
                 onChange={(event) => setDeckSort(event.target.value as SortMode)}
-                aria-label="Organizar deck"
+                aria-label="Classificar deck"
                 data-testid="deck-sort"
               >
                 <option value="id">Nº da carta</option>

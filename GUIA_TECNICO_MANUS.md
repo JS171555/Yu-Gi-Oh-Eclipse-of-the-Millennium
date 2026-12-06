@@ -28,7 +28,7 @@ npm run preview     # serve localmente o build já criado
 npm run data:build  # regenera os JSONs derivados das fontes de dados
 ```
 
-Antes de enviar uma alteração, rode `npm run typecheck`, `npm test` e `npm run build`. Em uma instalação verificada durante a elaboração deste guia, os três passaram e os 160 testes passaram. O build exibiu um aviso de bundle JavaScript acima de 500 kB; considere code splitting se a interface e os recursos continuarem crescendo.
+Antes de enviar uma alteração, rode `npm run typecheck`, `npm test` e `npm run build`. Em uma instalação verificada durante a elaboração deste guia, os três passaram e os 162 testes passaram. O build exibiu um aviso de bundle JavaScript acima de 500 kB; considere code splitting se a interface e os recursos continuarem crescendo.
 
 ## Mapa do repositório
 
@@ -78,11 +78,11 @@ O estado durável do duelo pertence a `GameState` e `PlayerState`. O estado visu
 
 ### Interface e animações
 
-`src/App.tsx` organiza as etapas da experiência; `TitleScreen.tsx` abre o menu, `DeckEditor.tsx` monta a coleção/deck, e `Arena.tsx`, `FieldSide.tsx`, `MonsterSlot.tsx`, `SpellSlot.tsx`, `Hand.tsx` e `ActionPanel.tsx` compõem o campo e a interação. `ResultOverlay.tsx` apresenta o rank e a carta dropada. `src/ui/actions.ts` é o ponto central para despachar ações humanas e iniciar efeitos visuais associados. `src/index.css` concentra a maior parte dos estilos; `src/duel-field.css` contém estilos específicos do campo.
+`src/App.tsx` organiza as etapas da experiência; `TitleScreen.tsx` abre o menu, `DeckEditor.tsx` monta a coleção/deck, e `Arena.tsx`, `FieldSide.tsx`, `MonsterSlot.tsx`, `SpellSlot.tsx`, `Hand.tsx` e `ActionPanel.tsx` compõem o campo e a interação. `ResultOverlay.tsx` apresenta o rank, a carta dropada e as ações de revanche e retorno ao menu. `src/ui/actions.ts` é o ponto central para despachar ações humanas e iniciar efeitos visuais associados. `src/index.css` concentra a maior parte dos estilos; `src/duel-field.css` contém estilos específicos do campo.
 
-No editor, o DOM mantém a coleção antes do deck para leitores de tela e testes; o CSS usa `order` para colocar o deck à esquerda no desktop e a coleção acima no mobile em retrato (breakpoint de 899 px). Em mobile na horizontal com altura até 520 px, o layout passa para duas colunas para manter as listas utilizáveis. Preserve essas ordens ao alterar o layout.
+No editor, o DOM mantém a coleção antes do deck para leitores de tela e testes; o CSS usa `order` para colocar o deck à esquerda no desktop e a coleção acima no mobile em retrato (breakpoint de 899 px). Em mobile na horizontal com altura até 520 px, o layout passa para duas colunas para manter as listas utilizáveis. Preserve essas ordens ao alterar o layout. O editor não possui busca; a coleção é filtrada pelas abas Drops/Todas e ordenada pelos seletores compactos, sem os rótulos visuais “Ordenar”/“Organizar”.
 
-Ao adicionar animações, mantenha-as desacopladas das regras: uma falha ou ausência de efeito visual não deve desfazer uma ação já aceita pelo motor. Respeite as preferências de movimento reduzido quando introduzir novas transições e preserve os atributos `data-testid` utilizados pelos testes.
+Ao adicionar animações, mantenha-as desacopladas das regras: uma falha ou ausência de efeito visual não deve desfazer uma ação já aceita pelo motor. Respeite as preferências de movimento reduzido quando introduzir novas transições e preserve os atributos `data-testid` utilizados pelos testes. Menu, editor e resultado usam as transições `screen-enter`/`screen-exit`; ao retornar ao menu, `menuIntroSeen` ativa `is-returning` para não repetir a sequência longa de entrada. O botão de retorno do resultado é ícone-only no mobile e mostra “Voltar ao menu” a partir de 768 px; ele chama `gameStore.leaveGame()`, que limpa a partida e o `uiStore` antes de voltar ao menu.
 
 ## Dados de cartas e recursos
 
@@ -126,7 +126,7 @@ As regras e efeitos devem ser confirmados no código e nos testes antes de assum
 
 ### Deck e coleção
 
-O editor é aberto pelo botão **DECK** do menu e não possui botão **Salvar**: cada adição, remoção, restauração ou limpeza atualiza `draftDeck` imediatamente. Se o rascunho tiver 40 cartas válidas, ele também vira o `deck` usado por `startGame()`; se estiver incompleto ou inválido, o duelo mantém o último deck válido e o rascunho continua disponível na próxima abertura do editor. Ao sair, o rascunho mais recente já está persistido. As regras aplicadas por `validateDeck()`/`validateCollectionDeck()` são: exatamente 40 cartas, no máximo 3 cópias por carta, somente cartas possuídas e somente cartas com efeito suportado pelo motor. A coleção inicial é derivada do deck inicial, de modo que todas as cópias desse deck continuam disponíveis. `collectionStore` mantém `owned`, `drops` (histórico, com duplicatas), `deck` e `draftDeck` em `localStorage` na chave `yugioh-eclipse:collection:v1`.
+O editor é aberto pelo botão **DECK** do menu e não possui botão **Salvar** nem busca: cada adição, remoção, restauração ou limpeza atualiza `draftDeck` imediatamente. Se o rascunho tiver 40 cartas válidas, ele também vira o `deck` usado por `startGame()`; se estiver incompleto ou inválido, o duelo mantém o último deck válido e o rascunho continua disponível na próxima abertura do editor. Ao sair, o rascunho mais recente já está persistido. As regras aplicadas por `validateDeck()`/`validateCollectionDeck()` são: exatamente 40 cartas, no máximo 3 cópias por carta, somente cartas possuídas e somente cartas com efeito suportado pelo motor. A coleção inicial é derivada do deck inicial, de modo que todas as cópias desse deck continuam disponíveis. `collectionStore` mantém `owned`, `drops` (histórico, com duplicatas), `deck` e `draftDeck` em `localStorage` na chave `yugioh-eclipse:collection:v1`.
 
 Algumas cartas da tabela oficial de Simon não têm efeito implementado (por exemplo, armadilhas). Elas podem ser dropadas e aparecem na coleção com o aviso “NÃO JOGÁVEL NA DEMO”, mas o editor e o início do duelo recusam incluí-las. Não remova essa validação sem implementar e testar os efeitos correspondentes.
 

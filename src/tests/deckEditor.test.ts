@@ -143,6 +143,10 @@ describe('editor de deck', () => {
     expect(markup).not.toContain('data-testid="deck-save"');
     expect(markup).not.toContain('SALVAR');
     expect(markup).not.toContain('DECK ATUAL');
+    expect(markup).not.toContain('data-testid="deck-search"');
+    expect(markup).not.toContain('Buscar carta');
+    expect(markup).not.toMatch(/ordenar|organizar/i);
+    expect(markup).toContain('data-testid="deck-sort"');
     expect(markup.indexOf('data-testid="deck-collection"')).toBeLessThan(markup.indexOf('data-testid="deck-list"'));
     expect([...markup.matchAll(/data-testid="deck-remove-/g)]).toHaveLength(40);
     expect(markup).toContain('Nenhuma carta dropada ainda');

@@ -16,14 +16,27 @@ type OpeningStep = 'splash' | 'menu' | 'deck' | 'simon';
 export function App() {
   const game = useGameStore((s) => s.game);
   const [openingStep, setOpeningStep] = useState<OpeningStep>('splash');
+  const [menuIntroSeen, setMenuIntroSeen] = useState(false);
   const [entryPhase, setEntryPhase] = useState<EntryPhase>('idle');
   const startDuel = useCallback(() => {
     setEntryPhase('duelists');
     startNewDuel();
   }, []);
   const enterSimonIntro = useCallback(() => setOpeningStep('simon'), []);
-  const enterDeckEditor = useCallback(() => setOpeningStep('deck'), []);
-  const backToMenu = useCallback(() => setOpeningStep('menu'), []);
+  const enterDeckEditor = useCallback(() => {
+    setMenuIntroSeen(true);
+    setOpeningStep('deck');
+  }, []);
+  const backToMenu = useCallback(() => {
+    setMenuIntroSeen(true);
+    setOpeningStep('menu');
+  }, []);
+  const returnToMenu = useCallback(() => {
+    useGameStore.getState().leaveGame();
+    setEntryPhase('idle');
+    setMenuIntroSeen(true);
+    setOpeningStep('menu');
+  }, []);
   const finishDuelistPresentation = useCallback(() => setEntryPhase('field'), []);
   const finishFieldEntry = useCallback(() => setEntryPhase('scene'), []);
   const finishSceneReveal = useCallback(() => {
@@ -46,6 +59,7 @@ export function App() {
     return (
       <Arena
         onRestart={startDuel}
+        onMenu={returnToMenu}
         introActive={entryPhase === 'field'}
         onIntroComplete={finishFieldEntry}
         sceneRevealActive={entryPhase === 'scene'}
@@ -56,7 +70,9 @@ export function App() {
     );
   }
   if (openingStep === 'splash') return <GameSplash onComplete={() => setOpeningStep('menu')} />;
-  if (openingStep === 'menu') return <TitleScreen onStart={enterSimonIntro} onDeck={enterDeckEditor} />;
+  if (openingStep === 'menu') {
+    return <TitleScreen onStart={enterSimonIntro} onDeck={enterDeckEditor} skipIntro={menuIntroSeen} />;
+  }
   if (openingStep === 'deck') return <DeckEditor onBack={backToMenu} />;
   return <SimonIntro onComplete={startDuel} />;
 }

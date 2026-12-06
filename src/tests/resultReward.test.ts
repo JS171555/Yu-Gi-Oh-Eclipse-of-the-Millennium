@@ -4,6 +4,8 @@ import { describe, expect, it, vi } from 'vitest';
 import { ResultOverlay } from '../components/ResultOverlay';
 import { db } from '../data';
 import type { DuelReward } from '../engine/drops';
+import { useGameStore } from '../store/gameStore';
+import { useUiStore } from '../ui/uiStore';
 import { baseGame } from './helpers';
 
 describe('resultado com drop', () => {
@@ -20,7 +22,7 @@ describe('resultado com drop', () => {
     };
 
     const markup = renderToStaticMarkup(
-      createElement(ResultOverlay, { game, onRestart: vi.fn(), reward }),
+      createElement(ResultOverlay, { game, onRestart: vi.fn(), onMenu: vi.fn(), reward }),
     );
 
     expect(markup).toContain('data-testid="drop-reward"');
@@ -28,5 +30,17 @@ describe('resultado com drop', () => {
     expect(markup).toContain(db.getCard(2).name);
     expect(markup).toContain('NOVA CARTA');
     expect(markup).toContain('enviada à sua coleção');
+  });
+});
+
+
+describe('retorno ao menu', () => {
+  it('limpa a partida e o estado visual transitório', () => {
+    useGameStore.getState().startGame(123);
+    useUiStore.getState().showToast('teste');
+    useGameStore.getState().leaveGame();
+    expect(useGameStore.getState().game).toBeNull();
+    expect(useGameStore.getState().lastReward).toBeNull();
+    expect(useUiStore.getState().toast).toBeNull();
   });
 });

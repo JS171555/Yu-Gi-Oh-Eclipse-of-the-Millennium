@@ -32,6 +32,8 @@ export interface GameStore {
   stepOpponent: () => GameAction | null;
   /** Executa o turno inteiro da IA de uma vez. */
   runOpponentTurn: () => void;
+  /** Encerra a partida atual e limpa o estado transitório da interface. */
+  leaveGame: () => void;
   clearError: () => void;
 }
 
@@ -103,6 +105,18 @@ export const useGameStore = create<GameStore>((set, get) => ({
     if (!game || game.active !== 'opponent' || game.winner) return;
     const r = playAITurn(game, 'opponent');
     commitResult(r.state, game, r.events);
+  },
+
+  leaveGame: () => {
+    set({
+      game: null,
+      prevGame: null,
+      lastEvents: [],
+      error: null,
+      lastReward: null,
+      rewardAwarded: false,
+    });
+    useUiStore.getState().resetAll();
   },
 
   clearError: () => set({ error: null }),

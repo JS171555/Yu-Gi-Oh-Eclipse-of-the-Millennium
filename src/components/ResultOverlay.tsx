@@ -1,32 +1,52 @@
+import { useEffect, useRef, useState } from 'react';
 import { db } from '../data';
 import type { DuelReward } from '../engine/drops';
 import type { GameState } from '../types/game';
-import { RotateCcw, Skull, Trophy } from '../ui/icons';
+import { ArrowLeft, RotateCcw, Skull, Trophy } from '../ui/icons';
 import { WIN_REASON_PT } from '../ui/labels';
 import { CardView } from './CardView';
 
-/** Tela de resultado: vitória ou derrota, recompensa de drop e botão JOGAR NOVAMENTE. */
+const RESULT_EXIT_MS = 300;
+
+/** Tela de resultado: vitória ou derrota, recompensa de drop e ações de saída. */
 export function ResultOverlay({
   game,
   onRestart,
+  onMenu,
   reward = null,
 }: {
   game: GameState;
   onRestart: () => void;
+  onMenu: () => void;
   reward?: DuelReward | null;
 }) {
+  const [leaving, setLeaving] = useState(false);
+  const leaveTimer = useRef<number | null>(null);
+
+  useEffect(() => () => {
+    if (leaveTimer.current !== null) window.clearTimeout(leaveTimer.current);
+  }, []);
+
   if (!game.winner || !game.winReason) return null;
   const won = game.winner === 'player';
   const reason = WIN_REASON_PT[game.winReason][won ? 'win' : 'lose'];
   const opponent = game.players.opponent;
   const droppedCard = won && reward ? db.getCard(reward.cardId) : null;
 
+  function handleMenu() {
+    if (leaving) return;
+    setLeaving(true);
+    const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+    leaveTimer.current = window.setTimeout(onMenu, reducedMotion ? 0 : RESULT_EXIT_MS);
+  }
+
   return (
     <div
-      className={`result-screen overlay-in ${won ? 'is-victory' : 'is-defeat'}`}
+      className={`result-screen overlay-in ${won ? 'is-victory' : 'is-defeat'}${leaving ? ' is-leaving' : ''}`}
       role="dialog"
       aria-modal="true"
       aria-label={won ? 'Vitória' : 'Derrota'}
+      aria-busy={leaving}
       data-testid="result-overlay"
     >
       <section className="result-card result-pop" data-testid="result-panel">
@@ -59,9 +79,21 @@ export function ResultOverlay({
             </div>
           </div>
         ) : null}
-        <button type="button" onClick={onRestart} className="result-card__button btn-gold" data-testid="play-again">
-          <RotateCcw className="h-5 w-5" aria-hidden /> JOGAR NOVAMENTE
-        </button>
+        <div className="result-card__actions">
+          <button type="button" onClick={onRestart} className="result-card__button btn-gold" data-testid="play-again">
+            <RotateCcw className="h-5 w-5" aria-hidden /> JOGAR NOVAMENTE
+          </button>
+          <button
+            type="button"
+            onClick={handleMenu}
+            className="result-card__menu-button btn-ghost"
+            data-testid="result-menu"
+            aria-label="Voltar ao menu principal"
+          >
+            <ArrowLeft size={17} aria-hidden />
+            <span className="result-card__menu-label">Voltar ao menu</span>
+          </button>
+        </div>
       </section>
     </div>
   );
