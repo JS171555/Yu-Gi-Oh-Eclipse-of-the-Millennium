@@ -85,11 +85,12 @@ describe('coleção e deck', () => {
     expect(deckOwnershipErrors([2, 2], { 2: 1 }).length).toBe(1);
   });
 
-  it('salva o rascunho incompleto sem substituir o último deck válido', () => {
+  it('recusa salvar um rascunho incompleto e mantém o último deck válido', () => {
     const partial = db.starterDeck.cards.slice(0, 39);
+    const previousDraft = useCollectionStore.getState().draftDeck;
     const errors = useCollectionStore.getState().saveDraft(partial);
     expect(errors.length).toBeGreaterThan(0);
-    expect(useCollectionStore.getState().draftDeck).toEqual(partial);
+    expect(useCollectionStore.getState().draftDeck).toEqual(previousDraft);
     expect(useCollectionStore.getState().deck).toEqual(db.starterDeck.cards);
   });
 
@@ -118,7 +119,34 @@ describe('coleção e deck', () => {
       const snapshot = loadCollection();
       expect(snapshot.owned[2]).toBe(2);
       expect(snapshot.drops).toEqual([2, 2]);
-      expect(snapshot.draftDeck).toEqual([]);
+      expect(snapshot.draftDeck).toEqual(db.starterDeck.cards);
+    } finally {
+      if (originalWindow === undefined) {
+        delete (globalThis as { window?: unknown }).window;
+      } else {
+        Object.defineProperty(globalThis, 'window', { configurable: true, value: originalWindow });
+      }
+    }
+  });
+
+  it('descarta rascunhos incompletos deixados por versões anteriores', () => {
+    const storage = new Map<string, string>();
+    storage.set(COLLECTION_STORAGE_KEY, JSON.stringify({
+      version: 1,
+      owned: {},
+      drops: [],
+      deck: db.starterDeck.cards,
+      draftDeck: db.starterDeck.cards.slice(0, 39),
+    }));
+    const originalWindow = (globalThis as { window?: unknown }).window;
+    Object.defineProperty(globalThis, 'window', {
+      configurable: true,
+      value: { localStorage: { getItem: (key: string) => storage.get(key) ?? null } },
+    });
+    try {
+      const snapshot = loadCollection();
+      expect(snapshot.deck).toEqual(db.starterDeck.cards);
+      expect(snapshot.draftDeck).toEqual(db.starterDeck.cards);
     } finally {
       if (originalWindow === undefined) {
         delete (globalThis as { window?: unknown }).window;

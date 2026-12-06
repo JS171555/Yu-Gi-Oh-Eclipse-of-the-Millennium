@@ -29,8 +29,8 @@ function countById(ids: readonly number[]): Map<number, number> {
 
 /**
  * Editor de deck do jogador. Cada alteração é persistida imediatamente no
- * rascunho; quando ele tem 40 cartas válidas, também vira o deck do duelo.
- * Ao sair, o rascunho mais recente já está salvo, sem botão de confirmação.
+ * rascunho somente quando ele tem 40 cartas válidas; nesse momento também
+ * vira o deck do duelo. O jogador não pode sair com um deck incompleto.
  *
  * Layout: no mobile em retrato a coleção fica acima e o deck abaixo; no
  * desktop o deck fica à esquerda e a coleção à direita (ver index.css).
@@ -79,7 +79,7 @@ export function DeckEditor({ onBack }: { onBack: () => void }) {
     window.setTimeout(() => setNotice((current) => (current === message ? null : current)), 2200);
   }
 
-  /** Atualiza a tela e persiste o rascunho; não há confirmação manual. */
+  /** Atualiza a tela; o rascunho só é persistido quando fica válido. */
   function updateDraft(next: number[]) {
     setDraft(next);
     saveDraft(next);
@@ -113,8 +113,16 @@ export function DeckEditor({ onBack }: { onBack: () => void }) {
 
   function handleBack() {
     if (leavingRef.current) return;
+    const saveErrors = saveDraft(draft);
+    if (saveErrors.length > 0) {
+      const missing = DECK_SIZE - draft.length;
+      const message = missing > 0
+        ? `Complete o deck com ${DECK_SIZE} cartas para sair. ${missing === 1 ? 'Falta 1 carta.' : `Faltam ${missing} cartas.`}`
+        : saveErrors[0];
+      showNotice(message);
+      return;
+    }
     leavingRef.current = true;
-    saveDraft(draft);
     setLeaving(true);
     const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
     leaveTimer.current = window.setTimeout(onBack, reducedMotion ? 0 : DECK_EXIT_MS);

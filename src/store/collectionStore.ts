@@ -21,9 +21,9 @@ export interface CollectionSnapshot {
   drops: number[];
   deck: number[];
   /**
-   * Rascunho do editor. Pode estar incompleto; só vira `deck` quando passa
-   * na validação de 40 cartas. É salvo a cada alteração para que o jogador
-   * não perca edições ao sair do editor.
+   * Rascunho do editor. Só guarda decks válidos de 40 cartas; uma edição
+   * incompleta permanece apenas na tela até ser completada, para que o
+   * jogador nunca saia do editor com um deck inválido salvo.
    */
   draftDeck: number[];
 }
@@ -36,7 +36,7 @@ export interface AddDropResult {
 export interface CollectionStore extends CollectionSnapshot {
   /** Adiciona uma carta dropada; só aceita IDs da tabela oficial do duelista. */
   addDrop: (cardId: number, duelistId?: number) => AddDropResult;
-  /** Salva o rascunho; se estiver válido, também atualiza o deck do duelo. */
+  /** Salva um rascunho válido e o promove a deck; recusa decks incompletos. */
   saveDraft: (cardIds: readonly number[]) => string[];
   saveDeck: (cardIds: readonly number[]) => string[];
   restoreStarterDeck: () => void;
@@ -156,11 +156,12 @@ export function loadCollection(): CollectionSnapshot {
     const drops = sanitizeDrops(parsed.drops, owned);
     const deck = Array.isArray(parsed.deck) ? parsed.deck.filter((id): id is number => Number.isInteger(id)) : [];
     const activeDeck = isDeckUsable(deck, owned) ? deck : [...db.starterDeck.cards];
+    const draftDeck = sanitizeDraft(parsed.draftDeck, activeDeck);
     return {
       owned,
       drops,
       deck: activeDeck,
-      draftDeck: sanitizeDraft(parsed.draftDeck, activeDeck),
+      draftDeck: isDeckUsable(draftDeck, owned) ? draftDeck : [...activeDeck],
     };
   } catch {
     return fallback;
@@ -198,21 +199,21 @@ export const useCollectionStore = create<CollectionStore>((set, get) => ({
   saveDraft: (cardIds) => {
     const owned = get().owned;
     const errors = validateCollectionDeck(cardIds, owned);
-    const draftDeck = [...cardIds];
-    const deck = errors.length === 0 ? draftDeck : get().deck;
-    set({ draftDeck, deck });
-    persist({ owned, drops: get().drops, deck, draftDeck });
-    return errors;
+    if (errors.length > 0) return errors;
+    const nextDeck = [...cardIds];
+    set({ draftDeck: nextDeck, deck: nextDeck });
+    persist({ owned, drops: get().drops, deck: nextDeck, draftDeck: nextDeck });
+    return [];
   },
 
   saveDeck: (cardIds) => {
     const owned = get().owned;
     const errors = validateCollectionDeck(cardIds, owned);
-    const draftDeck = [...cardIds];
-    const deck = errors.length === 0 ? draftDeck : get().deck;
-    set({ deck, draftDeck });
-    persist({ owned, drops: get().drops, deck, draftDeck });
-    return errors;
+    if (errors.length > 0) return errors;
+    const nextDeck = [...cardIds];
+    set({ deck: nextDeck, draftDeck: nextDeck });
+    persist({ owned, drops: get().drops, deck: nextDeck, draftDeck: nextDeck });
+    return [];
   },
 
   restoreStarterDeck: () => {
