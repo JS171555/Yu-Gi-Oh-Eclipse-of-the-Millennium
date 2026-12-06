@@ -13,8 +13,8 @@ type SortMode = 'id' | 'name' | 'atk';
 
 const DECK_EXIT_MS = 320;
 const DECK_CARD_ADD_MS = 760;
-const DECK_CARD_REMOVE_MS = 300;
-const DECK_CLEAR_MS = 430;
+const DECK_CARD_REMOVE_MS = 520;
+const DECK_CLEAR_MS = 660;
 
 function compareCards(a: Card, b: Card, mode: SortMode): number {
   if (mode === 'name') return a.name.localeCompare(b.name, 'pt-BR');

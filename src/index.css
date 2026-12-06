@@ -2456,15 +2456,38 @@ button:focus-visible {
 .deck-tile.is-removing {
   z-index: 3;
   pointer-events: none;
-  animation: deck-card-dissolve 300ms cubic-bezier(.4, 0, .8, .35) var(--deck-exit-delay, 0ms) both;
+  transform-origin: center 52%;
+  transform-style: preserve-3d;
+  will-change: transform, opacity, filter;
+  animation: deck-card-banish 520ms cubic-bezier(.2, .78, .18, 1) var(--deck-exit-delay, 0ms) both;
 }
 .deck-tile.is-removing::before {
-  border-color: rgba(250, 202, 137, .55);
-  background: radial-gradient(ellipse at center, rgba(235, 170, 103, .36), transparent 72%);
-  box-shadow: 0 0 16px rgba(212, 144, 83, .42);
+  inset: -28%;
+  border: 0;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 48%, rgba(255, 250, 218, .95) 0 3%, rgba(255, 221, 143, .84) 11%, rgba(228, 158, 61, .36) 35%, transparent 72%);
+  box-shadow: 0 0 26px rgba(255, 206, 104, .72);
   opacity: 0;
-  transform: scale(.82);
-  animation: deck-card-dismiss-glow 300ms ease-out var(--deck-exit-delay, 0ms) both;
+  animation: deck-card-banish-flash 520ms ease-out var(--deck-exit-delay, 0ms) both;
+}
+.deck-tile.is-removing::after {
+  position: absolute;
+  z-index: 3;
+  inset: -38%;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 15% 34%, #fff2c1 0 1.5px, transparent 2.7px),
+    radial-gradient(circle at 29% 14%, #f3c76a 0 1.2px, transparent 2.5px),
+    radial-gradient(circle at 72% 16%, #fff5d6 0 1.4px, transparent 2.6px),
+    radial-gradient(circle at 88% 39%, #edbc59 0 1.5px, transparent 2.8px),
+    radial-gradient(circle at 82% 76%, #fff0bd 0 1.2px, transparent 2.5px),
+    radial-gradient(circle at 24% 83%, #eeb94e 0 1.4px, transparent 2.7px),
+    conic-gradient(from 12deg, transparent 0 8%, rgba(255, 228, 158, .55) 9%, transparent 11% 24%, rgba(255, 228, 158, .42) 25%, transparent 27% 48%, rgba(255, 228, 158, .5) 49%, transparent 51% 72%, rgba(255, 228, 158, .4) 73%, transparent 75%);
+  opacity: 0;
+  mix-blend-mode: screen;
+  pointer-events: none;
+  content: '';
+  animation: deck-card-banish-particles 520ms cubic-bezier(.12, .65, .24, 1) var(--deck-exit-delay, 0ms) both;
 }
 .deck-collection-row.is-added {
   position: relative;
@@ -2479,20 +2502,28 @@ button:focus-visible {
   76% { transform: translateY(1px) rotateX(0) scale(.985); }
   100% { opacity: 1; transform: translateY(0) rotateX(0) scale(1); filter: none; }
 }
-@keyframes deck-card-dissolve {
-  0% { opacity: 1; transform: translateY(0) rotateX(0) scale(1); filter: none; }
-  36% { opacity: 1; transform: translateY(-2px) rotateX(-5deg) scale(1.035); filter: brightness(1.28); }
-  100% { opacity: 0; transform: translateY(-12px) rotateX(17deg) rotateZ(4deg) scale(.68); filter: blur(2.5px) brightness(.72); }
+@keyframes deck-card-banish {
+  0% { opacity: 1; transform: perspective(700px) translate3d(0, 0, 0) rotateY(0) rotateZ(0) scale(1); filter: none; }
+  18% { opacity: 1; transform: perspective(700px) translate3d(0, -10px, 0) rotateY(12deg) rotateZ(-5deg) scale(1.1); filter: brightness(1.28) drop-shadow(0 0 8px rgba(255, 213, 116, .62)); }
+  42% { opacity: 1; transform: perspective(700px) translate3d(0, -20px, 0) rotateY(-24deg) rotateZ(9deg) scale(1.12); filter: brightness(1.75) drop-shadow(0 0 18px rgba(255, 213, 116, .82)); }
+  70% { opacity: .9; transform: perspective(700px) translate3d(0, -31px, 0) rotateY(145deg) rotateZ(-20deg) scale(.82); filter: blur(.8px) brightness(2); }
+  100% { opacity: 0; transform: perspective(700px) translate3d(0, -46px, 0) rotateY(300deg) rotateZ(34deg) scale(.12); filter: blur(3px) brightness(2.4); }
 }
 @keyframes deck-card-aura {
   0% { opacity: 0; }
   26% { opacity: .92; }
   100% { opacity: 0; }
 }
-@keyframes deck-card-dismiss-glow {
-  0% { opacity: 0; transform: scale(.82); }
-  28% { opacity: .86; transform: scale(1.08); }
-  100% { opacity: 0; transform: scale(1.38); }
+@keyframes deck-card-banish-flash {
+  0% { opacity: 0; transform: scale(.12); }
+  28% { opacity: .98; transform: scale(.62); }
+  52% { opacity: .78; transform: scale(1.12); }
+  100% { opacity: 0; transform: scale(.35); }
+}
+@keyframes deck-card-banish-particles {
+  0% { opacity: 0; transform: scale(.2) rotate(0); }
+  30% { opacity: .98; transform: scale(.65) rotate(12deg); }
+  100% { opacity: 0; transform: scale(1.55) rotate(54deg); }
 }
 @keyframes deck-row-confirm {
   0% { filter: brightness(1); }
@@ -2610,6 +2641,7 @@ button:focus-visible {
   .deck-tile.is-removing,
   .deck-tile.is-adding::before,
   .deck-tile.is-removing::before,
+  .deck-tile.is-removing::after,
   .deck-collection-row.is-added { animation: none !important; }
   .deck-tile,
   .deck-collection-row { transition: none; }
