@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef } from 'react';
 import type { AnimationEvent as ReactAnimationEvent } from 'react';
 
-const ENTRY_DURATION_MS = 3_400;
+const ENTRY_DURATION_MS = 3_900;
 const ENTRY_FALLBACK_PADDING_MS = 1_000;
 const PRESENTATION_ANIMATIONS = new Set([
   'duel-entry-shroud',
@@ -57,19 +57,24 @@ export function DuelEntry({ playerName, opponentName, onComplete }: Props) {
     >
       <div className="duel-entry__veil" aria-hidden="true" />
       <div className="duel-entry__beam" aria-hidden="true" />
+      <div className="duel-entry__sigil" aria-hidden="true" data-testid="duel-entry-sigil">
+        <span className="duel-entry__sigil-ring" />
+        <span className="duel-entry__sigil-ring duel-entry__sigil-ring--inner" />
+      </div>
+      <div className="duel-entry__particles" aria-hidden="true" />
 
       <div className="duel-entry__duelist duel-entry__duelist--opponent">
         <img src="/assets/portraits/simon-muran-centered.webp" alt="" draggable={false} />
-        <span className="duel-entry__identity"><small>OPPONENT</small><strong>{opponentName}</strong></span>
+        <span className="duel-entry__identity"><small>OPPONENT · CHALLENGER</small><strong>{opponentName}</strong></span>
       </div>
       <div className="duel-entry__duelist duel-entry__duelist--player">
         <img src="/assets/portraits/yugi-muto-centered.webp" alt="" draggable={false} />
-        <span className="duel-entry__identity"><small>DUELIST</small><strong>{playerName}</strong></span>
+        <span className="duel-entry__identity"><small>PLAYER · DUELIST</small><strong>{playerName}</strong></span>
       </div>
 
       <div className="duel-entry__title" aria-hidden="true">
         <span>THE DUEL BEGINS</span>
-        <h1>DUEL</h1>
+        <h1>VS</h1>
         <i />
       </div>
     </div>
