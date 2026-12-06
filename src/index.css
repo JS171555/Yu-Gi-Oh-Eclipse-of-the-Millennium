@@ -1732,7 +1732,7 @@ button:focus-visible {
 .free-duelist-card__copy { display: grid; min-width: 0; flex: 1; gap: 7px; }
 .free-duelist-card__copy strong { color: #f4e6c2; font: 700 15px/1.2 var(--font-display); letter-spacing: .13em; }
 .free-duelist-card__copy small { color: rgba(230, 207, 151, .62); font: 600 8px/1.2 var(--font-display); letter-spacing: .2em; }
-.free-duelist-card__copy .free-duelist-card__wins { color: #e7c772; letter-spacing: .12em; }
+.free-duelist-card__wins { display: grid; box-sizing: border-box; min-width: 30px; height: 30px; flex: 0 0 auto; place-items: center; padding-inline: 5px; border: 1px solid rgba(231, 199, 114, .64); border-radius: 999px; color: #e7c772; background: rgba(231, 199, 114, .08); font: 700 12px/1 var(--font-display); }
 .free-duelist-card__action { flex: 0 0 auto; color: #e7c772; }
 
 /* ---------- Resultado do duelo: moldura e atmosfera do menu principal ---------- */

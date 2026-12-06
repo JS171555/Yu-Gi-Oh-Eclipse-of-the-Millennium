@@ -29,8 +29,9 @@ describe('Free Duel', () => {
     expect(markup).toContain('data-testid="free-duel-simon"');
     expect(markup).toContain('SIMON MURAN');
     expect(markup).toContain('/assets/portraits/simon-muran-centered.webp');
-    expect(markup).toContain('data-testid="free-duel-simon-defeats"');
-    expect(markup).toContain('DERROTADO 2 VEZES');
+    expect(markup).toMatch(/data-testid="free-duel-simon-defeats"[^>]*>2<\/span>/);
+    expect(markup.indexOf('free-duel-simon-defeats')).toBeLessThan(markup.indexOf('free-duelist-card__portrait'));
+    expect(markup).not.toContain('DERROTADO 2 VEZES');
   });
 
   it('persiste o desbloqueio da primeira vitória', () => {
