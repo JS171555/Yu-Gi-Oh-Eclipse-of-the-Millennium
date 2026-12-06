@@ -63,8 +63,8 @@ describe('fluxo do menu principal e abertura do duelo', () => {
 
     expect(markup).toContain('Yugi');
     expect(markup).toContain('Simon Muran');
-    expect(markup).toContain('/assets/portraits/yugi-muto.webp');
-    expect(markup).toContain('/assets/portraits/simon-muran.webp');
+    expect(markup).toContain('/assets/portraits/yugi-muto-centered.webp');
+    expect(markup).toContain('/assets/portraits/simon-muran-centered.webp');
   });
 
   it('exibe YOU WIN com resumo da partida e ação para jogar novamente', () => {

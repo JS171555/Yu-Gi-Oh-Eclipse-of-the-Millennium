@@ -44,7 +44,7 @@ export function DuelistBar({ game, owner, children, directAttackBelow = false }:
       >
         <img
           className="h-full w-full object-cover"
-          src={owner === 'player' ? '/assets/portraits/yugi-muto.webp' : '/assets/portraits/simon-muran-centered.webp'}
+          src={owner === 'player' ? '/assets/portraits/yugi-muto-centered.webp' : '/assets/portraits/simon-muran-centered.webp'}
           alt=""
           draggable={false}
         />

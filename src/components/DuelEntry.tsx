@@ -59,11 +59,11 @@ export function DuelEntry({ playerName, opponentName, onComplete }: Props) {
       <div className="duel-entry__beam" aria-hidden="true" />
 
       <div className="duel-entry__duelist duel-entry__duelist--opponent">
-        <img src="/assets/portraits/simon-muran.webp" alt="" draggable={false} />
+        <img src="/assets/portraits/simon-muran-centered.webp" alt="" draggable={false} />
         <span className="duel-entry__identity"><small>OPPONENT</small><strong>{opponentName}</strong></span>
       </div>
       <div className="duel-entry__duelist duel-entry__duelist--player">
-        <img src="/assets/portraits/yugi-muto.webp" alt="" draggable={false} />
+        <img src="/assets/portraits/yugi-muto-centered.webp" alt="" draggable={false} />
         <span className="duel-entry__identity"><small>DUELIST</small><strong>{playerName}</strong></span>
       </div>
 
