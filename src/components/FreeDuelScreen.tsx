@@ -63,7 +63,7 @@ export function FreeDuelScreen({ simonUnlocked, onBack, onSelectSimon }: Props) 
               aria-label="Iniciar duelo contra Simon Muran"
             >
               <span className="free-duelist-card__portrait">
-                <img className="simon-portrait-image" src="/assets/portraits/simon-muran.webp" alt="" draggable={false} />
+                <img src="/assets/portraits/simon-muran-centered.webp" alt="" draggable={false} />
               </span>
               <span className="free-duelist-card__copy">
                 <strong>SIMON MURAN</strong>

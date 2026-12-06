@@ -14,7 +14,7 @@ describe('Free Duel', () => {
 
     expect(markup).toContain('data-testid="free-duel-empty"');
     expect(markup).not.toContain('data-testid="free-duel-simon"');
-    expect(markup).not.toContain('/assets/portraits/simon-muran.webp');
+    expect(markup).not.toContain('/assets/portraits/simon-muran-centered.webp');
   });
 
   it('mostra Simon Muran com o retrato já existente após o desbloqueio', () => {
@@ -26,7 +26,7 @@ describe('Free Duel', () => {
 
     expect(markup).toContain('data-testid="free-duel-simon"');
     expect(markup).toContain('SIMON MURAN');
-    expect(markup).toContain('/assets/portraits/simon-muran.webp');
+    expect(markup).toContain('/assets/portraits/simon-muran-centered.webp');
   });
 
   it('persiste o desbloqueio da primeira vitória', () => {

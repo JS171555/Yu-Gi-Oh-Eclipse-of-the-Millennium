@@ -1729,7 +1729,6 @@ button:focus-visible {
 .free-duelist-card:focus-visible { outline: 2px solid var(--color-gold); outline-offset: 3px; }
 .free-duelist-card__portrait { display: grid; width: 72px; height: 72px; flex: 0 0 auto; overflow: hidden; place-items: center; border: 1px solid rgba(240, 211, 139, .76); border-radius: 50%; background: #17130d; box-shadow: 0 0 18px rgba(217, 178, 90, .16); }
 .free-duelist-card__portrait img { width: 100%; height: 100%; object-fit: cover; }
-.simon-portrait-image { object-position: 50% 50%; transform: scale(1.06); transform-origin: center; }
 .free-duelist-card__copy { display: grid; min-width: 0; flex: 1; gap: 7px; }
 .free-duelist-card__copy strong { color: #f4e6c2; font: 700 15px/1.2 var(--font-display); letter-spacing: .13em; }
 .free-duelist-card__copy small { color: rgba(230, 207, 151, .62); font: 600 8px/1.2 var(--font-display); letter-spacing: .2em; }

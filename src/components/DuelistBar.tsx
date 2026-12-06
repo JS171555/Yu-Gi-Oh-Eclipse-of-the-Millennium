@@ -43,8 +43,8 @@ export function DuelistBar({ game, owner, children, directAttackBelow = false }:
         aria-hidden
       >
         <img
-          className={`h-full w-full object-cover${owner === 'opponent' ? ' simon-portrait-image' : ''}`}
-          src={owner === 'player' ? '/assets/portraits/yugi-muto.webp' : '/assets/portraits/simon-muran.webp'}
+          className="h-full w-full object-cover"
+          src={owner === 'player' ? '/assets/portraits/yugi-muto.webp' : '/assets/portraits/simon-muran-centered.webp'}
           alt=""
           draggable={false}
         />
