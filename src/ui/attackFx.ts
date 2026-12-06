@@ -28,9 +28,16 @@ export function attackPoseForVector(dx: number, dy: number): AttackPose {
   };
 }
 
+/** Ângulo CSS que faz o topo da carta apontar diretamente para o ponto de impacto. */
+export function attackHeadingForVector(dx: number, dy: number): number {
+  if (dx === 0 && dy === 0) return 0;
+  return Math.atan2(dx, -dy) * (180 / Math.PI);
+}
+
 export function attackTransform(dx: number, dy: number, x: number, y: number, scale: number, poseStrength = 1): string {
   const pose = attackPoseForVector(dx, dy);
-  return `perspective(900px) translate3d(${x}px,${y}px,0) rotateX(${pose.pitch * poseStrength}deg) rotateY(${pose.yaw * poseStrength}deg) rotateZ(${pose.roll * poseStrength}deg) scale(${scale})`;
+  const heading = attackHeadingForVector(dx, dy);
+  return `perspective(900px) translate3d(${x}px,${y}px,0) rotateX(${pose.pitch * poseStrength}deg) rotateY(${pose.yaw * poseStrength}deg) rotateZ(${(heading + pose.roll * .3) * poseStrength}deg) scale(${scale})`;
 }
 
 export interface AttackVisualSnapshot {
@@ -105,7 +112,37 @@ function removeWhenDone(element: HTMLElement, animation: Animation): void {
   animation.oncancel = () => element.remove();
 }
 
-function makeImpact(x: number, y: number, size: number): HTMLElement {
+function makeAttackTrail(sourceX: number, sourceY: number, impactX: number, impactY: number, thickness: number, duration: number): void {
+  const dx = impactX - sourceX;
+  const dy = impactY - sourceY;
+  const length = Math.hypot(dx, dy);
+  if (!length) return;
+  const angle = Math.atan2(dy, dx) * (180 / Math.PI);
+  const trail = document.createElement('div');
+  trail.className = 'attack-visual-trail';
+  trail.setAttribute('aria-hidden', 'true');
+  Object.assign(trail.style, {
+    left: `${sourceX}px`,
+    top: `${sourceY}px`,
+    width: `${length}px`,
+    height: `${thickness}px`,
+    transformOrigin: '0 50%',
+  });
+  document.body.appendChild(trail);
+  const transform = `translateY(-50%) rotate(${angle}deg)`;
+  const animation = trail.animate(
+    [
+      { transform: `${transform} scaleX(0)`, opacity: 0 },
+      { transform: `${transform} scaleX(.42)`, opacity: .96, offset: .38 },
+      { transform: `${transform} scaleX(.92)`, opacity: .8, offset: .78 },
+      { transform: `${transform} scaleX(1)`, opacity: 0 },
+    ],
+    { duration, delay: 55, easing: 'cubic-bezier(.12,.72,.18,1)', fill: 'forwards' },
+  );
+  removeWhenDone(trail, animation);
+}
+
+function makeImpact(x: number, y: number, size: number, delay: number): HTMLElement {
   const flare = document.createElement('div');
   flare.className = 'attack-impact-flare';
   flare.setAttribute('aria-hidden', 'true');
@@ -123,7 +160,7 @@ function makeImpact(x: number, y: number, size: number): HTMLElement {
       { transform: 'translate(-50%, -50%) scale(1.36) rotate(0deg)', opacity: 0.88, offset: 0.58 },
       { transform: 'translate(-50%, -50%) scale(1.9) rotate(14deg)', opacity: 0 },
     ],
-    { duration: 470, delay: 420, easing: 'cubic-bezier(.14,.72,.18,1)', fill: 'forwards' },
+    { duration: 560, delay, easing: 'cubic-bezier(.14,.72,.18,1)', fill: 'forwards' },
   );
   removeWhenDone(flare, animation);
   return flare;
@@ -155,17 +192,22 @@ export function playAttackVisual(snapshot: AttackVisualSnapshot | null): void {
     const dx = impactX - sourceX;
     const dy = impactY - sourceY;
     const direction = dx === 0 ? (snapshot.attacker === 'player' ? 1 : -1) : Math.sign(dx);
-    const recoilX = -direction * Math.min(18, snapshot.source.width * 0.28);
-    const recoilY = -Math.sign(dy || (snapshot.attacker === 'player' ? -1 : 1)) * Math.min(14, snapshot.source.height * 0.18);
-    const duration = snapshot.target === 'direct' ? 700 : 650;
+    const distance = Math.hypot(dx, dy) || 1;
+    const recoilDistance = Math.min(20, snapshot.source.width * 0.3);
+    const recoilX = -(dx / distance) * recoilDistance;
+    const recoilY = -(dy / distance) * recoilDistance;
+    const duration = snapshot.target === 'direct' ? 780 : 720;
+    const impactDelay = Math.round(duration * 0.72);
+    makeAttackTrail(sourceX, sourceY, impactX, impactY, Math.max(3, Math.min(9, snapshot.source.height * 0.06)), impactDelay - 55);
     const sourceAnimation = source.animate(
       [
         { transform: attackTransform(dx, dy, 0, 0, 1, 0), opacity: 1, filter: 'brightness(1)', offset: 0 },
-        { transform: attackTransform(dx, dy, recoilX, recoilY, .94, -.28), opacity: 1, filter: 'brightness(1.12)', offset: 0.16 },
-        { transform: attackTransform(dx, dy, dx * .72, dy * .72, 1.1), opacity: 1, filter: 'brightness(1.55) saturate(1.18)', offset: 0.64 },
-        { transform: attackTransform(dx, dy, dx, dy, 1.02, .78), opacity: 1, filter: 'brightness(2.35) saturate(1.25)', offset: 0.76 },
-        { transform: attackTransform(dx, dy, dx + direction * 10, dy, .92, -.4), opacity: 0.92, filter: 'brightness(1.75)', offset: 0.84 },
-        { transform: attackTransform(dx, dy, dx + direction * 16, dy, .84, 0), opacity: 0, filter: 'brightness(1.2)', offset: 1 },
+        { transform: attackTransform(dx, dy, recoilX * .35, recoilY * .35, .94, .12), opacity: 1, filter: 'brightness(1.18)', offset: 0.12 },
+        { transform: attackTransform(dx, dy, dx * .12, dy * .12, .98, .48), opacity: 1, filter: 'brightness(1.42) saturate(1.08)', offset: 0.25 },
+        { transform: attackTransform(dx, dy, dx * .82, dy * .82, 1.12), opacity: 1, filter: 'brightness(1.82) saturate(1.2)', offset: 0.68 },
+        { transform: attackTransform(dx, dy, dx, dy, 1.08, 1.08), opacity: 1, filter: 'brightness(2.6) saturate(1.35)', offset: 0.76 },
+        { transform: attackTransform(dx, dy, dx + recoilX * .55, dy + recoilY * .55, .96, 1), opacity: 0.94, filter: 'brightness(1.9)', offset: 0.84 },
+        { transform: attackTransform(dx, dy, dx + recoilX, dy + recoilY, .86, .92), opacity: 0, filter: 'brightness(1.2)', offset: 1 },
       ],
       { duration, easing: 'cubic-bezier(.18,.72,.22,1)', fill: 'forwards' },
     );
@@ -178,12 +220,12 @@ export function playAttackVisual(snapshot: AttackVisualSnapshot | null): void {
       const targetAnimation = target.animate(
         [
           { transform: 'perspective(700px) translate3d(0,0,0) scale(1) rotateY(0deg)', opacity: 1, filter: 'brightness(1)' },
-          { transform: `perspective(700px) translate3d(${direction * shake}px,0,0) rotate(${direction * 1.2}deg) scale(1.035) rotateY(0deg)`, opacity: 1, filter: 'brightness(2.35) sepia(.28) saturate(1.65)', offset: 0.22 },
-          { transform: `perspective(700px) translate3d(${-direction * shake * 0.78}px,1px,0) rotate(${-direction * 0.8}deg) scale(1.015) rotateY(0deg)`, opacity: 1, filter: 'brightness(1.55)', offset: 0.49 },
+          { transform: `perspective(700px) translate3d(${direction * shake}px,0,0) rotate(${direction * 1.2}deg) scale(1.035) rotateY(0deg)`, opacity: 1, filter: 'brightness(2.65) sepia(.3) saturate(1.75)', offset: 0.18 },
+          { transform: `perspective(700px) translate3d(${-direction * shake * 0.78}px,1px,0) rotate(${-direction * 0.8}deg) scale(1.015) rotateY(0deg)`, opacity: 1, filter: 'brightness(1.55)', offset: 0.46 },
           { transform: 'perspective(700px) translate3d(0,0,0) scale(.98) rotateY(68deg)', opacity: 0.72, filter: 'brightness(1.35)', offset: 0.82 },
           { transform: 'perspective(700px) translate3d(0,0,0) scale(.94) rotateY(90deg)', opacity: 0, filter: 'brightness(1)', offset: 1 },
         ],
-        { duration: 610, delay: 390, easing: 'cubic-bezier(.18,.72,.22,1)', fill: 'forwards' },
+        { duration: 610, delay: impactDelay, easing: 'cubic-bezier(.18,.72,.22,1)', fill: 'forwards' },
       );
       removeWhenDone(target, targetAnimation);
     } else {
@@ -195,11 +237,11 @@ export function playAttackVisual(snapshot: AttackVisualSnapshot | null): void {
           { transform: `translate3d(${-direction * 7}px,0,0) rotate(${-direction * 0.5}deg) scale(1.008)`, filter: 'brightness(1.38)', boxShadow: '0 0 0 1px rgba(255,218,142,.6), 0 0 20px rgba(224,68,68,.55)', offset: 0.52 },
           { transform: 'translate3d(0,0,0) scale(1)', filter: 'brightness(1)', boxShadow: '0 6px 18px rgba(0,0,0,.45)' },
         ],
-        { duration: 550, delay: 460, easing: 'ease-out' },
+        { duration: 550, delay: impactDelay, easing: 'ease-out' },
       );
     }
 
-    makeImpact(impactX, impactY, Math.max(54, Math.min(138, snapshot.impact.width * 1.18)));
+    makeImpact(impactX, impactY, Math.max(64, Math.min(188, snapshot.impact.width * 1.52)), impactDelay);
     } catch {
       // Falha em WAAPI/DOM encerra apenas a apresentação, nunca a ação ou o turno.
       discardClones();

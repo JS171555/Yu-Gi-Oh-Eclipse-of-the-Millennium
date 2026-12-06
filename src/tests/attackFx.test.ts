@@ -1,11 +1,19 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { attackPoseForVector, captureAttackVisual, playAttackVisual } from '../ui/attackFx';
+import { attackHeadingForVector, attackPoseForVector, captureAttackVisual, playAttackVisual } from '../ui/attackFx';
 
 afterEach(() => {
   vi.unstubAllGlobals();
 });
 
 describe('efeitos visuais de ataque resilientes', () => {
+  it('orienta o topo da carta para o alvo em qualquer direção do campo', () => {
+    expect(attackHeadingForVector(0, -120)).toBeCloseTo(0);
+    expect(attackHeadingForVector(120, 0)).toBeCloseTo(90);
+    expect(attackHeadingForVector(0, 120)).toBeCloseTo(180);
+    expect(attackHeadingForVector(-120, 0)).toBeCloseTo(-90);
+    expect(attackHeadingForVector(0, 0)).toBe(0);
+  });
+
   it('espelha a inclinação quando a direção vertical do ataque é invertida', () => {
     const upward = attackPoseForVector(32, -120);
     const downward = attackPoseForVector(32, 120);
