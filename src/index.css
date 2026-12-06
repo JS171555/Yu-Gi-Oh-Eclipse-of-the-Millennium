@@ -984,7 +984,7 @@ button:focus-visible {
 @media (max-width: 767px) {
   .game-arena.arena-mobile {
     display: block;
-    padding: 4px 6px;
+    padding: max(4px, env(safe-area-inset-top, 0px)) max(6px, env(safe-area-inset-right, 0px)) 4px max(6px, env(safe-area-inset-left, 0px));
     --slot-w: min(17vw, 7.4dvh, 64px);
   }
   .mobile-game-layout {
