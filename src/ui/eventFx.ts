@@ -213,7 +213,7 @@ export function runEventFx(events: readonly GameEvent[], game: GameState, prev: 
         break;
       case 'fusion-failed':
         pendingReveal = null;
-        ui.showBanner('Fusão falhou — materiais descartados');
+        ui.showBanner('Fusão falhou');
         break;
       case 'summon':
         fx[`${e.player}:${e.slot}`] = e.faceDown

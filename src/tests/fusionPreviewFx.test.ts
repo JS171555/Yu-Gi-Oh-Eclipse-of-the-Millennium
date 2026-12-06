@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { runEventFx } from '../ui/eventFx';
 import { useUiStore } from '../ui/uiStore';
 import type { GameEvent } from '../types/game';
@@ -17,6 +17,7 @@ const events: GameEvent[] = [
 
 describe('FX da fusão pré-visualizada', () => {
   beforeEach(() => useUiStore.getState().resetAll());
+  afterEach(() => vi.useRealTimers());
 
   it('usa a animação normal de invocação depois do commit pré-visualizado', () => {
     useUiStore.getState().setFusionPreviewCommitPending(true);
@@ -29,5 +30,12 @@ describe('FX da fusão pré-visualizada', () => {
   it('mantém a animação de fusão nos commits sem prévia', () => {
     runEventFx(events, baseGame(), null);
     expect(useUiStore.getState().fx['player:0']).toBe('fx-fusion-player');
+  });
+
+  it('exibe o aviso curto quando a fusão falha', () => {
+    vi.useFakeTimers();
+    runEventFx([{ type: 'fusion-failed', player: 'player', inputs: [idOf('Petit Dragon')] }], baseGame(), null);
+
+    expect(useUiStore.getState().banner?.text).toBe('Fusão falhou');
   });
 });
