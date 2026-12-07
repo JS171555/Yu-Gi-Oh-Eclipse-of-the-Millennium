@@ -25,7 +25,7 @@ export interface GameStore {
   /** Garante que uma vitória conceda exatamente um drop. */
   rewardAwarded: boolean;
 
-  startGame: (seed?: number, playerDeck?: readonly number[]) => void;
+  startGame: (seed?: number, playerDeck?: readonly number[], duelistId?: number) => void;
   /** Ação do jogador humano. Devolve false (e preenche `error`) se for inválida. */
   dispatch: (action: GameAction) => boolean;
   /** Executa UMA ação da IA (para animar passo a passo). */
@@ -45,7 +45,7 @@ export const useGameStore = create<GameStore>((set, get) => ({
   lastReward: null,
   rewardAwarded: false,
 
-  startGame: (seed = randomSeed(), playerDeck) => {
+  startGame: (seed = randomSeed(), playerDeck, duelistId = FIRST_OPPONENT_ID) => {
     const collection = useCollectionStore.getState();
     const requestedDeck = playerDeck ?? collection.deck;
     const deck = validateCollectionDeck(requestedDeck, collection.owned).length === 0
@@ -54,7 +54,7 @@ export const useGameStore = create<GameStore>((set, get) => ({
     const { state, events } = createGame({
       seed,
       playerDeck: deck,
-      duelistId: FIRST_OPPONENT_ID,
+      duelistId,
     });
     set({
       game: state,

@@ -2,20 +2,27 @@ import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
 import { FreeDuelScreen } from '../components/FreeDuelScreen';
+import { createGame } from '../engine/gameEngine';
+import { db, IONA_DUELIST_ID } from '../data';
+import { createDuelistDeck, validateDeck } from '../engine/deckManager';
+import { drawDropCard } from '../engine/drops';
 import { getSimonDefeatCount, hasDefeatedSimon, markSimonDefeated, recordSimonVictory } from '../ui/freeDuelProgress';
+import { createRng } from '../utils/random';
 
 describe('Free Duel', () => {
-  it('começa sem duelistas desbloqueados e não exibe o retrato de Simon', () => {
+  it('exibe Iona sem exigir o desbloqueio de Simon', () => {
     const markup = renderToStaticMarkup(createElement(FreeDuelScreen, {
       simonUnlocked: false,
       simonDefeatCount: 0,
       onBack: vi.fn(),
-      onSelectSimon: vi.fn(),
+      onSelectDuelist: vi.fn(),
     }));
 
-    expect(markup).toContain('data-testid="free-duel-empty"');
+    expect(markup).toContain('data-testid="free-duel-iona"');
+    expect(markup).toContain('IONA');
+    expect(markup).toContain('DEMÔNIO · SENHORA DOS MORTOS');
+    expect(markup).toContain('/assets/portraits/iona-demon-centered.webp');
     expect(markup).not.toContain('data-testid="free-duel-simon"');
-    expect(markup).not.toContain('/assets/portraits/simon-muran-centered.webp');
   });
 
   it('mostra Simon, o retrato centralizado e a quantidade de vitórias após desbloqueá-lo', () => {
@@ -23,7 +30,7 @@ describe('Free Duel', () => {
       simonUnlocked: true,
       simonDefeatCount: 2,
       onBack: vi.fn(),
-      onSelectSimon: vi.fn(),
+      onSelectDuelist: vi.fn(),
     }));
 
     expect(markup).toContain('data-testid="free-duel-simon"');
@@ -31,8 +38,40 @@ describe('Free Duel', () => {
     expect(markup).toContain('/assets/portraits/simon-muran-centered.webp');
     expect(markup).toMatch(/data-testid="free-duel-simon-defeats"[^>]*>2<\/span>/);
     expect(markup.indexOf('free-duelist-card__copy')).toBeLessThan(markup.indexOf('free-duel-simon-defeats'));
-    expect(markup.indexOf('free-duel-simon-defeats')).toBeLessThan(markup.indexOf('free-duelist-card__action'));
+    expect(markup.indexOf('free-duel-simon-defeats')).toBeLessThan(markup.lastIndexOf('free-duelist-card__action'));
     expect(markup).not.toContain('DERROTADO 2 VEZES');
+    expect(markup).toContain('data-testid="free-duel-iona"');
+  });
+
+  it('inicia o motor contra Iona com um deck temático de 40 cartas suportadas', () => {
+    const { state } = createGame({ seed: 4096, playerDeck: db.starterDeck.cards, duelistId: IONA_DUELIST_ID });
+    expect(db.getDuelist(IONA_DUELIST_ID).name).toBe('Iona (Demônio)');
+    expect(state.opponentId).toBe(IONA_DUELIST_ID);
+    expect(state.players.opponent.name).toBe('Iona (Demônio)');
+
+    const pool = db.getDeckPool(IONA_DUELIST_ID);
+    expect(pool.reduce((total, [, weight]) => total + weight, 0)).toBe(2048);
+    const cardsInPool = pool.map(([id]) => db.getCard(id));
+    const monsters = cardsInPool.filter((card) => card.kind === 'monster');
+    expect(monsters.length).toBeGreaterThan(0);
+    expect(monsters.every((card) => card.type === 'Zombie' || card.type === 'Fiend')).toBe(true);
+    expect(cardsInPool.some((card) => card.kind === 'magic')).toBe(true);
+    expect(cardsInPool.some((card) => card.kind === 'equip')).toBe(true);
+
+    const deck = createDuelistDeck(IONA_DUELIST_ID, createRng(4096));
+    expect(deck).toHaveLength(40);
+    expect(validateDeck(deck, { requireSupported: true })).toEqual([]);
+  });
+
+  it('usa Dragon Zombie como único drop em todos os ranks e sementes', () => {
+    const pools = db.getDropPools(IONA_DUELIST_ID);
+    for (const kind of ['SAPow', 'BCD', 'SATec'] as const) {
+      expect(pools[kind]).toEqual([[97, 2048]]);
+      for (let seed = 1; seed <= 20; seed += 1) {
+        expect(drawDropCard(IONA_DUELIST_ID, kind, createRng(seed))).toBe(97);
+      }
+    }
+    expect(db.getCard(97)).toMatchObject({ name: 'Dragon Zombie', type: 'Zombie', atk: 1600, def: 0 });
   });
 
   it('persiste o desbloqueio da primeira vitória', () => {

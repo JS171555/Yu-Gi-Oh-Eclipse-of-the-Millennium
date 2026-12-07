@@ -7,7 +7,8 @@ import { GameSplash } from './components/GameSplash';
 import { SimonIntro } from './components/SimonIntro';
 import { TitleScreen } from './components/TitleScreen';
 import { SIMON_POST_DUEL_DIALOGUES } from './data/simonIntro';
-import { useGameStore } from './store/gameStore';
+import { IONA_DUELIST_ID } from './data';
+import { FIRST_OPPONENT_ID, useGameStore } from './store/gameStore';
 import { startNewDuel } from './ui/actions';
 import { getSimonDefeatCount, hasDefeatedSimon, recordSimonVictory } from './ui/freeDuelProgress';
 import { getDuelReturnStep, shouldShowSimonPostDuelDialogue, type DuelOrigin } from './ui/storyFlow';
@@ -50,17 +51,17 @@ export function App() {
     if (!game?.winner) postDuelTransitionStartedRef.current = false;
   }, [game?.winner]);
 
-  const startDuel = useCallback(() => {
+  const startDuel = useCallback((duelistId = FIRST_OPPONENT_ID) => {
     setEntryPhase('duelists');
-    startNewDuel();
+    startNewDuel(duelistId);
   }, []);
   const enterSimonIntro = useCallback(() => {
     duelOriginRef.current = 'demo';
     setOpeningStep('simon');
   }, []);
-  const startFreeDuel = useCallback(() => {
+  const startFreeDuel = useCallback((duelistId: number) => {
     duelOriginRef.current = 'free-duel';
-    startDuel();
+    startDuel(duelistId);
   }, [startDuel]);
   const enterDeckEditor = useCallback(() => {
     duelOriginRef.current = null;
@@ -128,6 +129,7 @@ export function App() {
         <DuelEntry
           playerName={game.players.player.name}
           opponentName={game.players.opponent.name}
+          opponentPortraitSrc={game.opponentId === IONA_DUELIST_ID ? '/assets/portraits/iona-demon-centered.webp' : '/assets/portraits/simon-muran-centered.webp'}
           onComplete={finishDuelistPresentation}
         />
       );
@@ -135,7 +137,7 @@ export function App() {
     return (
       <>
         <Arena
-          onRestart={startDuel}
+          onRestart={() => startDuel(game.opponentId)}
           onMenu={returnToMenu}
           resultAutoContinueAfterMs={showSimonPostDuelDialogue ? SIMON_RESULT_HOLD_MS : undefined}
           onResultAutoContinue={startSimonPostDuelTransition}
@@ -157,7 +159,7 @@ export function App() {
   }
   if (openingStep === 'deck') return <DeckEditor onBack={backToMenu} />;
   if (openingStep === 'free-duel') {
-    return <FreeDuelScreen simonUnlocked={simonUnlocked} simonDefeatCount={simonDefeatCount} onBack={backToMenu} onSelectSimon={startFreeDuel} />;
+    return <FreeDuelScreen simonUnlocked={simonUnlocked} simonDefeatCount={simonDefeatCount} onBack={backToMenu} onSelectDuelist={startFreeDuel} />;
   }
   if (openingStep === 'simon') return <SimonIntro onComplete={startDuel} />;
   return (

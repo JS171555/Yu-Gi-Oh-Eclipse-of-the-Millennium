@@ -1,4 +1,4 @@
-import { useGameStore } from '../store/gameStore';
+import { FIRST_OPPONENT_ID, useGameStore } from '../store/gameStore';
 import { previewChain } from '../engine/gameEngine';
 import type { GameAction } from '../types/game';
 import { captureAttackVisual, playAttackVisual } from './attackFx';
@@ -106,7 +106,7 @@ export function dispatchPlayer(action: GameAction, options: { fusionAlreadyPrevi
   return true;
 }
 
-export function startNewDuel(): void {
+export function startNewDuel(duelistId = FIRST_OPPONENT_ID): void {
   useUiStore.getState().resetAll();
-  useGameStore.getState().startGame();
+  useGameStore.getState().startGame(undefined, undefined, duelistId);
 }

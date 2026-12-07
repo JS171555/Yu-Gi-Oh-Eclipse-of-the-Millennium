@@ -15,11 +15,12 @@ const PRESENTATION_ANIMATIONS = new Set([
 interface Props {
   playerName: string;
   opponentName: string;
+  opponentPortraitSrc?: string;
   onComplete: () => void;
 }
 
 /** Cena breve de abertura: os dois duelistas entram de lados opostos antes do campo ser revelado. */
-export function DuelEntry({ playerName, opponentName, onComplete }: Props) {
+export function DuelEntry({ playerName, opponentName, opponentPortraitSrc = '/assets/portraits/simon-muran-centered.webp', onComplete }: Props) {
   const completedAnimations = useRef(new Set<string>());
   const completionCalled = useRef(false);
   const onCompleteRef = useRef(onComplete);
@@ -64,7 +65,7 @@ export function DuelEntry({ playerName, opponentName, onComplete }: Props) {
       <div className="duel-entry__particles" aria-hidden="true" />
 
       <div className="duel-entry__duelist duel-entry__duelist--opponent">
-        <img src="/assets/portraits/simon-muran-centered.webp" alt="" draggable={false} />
+        <img src={opponentPortraitSrc} alt="" draggable={false} />
         <span className="duel-entry__identity"><small>OPPONENT · CHALLENGER</small><strong>{opponentName}</strong></span>
       </div>
       <div className="duel-entry__duelist duel-entry__duelist--player">

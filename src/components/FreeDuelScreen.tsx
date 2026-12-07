@@ -7,11 +7,11 @@ interface Props {
   simonUnlocked: boolean;
   simonDefeatCount: number;
   onBack: () => void;
-  onSelectSimon: () => void;
+  onSelectDuelist: (duelistId: number) => void;
 }
 
-/** Lista mínima de duelistas desbloqueados; os duelos continuam usando o fluxo normal do App. */
-export function FreeDuelScreen({ simonUnlocked, simonDefeatCount, onBack, onSelectSimon }: Props) {
+/** Lista de oponentes disponíveis no Free Duel; todos usam o fluxo normal de partida. */
+export function FreeDuelScreen({ simonUnlocked, simonDefeatCount, onBack, onSelectDuelist }: Props) {
   const [leaving, setLeaving] = useState(false);
   const transitionStarted = useRef(false);
   const transitionTimer = useRef<number | null>(null);
@@ -53,12 +53,30 @@ export function FreeDuelScreen({ simonUnlocked, simonDefeatCount, onBack, onSele
         <div className="free-duel-screen__rule" aria-hidden="true"><span /></div>
         <p className="free-duel-screen__caption">DUELISTAS DISPONÍVEIS</p>
 
-        {simonUnlocked ? (
-          <div className="free-duel-screen__roster" data-testid="free-duel-roster">
+        <div className="free-duel-screen__roster" data-testid="free-duel-roster">
+          <button
+            type="button"
+            className="free-duelist-card"
+            onClick={() => leaveTo(() => onSelectDuelist(40))}
+            disabled={leaving}
+            data-testid="free-duel-iona"
+            aria-label="Iniciar duelo contra Iona, Demônio"
+          >
+            <span className="free-duelist-card__portrait">
+              <img src="/assets/portraits/iona-demon-centered.webp" alt="" draggable={false} />
+            </span>
+            <span className="free-duelist-card__copy">
+              <strong>IONA</strong>
+              <small>DEMÔNIO · SENHORA DOS MORTOS</small>
+            </span>
+            <Swords className="free-duelist-card__action" size={20} aria-hidden="true" />
+          </button>
+
+          {simonUnlocked && (
             <button
               type="button"
               className="free-duelist-card"
-              onClick={() => leaveTo(onSelectSimon)}
+              onClick={() => leaveTo(() => onSelectDuelist(1))}
               disabled={leaving}
               data-testid="free-duel-simon"
               aria-label={`Iniciar duelo contra Simon Muran. Derrotado ${simonDefeatCount} ${simonDefeatCount === 1 ? 'vez' : 'vezes'}`}
@@ -79,14 +97,8 @@ export function FreeDuelScreen({ simonUnlocked, simonDefeatCount, onBack, onSele
               </span>
               <Swords className="free-duelist-card__action" size={20} aria-hidden="true" />
             </button>
-          </div>
-        ) : (
-          <div className="free-duel-screen__empty" data-testid="free-duel-empty">
-            <span className="free-duel-screen__empty-mark" aria-hidden="true">✦</span>
-            <p>Nenhum duelista desbloqueado</p>
-            <small>Derrote um duelista para encontrá-lo aqui.</small>
-          </div>
-        )}
+          )}
+        </div>
       </section>
     </main>
   );
