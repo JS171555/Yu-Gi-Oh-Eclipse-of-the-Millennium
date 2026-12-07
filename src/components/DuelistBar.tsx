@@ -1,4 +1,5 @@
 import { attackTargets } from '../engine/queries';
+import { IONA_DUELIST_ID } from '../data';
 import type { GameState } from '../types/game';
 import type { PlayerId } from '../types/player';
 import { dispatchPlayer } from '../ui/actions';
@@ -16,6 +17,11 @@ interface Props {
 /** Retrato, nome, LP, deck e indicador de turno de um duelista (topo = oponente, base = jogador). */
 export function DuelistBar({ game, owner, children, directAttackBelow = false }: Props) {
   const p = game.players[owner];
+  const portraitSrc = owner === 'player'
+    ? '/assets/portraits/yugi-muto-centered.webp'
+    : game.opponentId === IONA_DUELIST_ID
+      ? '/assets/portraits/iona-demon-centered.webp'
+      : '/assets/portraits/simon-muran-centered.webp';
   const active = game.active === owner && !game.winner;
   const allFloaters = useUiStore((s) => s.floaters);
   const floaters = allFloaters.filter((f) => f.player === owner);
@@ -44,7 +50,7 @@ export function DuelistBar({ game, owner, children, directAttackBelow = false }:
       >
         <img
           className="h-full w-full object-cover"
-          src={owner === 'player' ? '/assets/portraits/yugi-muto-centered.webp' : '/assets/portraits/simon-muran-centered.webp'}
+          src={portraitSrc}
           alt=""
           draggable={false}
         />

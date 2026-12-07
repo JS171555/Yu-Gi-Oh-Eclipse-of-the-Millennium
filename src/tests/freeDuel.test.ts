@@ -2,6 +2,7 @@ import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
 import { FreeDuelScreen } from '../components/FreeDuelScreen';
+import { DuelistBar } from '../components/DuelistBar';
 import { createGame } from '../engine/gameEngine';
 import { db, IONA_DUELIST_ID } from '../data';
 import { createDuelistDeck, validateDeck } from '../engine/deckManager';
@@ -61,6 +62,17 @@ describe('Free Duel', () => {
     const deck = createDuelistDeck(IONA_DUELIST_ID, createRng(4096));
     expect(deck).toHaveLength(40);
     expect(validateDeck(deck, { requireSupported: true })).toEqual([]);
+  });
+
+  it('mostra o retrato correspondente na barra de LP sem alterar o de Simon', () => {
+    const iona = createGame({ seed: 77, playerDeck: db.starterDeck.cards, duelistId: IONA_DUELIST_ID }).state;
+    const simon = createGame({ seed: 77, playerDeck: db.starterDeck.cards, duelistId: 1 }).state;
+    const ionaMarkup = renderToStaticMarkup(createElement(DuelistBar, { game: iona, owner: 'opponent' }));
+    const simonMarkup = renderToStaticMarkup(createElement(DuelistBar, { game: simon, owner: 'opponent' }));
+
+    expect(ionaMarkup).toContain('/assets/portraits/iona-demon-centered.webp');
+    expect(ionaMarkup).not.toContain('/assets/portraits/simon-muran-centered.webp');
+    expect(simonMarkup).toContain('/assets/portraits/simon-muran-centered.webp');
   });
 
   it('usa Dragon Zombie como único drop em todos os ranks e sementes', () => {
