@@ -112,6 +112,44 @@ A UI carrega recursos estáticos de `public/` por caminhos absolutos da raiz, co
 
 `src/ai/observation.ts` limita o estado que a IA enxerga, especialmente cartas ocultas do oponente. `decisionEngine.ts` gera e pontua jogadas, ataques e posições; `strategy.ts` contém funções heurísticas; `opponentAI.ts` executa um passo de cada vez ou um turno completo. Não faça a IA ler informação escondida do estado bruto: adicione campos à observação somente se forem legitimamente observáveis. Como o motor valida também ações da IA, trate `RuleError` e preserve a proteção de fim de turno em `stepAI()`.
 
+## Plano futuro — modo de duelo online
+
+Este plano descreve trabalho futuro; o modo online ainda não está implementado e esta seção, por si só, não altera o comportamento do jogo. A meta inicial é permitir que um anfitrião crie uma sala, compartilhe um ID, aguarde um segundo participante e inicie um duelo PvP usando o motor existente. Priorize uma versão pequena, segura e testável antes de adicionar contas, ranking ou recursos sociais.
+
+### Arquitetura-alvo
+
+- Manter React, TypeScript, Vite, a interface da arena e os módulos de regras sempre que possível. Reutilizar `GameAction`, `GameEvent`, validações de cartas e regras de `src/engine/`; não duplicar regras no cliente ou no servidor.
+- Acrescentar um serviço de salas e partidas com comunicação em tempo real (WebSocket ou transporte gerenciado equivalente). O servidor é a autoridade: mantém o estado canônico, valida turno e participante, chama `applyAction()`/`tryAction()` e só então publica o resultado.
+- Separar a regra de criação de partidas PvP da preparação atual contra duelistas da IA. Criar a partida com os dois decks enviados pelos participantes, validá-los no servidor usando as regras existentes e mapear as identidades para lados canônicos estáveis. Cada cliente deve receber uma projeção que apresenta o próprio lado como “Você”, independentemente de ter criado ou entrado na sala.
+- Tratar o estado de rede/sala e a conexão separadamente do `uiStore`. Adaptar o `gameStore` por uma interface de partida local/remota, para que `dispatchPlayer()` possa encaminhar ações ao servidor no modo online e continuar despachando localmente no modo atual.
+- Não depender de estado de sala somente em memória se o serviço operar com múltiplas instâncias. Persistir ou coordenar estado, presença e associação da sala; alternativamente, restringir explicitamente o primeiro protótipo a uma única instância e aceitar que salas ativas possam ser perdidas em reinicializações.
+
+### Fases de implementação
+
+1. **Preparar motor e contratos PvP.** Criar uma API de inicialização PvP que receba nomes/decks dos dois lados, determine o primeiro turno com aleatoriedade gerada no servidor e inicialize RNG sem expor seed/estado interno ao navegador. Confirmar que o motor não depende de um `duelistId` real para preparar o segundo deck. Manter `GameState` canônico no servidor e testar partidas PvP sem interface, cobrindo ações válidas, inválidas, alternância de turnos, condições de vitória e simetria entre os lados.
+2. **Criar salas e presença.** Implementar estados explícitos `waiting`, `ready`, `in-game`, `finished` e `expired`; geração de ID não sequencial, ingresso por ID, limite de dois jogadores, validação do segundo ingresso, expiração de salas vazias e cancelamento/saída. O anfitrião aguarda na sala; ao entrar o adversário, ambos confirmam decks válidos e a partida começa. Definir limites de tempo e política para desconexão antes de iniciar.
+3. **Adicionar protocolo de tempo real e autoridade.** Definir mensagens versionadas para criar/entrar/sair, pronto, ação, estado inicial/projeção, eventos, erro de regra, reconexão e resultado. Toda mensagem de ação inclui identidade autenticada da sessão e sequência/revisão esperada; o servidor verifica sala, participação, fase, turno, formato e limite de frequência, rejeitando ações repetidas, atrasadas ou inválidas. Processar ações de modo serial por sala para impedir condições de corrida.
+4. **Filtrar informação privada.** Nunca enviar `GameState` bruto. Criar uma função de projeção por jogador, com testes de não vazamento: a própria mão é visível; a mão adversária e a ordem/identidade do deck permanecem ocultas; cartas viradas para baixo não revelam identidade, efeitos ou metadados; cemitérios, campo aberto, LP, turno e eventos são expostos conforme as regras do jogo. Não enviar seed, RNG, IDs internos de sessão ou estado oculto em eventos/logs. Tratar mensagens do cliente como entrada não confiável.
+5. **Integrar a interface sem bifurcar regras.** Acrescentar entrada “Online”, tela de criar/aguardar sala e formulário para informar o ID; mostrar estado da conexão, adversário presente e ações de copiar/compartilhar ID. Reutilizar a arena, cartas, animações, painel e tela de resultado. Em modo online, apresentar o lado local corretamente, desativar ações durante envio/validação e renderizar animações a partir de `GameEvent` confirmados pelo servidor, nunca de resultados previstos pelo cliente.
+6. **Reconexão e encerramento.** Usar um token de retomada aleatório e revogável, separado do ID público da sala. Ao reconectar, confirmar que o participante pertence à sala e entregar a projeção mais recente com número de revisão. Definir prazo de reconexão, abandono/concessão, empate ou derrota por desconexão e limpeza da sala. Tornar a aplicação de ações e o encerramento idempotentes para que reconexão/reenvio não duplique jogadas, vitórias, drops ou efeitos.
+7. **Testes, operação e liberação gradual.** Adicionar testes unitários para salas/projeções/protocolo, testes de integração cliente-servidor com duas sessões simultâneas e cenários de desconexão, atraso, mensagens inválidas e ações concorrentes. Testar mobile e desktop, latência e atualização/reentrada da página. Instrumentar erros sem registrar mãos, decks ocultos, tokens ou credenciais. Liberar primeiro em ambiente de teste e depois como opção explícita, preservando duelo local e IA.
+
+### Decisões a fechar antes da implementação
+
+- O modo inicial será anônimo e limitado a uma sala por partida, ou exigirá contas? Recomendação para MVP: participantes anônimos com tokens temporários de retomada.
+- Qual hospedagem será usada para o serviço de tempo real, como serão guardadas salas e sessões, e qual o orçamento/limite de conexões? A hospedagem estática atual, sozinha, não oferece autoridade de partida nem salas persistentes. Selecionar o serviço depois de confirmar requisitos de WebSocket, armazenamento, escala, custos e credenciais disponíveis; nunca colocar segredo de servidor no bundle do Vite.
+- Qual é a regra de desempate/iniciativa do primeiro turno em PvP? Deve ser aleatória e imparcial, decidida no servidor.
+- Duelos online concederão drops/progresso? Recomendação inicial: não conceder drops da campanha/Free Duel, nem permitir que um cliente registre vitórias localmente; decidir e desenhar proteção contra abuso antes de habilitar recompensas competitivas.
+- Como serão tratados abandono, perda prolongada de conexão, reinício do serviço e desconexão durante animações? As regras e tempos devem ser definidos antes de apresentar o modo como competitivo.
+
+### Critérios mínimos para considerar o MVP pronto
+
+- Dois navegadores independentes conseguem criar/entrar em sala, validar decks e jogar até o resultado, com a mesma regra do motor local.
+- O servidor rejeita ação fora do turno, ação de pessoa não associada à sala, versão antiga, reenvio duplicado e estado de jogo inválido; ambas as telas convergem para a mesma revisão após cada ação aceita.
+- Testes automatizados demonstram que mãos, decks, seed e identidade de cartas cobertas do adversário não vazam por estado, eventos, mensagens de erro ou logs.
+- Uma atualização ou queda de conexão não permite controlar o participante adversário, duplicar jogadas ou retomar uma sala alheia; a interface comunica espera, reconexão e encerramento.
+- O modo local contra IA, Free Duel, coleção, recompensas locais existentes e experiência mobile continuam funcionando sem depender do serviço online.
+
 ## Testes e fluxo recomendado
 
 A configuração Vitest está em `vite.config.ts`: ambiente Node e descoberta de `src/tests/**/*.test.ts`. A suíte atual cobre combate, fusões, efeitos, decks, dados, consultas, IA, fluxo de menu, efeitos visuais, drops oficiais, rank POW/TEC e editor de deck. `src/tests/victoryPaths.test.ts` percorre todos os duelistas e valida as vitórias por LP zerado (ataque direto, batalha e magia), deck-out e Exodia, além da derrota e da resiliência quando a recompensa não pode ser registrada. `src/tests/helpers.ts` oferece `baseGame()`, `setup()`, `mon()`, `idOf()` e `asActive()` para montar estados determinísticos; use seeds fixas nos testes sempre que o RNG fizer parte do cenário.
