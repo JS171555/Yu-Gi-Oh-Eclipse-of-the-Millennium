@@ -1,17 +1,20 @@
 import { useEffect, useRef, useState } from 'react';
+import { Gift } from '../ui/icons';
 
 const MENU_EXIT_MS = 520;
 const DECK_EXIT_MS = 320;
 const FEEDBACK_DURATION_MS = 1400;
 
 /** Menu principal centralizado com modos de jogo e entradas para o editor e Free Duel. */
-export function TitleScreen({ onStart, onDeck, onOpenFreeDuel, skipIntro = false }: {
+export function TitleScreen({ onStart, onDeck, onOpenFreeDuel, onOpenIonaChallenge, showIonaChallenge = true, skipIntro = false }: {
   onStart: () => void;
   onDeck: () => void;
   onOpenFreeDuel: () => void;
+  onOpenIonaChallenge?: () => void;
+  showIonaChallenge?: boolean;
   skipIntro?: boolean;
 }) {
-  const [leavingTarget, setLeavingTarget] = useState<'demo' | 'deck' | 'free-duel' | null>(null);
+  const [leavingTarget, setLeavingTarget] = useState<'demo' | 'deck' | 'free-duel' | 'iona' | null>(null);
   const leaving = leavingTarget !== null;
   const [comingSoonKey, setComingSoonKey] = useState(0);
   const [showComingSoon, setShowComingSoon] = useState(false);
@@ -34,7 +37,7 @@ export function TitleScreen({ onStart, onDeck, onOpenFreeDuel, skipIntro = false
     }, FEEDBACK_DURATION_MS);
   }
 
-  function leaveTo(target: 'demo' | 'deck' | 'free-duel', action: () => void) {
+  function leaveTo(target: 'demo' | 'deck' | 'free-duel' | 'iona', action: () => void) {
     if (leavingRef.current) return;
     leavingRef.current = true;
     setLeavingTarget(target);
@@ -54,9 +57,13 @@ export function TitleScreen({ onStart, onDeck, onOpenFreeDuel, skipIntro = false
     leaveTo('free-duel', onOpenFreeDuel);
   }
 
+  function openIonaChallenge() {
+    if (onOpenIonaChallenge) leaveTo('iona', onOpenIonaChallenge);
+  }
+
   return (
     <main
-      className={`main-menu-screen title-screen-enter${skipIntro ? ' is-returning' : ''}${leaving ? ' is-leaving' : ''}${leavingTarget === 'deck' ? ' is-deck-leaving' : ''}`}
+      className={`main-menu-screen title-screen-enter${skipIntro ? ' is-returning' : ''}${leaving ? ' is-leaving' : ''}${leavingTarget === 'deck' ? ' is-deck-leaving' : ''}${leavingTarget === 'iona' ? ' is-iona-leaving' : ''}`}
       data-testid="main-menu"
       aria-label="Menu principal"
       aria-busy={leaving}
@@ -94,6 +101,19 @@ export function TitleScreen({ onStart, onDeck, onOpenFreeDuel, skipIntro = false
           </nav>
         </section>
       </div>
+      {showIonaChallenge && (
+        <button
+          type="button"
+          className="main-menu__gift"
+          onClick={openIonaChallenge}
+          disabled={leaving}
+          data-testid="menu-iona-gift"
+          aria-label="Desafiar Iona"
+          title="Desafiar Iona"
+        >
+          <Gift size={22} strokeWidth={1.8} aria-hidden="true" />
+        </button>
+      )}
       {showComingSoon ? (
         <div
           key={comingSoonKey}

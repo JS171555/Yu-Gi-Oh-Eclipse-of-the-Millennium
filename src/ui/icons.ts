@@ -16,6 +16,7 @@ export {
   Fish,
   Flame,
   Gem,
+  Gift,
   Ghost,
   Hourglass,
   Layers,

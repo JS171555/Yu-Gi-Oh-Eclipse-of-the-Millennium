@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
-import { SIMON_INTRO_DIALOGUES, type SimonDialogueLine } from '../data/simonIntro';
+import { SIMON_INTRO_DIALOGUES, type DialogueLine } from '../data/simonIntro';
 
 const ENTRY_DURATION_MS = 1_450;
 const EXIT_DURATION_MS = 950;
@@ -12,12 +12,20 @@ export function SimonIntro({
   sceneLabel = 'Introdução de Simon Muran',
   dataTestId = 'simon-intro',
   finalPrompt = 'TOQUE PARA CONTINUAR',
+  backgroundSrc = '/assets/intro/temple-night-simon.webp',
+  characterSrc = '/assets/intro/simon-muran.webp',
+  chapterTitle = 'MEMÓRIAS DO REINO',
+  variant = 'simon',
 }: {
   onComplete: () => void;
-  dialogues?: readonly SimonDialogueLine[];
+  dialogues?: readonly DialogueLine[];
   sceneLabel?: string;
   dataTestId?: string;
   finalPrompt?: string;
+  backgroundSrc?: string | null;
+  characterSrc?: string;
+  chapterTitle?: string;
+  variant?: 'simon' | 'iona';
 }) {
   const [sceneVisible, setSceneVisible] = useState(false);
   const [entered, setEntered] = useState(false);
@@ -88,9 +96,15 @@ export function SimonIntro({
     advance();
   }
 
+  const speakerTitle = currentDialogue.speaker === 'ATEM'
+    ? 'FALA DO JOGADOR'
+    : currentDialogue.speaker === 'IONA'
+      ? 'A RAINHA DE ATLÂNTIDA'
+      : 'O CONSELHEIRO DO REINO';
+
   return (
     <main
-      className={`simon-intro${sceneVisible ? ' is-scene-visible' : ''}${entered ? ' is-entered' : ''}${leaving ? ' is-leaving' : ''}`}
+      className={`simon-intro simon-intro--${variant}${sceneVisible ? ' is-scene-visible' : ''}${entered ? ' is-entered' : ''}${leaving ? ' is-leaving' : ''}`}
       role="button"
       tabIndex={0}
       aria-label={`${sceneLabel}. Toque, clique ou pressione Enter para avançar.`}
@@ -98,23 +112,25 @@ export function SimonIntro({
       onKeyDown={handleKeyDown}
       data-testid={dataTestId}
     >
-      <img
-        className="simon-intro__background"
-        src="/assets/intro/temple-night-simon.webp"
-        alt=""
-        aria-hidden="true"
-        draggable={false}
-      />
+      {backgroundSrc ? (
+        <img
+          className="simon-intro__background"
+          src={backgroundSrc}
+          alt=""
+          aria-hidden="true"
+          draggable={false}
+        />
+      ) : null}
       <div className="simon-intro__atmosphere" aria-hidden="true" />
 
       <div className="simon-intro__chapter" aria-hidden="true">
         <span className="simon-intro__chapter-mark" />
-        <span>MEMÓRIAS DO REINO</span>
+        <span>{chapterTitle}</span>
       </div>
 
       <img
         className={`simon-intro__character${entered ? ' is-visible' : ''}`}
-        src="/assets/intro/simon-muran.webp"
+        src={characterSrc}
         alt=""
         aria-hidden="true"
         draggable={false}
@@ -123,7 +139,7 @@ export function SimonIntro({
       <section className="simon-intro__dialogue" aria-hidden="true">
         <div className="simon-intro__dialogue-heading">
           <div>
-            <span className="simon-intro__eyebrow">{currentDialogue.speaker === 'ATEM' ? 'FALA DO JOGADOR' : 'O CONSELHEIRO DO REINO'}</span>
+            <span className="simon-intro__eyebrow">{speakerTitle}</span>
             <h1 className="simon-intro__speaker">{currentDialogue.speaker}</h1>
           </div>
           <span className="simon-intro__counter">
@@ -146,7 +162,7 @@ export function SimonIntro({
       </section>
 
       <span className="sr-only" aria-live="polite" aria-atomic="true">
-        {entered ? `${currentDialogue.speaker}, fala ${lineIndex + 1} de ${dialogues.length}: ${dialogue}` : 'Simon Muran está chegando.'}
+        {entered ? `${currentDialogue.speaker}, fala ${lineIndex + 1} de ${dialogues.length}: ${dialogue}` : `${sceneLabel} em andamento.`}
       </span>
 
       <div className="simon-intro__fade" aria-hidden="true" />

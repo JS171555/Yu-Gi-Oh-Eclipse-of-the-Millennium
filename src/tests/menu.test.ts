@@ -9,11 +9,11 @@ import type { GameState } from '../types/game';
 const menuProps = () => ({ onStart: vi.fn(), onDeck: vi.fn(), onOpenFreeDuel: vi.fn() });
 
 describe('fluxo do menu principal e abertura do duelo', () => {
-  it('exibe a marca do projeto, cinco modos e Free Duel e Deck ativos', () => {
+  it('exibe a marca do projeto, cinco modos, Free Duel, Deck e o presente de Iona', () => {
     const markup = renderToStaticMarkup(createElement(TitleScreen, menuProps()));
     const buttons = [...markup.matchAll(/<button\b[^>]*>/g)].map(([button]) => button);
 
-    expect(buttons).toHaveLength(5);
+    expect(buttons).toHaveLength(6);
     expect(buttons[0]).toContain('data-testid="menu-demo"');
     expect(markup).toContain('src="/assets/menu/duel-title-logo.webp"');
     expect(markup).toContain('alt="Yu-Gi-Oh Eclipse of the Millennium"');
@@ -42,8 +42,9 @@ describe('fluxo do menu principal e abertura do duelo', () => {
     expect(markup).toContain('Online mode');
     expect(markup).toContain('aria-label="Seleção de modos de jogo"');
     expect(markup).not.toContain('main-menu__option-icon');
-    expect(buttons.map((button) => button.match(/data-entry-side="(left|right)"/)?.[1]))
+    expect(buttons.filter((button) => button.includes('data-entry-side=')).map((button) => button.match(/data-entry-side="(left|right)"/)?.[1]))
       .toEqual(['left', 'right', 'left', 'right', 'left']);
+    expect(buttons.find((button) => button.includes('data-testid="menu-iona-gift"'))).toContain('aria-label="Desafiar Iona"');
     for (const removedContent of ['Yi-Gi-Oh Project', 'Forbidden Memories — Duel Experience', 'FM Duel', 'FORBIDDEN', 'MEMORIES', 'PRIMEIRO OPONENTE', 'Simon Muran', 'Konami', 'MODO DE JOGO']) {
       expect(markup).not.toContain(removedContent);
     }
@@ -52,6 +53,11 @@ describe('fluxo do menu principal e abertura do duelo', () => {
   it('usa entrada curta ao reaparecer depois do editor', () => {
     const markup = renderToStaticMarkup(createElement(TitleScreen, { ...menuProps(), skipIntro: true }));
     expect(markup).toContain('is-returning');
+  });
+
+  it('oculta o presente do menu depois que Iona é desbloqueada', () => {
+    const markup = renderToStaticMarkup(createElement(TitleScreen, { ...menuProps(), showIonaChallenge: false }));
+    expect(markup).not.toContain('data-testid="menu-iona-gift"');
   });
 
   it('apresenta os dois duelistas e usa retratos distintos na entrada da partida', () => {

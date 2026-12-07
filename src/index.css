@@ -2790,3 +2790,113 @@ button:focus-visible {
     animation-duration: 1ms !important;
   }
 }
+
+
+/* ---------- Desafio narrativo de Iona ---------- */
+.main-menu__gift {
+  position: absolute;
+  z-index: 4;
+  top: max(18px, env(safe-area-inset-top));
+  right: max(18px, env(safe-area-inset-right));
+  display: grid;
+  width: 48px;
+  height: 48px;
+  place-items: center;
+  padding: 0;
+  border: 1px solid rgba(244, 211, 131, .82);
+  border-radius: 50%;
+  color: #ffe6a3;
+  background: radial-gradient(circle at 38% 28%, rgba(113, 81, 34, .86), rgba(15, 12, 12, .94) 74%);
+  box-shadow: inset 0 0 0 3px rgba(247, 220, 153, .08), 0 0 18px rgba(225, 180, 82, .3), 0 8px 20px rgba(0, 0, 0, .45);
+  cursor: pointer;
+  animation: iona-gift-arrive 680ms cubic-bezier(.18, .76, .24, 1) 1.45s both;
+  transition: color 180ms ease, border-color 180ms ease, background 180ms ease, box-shadow 180ms ease, transform 180ms ease;
+}
+.main-menu__gift:hover:not(:disabled) {
+  transform: translateY(-2px) rotate(4deg) scale(1.06);
+  border-color: #fff0bd;
+  color: #fff2c5;
+  background: radial-gradient(circle at 38% 28%, rgba(156, 111, 43, .96), rgba(26, 19, 13, .98) 74%);
+  box-shadow: inset 0 0 0 3px rgba(247, 220, 153, .14), 0 0 26px rgba(237, 197, 100, .52), 0 10px 22px rgba(0, 0, 0, .5);
+}
+.main-menu__gift:active:not(:disabled) { transform: scale(.94); }
+.main-menu__gift:focus-visible { outline: 2px solid #fff0bd; outline-offset: 4px; }
+.main-menu__gift:disabled { cursor: default; }
+@keyframes iona-gift-arrive {
+  0% { opacity: 0; transform: translateY(-12px) scale(.45) rotate(22deg); filter: blur(3px); }
+  72% { opacity: 1; transform: translateY(2px) scale(1.08) rotate(-4deg); filter: blur(0); }
+  100% { opacity: 1; transform: translateY(0) scale(1) rotate(0); filter: none; }
+}
+
+.simon-intro--iona {
+  background:
+    radial-gradient(ellipse at 50% 18%, rgba(49, 88, 76, .24), transparent 48%),
+    radial-gradient(ellipse at 50% 0%, rgba(121, 37, 51, .12), transparent 62%),
+    #05090b;
+}
+.simon-intro--iona .simon-intro__atmosphere {
+  background:
+    linear-gradient(180deg, rgba(3, 7, 8, .04), rgba(3, 7, 8, .04) 48%, rgba(3, 5, 8, .42) 100%),
+    radial-gradient(ellipse at 50% 30%, transparent 30%, rgba(1, 3, 5, .42) 100%);
+}
+.simon-intro--iona .simon-intro__character {
+  top: max(12px, env(safe-area-inset-top));
+  bottom: auto;
+  left: 50%;
+  width: min(96vw, 1080px);
+  height: min(78dvh, 900px);
+  max-height: none;
+  object-fit: contain;
+  object-position: center top;
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 64%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 0%, #000 64%, transparent 100%);
+  transform: translate(-50%, -18px) scale(.97);
+}
+.simon-intro--iona .simon-intro__character.is-visible {
+  animation: iona-portrait-arrive 1450ms cubic-bezier(.18, .72, .24, 1) both;
+}
+@keyframes iona-portrait-arrive {
+  0% { opacity: 0; transform: translate(-50%, -18px) scale(.97); filter: blur(5px) drop-shadow(0 12px 26px rgba(0, 0, 0, .65)); }
+  100% { opacity: .96; transform: translate(-50%, 0) scale(1); filter: drop-shadow(0 12px 26px rgba(0, 0, 0, .65)); }
+}
+.simon-intro--iona .simon-intro__character.is-visible {
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 62%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 0%, #000 62%, transparent 100%);
+}
+.simon-intro--iona .simon-intro__chapter {
+  color: rgba(238, 219, 172, .88);
+  text-shadow: 0 2px 14px #000, 0 0 18px rgba(35, 75, 68, .5);
+}
+.simon-intro--iona .simon-intro__dialogue {
+  width: min(57vw, 780px);
+  border-color: rgba(171, 198, 152, .72);
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .72), inset 0 0 34px rgba(79, 128, 87, .1), 0 16px 46px rgba(0, 0, 0, .62), 0 0 28px rgba(71, 122, 79, .12);
+}
+.simon-intro--iona .simon-intro__eyebrow { color: rgba(195, 210, 164, .74); }
+.simon-intro--iona .simon-intro__speaker { color: #d8e6b7; text-shadow: 0 0 18px rgba(102, 173, 118, .3); }
+.simon-intro--iona .simon-intro__progress > span { background: linear-gradient(90deg, #3b704a, #d4e69a); box-shadow: 0 0 9px rgba(161, 212, 132, .62); }
+.simon-intro--iona .simon-intro__caret { background: #c6e696; }
+
+@media (max-width: 760px) {
+  .main-menu__gift { top: max(12px, env(safe-area-inset-top)); right: max(12px, env(safe-area-inset-right)); width: 44px; height: 44px; }
+  .simon-intro--iona .simon-intro__character { top: max(28px, env(safe-area-inset-top)); width: min(98vw, 600px); height: min(68dvh, 620px); }
+  .simon-intro--iona .simon-intro__dialogue {
+    right: 14px;
+    bottom: max(14px, env(safe-area-inset-bottom));
+    left: 14px;
+    width: auto;
+    padding: 15px 16px 13px;
+  }
+  .simon-intro--iona .simon-intro__text { min-height: 4.4em; margin: 11px 0 10px; font-size: clamp(13px, 3.9vw, 16px); line-height: 1.48; }
+  .simon-intro--iona .simon-intro__chapter { top: max(18px, env(safe-area-inset-top)); left: 16px; font-size: 8px; letter-spacing: .17em; }
+  .simon-intro--iona .simon-intro__continue { font-size: 8px; }
+}
+@media (max-height: 520px) and (orientation: landscape) {
+  .simon-intro--iona .simon-intro__character { top: 4px; height: 64dvh; }
+  .simon-intro--iona .simon-intro__dialogue { right: 18px; bottom: max(10px, env(safe-area-inset-bottom)); left: auto; width: min(65vw, 760px); max-height: 70dvh; overflow-y: auto; }
+  .simon-intro--iona .simon-intro__text { min-height: 2.8em; margin: 8px 0; font-size: 14px; line-height: 1.42; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .main-menu__gift { animation: none; opacity: 1; transform: none; }
+  .simon-intro--iona .simon-intro__character.is-visible { animation: none; opacity: .96; transform: translate(-50%, 0) scale(1); }
+}

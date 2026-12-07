@@ -7,15 +7,16 @@ import { GameSplash } from './components/GameSplash';
 import { SimonIntro } from './components/SimonIntro';
 import { TitleScreen } from './components/TitleScreen';
 import { SIMON_POST_DUEL_DIALOGUES } from './data/simonIntro';
+import { IONA_INTRO_DIALOGUES } from './data/ionaIntro';
 import { IONA_DUELIST_ID } from './data';
 import { FIRST_OPPONENT_ID, useGameStore } from './store/gameStore';
 import { startNewDuel } from './ui/actions';
-import { getSimonDefeatCount, hasDefeatedSimon, recordSimonVictory } from './ui/freeDuelProgress';
+import { getSimonDefeatCount, hasDefeatedIona, hasDefeatedSimon, recordIonaVictory, recordSimonVictory } from './ui/freeDuelProgress';
 import { getDuelReturnStep, shouldShowSimonPostDuelDialogue, type DuelOrigin } from './ui/storyFlow';
 import { useUiStore } from './ui/uiStore';
 
 type EntryPhase = 'idle' | 'duelists' | 'field' | 'scene' | 'lp';
-type OpeningStep = 'splash' | 'menu' | 'deck' | 'free-duel' | 'simon' | 'simon-post-duel';
+type OpeningStep = 'splash' | 'menu' | 'deck' | 'free-duel' | 'simon' | 'iona-intro' | 'simon-post-duel';
 
 const SIMON_RESULT_HOLD_MS = 3_000;
 const POST_DUEL_TRANSITION_SWAP_MS = 900;
@@ -27,6 +28,7 @@ export function App() {
   const [menuIntroSeen, setMenuIntroSeen] = useState(false);
   const [simonUnlocked, setSimonUnlocked] = useState(() => hasDefeatedSimon());
   const [simonDefeatCount, setSimonDefeatCount] = useState(() => getSimonDefeatCount());
+  const [ionaUnlocked, setIonaUnlocked] = useState(() => hasDefeatedIona());
   const victoryRecordedForCurrentGame = useRef(false);
   const duelOriginRef = useRef<DuelOrigin>(null);
   const postDuelTransitionStartedRef = useRef(false);
@@ -41,10 +43,11 @@ export function App() {
     }
     if (victoryRecordedForCurrentGame.current) return;
     if (recordSimonVictory(game, 'Simon Muran')) {
-      victoryRecordedForCurrentGame.current = true;
       setSimonUnlocked(true);
       setSimonDefeatCount((count) => Math.max(count + 1, getSimonDefeatCount()));
     }
+    if (recordIonaVictory(game)) setIonaUnlocked(true);
+    victoryRecordedForCurrentGame.current = true;
   }, [game]);
 
   useEffect(() => {
@@ -59,6 +62,14 @@ export function App() {
     duelOriginRef.current = 'demo';
     setOpeningStep('simon');
   }, []);
+  const enterIonaIntro = useCallback(() => {
+    duelOriginRef.current = 'iona-intro';
+    setOpeningStep('iona-intro');
+  }, []);
+  const startIonaDuel = useCallback(() => {
+    duelOriginRef.current = 'iona-intro';
+    startDuel(IONA_DUELIST_ID);
+  }, [startDuel]);
   const startFreeDuel = useCallback((duelistId: number) => {
     duelOriginRef.current = 'free-duel';
     startDuel(duelistId);
@@ -155,13 +166,26 @@ export function App() {
 
   if (openingStep === 'splash') return <GameSplash onComplete={() => setOpeningStep('menu')} />;
   if (openingStep === 'menu') {
-    return <TitleScreen onStart={enterSimonIntro} onDeck={enterDeckEditor} onOpenFreeDuel={enterFreeDuel} skipIntro={menuIntroSeen} />;
+    return <TitleScreen onStart={enterSimonIntro} onDeck={enterDeckEditor} onOpenFreeDuel={enterFreeDuel} onOpenIonaChallenge={enterIonaIntro} showIonaChallenge={!ionaUnlocked} skipIntro={menuIntroSeen} />;
   }
   if (openingStep === 'deck') return <DeckEditor onBack={backToMenu} />;
   if (openingStep === 'free-duel') {
-    return <FreeDuelScreen simonUnlocked={simonUnlocked} simonDefeatCount={simonDefeatCount} onBack={backToMenu} onSelectDuelist={startFreeDuel} />;
+    return <FreeDuelScreen simonUnlocked={simonUnlocked} simonDefeatCount={simonDefeatCount} ionaUnlocked={ionaUnlocked} onBack={backToMenu} onSelectDuelist={startFreeDuel} />;
   }
   if (openingStep === 'simon') return <SimonIntro onComplete={startDuel} />;
+  if (openingStep === 'iona-intro') {
+    return <SimonIntro
+      onComplete={startIonaDuel}
+      dialogues={IONA_INTRO_DIALOGUES}
+      sceneLabel="Introdução narrativa de Iona"
+      dataTestId="iona-intro-dialogue"
+      finalPrompt="TOQUE PARA COMEÇAR O DUELO"
+      backgroundSrc={null}
+      characterSrc="/assets/intro/iona.webp"
+      chapterTitle="ATLÂNTIDA · MEMÓRIAS ESQUECIDAS"
+      variant="iona"
+    />;
+  }
   return (
     <>
       <SimonIntro

@@ -1,6 +1,6 @@
 import type { GameState } from '../types/game';
 
-export type DuelOrigin = 'demo' | 'free-duel' | null;
+export type DuelOrigin = 'demo' | 'free-duel' | 'iona-intro' | null;
 export type DuelReturnStep = 'simon-post-duel' | 'free-duel' | 'menu';
 
 /** O diálogo posterior pertence apenas à conclusão vitoriosa da Demo contra Simon. */

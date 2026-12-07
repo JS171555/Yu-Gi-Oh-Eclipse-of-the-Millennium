@@ -6,12 +6,13 @@ const EXIT_MS = 420;
 interface Props {
   simonUnlocked: boolean;
   simonDefeatCount: number;
+  ionaUnlocked?: boolean;
   onBack: () => void;
   onSelectDuelist: (duelistId: number) => void;
 }
 
 /** Lista de oponentes disponíveis no Free Duel; todos usam o fluxo normal de partida. */
-export function FreeDuelScreen({ simonUnlocked, simonDefeatCount, onBack, onSelectDuelist }: Props) {
+export function FreeDuelScreen({ simonUnlocked, simonDefeatCount, ionaUnlocked = false, onBack, onSelectDuelist }: Props) {
   const [leaving, setLeaving] = useState(false);
   const transitionStarted = useRef(false);
   const transitionTimer = useRef<number | null>(null);
@@ -27,6 +28,8 @@ export function FreeDuelScreen({ simonUnlocked, simonDefeatCount, onBack, onSele
     const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
     transitionTimer.current = window.setTimeout(next, reducedMotion ? 0 : EXIT_MS);
   }
+
+  const hasAvailableDuelists = ionaUnlocked || simonUnlocked;
 
   return (
     <main
@@ -54,7 +57,7 @@ export function FreeDuelScreen({ simonUnlocked, simonDefeatCount, onBack, onSele
         <p className="free-duel-screen__caption">DUELISTAS DISPONÍVEIS</p>
 
         <div className="free-duel-screen__roster" data-testid="free-duel-roster">
-          <button
+          {ionaUnlocked && <button
             type="button"
             className="free-duelist-card"
             onClick={() => leaveTo(() => onSelectDuelist(40))}
@@ -70,7 +73,7 @@ export function FreeDuelScreen({ simonUnlocked, simonDefeatCount, onBack, onSele
               <small>DEMÔNIO · SENHORA DOS MORTOS</small>
             </span>
             <Swords className="free-duelist-card__action" size={20} aria-hidden="true" />
-          </button>
+          </button>}
 
           {simonUnlocked && (
             <button
@@ -97,6 +100,14 @@ export function FreeDuelScreen({ simonUnlocked, simonDefeatCount, onBack, onSele
               </span>
               <Swords className="free-duelist-card__action" size={20} aria-hidden="true" />
             </button>
+          )}
+
+          {!hasAvailableDuelists && (
+            <div className="free-duel-screen__empty" data-testid="free-duel-empty-state">
+              <span className="free-duel-screen__empty-mark" aria-hidden="true">◇</span>
+              <p>NENHUM DUELISTA LIBERADO</p>
+              <small>Enfrente Iona pelo presente no menu principal para desbloqueá-la aqui.</small>
+            </div>
           )}
         </div>
       </section>

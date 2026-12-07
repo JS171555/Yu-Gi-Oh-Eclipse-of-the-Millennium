@@ -11,10 +11,12 @@ export const SIMON_INTRO_DIALOGUES = [
   'Que as cartas revelem sua verdadeira força!',
 ] as const;
 
-export type SimonDialogueLine = {
-  speaker: 'SIMON MURAN' | 'ATEM';
+export type DialogueLine = {
+  speaker: 'SIMON MURAN' | 'IONA' | 'ATEM';
   text: string;
 };
+
+export type SimonDialogueLine = DialogueLine;
 
 /** Conversa exibida após a vitória do jogador sobre Simon no modo Demo. */
 export const SIMON_POST_DUEL_DIALOGUES = [
@@ -32,4 +34,4 @@ export const SIMON_POST_DUEL_DIALOGUES = [
   { speaker: 'SIMON MURAN', text: 'Mas gostaria que permanecesse atento ao que acontece ao nosso redor.' },
   { speaker: 'ATEM', text: 'Compreendo, Simon. Não ignorarei suas palavras.' },
   { speaker: 'SIMON MURAN', text: 'Muito bem, meu príncipe. Agora devemos retornar ao palácio. Há pessoas que aguardam sua presença.' },
-] as const satisfies readonly SimonDialogueLine[];
+] as const satisfies readonly DialogueLine[];

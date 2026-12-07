@@ -7,11 +7,11 @@ import { createGame } from '../engine/gameEngine';
 import { db, IONA_DUELIST_ID } from '../data';
 import { createDuelistDeck, validateDeck } from '../engine/deckManager';
 import { drawDropCard } from '../engine/drops';
-import { getSimonDefeatCount, hasDefeatedSimon, markSimonDefeated, recordSimonVictory } from '../ui/freeDuelProgress';
+import { getSimonDefeatCount, hasDefeatedIona, hasDefeatedSimon, markSimonDefeated, recordIonaVictory, recordSimonVictory } from '../ui/freeDuelProgress';
 import { createRng } from '../utils/random';
 
 describe('Free Duel', () => {
-  it('exibe Iona sem exigir o desbloqueio de Simon', () => {
+  it('mantém Iona bloqueada no Free Duel até vencer seu duelo narrativo', () => {
     const markup = renderToStaticMarkup(createElement(FreeDuelScreen, {
       simonUnlocked: false,
       simonDefeatCount: 0,
@@ -19,17 +19,31 @@ describe('Free Duel', () => {
       onSelectDuelist: vi.fn(),
     }));
 
+    expect(markup).not.toContain('data-testid="free-duel-iona"');
+    expect(markup).toContain('data-testid="free-duel-empty-state"');
+    expect(markup).toContain('Enfrente Iona pelo presente no menu principal');
+    expect(markup).not.toContain('data-testid="free-duel-simon"');
+  });
+
+  it('exibe Iona no Free Duel somente após marcar o desbloqueio', () => {
+    const markup = renderToStaticMarkup(createElement(FreeDuelScreen, {
+      simonUnlocked: false,
+      simonDefeatCount: 0,
+      ionaUnlocked: true,
+      onBack: vi.fn(),
+      onSelectDuelist: vi.fn(),
+    }));
     expect(markup).toContain('data-testid="free-duel-iona"');
     expect(markup).toContain('IONA');
     expect(markup).toContain('DEMÔNIO · SENHORA DOS MORTOS');
     expect(markup).toContain('/assets/portraits/iona-demon-centered.webp');
-    expect(markup).not.toContain('data-testid="free-duel-simon"');
   });
 
   it('mostra Simon, o retrato centralizado e a quantidade de vitórias após desbloqueá-lo', () => {
     const markup = renderToStaticMarkup(createElement(FreeDuelScreen, {
       simonUnlocked: true,
       simonDefeatCount: 2,
+      ionaUnlocked: false,
       onBack: vi.fn(),
       onSelectDuelist: vi.fn(),
     }));
@@ -41,7 +55,7 @@ describe('Free Duel', () => {
     expect(markup.indexOf('free-duelist-card__copy')).toBeLessThan(markup.indexOf('free-duel-simon-defeats'));
     expect(markup.indexOf('free-duel-simon-defeats')).toBeLessThan(markup.lastIndexOf('free-duelist-card__action'));
     expect(markup).not.toContain('DERROTADO 2 VEZES');
-    expect(markup).toContain('data-testid="free-duel-iona"');
+    expect(markup).not.toContain('data-testid="free-duel-iona"');
   });
 
   it('inicia o motor contra Iona com um deck temático de 40 cartas suportadas', () => {
@@ -126,6 +140,25 @@ describe('Free Duel', () => {
       setItem: (key: string, value: string) => { legacyValues.set(key, value); },
     };
     expect(getSimonDefeatCount(legacyStorage)).toBe(1);
+  });
+
+  it('persiste o desbloqueio da Iona apenas após uma vitória contra ela', () => {
+    const values = new Map<string, string>();
+    const storage = {
+      getItem: (key: string) => values.get(key) ?? null,
+      setItem: (key: string, value: string) => { values.set(key, value); },
+    };
+    const winAgainstIona = { winner: 'player', players: { opponent: { name: 'Iona (Demônio)' } } } as Parameters<typeof recordIonaVictory>[0];
+    const lossAgainstIona = { winner: 'opponent', players: { opponent: { name: 'Iona (Demônio)' } } } as Parameters<typeof recordIonaVictory>[0];
+    const winAgainstOther = { winner: 'player', players: { opponent: { name: 'Outro duelista' } } } as Parameters<typeof recordIonaVictory>[0];
+
+    expect(hasDefeatedIona(storage)).toBe(false);
+    expect(recordIonaVictory(lossAgainstIona, undefined, storage)).toBe(false);
+    expect(recordIonaVictory(winAgainstOther, undefined, storage)).toBe(false);
+    expect(hasDefeatedIona(storage)).toBe(false);
+    expect(recordIonaVictory(winAgainstIona, undefined, storage)).toBe(true);
+    expect(hasDefeatedIona(storage)).toBe(true);
+    expect(values.get('eclipse-millennium:iona-defeated')).toBe('true');
   });
 
   it('registra apenas vitórias contra Simon Muran', () => {

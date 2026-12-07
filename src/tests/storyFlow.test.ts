@@ -27,5 +27,7 @@ describe('fluxo do epílogo de Simon', () => {
     expect(getDuelReturnStep('demo', createGame('player'))).toBe('simon-post-duel');
     expect(getDuelReturnStep('demo', createGame('opponent'))).toBe('menu');
     expect(getDuelReturnStep(null, null)).toBe('menu');
+    expect(getDuelReturnStep('iona-intro', createGame('player', 'Iona (Demônio)'))).toBe('menu');
+    expect(getDuelReturnStep('iona-intro', createGame('opponent', 'Iona (Demônio)'))).toBe('menu');
   });
 });

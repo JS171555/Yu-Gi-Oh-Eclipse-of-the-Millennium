@@ -2,6 +2,7 @@ import type { GameState } from '../types/game';
 
 const SIMON_DEFEATED_KEY = 'eclipse-millennium:simon-defeated';
 const SIMON_DEFEAT_COUNT_KEY = 'eclipse-millennium:simon-defeat-count';
+const IONA_DEFEATED_KEY = 'eclipse-millennium:iona-defeated';
 
 type ProgressStorage = Pick<Storage, 'getItem' | 'setItem'>;
 
@@ -56,5 +57,31 @@ export function recordSimonVictory(
   } catch {
     // A vitória ainda conta na sessão; a persistência local pode estar indisponível.
   }
+  return true;
+}
+
+export function hasDefeatedIona(storage: ProgressStorage | null = browserStorage()): boolean {
+  try {
+    return storage?.getItem(IONA_DEFEATED_KEY) === 'true';
+  } catch {
+    return false;
+  }
+}
+
+export function markIonaDefeated(storage: ProgressStorage | null = browserStorage()): void {
+  try {
+    storage?.setItem(IONA_DEFEATED_KEY, 'true');
+  } catch {
+    // O desbloqueio permanece disponível em memória durante a sessão.
+  }
+}
+
+export function recordIonaVictory(
+  game: Pick<GameState, 'winner' | 'players'>,
+  ionaName = 'Iona (Demônio)',
+  storage: ProgressStorage | null = browserStorage(),
+): boolean {
+  if (game.winner !== 'player' || game.players.opponent.name !== ionaName) return false;
+  markIonaDefeated(storage);
   return true;
 }
