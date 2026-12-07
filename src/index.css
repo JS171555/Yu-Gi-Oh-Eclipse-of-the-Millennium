@@ -66,7 +66,7 @@ textarea,
 .arena-wide-layout,
 .mobile-game-layout {
   position: relative;
-  z-index: 1;
+  z-index: 2;
 }
 
 /* ---------- Cenário narrativo atrás da interface do duelo ---------- */
@@ -1902,14 +1902,14 @@ button:focus-visible {
 .game-arena.is-entry-scene-settle,
 .game-arena.is-entry-lp-reveal { isolation: isolate; }
 .game-arena.is-entry-cinematic::before,
-.game-arena.is-entry-scene-settle::before { position: absolute; z-index: 2; inset: 0; background: #000; content: ''; pointer-events: none; }
+.game-arena.is-entry-scene-settle::before { position: absolute; z-index: 1; inset: 0; background: #000; content: ''; pointer-events: none; }
 .game-arena.is-entry-scene-settle::before { animation: duel-entry-scene-unveil 720ms ease-out both; }
 .game-arena.is-entry-cinematic > .arena-wide-layout,
 .game-arena.is-entry-cinematic > .mobile-game-layout,
 .game-arena.is-entry-scene-settle > .arena-wide-layout,
 .game-arena.is-entry-scene-settle > .mobile-game-layout,
 .game-arena.is-entry-lp-reveal > .arena-wide-layout,
-.game-arena.is-entry-lp-reveal > .mobile-game-layout { position: relative; z-index: 1; }
+.game-arena.is-entry-lp-reveal > .mobile-game-layout { position: relative; z-index: 2; }
 .game-arena.is-entry-hiding-ui .arena-opponent-column,
 .game-arena.is-entry-hiding-ui .arena-sidebar,
 .game-arena.is-entry-hiding-ui .mobile-info-area,
