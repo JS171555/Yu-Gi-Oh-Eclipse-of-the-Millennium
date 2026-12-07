@@ -13,6 +13,7 @@ export function SimonIntro({
   dataTestId = 'simon-intro',
   finalPrompt = 'TOQUE PARA CONTINUAR',
   backgroundSrc = '/assets/intro/temple-night-simon.webp',
+  mobileBackgroundSrc,
   characterSrc = '/assets/intro/simon-muran.webp',
   chapterTitle = 'MEMÓRIAS DO REINO',
   variant = 'simon',
@@ -23,6 +24,7 @@ export function SimonIntro({
   dataTestId?: string;
   finalPrompt?: string;
   backgroundSrc?: string | null;
+  mobileBackgroundSrc?: string;
   characterSrc?: string;
   chapterTitle?: string;
   variant?: 'simon' | 'iona';
@@ -114,8 +116,17 @@ export function SimonIntro({
     >
       {backgroundSrc ? (
         <img
-          className="simon-intro__background"
+          className="simon-intro__background simon-intro__background--desktop"
           src={backgroundSrc}
+          alt=""
+          aria-hidden="true"
+          draggable={false}
+        />
+      ) : null}
+      {mobileBackgroundSrc ? (
+        <img
+          className="simon-intro__background simon-intro__background--mobile"
+          src={mobileBackgroundSrc}
           alt=""
           aria-hidden="true"
           draggable={false}

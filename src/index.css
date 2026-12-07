@@ -2900,3 +2900,12 @@ button:focus-visible {
   .main-menu__gift { animation: none; opacity: 1; transform: none; }
   .simon-intro--iona .simon-intro__character.is-visible { animation: none; opacity: .96; transform: translate(-50%, 0) scale(1); }
 }
+
+.simon-intro__background--mobile { display: none; }
+@media (max-width: 760px) and (orientation: portrait) {
+  .simon-intro--iona .simon-intro__background--desktop { display: none; }
+  .simon-intro--iona .simon-intro__background--mobile {
+    display: block;
+    object-position: center center;
+  }
+}

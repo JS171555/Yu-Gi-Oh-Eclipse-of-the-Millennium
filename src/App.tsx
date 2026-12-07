@@ -180,7 +180,8 @@ export function App() {
       sceneLabel="Introdução narrativa de Iona"
       dataTestId="iona-intro-dialogue"
       finalPrompt="TOQUE PARA COMEÇAR O DUELO"
-      backgroundSrc={null}
+      backgroundSrc="/assets/intro/iona-atlantis-desktop.webp"
+      mobileBackgroundSrc="/assets/intro/iona-atlantis-mobile.webp"
       characterSrc="/assets/intro/iona.webp"
       chapterTitle="ATLÂNTIDA · MEMÓRIAS ESQUECIDAS"
       variant="iona"

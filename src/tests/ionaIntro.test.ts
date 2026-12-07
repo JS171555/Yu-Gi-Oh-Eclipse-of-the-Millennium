@@ -18,13 +18,15 @@ describe('introdução narrativa de Iona', () => {
     ]);
   });
 
-  it('reaproveita a tela de Simon, exibe a imagem enviada e deixa o cenário vazio para futura inclusão', () => {
+  it('reaproveita a tela de Simon, exibe a imagem de Iona e aplica o cenário de Atlântida no desktop', () => {
     const markup = renderToStaticMarkup(createElement(SimonIntro, {
       onComplete: vi.fn(),
       dialogues: IONA_INTRO_DIALOGUES,
       sceneLabel: 'Introdução narrativa de Iona',
       dataTestId: 'iona-intro-dialogue',
-      backgroundSrc: null,
+      finalPrompt: 'TOQUE PARA COMEÇAR O DUELO',
+      backgroundSrc: '/assets/intro/iona-atlantis-desktop.webp',
+      mobileBackgroundSrc: '/assets/intro/iona-atlantis-mobile.webp',
       characterSrc: '/assets/intro/iona.webp',
       chapterTitle: 'ATLÂNTIDA · MEMÓRIAS ESQUECIDAS',
       variant: 'iona',
@@ -32,6 +34,8 @@ describe('introdução narrativa de Iona', () => {
 
     expect(markup).toContain('simon-intro--iona');
     expect(markup).toContain('data-testid="iona-intro-dialogue"');
+    expect(markup).toContain('src="/assets/intro/iona-atlantis-desktop.webp"');
+    expect(markup).toContain('src="/assets/intro/iona-atlantis-mobile.webp"');
     expect(markup).toContain('src="/assets/intro/iona.webp"');
     expect(markup).toContain('ATLÂNTIDA · MEMÓRIAS ESQUECIDAS');
     expect(markup).not.toContain('/assets/intro/temple-night-simon.webp');
