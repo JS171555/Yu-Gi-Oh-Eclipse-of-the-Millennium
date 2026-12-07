@@ -28,7 +28,7 @@ npm run preview     # serve localmente o build já criado
 npm run data:build  # regenera os JSONs derivados das fontes de dados
 ```
 
-Antes de enviar uma alteração, rode `npm run typecheck`, `npm test` e `npm run build`. Em uma instalação verificada durante a elaboração deste guia, os três passaram e os 185 testes passaram. O build exibiu um aviso de bundle JavaScript acima de 500 kB; considere code splitting se a interface e os recursos continuarem crescendo.
+Antes de enviar uma alteração, rode `npm run typecheck`, `npm test` e `npm run build`. Em uma instalação verificada durante a elaboração deste guia, os três passaram e os 387 testes passaram. O build exibiu um aviso de bundle JavaScript acima de 500 kB; considere code splitting se a interface e os recursos continuarem crescendo.
 
 ## Mapa do repositório
 
@@ -86,7 +86,7 @@ Ao adicionar animações, mantenha-as desacopladas das regras: uma falha ou aus�
 
 ## Dados de cartas e recursos
 
-Os dados utilizados durante o jogo são importados estaticamente de `src/data/`. Eles incluem 722 cartas, 25.146 entradas de fusão, 39 duelistas, 24 rituais, alvos de equipamento, pools de deck e os três pools oficiais de drops de cada duelista. `src/data/index.ts` expõe `db`, com buscas por ID, deck, fusão, equipamento, ritual e drops (`getDropPool`, `getDropPools`).
+Os dados utilizados durante o jogo são importados estaticamente de `src/data/`. Eles incluem 722 cartas, 25.146 entradas de fusão, 40 duelistas, 24 rituais, alvos de equipamento, pools de deck e os três pools oficiais de drops de cada duelista. `src/data/index.ts` expõe `db`, com buscas por ID, deck, fusão, equipamento, ritual e drops (`getDropPool`, `getDropPools`).
 
 As fontes normalizadas vêm de `data-source/ygofm-gamedata/`; `scripts/build-data.mjs` converte esses arquivos para os formatos esperados pelo runtime e valida, entre outros pontos, referências de cartas, pools de deck e de drops somando 2048 e deck inicial com 40 cartas. O gerador produz `drops.json` com os pools `SAPow`, `BCD` e `SATec` de cada duelista. Para alterar o deck inicial, edite `data-source/app/starter-deck.json`. Para atualizar dados de origem, altere os arquivos de `data-source/ygofm-gamedata/`. Depois rode:
 
@@ -108,7 +108,7 @@ A UI carrega recursos estáticos de `public/` por caminhos absolutos da raiz, co
 
 ## Testes e fluxo recomendado
 
-A configuração Vitest está em `vite.config.ts`: ambiente Node e descoberta de `src/tests/**/*.test.ts`. A suíte atual cobre combate, fusões, efeitos, decks, dados, consultas, IA, fluxo de menu, efeitos visuais, drops oficiais, rank POW/TEC e editor de deck. `src/tests/helpers.ts` oferece `baseGame()`, `setup()`, `mon()`, `idOf()` e `asActive()` para montar estados determinísticos; use seeds fixas nos testes sempre que o RNG fizer parte do cenário.
+A configuração Vitest está em `vite.config.ts`: ambiente Node e descoberta de `src/tests/**/*.test.ts`. A suíte atual cobre combate, fusões, efeitos, decks, dados, consultas, IA, fluxo de menu, efeitos visuais, drops oficiais, rank POW/TEC e editor de deck. `src/tests/victoryPaths.test.ts` percorre todos os duelistas e valida as vitórias por LP zerado (ataque direto, batalha e magia), deck-out e Exodia, além da derrota e da resiliência quando a recompensa não pode ser registrada. `src/tests/helpers.ts` oferece `baseGame()`, `setup()`, `mon()`, `idOf()` e `asActive()` para montar estados determinísticos; use seeds fixas nos testes sempre que o RNG fizer parte do cenário.
 
 Os testes do editor usam `renderToStaticMarkup` para inspecionar o markup inicial. Lembre que o snapshot de servidor do Zustand não reflete mutações feitas no store depois da criação; para drops e persistência, teste as ações do store diretamente ou valide o comportamento no navegador.
 
@@ -133,6 +133,8 @@ Algumas cartas da tabela oficial de Simon não têm efeito implementado (por exe
 ### Drops e rank
 
 `drops.json` contém somente os pools de recompensa documentados em `data-source/ygofm-gamedata/droppool.json`. `drawDropCard()` replica o sorteio original com `rand() % 2048` e percorre a tabela de probabilidades; `rollVictoryDrop()` calcula o rank e escolhe o pool `SAPow`, `BCD` ou `SATec` do oponente da partida. A vitória concede exatamente uma carta: `gameStore.commitResult()` usa `rewardAwarded` para impedir duplicação e passa `state.opponentId` para `collectionStore.addDrop()`, que rejeita IDs fora da tabela oficial daquele oponente. Nunca use a tabela de Simon como padrão ao validar a vitória contra outro duelista, como Iona.
+
+O estado de vitória é aplicado antes do sorteio/registro do drop. A concessão da recompensa fica em um bloco protegido: se os dados do pool estiverem indisponíveis ou inconsistentes, a partida continua encerrada como vitória, sem recompensa, e o erro é registrado no console para diagnóstico. Essa separação cobre LP zerado por ataque direto, batalha ou magia, além de deck-out e Exodia; nenhuma falha de recompensa pode desfazer o resultado do motor.
 
 O rank parte de 50 pontos e soma os modificadores de vitória, turnos, ataques eficazes, vitórias defensivas, jogadas viradas para baixo, fusões, equipamentos, magias puras, armadilhas, cartas restantes no deck e LP final. O total é limitado a 0–101 antes de mapear para as dez faixas oficiais (S/A POW, B/C/D POW ou TEC, S/A TEC). As estatísticas ficam em `GameState.stats` e são registradas pelo motor; ao adicionar novas ações, mantenha a contagem correspondente e um teste.
 

@@ -15,6 +15,10 @@ describe('tabela oficial de drops', () => {
         const pool = db.getDropPool(duelist.id, kind);
         expect(pool.length).toBeGreaterThan(0);
         expect(pool.reduce((sum, [, probability]) => sum + probability, 0)).toBe(2048);
+        for (const [cardId, probability] of pool) {
+          expect(probability).toBeGreaterThan(0);
+          expect(() => db.getCard(cardId)).not.toThrow();
+        }
       }
     }
   });

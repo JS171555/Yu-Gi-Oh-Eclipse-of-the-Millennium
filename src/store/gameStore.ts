@@ -128,18 +128,30 @@ export const useGameStore = create<GameStore>((set, get) => ({
  */
 function commitResult(state: GameState, prev: GameState, events: GameEvent[]): void {
   const store = useGameStore.getState();
-  let reward: DuelReward | null = null;
-  if (state.winner === 'player' && !store.rewardAwarded) {
-    const drop = rollVictoryDrop(state);
-    // A tabela de drops pertence ao oponente da partida, não ao duelista da demo.
-    const { copies, isNew } = useCollectionStore.getState().addDrop(drop.cardId, state.opponentId);
-    reward = { ...drop, copies, isNew };
-  }
+  const shouldAwardReward = state.winner === 'player' && !store.rewardAwarded;
+
+  // A vitória é o resultado autoritativo do duelo e deve ser aplicada antes da
+  // recompensa. Assim, nenhuma falha ao sortear/registrar um drop pode impedir
+  // que LP zerado, deck esgotado ou Exodia encerrem a partida corretamente.
   useGameStore.setState({
     game: state,
     prevGame: prev,
     lastEvents: events,
     error: null,
-    ...(reward ? { lastReward: reward, rewardAwarded: true } : {}),
+    ...(shouldAwardReward ? { lastReward: null, rewardAwarded: true } : {}),
   });
+
+  if (!shouldAwardReward) return;
+
+  try {
+    const drop = rollVictoryDrop(state);
+    // A tabela de drops pertence ao oponente da partida, não ao duelista da demo.
+    const { copies, isNew } = useCollectionStore.getState().addDrop(drop.cardId, state.opponentId);
+    const reward: DuelReward = { ...drop, copies, isNew };
+    useGameStore.setState({ lastReward: reward });
+  } catch (error) {
+    // Dados de drop inválidos não podem transformar uma vitória em erro. O
+    // registro fica disponível para diagnóstico, mas o duelo permanece ganho.
+    console.error('Falha ao conceder a recompensa da vitória; resultado preservado.', error);
+  }
 }
