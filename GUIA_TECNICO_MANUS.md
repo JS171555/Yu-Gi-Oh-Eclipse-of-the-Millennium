@@ -28,7 +28,7 @@ npm run preview     # serve localmente o build já criado
 npm run data:build  # regenera os JSONs derivados das fontes de dados
 ```
 
-Antes de enviar uma alteração, rode `npm run typecheck`, `npm test` e `npm run build`. Em uma instalação verificada durante a elaboração deste guia, os três passaram e os 163 testes passaram. O build exibiu um aviso de bundle JavaScript acima de 500 kB; considere code splitting se a interface e os recursos continuarem crescendo.
+Antes de enviar uma alteração, rode `npm run typecheck`, `npm test` e `npm run build`. Em uma instalação verificada durante a elaboração deste guia, os três passaram e os 185 testes passaram. O build exibiu um aviso de bundle JavaScript acima de 500 kB; considere code splitting se a interface e os recursos continuarem crescendo.
 
 ## Mapa do repositório
 
@@ -132,7 +132,7 @@ Algumas cartas da tabela oficial de Simon não têm efeito implementado (por exe
 
 ### Drops e rank
 
-`drops.json` contém somente os pools de recompensa documentados em `data-source/ygofm-gamedata/droppool.json`. `drawDropCard()` replica o sorteio original com `rand() % 2048` e percorre a tabela de probabilidades; `rollVictoryDrop()` calcula o rank e escolhe o pool `SAPow`, `BCD` ou `SATec`. A vitória concede exatamente uma carta: `gameStore.commitResult()` usa `rewardAwarded` para impedir duplicação e `collectionStore.addDrop()` rejeita IDs que não pertençam à tabela oficial do duelista.
+`drops.json` contém somente os pools de recompensa documentados em `data-source/ygofm-gamedata/droppool.json`. `drawDropCard()` replica o sorteio original com `rand() % 2048` e percorre a tabela de probabilidades; `rollVictoryDrop()` calcula o rank e escolhe o pool `SAPow`, `BCD` ou `SATec` do oponente da partida. A vitória concede exatamente uma carta: `gameStore.commitResult()` usa `rewardAwarded` para impedir duplicação e passa `state.opponentId` para `collectionStore.addDrop()`, que rejeita IDs fora da tabela oficial daquele oponente. Nunca use a tabela de Simon como padrão ao validar a vitória contra outro duelista, como Iona.
 
 O rank parte de 50 pontos e soma os modificadores de vitória, turnos, ataques eficazes, vitórias defensivas, jogadas viradas para baixo, fusões, equipamentos, magias puras, armadilhas, cartas restantes no deck e LP final. O total é limitado a 0–101 antes de mapear para as dez faixas oficiais (S/A POW, B/C/D POW ou TEC, S/A TEC). As estatísticas ficam em `GameState.stats` e são registradas pelo motor; ao adicionar novas ações, mantenha a contagem correspondente e um teste.
 

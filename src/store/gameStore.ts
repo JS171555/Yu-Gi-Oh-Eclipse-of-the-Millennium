@@ -131,7 +131,8 @@ function commitResult(state: GameState, prev: GameState, events: GameEvent[]): v
   let reward: DuelReward | null = null;
   if (state.winner === 'player' && !store.rewardAwarded) {
     const drop = rollVictoryDrop(state);
-    const { copies, isNew } = useCollectionStore.getState().addDrop(drop.cardId);
+    // A tabela de drops pertence ao oponente da partida, não ao duelista da demo.
+    const { copies, isNew } = useCollectionStore.getState().addDrop(drop.cardId, state.opponentId);
     reward = { ...drop, copies, isNew };
   }
   useGameStore.setState({

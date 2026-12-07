@@ -38,7 +38,7 @@ export function rollVictoryDrop(state: GameState, seed = state.rngSeed): Victory
   return { cardId, rank };
 }
 
-/** Todas as cartas que Simon Muran pode dropar (para validar/UI). */
+/** Todas as cartas que um duelista pode dropar (para validação/UI). */
 export function dropTableCardIds(duelistId: number): number[] {
   const pools = db.getDropPools(duelistId);
   return [...new Set([...pools.SAPow, ...pools.BCD, ...pools.SATec].map(([id]) => id))].sort((a, b) => a - b);
