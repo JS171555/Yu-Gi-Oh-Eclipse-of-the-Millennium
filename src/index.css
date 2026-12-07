@@ -55,11 +55,79 @@ textarea,
 
 .game-arena {
   position: relative;
+  isolation: isolate;
   box-sizing: border-box;
   width: 100%;
   height: 100vh;
   height: 100dvh;
   overflow: hidden;
+}
+
+.arena-wide-layout,
+.mobile-game-layout {
+  position: relative;
+  z-index: 1;
+}
+
+/* ---------- Cenário narrativo atrás da interface do duelo ---------- */
+.arena-scenery {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.arena-scenery picture {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.arena-scenery__image {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 42%;
+  filter: saturate(0.82) brightness(0.72) contrast(1.04);
+  transform: scale(1.012);
+  user-select: none;
+  pointer-events: none;
+}
+
+.arena-scenery--iona .arena-scenery__image {
+  object-position: 50% 44%;
+}
+
+.arena-scenery__veil {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse at 50% 42%, transparent 0%, rgba(4, 6, 11, 0.16) 46%, rgba(3, 4, 8, 0.68) 100%),
+    linear-gradient(180deg, rgba(4, 6, 11, 0.62) 0%, rgba(4, 6, 11, 0.34) 34%, rgba(5, 7, 12, 0.5) 70%, rgba(3, 4, 8, 0.88) 100%);
+}
+
+@media (max-width: 767px) and (orientation: portrait) {
+  .arena-scenery__image {
+    object-position: 50% 44%;
+    filter: saturate(0.84) brightness(0.7) contrast(1.05);
+    transform: scale(1.02);
+  }
+
+  .arena-scenery--iona .arena-scenery__image {
+    object-position: 50% 40%;
+  }
+
+  .arena-scenery__veil {
+    background:
+      radial-gradient(ellipse at 50% 46%, transparent 0%, rgba(4, 6, 11, 0.18) 48%, rgba(3, 4, 8, 0.72) 100%),
+      linear-gradient(180deg, rgba(4, 6, 11, 0.44) 0%, rgba(4, 6, 11, 0.26) 38%, rgba(5, 7, 12, 0.42) 72%, rgba(3, 4, 8, 0.78) 100%);
+  }
 }
 
 /* ---------- Atmosfera: noite no deserto, hieróglifos discretos ---------- */
@@ -1118,6 +1186,15 @@ button:focus-visible {
     height: 58px;
     min-height: 58px;
   }
+  .mobile-game-layout > [data-testid="opponent-bar"],
+  .mobile-bottom-dock > [data-testid="player-bar"] {
+    background: linear-gradient(180deg, rgba(22, 17, 34, 0.7), rgba(9, 7, 16, 0.58));
+    box-shadow:
+      inset 0 0 0 1px rgba(0, 0, 0, 0.6),
+      inset 0 0 18px rgba(217, 178, 90, 0.05),
+      0 6px 18px rgba(0, 0, 0, 0.45);
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.95);
+  }
   .mobile-bottom-dock .duelist-bar { padding-block: 3px !important; }
   .mobile-bottom-dock .hand-zone {
     display: grid;
@@ -1827,7 +1904,7 @@ button:focus-visible {
 .game-arena.is-entry-scene-settle,
 .game-arena.is-entry-lp-reveal { isolation: isolate; }
 .game-arena.is-entry-cinematic::before,
-.game-arena.is-entry-scene-settle::before { position: absolute; z-index: 0; inset: 0; background: #000; content: ''; pointer-events: none; }
+.game-arena.is-entry-scene-settle::before { position: absolute; z-index: 2; inset: 0; background: #000; content: ''; pointer-events: none; }
 .game-arena.is-entry-scene-settle::before { animation: duel-entry-scene-unveil 720ms ease-out both; }
 .game-arena.is-entry-cinematic > .arena-wide-layout,
 .game-arena.is-entry-cinematic > .mobile-game-layout,

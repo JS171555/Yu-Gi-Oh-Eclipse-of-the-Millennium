@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { SIMON_INTRO_DIALOGUES, type DialogueLine } from '../data/simonIntro';
+import { SIMON_DUEL_SCENERY } from './ArenaScenery';
 
 const ENTRY_DURATION_MS = 1_450;
 const EXIT_DURATION_MS = 950;
@@ -12,7 +13,7 @@ export function SimonIntro({
   sceneLabel = 'Introdução de Simon Muran',
   dataTestId = 'simon-intro',
   finalPrompt = 'TOQUE PARA CONTINUAR',
-  backgroundSrc = '/assets/intro/temple-night-simon.webp',
+  backgroundSrc = SIMON_DUEL_SCENERY.desktopSrc,
   mobileBackgroundSrc,
   characterSrc = '/assets/intro/simon-muran.webp',
   chapterTitle = 'MEMÓRIAS DO REINO',

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Arena } from './components/Arena';
+import { IONA_DUEL_SCENERY } from './components/ArenaScenery';
 import { DeckEditor } from './components/DeckEditor';
 import { DuelEntry } from './components/DuelEntry';
 import { FreeDuelScreen } from './components/FreeDuelScreen';
@@ -184,8 +185,8 @@ export function App() {
       sceneLabel="Introdução narrativa de Iona"
       dataTestId="iona-intro-dialogue"
       finalPrompt="TOQUE PARA COMEÇAR O DUELO"
-      backgroundSrc="/assets/intro/iona-atlantis-desktop.webp"
-      mobileBackgroundSrc="/assets/intro/iona-atlantis-mobile.webp"
+      backgroundSrc={IONA_DUEL_SCENERY.desktopSrc}
+      mobileBackgroundSrc={IONA_DUEL_SCENERY.mobileSrc}
       characterSrc="/assets/intro/iona.webp"
       chapterTitle="ATLÂNTIDA · MEMÓRIAS ESQUECIDAS"
       variant="iona"

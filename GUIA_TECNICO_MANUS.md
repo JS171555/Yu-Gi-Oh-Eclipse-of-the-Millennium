@@ -28,7 +28,7 @@ npm run preview     # serve localmente o build já criado
 npm run data:build  # regenera os JSONs derivados das fontes de dados
 ```
 
-Antes de enviar uma alteração, rode `npm run typecheck`, `npm test` e `npm run build`. Em uma instalação verificada durante a elaboração deste guia, os três passaram e os 388 testes passaram. O build exibiu um aviso de bundle JavaScript acima de 500 kB; considere code splitting se a interface e os recursos continuarem crescendo.
+Antes de enviar uma alteração, rode `npm run typecheck`, `npm test` e `npm run build`. Em uma instalação verificada durante a elaboração deste guia, os três passaram e os 392 testes passaram. O build exibiu um aviso de bundle JavaScript acima de 500 kB; considere code splitting se a interface e os recursos continuarem crescendo.
 
 ## Mapa do repositório
 
@@ -79,6 +79,8 @@ O estado durável do duelo pertence a `GameState` e `PlayerState`. O estado visu
 ### Interface e animações
 
 `src/App.tsx` organiza as etapas da experiência; `TitleScreen.tsx` abre o menu, `DeckEditor.tsx` monta a coleção/deck, e `Arena.tsx`, `FieldSide.tsx`, `MonsterSlot.tsx`, `SpellSlot.tsx`, `Hand.tsx` e `ActionPanel.tsx` compõem o campo e a interação. `ResultOverlay.tsx` apresenta o rank, a carta dropada e as ações de revanche e retorno ao menu. `src/ui/actions.ts` é o ponto central para despachar ações humanas e iniciar efeitos visuais associados. `src/index.css` concentra a maior parte dos estilos; `src/duel-field.css` contém estilos específicos do campo.
+
+O duelo usa o mesmo cenário da introdução narrativa do oponente como plano de fundo. `ArenaScenery.tsx` escolhe `temple-night-simon.webp` para Simon e `iona-atlantis-desktop.webp`/`iona-atlantis-mobile.webp` para Iona, com troca responsiva por `picture`; a camada fica em `z-index: 0`, atrás dos layouts em `z-index: 1`. `App.tsx` e `SimonIntro.tsx` reutilizam as constantes `IONA_DUEL_SCENERY` e `SIMON_DUEL_SCENERY` para manter diálogo e duelo sincronizados. No mobile, os painéis de status usam fundo translúcido para deixar o cenário perceptível sem prejudicar a leitura. O véu preto da entrada permanece acima da camada (`z-index: 2`) até a revelação do cenário.
 
 No editor, o DOM mantém a coleção antes do deck para leitores de tela e testes; o CSS usa `order` para colocar o deck à esquerda no desktop e a coleção acima no mobile em retrato (breakpoint de 899 px). Em mobile na horizontal com altura até 520 px, o layout passa para duas colunas para manter as listas utilizáveis. Preserve essas ordens ao alterar o layout. O editor não possui busca; a coleção é filtrada pelas abas Drops/Todas e classificada pelos seletores compactos, sem rótulos visuais.
 

@@ -5,6 +5,7 @@ import { useDelayedResult, useEventFx, useMediaQuery, useOpponentTurn } from '..
 import { useUiStore } from '../ui/uiStore';
 import { ArrowLeftRight } from '../ui/icons';
 import { ActionPanel } from './ActionPanel';
+import { ArenaScenery } from './ArenaScenery';
 import { CardView } from './CardView';
 import { CenterStrip } from './CenterStrip';
 import { CardPreviewOverlay } from './CardPreviewOverlay';
@@ -351,6 +352,7 @@ export function Arena({ onRestart, onMenu, resultAutoContinueAfterMs, onResultAu
         onLpRevealComplete?.();
       }}
     >
+      <ArenaScenery opponentId={game.opponentId} />
       {tabletLayout ? (
         desktopLayout ? (
           <div className="arena-wide-layout arena-desktop-layout" data-testid="wide-game-layout">
