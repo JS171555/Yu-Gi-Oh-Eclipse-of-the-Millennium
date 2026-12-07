@@ -1,6 +1,6 @@
 # Guia técnico — Yu-Gi-Oh Eclipse of the Millennium
 
-Este documento descreve a estrutura atualmente existente no repositório e serve como referência para manutenção, correções e desenvolvimento de funcionalidades. O projeto está em desenvolvimento: a interface apresenta uma demo jogável com editor de deck e drops oficiais contra Simon Muran. Campanha, duelo livre e modo online continuam desabilitados.
+Este documento descreve a estrutura atualmente existente no repositório e serve como referência para manutenção, correções e desenvolvimento de funcionalidades. O projeto está em desenvolvimento: a interface apresenta uma demo jogável, editor de deck, drops oficiais e Free Duel com Simon Muran e Iona. Campanha e modo online continuam desabilitados.
 
 ## Visão geral
 
@@ -28,7 +28,7 @@ npm run preview     # serve localmente o build já criado
 npm run data:build  # regenera os JSONs derivados das fontes de dados
 ```
 
-Antes de enviar uma alteração, rode `npm run typecheck`, `npm test` e `npm run build`. Em uma instalação verificada durante a elaboração deste guia, os três passaram e os 387 testes passaram. O build exibiu um aviso de bundle JavaScript acima de 500 kB; considere code splitting se a interface e os recursos continuarem crescendo.
+Antes de enviar uma alteração, rode `npm run typecheck`, `npm test` e `npm run build`. Em uma instalação verificada durante a elaboração deste guia, os três passaram e os 388 testes passaram. O build exibiu um aviso de bundle JavaScript acima de 500 kB; considere code splitting se a interface e os recursos continuarem crescendo.
 
 ## Mapa do repositório
 
@@ -83,6 +83,8 @@ O estado durável do duelo pertence a `GameState` e `PlayerState`. O estado visu
 No editor, o DOM mantém a coleção antes do deck para leitores de tela e testes; o CSS usa `order` para colocar o deck à esquerda no desktop e a coleção acima no mobile em retrato (breakpoint de 899 px). Em mobile na horizontal com altura até 520 px, o layout passa para duas colunas para manter as listas utilizáveis. Preserve essas ordens ao alterar o layout. O editor não possui busca; a coleção é filtrada pelas abas Drops/Todas e classificada pelos seletores compactos, sem rótulos visuais.
 
 Ao adicionar animações, mantenha-as desacopladas das regras: uma falha ou ausência de efeito visual não deve desfazer uma ação já aceita pelo motor. Respeite as preferências de movimento reduzido quando introduzir novas transições e preserve os atributos `data-testid` utilizados pelos testes. Menu, editor e resultado usam as transições `screen-enter`/`screen-exit`; ao retornar ao menu, `menuIntroSeen` ativa `is-returning` para não repetir a sequência longa de entrada. O botão de retorno do resultado é ícone-only no mobile e mostra “Voltar ao menu” a partir de 768 px; ele chama `gameStore.leaveGame()`, que limpa a partida e o `uiStore` antes de voltar ao menu.
+
+O Free Duel exibe Simon e Iona somente depois de seus respectivos desbloqueios. Cada card mantém seu próprio contador persistido: `simon-defeat-count` e `iona-defeat-count` em `localStorage`. Saves antigos que só tinham o booleano de desbloqueio são migrados como uma vitória. `recordSimonVictory()` e `recordIonaVictory()` atualizam apenas o contador do oponente correspondente; não compartilhe o estado de vitórias entre os dois cards.
 
 ## Dados de cartas e recursos
 

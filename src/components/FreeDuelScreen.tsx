@@ -7,12 +7,13 @@ interface Props {
   simonUnlocked: boolean;
   simonDefeatCount: number;
   ionaUnlocked?: boolean;
+  ionaDefeatCount?: number;
   onBack: () => void;
   onSelectDuelist: (duelistId: number) => void;
 }
 
 /** Lista de oponentes disponíveis no Free Duel; todos usam o fluxo normal de partida. */
-export function FreeDuelScreen({ simonUnlocked, simonDefeatCount, ionaUnlocked = false, onBack, onSelectDuelist }: Props) {
+export function FreeDuelScreen({ simonUnlocked, simonDefeatCount, ionaUnlocked = false, ionaDefeatCount = 0, onBack, onSelectDuelist }: Props) {
   const [leaving, setLeaving] = useState(false);
   const transitionStarted = useRef(false);
   const transitionTimer = useRef<number | null>(null);
@@ -63,7 +64,7 @@ export function FreeDuelScreen({ simonUnlocked, simonDefeatCount, ionaUnlocked =
             onClick={() => leaveTo(() => onSelectDuelist(40))}
             disabled={leaving}
             data-testid="free-duel-iona"
-            aria-label="Iniciar duelo contra Iona, Demônio"
+            aria-label={`Iniciar duelo contra Iona, Demônio. Derrotada ${ionaDefeatCount} ${ionaDefeatCount === 1 ? 'vez' : 'vezes'}`}
           >
             <span className="free-duelist-card__portrait">
               <img src="/assets/portraits/iona-demon-centered.webp" alt="" draggable={false} />
@@ -71,6 +72,13 @@ export function FreeDuelScreen({ simonUnlocked, simonDefeatCount, ionaUnlocked =
             <span className="free-duelist-card__copy">
               <strong>IONA</strong>
               <small>DEMÔNIO · SENHORA DOS MORTOS</small>
+            </span>
+            <span
+              className="free-duelist-card__wins"
+              data-testid="free-duel-iona-defeats"
+              aria-hidden="true"
+            >
+              {ionaDefeatCount}
             </span>
             <Swords className="free-duelist-card__action" size={20} aria-hidden="true" />
           </button>}

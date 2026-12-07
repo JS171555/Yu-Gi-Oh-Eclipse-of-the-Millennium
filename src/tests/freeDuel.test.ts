@@ -7,7 +7,7 @@ import { createGame } from '../engine/gameEngine';
 import { db, IONA_DUELIST_ID } from '../data';
 import { createDuelistDeck, validateDeck } from '../engine/deckManager';
 import { drawDropCard } from '../engine/drops';
-import { getSimonDefeatCount, hasDefeatedIona, hasDefeatedSimon, markSimonDefeated, recordIonaVictory, recordSimonVictory } from '../ui/freeDuelProgress';
+import { getIonaDefeatCount, getSimonDefeatCount, hasDefeatedIona, hasDefeatedSimon, markSimonDefeated, recordIonaVictory, recordSimonVictory } from '../ui/freeDuelProgress';
 import { createRng } from '../utils/random';
 
 describe('Free Duel', () => {
@@ -37,6 +37,22 @@ describe('Free Duel', () => {
     expect(markup).toContain('IONA');
     expect(markup).toContain('DEMÔNIO · SENHORA DOS MORTOS');
     expect(markup).toContain('/assets/portraits/iona-demon-centered.webp');
+  });
+
+  it('mostra o contador de vitórias da Iona separado do contador de Simon', () => {
+    const markup = renderToStaticMarkup(createElement(FreeDuelScreen, {
+      simonUnlocked: true,
+      simonDefeatCount: 7,
+      ionaUnlocked: true,
+      ionaDefeatCount: 3,
+      onBack: vi.fn(),
+      onSelectDuelist: vi.fn(),
+    }));
+
+    expect(markup).toMatch(/data-testid="free-duel-iona-defeats"[^>]*>3<\/span>/);
+    expect(markup).toMatch(/data-testid="free-duel-simon-defeats"[^>]*>7<\/span>/);
+    expect(markup).toContain('Iniciar duelo contra Iona, Demônio. Derrotada 3 vezes');
+    expect(markup.indexOf('free-duel-iona-defeats')).toBeLessThan(markup.indexOf('free-duel-simon-defeats'));
   });
 
   it('mostra Simon, o retrato centralizado e a quantidade de vitórias após desbloqueá-lo', () => {
@@ -153,12 +169,27 @@ describe('Free Duel', () => {
     const winAgainstOther = { winner: 'player', players: { opponent: { name: 'Outro duelista' } } } as Parameters<typeof recordIonaVictory>[0];
 
     expect(hasDefeatedIona(storage)).toBe(false);
+    expect(getIonaDefeatCount(storage)).toBe(0);
     expect(recordIonaVictory(lossAgainstIona, undefined, storage)).toBe(false);
     expect(recordIonaVictory(winAgainstOther, undefined, storage)).toBe(false);
     expect(hasDefeatedIona(storage)).toBe(false);
+    expect(getIonaDefeatCount(storage)).toBe(0);
     expect(recordIonaVictory(winAgainstIona, undefined, storage)).toBe(true);
     expect(hasDefeatedIona(storage)).toBe(true);
+    expect(getIonaDefeatCount(storage)).toBe(1);
     expect(values.get('eclipse-millennium:iona-defeated')).toBe('true');
+    expect(values.get('eclipse-millennium:iona-defeat-count')).toBe('1');
+    expect(getSimonDefeatCount(storage)).toBe(0);
+
+    expect(recordIonaVictory(winAgainstIona, undefined, storage)).toBe(true);
+    expect(getIonaDefeatCount(storage)).toBe(2);
+
+    const legacyValues = new Map<string, string>([['eclipse-millennium:iona-defeated', 'true']]);
+    const legacyStorage = {
+      getItem: (key: string) => legacyValues.get(key) ?? null,
+      setItem: (key: string, value: string) => { legacyValues.set(key, value); },
+    };
+    expect(getIonaDefeatCount(legacyStorage)).toBe(1);
   });
 
   it('registra apenas vitórias contra Simon Muran', () => {
@@ -187,5 +218,6 @@ describe('Free Duel', () => {
     expect(recordSimonVictory(winAgainstSimon, 'Simon Muran', storage)).toBe(true);
     expect(hasDefeatedSimon(storage)).toBe(true);
     expect(getSimonDefeatCount(storage)).toBe(1);
+    expect(getIonaDefeatCount(storage)).toBe(0);
   });
 });

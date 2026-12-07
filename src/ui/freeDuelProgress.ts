@@ -3,6 +3,7 @@ import type { GameState } from '../types/game';
 const SIMON_DEFEATED_KEY = 'eclipse-millennium:simon-defeated';
 const SIMON_DEFEAT_COUNT_KEY = 'eclipse-millennium:simon-defeat-count';
 const IONA_DEFEATED_KEY = 'eclipse-millennium:iona-defeated';
+const IONA_DEFEAT_COUNT_KEY = 'eclipse-millennium:iona-defeat-count';
 
 type ProgressStorage = Pick<Storage, 'getItem' | 'setItem'>;
 
@@ -62,9 +63,23 @@ export function recordSimonVictory(
 
 export function hasDefeatedIona(storage: ProgressStorage | null = browserStorage()): boolean {
   try {
-    return storage?.getItem(IONA_DEFEATED_KEY) === 'true';
+    return storage?.getItem(IONA_DEFEATED_KEY) === 'true' || getIonaDefeatCount(storage) > 0;
   } catch {
     return false;
+  }
+}
+
+/** Reads old saves that only stored Iona's unlock flag as one recorded win. */
+export function getIonaDefeatCount(storage: ProgressStorage | null = browserStorage()): number {
+  try {
+    const stored = storage?.getItem(IONA_DEFEAT_COUNT_KEY);
+    if (stored !== null && stored !== undefined) {
+      const count = Number(stored);
+      return Number.isSafeInteger(count) && count >= 0 ? count : 0;
+    }
+    return storage?.getItem(IONA_DEFEATED_KEY) === 'true' ? 1 : 0;
+  } catch {
+    return 0;
   }
 }
 
@@ -82,6 +97,12 @@ export function recordIonaVictory(
   storage: ProgressStorage | null = browserStorage(),
 ): boolean {
   if (game.winner !== 'player' || game.players.opponent.name !== ionaName) return false;
+  const nextCount = getIonaDefeatCount(storage) + 1;
   markIonaDefeated(storage);
+  try {
+    storage?.setItem(IONA_DEFEAT_COUNT_KEY, String(nextCount));
+  } catch {
+    // A vitória ainda conta na sessão; a persistência local pode estar indisponível.
+  }
   return true;
 }

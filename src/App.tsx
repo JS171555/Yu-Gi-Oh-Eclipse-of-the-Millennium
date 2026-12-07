@@ -11,7 +11,7 @@ import { IONA_INTRO_DIALOGUES } from './data/ionaIntro';
 import { IONA_DUELIST_ID } from './data';
 import { FIRST_OPPONENT_ID, useGameStore } from './store/gameStore';
 import { startNewDuel } from './ui/actions';
-import { getSimonDefeatCount, hasDefeatedIona, hasDefeatedSimon, recordIonaVictory, recordSimonVictory } from './ui/freeDuelProgress';
+import { getIonaDefeatCount, getSimonDefeatCount, hasDefeatedIona, hasDefeatedSimon, recordIonaVictory, recordSimonVictory } from './ui/freeDuelProgress';
 import { getDuelReturnStep, shouldShowSimonPostDuelDialogue, type DuelOrigin } from './ui/storyFlow';
 import { useUiStore } from './ui/uiStore';
 
@@ -29,6 +29,7 @@ export function App() {
   const [simonUnlocked, setSimonUnlocked] = useState(() => hasDefeatedSimon());
   const [simonDefeatCount, setSimonDefeatCount] = useState(() => getSimonDefeatCount());
   const [ionaUnlocked, setIonaUnlocked] = useState(() => hasDefeatedIona());
+  const [ionaDefeatCount, setIonaDefeatCount] = useState(() => getIonaDefeatCount());
   const victoryRecordedForCurrentGame = useRef(false);
   const duelOriginRef = useRef<DuelOrigin>(null);
   const postDuelTransitionStartedRef = useRef(false);
@@ -46,7 +47,10 @@ export function App() {
       setSimonUnlocked(true);
       setSimonDefeatCount((count) => Math.max(count + 1, getSimonDefeatCount()));
     }
-    if (recordIonaVictory(game)) setIonaUnlocked(true);
+    if (recordIonaVictory(game)) {
+      setIonaUnlocked(true);
+      setIonaDefeatCount((count) => Math.max(count + 1, getIonaDefeatCount()));
+    }
     victoryRecordedForCurrentGame.current = true;
   }, [game]);
 
@@ -170,7 +174,7 @@ export function App() {
   }
   if (openingStep === 'deck') return <DeckEditor onBack={backToMenu} />;
   if (openingStep === 'free-duel') {
-    return <FreeDuelScreen simonUnlocked={simonUnlocked} simonDefeatCount={simonDefeatCount} ionaUnlocked={ionaUnlocked} onBack={backToMenu} onSelectDuelist={startFreeDuel} />;
+    return <FreeDuelScreen simonUnlocked={simonUnlocked} simonDefeatCount={simonDefeatCount} ionaUnlocked={ionaUnlocked} ionaDefeatCount={ionaDefeatCount} onBack={backToMenu} onSelectDuelist={startFreeDuel} />;
   }
   if (openingStep === 'simon') return <SimonIntro onComplete={startDuel} />;
   if (openingStep === 'iona-intro') {
