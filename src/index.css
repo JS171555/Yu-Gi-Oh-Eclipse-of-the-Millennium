@@ -1303,6 +1303,7 @@ button:focus-visible {
     max-width: 100%;
     white-space: normal;
   }
+  [data-testid="monster-actions"] button[aria-label="Mudar para defesa"] { padding-left: 0.75rem; }
   [data-testid="monster-actions"] button > svg,
   .play-actions button > svg,
   [data-testid="set-magic-actions"] button > svg,
