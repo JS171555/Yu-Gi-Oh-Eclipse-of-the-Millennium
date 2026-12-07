@@ -9,6 +9,27 @@ export function nextPreviewPosition(pos: PosChoice): PosChoice {
   return pos === 'attack-facedown' ? 'attack' : 'attack-facedown';
 }
 
+export function PlacementFaceToggle({ disabled = false }: { disabled?: boolean }) {
+  const posChoice = useUiStore((s) => s.posChoice);
+  const setPosChoice = useUiStore((s) => s.setPosChoice);
+  const faceDown = posChoice === 'attack-facedown' || posChoice === 'facedown';
+  const label = faceDown ? 'Girar para Invocação Normal' : 'Girar para Ataque Oculto';
+  return (
+    <button
+      type="button"
+      disabled={disabled}
+      onClick={() => setPosChoice(nextPreviewPosition(posChoice))}
+      className="btn-ghost preview-face-toggle"
+      aria-label={label}
+      title={label}
+      aria-pressed={faceDown}
+      data-testid="toggle-card-preview-face"
+    >
+      <RotateCcw aria-hidden="true" className="h-4 w-4" />
+    </button>
+  );
+}
+
 /** Converte as escolhas visuais no pedido de posicionamento enviado ao motor. */
 export function buildPlacement(card: Card, pos: PosChoice, starIndex: 0 | 1): Placement {
   return {
@@ -19,28 +40,14 @@ export function buildPlacement(card: Card, pos: PosChoice, starIndex: 0 | 1): Pl
 }
 
 /** Escolha de posição e estrela guardiã do monstro que será invocado. */
-export function PlacementPicker({ card, disabled = false }: { card: Card; disabled?: boolean }) {
-  const posChoice = useUiStore((s) => s.posChoice);
+export function PlacementPicker({ card, disabled = false, showFaceToggle = true }: { card: Card; disabled?: boolean; showFaceToggle?: boolean }) {
   const starIndex = useUiStore((s) => s.starIndex);
-  const setPosChoice = useUiStore((s) => s.setPosChoice);
   const setStarIndex = useUiStore((s) => s.setStarIndex);
-  const faceDown = posChoice === 'attack-facedown' || posChoice === 'facedown';
   return (
     <div className="space-y-2" data-testid="placement-picker">
-      {card.stars ? (
+      {card.stars && showFaceToggle ? (
         <div className="flex justify-end">
-          <button
-            type="button"
-            disabled={disabled}
-            onClick={() => setPosChoice(nextPreviewPosition(posChoice))}
-            className="btn-ghost preview-face-toggle"
-            aria-label={faceDown ? 'Girar para Invocação Normal' : 'Girar para Ataque Oculto'}
-            title={faceDown ? 'Girar para Invocação Normal' : 'Girar para Ataque Oculto'}
-            aria-pressed={faceDown}
-            data-testid="toggle-card-preview-face"
-          >
-            <RotateCcw aria-hidden="true" className="h-4 w-4" />
-          </button>
+          <PlacementFaceToggle disabled={disabled} />
         </div>
       ) : null}
       {card.stars ? (

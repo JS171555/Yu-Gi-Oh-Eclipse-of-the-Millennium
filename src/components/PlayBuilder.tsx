@@ -8,7 +8,7 @@ import { playFusionPreviewSequence } from '../ui/fusionFx';
 import { LayerArrowDownIcon, LayerArrowUpIcon } from '../ui/LayerArrowIcons';
 import { RefreshCw, Sparkles } from '../ui/icons';
 import { useUiStore } from '../ui/uiStore';
-import { PlacementPicker, buildPlacement } from './PlacementPicker';
+import { PlacementFaceToggle, PlacementPicker, buildPlacement } from './PlacementPicker';
 
 const name = (id: number) => db.getCard(id).name;
 
@@ -219,17 +219,18 @@ export function PlayBuilder({ game }: { game: GameState }) {
         <p className="play-blocked" role="alert">{preview.reason}</p>
       ) : null}
       {showPlacementPicker
-        ? <PlacementPicker card={result} disabled={invocationInProgress} />
+        ? <PlacementPicker card={result} disabled={invocationInProgress} showFaceToggle={false} />
         : null}
       {blocked}
       {fusionBlockedByFullField ? <p className="play-blocked" role="alert">Não há espaço livre para monstros</p> : null}
+      <div className={showPlacementPicker ? 'play-invoke-row' : undefined}>
       <button
         type="button"
         disabled={invocationInProgress || fusionPreviewPhase === 'combining' || Boolean(block) || fusionBlockedByFullField || (!preview.valid && !equipTargetAttempt)}
         aria-label={buttonLabel}
         title={buttonLabel}
         data-testid={shouldAnimateInvocation || (fusionPreviewEligible && fusionPreviewPhase === 'result') ? 'invoke-card-action' : undefined}
-        className="btn-gold w-full py-2 text-sm inline-flex items-center justify-center gap-2"
+        className={`btn-gold ${showPlacementPicker ? 'play-invoke-primary' : 'w-full'} py-2 text-sm inline-flex items-center justify-center gap-2`}
         onClick={() => {
           const action: GameAction = { type: 'play', handIndices: sel, fieldSlot: fieldTarget ?? undefined, placement };
           if (fusionPreviewEligible) {
@@ -276,6 +277,8 @@ export function PlayBuilder({ game }: { game: GameState }) {
           <><RefreshCw aria-hidden="true" className="h-5 w-5" /><span className="desktop-button-label">{buttonLabel ?? verb}</span></>
         ) : <>{verb === 'Equipar' ? <LayerArrowUpIcon aria-hidden="true" className="h-5 w-5" /> : null}<span className="desktop-button-label">{buttonLabel ?? verb}</span></>}
       </button>
+      {showPlacementPicker ? <PlacementFaceToggle disabled={invocationInProgress} /> : null}
+      </div>
     </div>
   );
 }

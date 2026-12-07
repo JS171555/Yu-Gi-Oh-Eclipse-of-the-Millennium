@@ -3006,3 +3006,25 @@ button:focus-visible {
   place-items: center;
   padding: 0;
 }
+.card-modal .play-invoke-row {
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+}
+.card-modal .play-invoke-row .play-invoke-primary,
+.card-modal .play-invoke-row .preview-face-toggle {
+  box-sizing: border-box;
+  height: 48px;
+  min-height: 48px;
+}
+.card-modal .play-invoke-row .play-invoke-primary {
+  min-width: 0;
+  flex: 1 1 0;
+}
+.card-modal .play-invoke-row .preview-face-toggle {
+  display: grid;
+  min-width: 0;
+  flex: 1 1 0;
+  place-items: center;
+  padding: 0;
+}
