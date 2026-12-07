@@ -3014,8 +3014,8 @@ button:focus-visible {
 .card-modal .play-invoke-row .play-invoke-primary,
 .card-modal .play-invoke-row .preview-face-toggle {
   box-sizing: border-box;
-  height: 48px;
-  min-height: 48px;
+  height: 40px;
+  min-height: 40px;
 }
 .card-modal .play-invoke-row .play-invoke-primary {
   min-width: 0;
