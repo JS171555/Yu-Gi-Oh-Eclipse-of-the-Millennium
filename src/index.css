@@ -1305,6 +1305,7 @@ button:focus-visible {
   }
   [data-testid="monster-actions"] button[aria-label="Mudar para ataque"] { padding-left: 0.75rem; }
   [data-testid="monster-actions"] button[aria-label="Mudar para defesa"] { padding-left: 0.75rem; }
+  .play-builder[data-testid="play-builder"] .play-actions button[aria-label="Ativar magia"] { gap: 0.65rem; padding-inline: clamp(10px, 1vw, 14px); }
   [data-testid="monster-actions"] button > svg,
   .play-actions button > svg,
   [data-testid="set-magic-actions"] button > svg,
