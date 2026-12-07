@@ -86,6 +86,8 @@ No editor, o DOM mantém a coleção antes do deck para leitores de tela e teste
 
 Ao adicionar animações, mantenha-as desacopladas das regras: uma falha ou ausência de efeito visual não deve desfazer uma ação já aceita pelo motor. Respeite as preferências de movimento reduzido quando introduzir novas transições e preserve os atributos `data-testid` utilizados pelos testes. Menu, editor e resultado usam as transições `screen-enter`/`screen-exit`; ao retornar ao menu, `menuIntroSeen` ativa `is-returning` para não repetir a sequência longa de entrada. O botão de retorno do resultado é ícone-only no mobile e mostra “Voltar ao menu” a partir de 768 px; ele chama `gameStore.leaveGame()`, que limpa a partida e o `uiStore` antes de voltar ao menu.
 
+O título do menu combina uma entrada com brilho dourado, uma aura radial atrás da marca e um reflexo diagonal mascarado pela silhueta do logo. A máscara usa o próprio `duel-title-logo.webp` para que o brilho atravesse apenas as letras e o emblema, sem criar uma faixa clara no fundo. Com `prefers-reduced-motion`, o logo aparece imediatamente e a aura e o reflexo são desativados.
+
 O Free Duel exibe Simon e Iona somente depois de seus respectivos desbloqueios. Cada card mantém seu próprio contador persistido: `simon-defeat-count` e `iona-defeat-count` em `localStorage`. Saves antigos que só tinham o booleano de desbloqueio são migrados como uma vitória. `recordSimonVictory()` e `recordIonaVictory()` atualizam apenas o contador do oponente correspondente; não compartilhe o estado de vitórias entre os dois cards.
 
 ## Dados de cartas e recursos
