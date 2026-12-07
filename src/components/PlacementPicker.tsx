@@ -28,18 +28,20 @@ export function PlacementPicker({ card, disabled = false }: { card: Card; disabl
   return (
     <div className="space-y-2" data-testid="placement-picker">
       {card.stars ? (
-        <button
-          type="button"
-          disabled={disabled}
-          onClick={() => setPosChoice(nextPreviewPosition(posChoice))}
-          className="btn-ghost flex w-full items-center justify-center gap-2 px-2 py-1.5 text-xs"
-          aria-label={faceDown ? 'Girar para Invocação Normal' : 'Girar para Ataque Oculto'}
-          aria-pressed={faceDown}
-          data-testid="toggle-card-preview-face"
-        >
-          <RotateCcw aria-hidden="true" className="h-4 w-4" />
-          {faceDown ? 'Girar para Invocação Normal' : 'Girar para Ataque Oculto'}
-        </button>
+        <div className="flex justify-end">
+          <button
+            type="button"
+            disabled={disabled}
+            onClick={() => setPosChoice(nextPreviewPosition(posChoice))}
+            className="btn-ghost preview-face-toggle"
+            aria-label={faceDown ? 'Girar para Invocação Normal' : 'Girar para Ataque Oculto'}
+            title={faceDown ? 'Girar para Invocação Normal' : 'Girar para Ataque Oculto'}
+            aria-pressed={faceDown}
+            data-testid="toggle-card-preview-face"
+          >
+            <RotateCcw aria-hidden="true" className="h-4 w-4" />
+          </button>
+        </div>
       ) : null}
       {card.stars ? (
         <div className="flex gap-1" role="group" aria-label="Estrela guardiã">
