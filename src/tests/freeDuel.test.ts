@@ -56,6 +56,11 @@ describe('Free Duel', () => {
     const monsters = cardsInPool.filter((card) => card.kind === 'monster');
     expect(monsters.length).toBeGreaterThan(0);
     expect(monsters.every((card) => card.type === 'Zombie' || card.type === 'Fiend')).toBe(true);
+    expect(Math.max(...monsters.map((card) => card.atk ?? 0))).toBeLessThanOrEqual(1600);
+    const monsterEntries = pool.filter(([id]) => db.getCard(id).kind === 'monster');
+    const monsterWeight = monsterEntries.reduce((total, [, weight]) => total + weight, 0);
+    const weightedMonsterAttack = monsterEntries.reduce((total, [id, weight]) => total + db.getCard(id).atk! * weight, 0) / monsterWeight;
+    expect(weightedMonsterAttack).toBeLessThan(1100);
     expect(cardsInPool.some((card) => card.kind === 'magic')).toBe(true);
     expect(cardsInPool.some((card) => card.kind === 'equip')).toBe(true);
 
