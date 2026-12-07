@@ -85,8 +85,8 @@ export function ResultOverlay({
         ) : null}
         {autoContinueAfterMs !== undefined && onAutoContinue ? null : (
           <div className="result-card__actions">
-            <button type="button" onClick={onRestart} className="result-card__button btn-gold" data-testid="play-again">
-              <RotateCcw className="h-5 w-5" aria-hidden /> JOGAR NOVAMENTE
+            <button type="button" onClick={onRestart} className="result-card__button btn-gold" data-testid="play-again" aria-label="Tentar novamente">
+              <RotateCcw className="h-5 w-5" aria-hidden /> <span className="result-card__button-label">JOGAR NOVAMENTE</span>
             </button>
             <button
               type="button"
@@ -95,7 +95,8 @@ export function ResultOverlay({
               data-testid="result-menu"
               aria-label="Voltar ao menu principal"
             >
-              <ArrowLeft size={17} aria-hidden />
+              <ArrowLeft className="result-card__menu-icon--mobile" size={20} aria-hidden />
+              <ArrowLeft className="result-card__menu-icon--desktop" size={17} aria-hidden />
               <span className="result-card__menu-label">Voltar ao menu</span>
             </button>
           </div>
