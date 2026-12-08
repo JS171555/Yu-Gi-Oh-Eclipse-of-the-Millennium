@@ -1282,6 +1282,7 @@ button:focus-visible {
 
 @media (min-width: 768px) {
   .desktop-button-label { display: inline; min-width: 0; line-height: 1.2; text-align: center; }
+  .play-builder button[data-icon-only="desktop"] .desktop-button-label { display: none; }
   .end-turn-button,
   .direct-attack-button {
     display: inline-flex;
@@ -1786,10 +1787,11 @@ button:focus-visible {
   position: absolute;
   z-index: 1;
   bottom: -4dvh;
-  left: clamp(12px, 5vw, 88px);
+  left: 50%;
   width: min(43vw, 600px);
   max-height: 88dvh;
   aspect-ratio: 1280 / 1570;
+  transform: translateX(-50%);
 }
 .iona-transformation__figure img {
   position: absolute;

@@ -237,6 +237,7 @@ export function PlayBuilder({ game }: { game: GameState }) {
       <button
         type="button"
         disabled={invocationInProgress || fusionPreviewPhase === 'combining' || Boolean(block) || fusionBlockedByFullField || (!preview.valid && !equipTargetAttempt)}
+        data-icon-only={buttonLabel === 'Confirmar invocação' ? 'desktop' : undefined}
         aria-label={buttonLabel}
         title={buttonLabel}
         data-testid={shouldAnimateInvocation || (fusionPreviewEligible && fusionPreviewPhase === 'result') ? 'invoke-card-action' : undefined}
