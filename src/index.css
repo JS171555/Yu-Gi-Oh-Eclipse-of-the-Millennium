@@ -1799,10 +1799,17 @@ button:focus-visible {
   height: 100%;
   object-fit: cover;
   object-position: center bottom;
-  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 72%, transparent 100%);
-  mask-image: linear-gradient(to bottom, #000 0%, #000 72%, transparent 100%);
   user-select: none;
   pointer-events: none;
+}
+.iona-transformation__figure img.iona-transformation__demon,
+.iona-transformation__figure img.iona-transformation__human {
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 72%, transparent 100%);
+  -webkit-mask-size: 100% 100%;
+  -webkit-mask-repeat: no-repeat;
+  mask-image: linear-gradient(to bottom, #000 0%, #000 72%, transparent 100%);
+  mask-size: 100% 100%;
+  mask-repeat: no-repeat;
 }
 .iona-transformation__demon {
   filter: drop-shadow(0 0 28px rgba(84, 126, 69, .52));
