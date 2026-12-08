@@ -41,7 +41,7 @@ describe('fluxo do menu principal e abertura do duelo', () => {
     expect(markup).not.toContain('COMEÇAR BATALHA');
     expect(markup).toContain('Online mode');
     expect(markup).toContain('aria-label="Seleção de modos de jogo"');
-    expect(markup).not.toContain('main-menu__option-icon');
+    expect(markup.match(/class="main-menu__option-icon" aria-hidden="true"/g)).toHaveLength(5);
     expect(buttons.filter((button) => button.includes('data-entry-side=')).map((button) => button.match(/data-entry-side="(left|right)"/)?.[1]))
       .toEqual(['left', 'right', 'left', 'right', 'left']);
     expect(buttons.find((button) => button.includes('data-testid="menu-iona-gift"'))).toContain('aria-label="Desafiar Iona"');

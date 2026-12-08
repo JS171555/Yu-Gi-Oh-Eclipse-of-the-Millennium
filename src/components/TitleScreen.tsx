@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Gift } from '../ui/icons';
+import { BookOpen, Gift, Layers, Sparkles, Swords, Wifi } from '../ui/icons';
 
 const MENU_EXIT_MS = 520;
 const DECK_EXIT_MS = 320;
@@ -84,18 +84,23 @@ export function TitleScreen({ onStart, onDeck, onOpenFreeDuel, onOpenIonaChallen
           </header>
           <nav className="main-menu__options" aria-label="Modos de jogo">
             <button type="button" className="main-menu__option is-demo" onClick={startDemo} disabled={leaving} data-testid="menu-demo" data-action="start-battle" data-entry-side="left">
+              <span className="main-menu__option-icon" aria-hidden="true"><Swords size={19} /></span>
               <span className="main-menu__option-copy"><strong>DEMO</strong></span>
             </button>
             <button type="button" className="main-menu__option is-locked" aria-disabled="true" onClick={showComingSoonNotice} data-testid="menu-campaign" data-entry-side="right">
+              <span className="main-menu__option-icon" aria-hidden="true"><BookOpen size={18} /></span>
               <span className="main-menu__option-copy"><strong>CAMPAIGN</strong></span>
             </button>
             <button type="button" className="main-menu__option is-free-duel" onClick={openFreeDuel} disabled={leaving} data-testid="menu-free-duel" data-entry-side="left">
+              <span className="main-menu__option-icon" aria-hidden="true"><Sparkles size={18} /></span>
               <span className="main-menu__option-copy"><strong>FREE DUEL</strong></span>
             </button>
             <button type="button" className="main-menu__option is-deck" onClick={openDeck} disabled={leaving} data-testid="menu-deck" data-entry-side="right">
+              <span className="main-menu__option-icon" aria-hidden="true"><Layers size={18} /></span>
               <span className="main-menu__option-copy"><strong>DECK</strong></span>
             </button>
             <button type="button" className="main-menu__option is-locked" aria-disabled="true" onClick={showComingSoonNotice} data-testid="menu-online-mode" data-entry-side="left">
+              <span className="main-menu__option-icon" aria-hidden="true"><Wifi size={18} /></span>
               <span className="main-menu__option-copy"><strong>Online mode</strong></span>
             </button>
           </nav>

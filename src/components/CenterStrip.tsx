@@ -1,5 +1,6 @@
 import type { GameState } from '../types/game';
 import { PHASE_PT, TERRAIN_PT } from '../ui/labels';
+import { X } from '../ui/icons';
 import { useUiStore } from '../ui/uiStore';
 
 /** Centro do duelo: terreno, fase/turno e mensagens de eventos. */
@@ -18,8 +19,9 @@ export function CenterStrip({ game }: { game: GameState }) {
         {attackerSlot !== null ? (
           <span className="inline-flex items-center gap-2">
             <span>Selecione um alvo</span>
-            <button type="button" aria-label="Cancelar ataque" className="rounded border border-gold/40 px-1.5 py-0.5 text-[10px] text-gold" onClick={() => setAttacker(null)}>
-              ×
+            <button type="button" aria-label="Cancelar ataque" className="cancel-attack-button" onClick={() => setAttacker(null)}>
+              <X size={11} aria-hidden="true" />
+              <span>Cancelar</span>
             </button>
           </span>
         ) : last ?? PHASE_PT[game.phase]}
