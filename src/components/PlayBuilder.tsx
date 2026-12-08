@@ -4,6 +4,7 @@ import { previewChain } from '../engine/gameEngine';
 import { playBlockReason } from '../engine/queries';
 import type { GameAction, GameState } from '../types/game';
 import { dispatchPlayer } from '../ui/actions';
+import { canPreviewFusionResult } from '../ui/fusionPreview';
 import { playFusionPreviewSequence } from '../ui/fusionFx';
 import { LayerArrowDownIcon, LayerArrowUpIcon } from '../ui/LayerArrowIcons';
 import { RefreshCw, Sparkles } from '../ui/icons';
@@ -173,11 +174,17 @@ export function PlayBuilder({ game }: { game: GameState }) {
   );
   const shouldAnimateInvocation = sel.length === 1 && fieldTarget === null && first.kind === 'monster'
     && resultIsSelectedCard && !fused && !preview.fallbackPlay;
-  const fusionBlockedByFullField = result?.kind === 'monster' && fused && !preview.fallbackPlay && !preview.inPlace
+  const fusionBlockedByFullField = result?.kind === 'monster' && !preview.inPlace
     && fieldTarget === null && game.players.player.monsters.every((monster) => monster !== null);
-  // Fallbacks vão direto ao dispatch para capturar e animar os materiais descartados.
-  const fusionPreviewEligible = fused && !preview.fallbackPlay && sel.length >= 2 && fieldTarget === null
-    && !fusionBlockedByFullField && Boolean(result);
+  // Falhas sem monstro de resultado continuam no dispatch direto; as demais usam a prévia.
+  const fusionPreviewEligible = canPreviewFusionResult({
+    hasFusion: fused,
+    fallbackPlay: Boolean(preview.fallbackPlay),
+    resultKind: result?.kind,
+    handCardCount: sel.length,
+    hasFieldMaterial: fieldTarget !== null,
+    blockedByFullField: fusionBlockedByFullField,
+  });
   const discardedInputIndices = new Set(preview.chain?.discardedInputIndices ?? []);
   const discardedHandIndices = sel.filter((_, inputIndex) => discardedInputIndices.has(inputIndex));
   const awaitingPreview = (shouldAnimateInvocation && !invocationPreviewActive)
@@ -187,7 +194,7 @@ export function PlayBuilder({ game }: { game: GameState }) {
     : shouldAnimateInvocation
       ? invocationPreviewActive
       : sel.length === 1 && fieldTarget === null && !preview.fallbackPlay;
-  const showPlacementPicker = result?.kind === 'monster' && !preview.inPlace && !preview.fallbackPlay && placementPreviewVisible;
+  const showPlacementPicker = result?.kind === 'monster' && !preview.inPlace && placementPreviewVisible;
   const buttonLabel = fusionPreviewEligible
     ? fusionPreviewPhase === 'result' ? result?.kind === 'monster' ? 'Confirmar invocação' : 'Confirmar combinação' : fusionPreviewPhase === 'combining' ? 'Unindo cartas' : 'Iniciar fusão'
     : shouldAnimateInvocation
@@ -204,7 +211,10 @@ export function PlayBuilder({ game }: { game: GameState }) {
           {selectionSummary}
         </>
       ) : awaitingPreview || showMaterialSequence || shouldAnimateInvocation ? selectionSummary : chips}
-      {preview.fallbackPlay || (sel.length > 1 && !fusionPreviewEligible) || (fused && fusionPreviewPhase !== 'result') ? null : result && resultStats ? (
+      {(preview.fallbackPlay && !fusionPreviewEligible)
+        || (sel.length > 1 && !fusionPreviewEligible)
+        || ((fused || (preview.fallbackPlay && fusionPreviewEligible)) && fusionPreviewPhase !== 'result')
+        ? null : result && resultStats ? (
         resultRepeatsSelection ? null : (
           <div className="play-result" data-testid="fusion-result">
             <span aria-hidden="true">→</span>
@@ -236,7 +246,7 @@ export function PlayBuilder({ game }: { game: GameState }) {
           if (fusionPreviewEligible) {
             if (fusionPreviewPhase === 'idle') {
               if (preview.resultCardId === undefined) return;
-              playFusionPreviewSequence(sel, finishFusionPreviewAnimation, discardedHandIndices);
+              playFusionPreviewSequence(sel, finishFusionPreviewAnimation, discardedHandIndices, fieldTarget ?? undefined);
               startFusionPreview(preview.resultCardId);
               return;
             }

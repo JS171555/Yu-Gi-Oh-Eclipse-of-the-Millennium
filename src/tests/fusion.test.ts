@@ -148,6 +148,18 @@ describe('fusão', () => {
     expect(r.state.hasPlayed).toBe(true);
   });
 
+  it('aplica a posição escolhida ao confirmar o resultado de uma fusão falha', () => {
+    const a = idOf('Petit Dragon');
+    const b = idOf('Mystical Elf');
+    const s = setup(baseGame(), 'player', { hand: [a, b, 4, 5, 6] });
+    const placement = { position: 'defense' as const, faceDown: false, star: db.getCard(b).stars![1] };
+    const r = applyAction(s, { type: 'play', handIndices: [0, 1], placement });
+
+    expect(r.state.players.player.monsters[0]).toMatchObject({ cardId: b, position: 'defense', faceDown: false, star: placement.star });
+    expect(r.state.players.player.graveyard).toEqual([a]);
+    expect(r.events.some((event) => event.type === 'fusion-failed')).toBe(true);
+  });
+
   it('invoca a última carta clicada mesmo quando sua posição na mão vem antes', () => {
     const a = idOf('Petit Dragon');
     const b = idOf('Mystical Elf');

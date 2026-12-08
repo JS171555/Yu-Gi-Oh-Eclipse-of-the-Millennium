@@ -268,8 +268,9 @@ export function playFusionPreviewSequence(
   handIndices: readonly number[],
   onComplete: () => void,
   discardedHandIndices: readonly number[] = [],
+  fieldSlot?: number,
 ): void {
-  const sources = captureFusionSources(handIndices);
+  const sources = captureFusionSources(handIndices, fieldSlot);
   let completed = false;
   const complete = () => {
     if (completed) return;
@@ -285,7 +286,8 @@ export function playFusionPreviewSequence(
     return;
   }
   const discardedSet = new Set(discardedHandIndices);
-  const discardedSources = sources.filter((source) => source.handIndex !== undefined && discardedSet.has(source.handIndex));
+  const discardedSources = sources.filter((source) => source.isFieldMaterial
+    || (source.handIndex !== undefined && discardedSet.has(source.handIndex)));
   const fusionSources = sources.filter((source) => !discardedSources.includes(source));
   // Mantém os materiais abaixo do clarão (z-index 2147483002), como na fusão padrão.
   fusionSources.forEach((source) => document.body.appendChild(source.clone));

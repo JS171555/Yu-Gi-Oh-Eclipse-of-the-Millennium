@@ -38,4 +38,16 @@ describe('FX da fusão pré-visualizada', () => {
 
     expect(useUiStore.getState().banner?.text).toBe('Fusão falhou');
   });
+
+  it('mantém o aviso de falha e a animação normal de invocação após a prévia confirmada', () => {
+    useUiStore.getState().setFusionPreviewCommitPending(true);
+    runEventFx([
+      { type: 'fusion-failed', player: 'player', inputs: [idOf('Petit Dragon')] },
+      { type: 'summon', player: 'player', cardId: resultId, slot: 0, faceDown: false, position: 'attack' },
+    ], baseGame(), null);
+
+    expect(useUiStore.getState().banner?.text).toBe('Fusão falhou');
+    expect(useUiStore.getState().fx['player:0']).toBe('fx-summon-player');
+    expect(useUiStore.getState().fusionPreviewCommitPending).toBe(false);
+  });
 });
