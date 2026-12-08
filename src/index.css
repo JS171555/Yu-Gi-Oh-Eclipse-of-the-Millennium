@@ -1808,8 +1808,10 @@ button:focus-visible {
   filter: drop-shadow(0 0 28px rgba(84, 126, 69, .52));
   animation: iona-demon-release 3.3s ease-in-out both;
 }
-.iona-transformation__human {
+.iona-transformation__figure img.iona-transformation__human {
   object-fit: contain;
+}
+.iona-transformation__human {
   filter: drop-shadow(0 0 30px rgba(205, 222, 159, .38));
   animation: iona-human-return 3.3s cubic-bezier(.2, .7, .22, 1) both;
 }
