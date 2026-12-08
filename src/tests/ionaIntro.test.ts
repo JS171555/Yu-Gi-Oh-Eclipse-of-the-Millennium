@@ -51,7 +51,7 @@ describe('introdução narrativa de Iona', () => {
     ]);
   });
 
-  it('exibe a arte humana recortada em enquadramento de corpo inteiro no epílogo', () => {
+  it('exibe o retrato humano de Iona com tratamento tonal no epílogo', () => {
     const markup = renderToStaticMarkup(createElement(SimonIntro, {
       onComplete: vi.fn(),
       dialogues: IONA_REDEMPTION_DIALOGUES,
@@ -60,14 +60,14 @@ describe('introdução narrativa de Iona', () => {
       backgroundSrc: '/assets/intro/iona-atlantis-desktop.webp',
       mobileBackgroundSrc: '/assets/intro/iona-atlantis-mobile.webp',
       characterSrc: '/assets/intro/iona-human.webp',
-      characterFit: 'contain',
+      characterTone: 'iona-human',
       chapterTitle: 'ATLÂNTIDA · A ALMA LIBERTA',
       variant: 'iona',
     }));
 
     expect(markup).toContain('data-testid="iona-redemption-dialogue"');
     expect(markup).toContain('src="/assets/intro/iona-human.webp"');
-    expect(markup).toContain('simon-intro__character--full-body');
+    expect(markup).toContain('simon-intro__character--iona-human');
     expect(markup).toContain('ATLÂNTIDA · A ALMA LIBERTA');
   });
 

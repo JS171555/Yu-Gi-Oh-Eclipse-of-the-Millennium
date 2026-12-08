@@ -238,7 +238,7 @@ export function App() {
       backgroundSrc={IONA_DUEL_SCENERY.desktopSrc}
       mobileBackgroundSrc={IONA_DUEL_SCENERY.mobileSrc}
       characterSrc="/assets/intro/iona-human.webp"
-      characterFit="contain"
+      characterTone="iona-human"
       chapterTitle="ATLÂNTIDA · A ALMA LIBERTA"
       variant="iona"
     />;

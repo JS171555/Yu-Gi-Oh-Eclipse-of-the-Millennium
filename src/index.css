@@ -3095,9 +3095,9 @@ button:focus-visible {
   aspect-ratio: 1280 / 1570;
   object-fit: cover;
 }
-.simon-intro--iona .simon-intro__character--full-body {
-  aspect-ratio: auto;
-  object-fit: contain;
+.simon-intro--iona .simon-intro__character--iona-human {
+  filter: saturate(.88) hue-rotate(-5deg) brightness(.94) contrast(1.04)
+    drop-shadow(0 0 18px rgba(76, 143, 132, .2));
 }
 .simon-intro--iona .simon-intro__chapter {
   color: rgba(238, 219, 172, .88);

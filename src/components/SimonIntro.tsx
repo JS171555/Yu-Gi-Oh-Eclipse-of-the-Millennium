@@ -16,7 +16,7 @@ export function SimonIntro({
   backgroundSrc = SIMON_DUEL_SCENERY.desktopSrc,
   mobileBackgroundSrc,
   characterSrc = '/assets/intro/simon-muran.webp',
-  characterFit = 'cover',
+  characterTone,
   chapterTitle = 'MEMÓRIAS DO REINO',
   variant = 'simon',
 }: {
@@ -28,7 +28,7 @@ export function SimonIntro({
   backgroundSrc?: string | null;
   mobileBackgroundSrc?: string;
   characterSrc?: string;
-  characterFit?: 'cover' | 'contain';
+  characterTone?: 'iona-human';
   chapterTitle?: string;
   variant?: 'simon' | 'iona';
 }) {
@@ -143,7 +143,7 @@ export function SimonIntro({
       </div>
 
       <img
-        className={`simon-intro__character${entered ? ' is-visible' : ''}${characterFit === 'contain' ? ' simon-intro__character--full-body' : ''}`}
+        className={`simon-intro__character${entered ? ' is-visible' : ''}${characterTone === 'iona-human' ? ' simon-intro__character--iona-human' : ''}`}
         src={characterSrc}
         alt=""
         aria-hidden="true"
