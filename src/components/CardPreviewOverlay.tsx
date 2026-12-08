@@ -33,7 +33,7 @@ export function CardPreviewOverlay({ game }: { game: GameState }) {
     const field = document.querySelector<HTMLElement>('.duel-board-surface');
     const fieldRect = field?.getBoundingClientRect();
     const bounds = fieldRect ?? { left: 0, top: 0, width: window.innerWidth, height: window.innerHeight };
-    const width = Math.max(64, Math.min(148, window.innerWidth * 0.34, bounds.width * 0.4, bounds.height * 0.62 * 59 / 86));
+    const width = Math.max(1, Math.min(148, window.innerWidth * 0.34, bounds.width * 0.4, bounds.height * 0.62 * 59 / 86));
     const height = width * 86 / 59;
     const left = bounds.left + (bounds.width - width) / 2;
     const top = Math.max(bounds.top, Math.min(bounds.top + bounds.height - height, bounds.top + (bounds.height - height) / 2));
