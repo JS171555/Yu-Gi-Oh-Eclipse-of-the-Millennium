@@ -2,7 +2,8 @@ import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
 import { SimonIntro } from '../components/SimonIntro';
-import { IONA_INTRO_DIALOGUES } from '../data/ionaIntro';
+import { IonaTransformation } from '../components/IonaTransformation';
+import { IONA_INTRO_DIALOGUES, IONA_REDEMPTION_DIALOGUES } from '../data/ionaIntro';
 
 describe('introdução narrativa de Iona', () => {
   it('preserva as oito falas na ordem e com o texto solicitado', () => {
@@ -41,5 +42,39 @@ describe('introdução narrativa de Iona', () => {
     expect(markup).not.toContain('/assets/intro/temple-night-simon.webp');
     expect(markup).toContain('IONA');
     expect(markup).toContain('01 <i></i> 08');
+  });
+
+  it('preserva as falas exatas da transformação e do agradecimento de Iona', () => {
+    expect(IONA_REDEMPTION_DIALOGUES).toEqual([
+      { speaker: 'IONA', text: '...' },
+      { speaker: 'IONA', text: 'O brilho das suas cartas... me lembra de como Atlântida era antes da escuridão. Obrigada por libertar minha alma, duelista...' },
+    ]);
+  });
+
+  it('exibe a arte humana recortada em enquadramento de corpo inteiro no epílogo', () => {
+    const markup = renderToStaticMarkup(createElement(SimonIntro, {
+      onComplete: vi.fn(),
+      dialogues: IONA_REDEMPTION_DIALOGUES,
+      sceneLabel: 'Diálogo de libertação de Iona',
+      dataTestId: 'iona-redemption-dialogue',
+      backgroundSrc: '/assets/intro/iona-atlantis-desktop.webp',
+      mobileBackgroundSrc: '/assets/intro/iona-atlantis-mobile.webp',
+      characterSrc: '/assets/intro/iona-human.webp',
+      characterFit: 'contain',
+      chapterTitle: 'ATLÂNTIDA · A ALMA LIBERTA',
+      variant: 'iona',
+    }));
+
+    expect(markup).toContain('data-testid="iona-redemption-dialogue"');
+    expect(markup).toContain('src="/assets/intro/iona-human.webp"');
+    expect(markup).toContain('simon-intro__character--full-body');
+    expect(markup).toContain('ATLÂNTIDA · A ALMA LIBERTA');
+  });
+
+  it('cruza da forma demoníaca para a forma humana durante a transformação', () => {
+    const markup = renderToStaticMarkup(createElement(IonaTransformation, { onComplete: vi.fn() }));
+    expect(markup).toContain('data-testid="iona-transformation"');
+    expect(markup).toContain('src="/assets/intro/iona.webp"');
+    expect(markup).toContain('src="/assets/intro/iona-human.webp"');
   });
 });

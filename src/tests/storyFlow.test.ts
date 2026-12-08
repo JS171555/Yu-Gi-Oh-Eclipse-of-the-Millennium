@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { GameState } from '../types/game';
-import { getDuelReturnStep, shouldShowSimonPostDuelDialogue } from '../ui/storyFlow';
+import { getDuelReturnStep, shouldShowIonaRedemptionDialogue, shouldShowSimonPostDuelDialogue } from '../ui/storyFlow';
 
 function createGame(winner: GameState['winner'], opponentName = 'Simon Muran'): GameState {
   return {
@@ -29,5 +29,15 @@ describe('fluxo do epílogo de Simon', () => {
     expect(getDuelReturnStep(null, null)).toBe('menu');
     expect(getDuelReturnStep('iona-intro', createGame('player', 'Iona (Demônio)'))).toBe('menu');
     expect(getDuelReturnStep('iona-intro', createGame('opponent', 'Iona (Demônio)'))).toBe('menu');
+  });
+});
+
+describe('fluxo de libertação de Iona', () => {
+  it('exibe a cena apenas ao vencer Iona pela primeira vez', () => {
+    expect(shouldShowIonaRedemptionDialogue(true, createGame('player', 'Iona (Demônio)'))).toBe(true);
+    expect(shouldShowIonaRedemptionDialogue(false, createGame('player', 'Iona (Demônio)'))).toBe(false);
+    expect(shouldShowIonaRedemptionDialogue(true, createGame('opponent', 'Iona (Demônio)'))).toBe(false);
+    expect(shouldShowIonaRedemptionDialogue(true, createGame('player', 'Simon Muran'))).toBe(false);
+    expect(shouldShowIonaRedemptionDialogue(true, null)).toBe(false);
   });
 });

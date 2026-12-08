@@ -11,3 +11,9 @@ export const IONA_INTRO_DIALOGUES = [
   { speaker: 'IONA', text: 'Se você deseja avançar e desafiar o destino de Atlântida, terá que enfrentar o pesadelo que o Orichalcos criou!' },
   { speaker: 'IONA', text: 'Prepare seu deck! Vamos ver se a luz no seu coração é forte o suficiente para sobreviver à maldição de Atlântida! É hora do duelo!' },
 ] as const satisfies readonly DialogueLine[];
+
+/** Epílogo exclusivo da primeira vitória contra Iona: sua alma é libertada. */
+export const IONA_REDEMPTION_DIALOGUES = [
+  { speaker: 'IONA', text: '...' },
+  { speaker: 'IONA', text: 'O brilho das suas cartas... me lembra de como Atlântida era antes da escuridão. Obrigada por libertar minha alma, duelista...' },
+] as const satisfies readonly DialogueLine[];

@@ -5,22 +5,24 @@ import { DeckEditor } from './components/DeckEditor';
 import { DuelEntry } from './components/DuelEntry';
 import { FreeDuelScreen } from './components/FreeDuelScreen';
 import { GameSplash } from './components/GameSplash';
+import { IonaTransformation } from './components/IonaTransformation';
 import { SimonIntro } from './components/SimonIntro';
 import { TitleScreen } from './components/TitleScreen';
 import { SIMON_POST_DUEL_DIALOGUES } from './data/simonIntro';
-import { IONA_INTRO_DIALOGUES } from './data/ionaIntro';
+import { IONA_INTRO_DIALOGUES, IONA_REDEMPTION_DIALOGUES } from './data/ionaIntro';
 import { IONA_DUELIST_ID } from './data';
 import { FIRST_OPPONENT_ID, useGameStore } from './store/gameStore';
 import { startNewDuel } from './ui/actions';
 import { getIonaDefeatCount, getSimonDefeatCount, hasDefeatedIona, hasDefeatedSimon, recordIonaVictory, recordSimonVictory } from './ui/freeDuelProgress';
-import { getDuelReturnStep, shouldShowSimonPostDuelDialogue, type DuelOrigin } from './ui/storyFlow';
+import { getDuelReturnStep, shouldShowIonaRedemptionDialogue, shouldShowSimonPostDuelDialogue, type DuelOrigin } from './ui/storyFlow';
 import { useUiStore } from './ui/uiStore';
 
 type EntryPhase = 'idle' | 'duelists' | 'field' | 'scene' | 'lp';
-type OpeningStep = 'splash' | 'menu' | 'deck' | 'free-duel' | 'simon' | 'iona-intro' | 'simon-post-duel';
+type OpeningStep = 'splash' | 'menu' | 'deck' | 'free-duel' | 'simon' | 'iona-intro' | 'simon-post-duel' | 'iona-post-duel';
 
 const SIMON_RESULT_HOLD_MS = 3_000;
 const POST_DUEL_TRANSITION_SWAP_MS = 900;
+const IONA_RESULT_HOLD_MS = 3_000;
 
 /** Fluxo inicial e telas do menu; o Free Duel reutiliza o fluxo normal de duelo. */
 export function App() {
@@ -31,16 +33,22 @@ export function App() {
   const [simonDefeatCount, setSimonDefeatCount] = useState(() => getSimonDefeatCount());
   const [ionaUnlocked, setIonaUnlocked] = useState(() => hasDefeatedIona());
   const [ionaDefeatCount, setIonaDefeatCount] = useState(() => getIonaDefeatCount());
+  const [firstIonaVictory, setFirstIonaVictory] = useState(false);
+  const [ionaTransformationActive, setIonaTransformationActive] = useState(false);
   const victoryRecordedForCurrentGame = useRef(false);
   const duelOriginRef = useRef<DuelOrigin>(null);
   const postDuelTransitionStartedRef = useRef(false);
+  const ionaTransformationStartedRef = useRef(false);
+  const ionaPostDuelReturnStepRef = useRef<'menu' | 'free-duel'>('menu');
   const [entryPhase, setEntryPhase] = useState<EntryPhase>('idle');
   const [postDuelTransition, setPostDuelTransition] = useState(false);
   const showSimonPostDuelDialogue = shouldShowSimonPostDuelDialogue(duelOriginRef.current, game);
+  const showIonaRedemptionDialogue = shouldShowIonaRedemptionDialogue(firstIonaVictory, game);
 
   useEffect(() => {
     if (!game?.winner) {
       victoryRecordedForCurrentGame.current = false;
+      setFirstIonaVictory(false);
       return;
     }
     if (victoryRecordedForCurrentGame.current) return;
@@ -48,9 +56,11 @@ export function App() {
       setSimonUnlocked(true);
       setSimonDefeatCount((count) => Math.max(count + 1, getSimonDefeatCount()));
     }
+    const wasIonaFirstVictory = ionaDefeatCount === 0;
     if (recordIonaVictory(game)) {
       setIonaUnlocked(true);
       setIonaDefeatCount((count) => Math.max(count + 1, getIonaDefeatCount()));
+      setFirstIonaVictory(wasIonaFirstVictory);
     }
     victoryRecordedForCurrentGame.current = true;
   }, [game]);
@@ -60,6 +70,9 @@ export function App() {
   }, [game?.winner]);
 
   const startDuel = useCallback((duelistId = FIRST_OPPONENT_ID) => {
+    setFirstIonaVictory(false);
+    setIonaTransformationActive(false);
+    ionaTransformationStartedRef.current = false;
     setEntryPhase('duelists');
     startNewDuel(duelistId);
   }, []);
@@ -117,6 +130,24 @@ export function App() {
       setOpeningStep('simon-post-duel');
     }, reducedMotion ? 240 : POST_DUEL_TRANSITION_SWAP_MS);
   }, [showSimonPostDuelDialogue]);
+  const startIonaPostDuelTransition = useCallback(() => {
+    if (!showIonaRedemptionDialogue || ionaTransformationStartedRef.current) return;
+    ionaTransformationStartedRef.current = true;
+    setIonaTransformationActive(true);
+  }, [showIonaRedemptionDialogue]);
+  const finishIonaTransformation = useCallback(() => {
+    if (!ionaTransformationStartedRef.current) return;
+    ionaPostDuelReturnStepRef.current = duelOriginRef.current === 'free-duel' ? 'free-duel' : 'menu';
+    duelOriginRef.current = null;
+    useGameStore.getState().leaveGame();
+    setEntryPhase('idle');
+    setMenuIntroSeen(true);
+    setOpeningStep('iona-post-duel');
+    setIonaTransformationActive(false);
+  }, []);
+  const finishIonaPostDuelDialogue = useCallback(() => {
+    setOpeningStep(ionaPostDuelReturnStepRef.current);
+  }, []);
   const finishDuelistPresentation = useCallback(() => setEntryPhase('field'), []);
   const finishFieldEntry = useCallback(() => setEntryPhase('scene'), []);
   const finishSceneReveal = useCallback(() => {
@@ -155,8 +186,12 @@ export function App() {
         <Arena
           onRestart={() => startDuel(game.opponentId)}
           onMenu={returnToMenu}
-          resultAutoContinueAfterMs={showSimonPostDuelDialogue ? SIMON_RESULT_HOLD_MS : undefined}
-          onResultAutoContinue={startSimonPostDuelTransition}
+          resultAutoContinueAfterMs={showSimonPostDuelDialogue
+            ? SIMON_RESULT_HOLD_MS
+            : showIonaRedemptionDialogue ? IONA_RESULT_HOLD_MS : undefined}
+          onResultAutoContinue={showSimonPostDuelDialogue
+            ? startSimonPostDuelTransition
+            : showIonaRedemptionDialogue ? startIonaPostDuelTransition : undefined}
           introActive={entryPhase === 'field'}
           onIntroComplete={finishFieldEntry}
           sceneRevealActive={entryPhase === 'scene'}
@@ -165,6 +200,7 @@ export function App() {
           onLpRevealComplete={finishLpReveal}
         />
         {postDuelTransitionLayer}
+        {ionaTransformationActive ? <IonaTransformation onComplete={finishIonaTransformation} /> : null}
       </>
     );
   }
@@ -189,6 +225,21 @@ export function App() {
       mobileBackgroundSrc={IONA_DUEL_SCENERY.mobileSrc}
       characterSrc="/assets/intro/iona.webp"
       chapterTitle="ATLÂNTIDA · MEMÓRIAS ESQUECIDAS"
+      variant="iona"
+    />;
+  }
+  if (openingStep === 'iona-post-duel') {
+    return <SimonIntro
+      onComplete={finishIonaPostDuelDialogue}
+      dialogues={IONA_REDEMPTION_DIALOGUES}
+      sceneLabel="Diálogo de libertação de Iona"
+      dataTestId="iona-redemption-dialogue"
+      finalPrompt="TOQUE PARA CONTINUAR"
+      backgroundSrc={IONA_DUEL_SCENERY.desktopSrc}
+      mobileBackgroundSrc={IONA_DUEL_SCENERY.mobileSrc}
+      characterSrc="/assets/intro/iona-human.webp"
+      characterFit="contain"
+      chapterTitle="ATLÂNTIDA · A ALMA LIBERTA"
       variant="iona"
     />;
   }

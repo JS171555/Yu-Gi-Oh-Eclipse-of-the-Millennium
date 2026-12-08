@@ -10,6 +10,13 @@ export function shouldShowSimonPostDuelDialogue(origin: DuelOrigin, game: GameSt
     && game.players.opponent.name === 'Simon Muran';
 }
 
+/** O epílogo de libertação só acontece na primeira vitória do jogador contra Iona. */
+export function shouldShowIonaRedemptionDialogue(firstIonaVictory: boolean, game: GameState | null): boolean {
+  return firstIonaVictory
+    && game?.winner === 'player'
+    && game.players.opponent.name === 'Iona (Demônio)';
+}
+
 /** Após fechar o resultado, retorna à tela de seleção que iniciou o duelo. */
 export function getDuelReturnStep(origin: DuelOrigin, game: GameState | null): DuelReturnStep {
   if (shouldShowSimonPostDuelDialogue(origin, game)) return 'simon-post-duel';
