@@ -13,7 +13,7 @@ describe('prévia da falha de fusão', () => {
     })).toBe(true);
   });
 
-  it('permite pré-visualizar o monstro resultante de uma falha antes de invocá-lo', () => {
+  it('permite pré-visualizar a carta restante de uma falha antes de confirmá-la', () => {
     expect(canPreviewFusionResult({
       hasFusion: false,
       fallbackPlay: true,
@@ -35,7 +35,7 @@ describe('prévia da falha de fusão', () => {
     })).toBe(true);
   });
 
-  it('não exige escolha de campo para fallbacks cujo resultado não é monstro nem quando não há espaço', () => {
+  it('permite pré-visualizar qualquer tipo de carta restante numa falha', () => {
     const base = {
       hasFusion: false,
       fallbackPlay: true,
@@ -43,7 +43,18 @@ describe('prévia da falha de fusão', () => {
       hasFieldMaterial: false,
       blockedByFullField: false,
     };
-    expect(canPreviewFusionResult({ ...base, resultKind: 'magic' })).toBe(false);
+    expect(canPreviewFusionResult({ ...base, resultKind: 'magic' })).toBe(true);
+    expect(canPreviewFusionResult({ ...base, resultKind: 'equip' })).toBe(true);
+    expect(canPreviewFusionResult({ ...base, resultKind: 'ritual' })).toBe(true);
+  });
+
+  it('mantém bloqueada a prévia de invocação de monstro sem espaço no campo', () => {
+    const base = {
+      hasFusion: false,
+      fallbackPlay: true,
+      handCardCount: 2,
+      hasFieldMaterial: false,
+    };
     expect(canPreviewFusionResult({ ...base, resultKind: 'monster', blockedByFullField: true })).toBe(false);
   });
 });

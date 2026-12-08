@@ -8,8 +8,8 @@ export interface FusionPreviewEligibility {
 }
 
 /**
- * Fusões válidas mantêm a prévia existente; falhas entram nela apenas quando
- * terminam em um monstro que ainda pode ser posicionado pelo jogador.
+ * Fusões válidas mantêm a prévia existente; falhas exibem a última carta
+ * selecionada de qualquer tipo antes que o jogador confirme a jogada.
  */
 export function canPreviewFusionResult({
   hasFusion,
@@ -21,7 +21,7 @@ export function canPreviewFusionResult({
 }: FusionPreviewEligibility): boolean {
   if (!resultKind || blockedByFullField) return false;
   if (fallbackPlay) {
-    return resultKind === 'monster' && (handCardCount >= 2 || hasFieldMaterial);
+    return handCardCount >= 2 || hasFieldMaterial;
   }
   return hasFusion && handCardCount >= 2 && !hasFieldMaterial;
 }
