@@ -1,7 +1,7 @@
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { DeckEditor } from '../components/DeckEditor';
+import { canAddCardToDeck, DeckEditor } from '../components/DeckEditor';
 import { db } from '../data';
 import {
   COLLECTION_STORAGE_KEY,
@@ -178,6 +178,11 @@ describe('editor de deck', () => {
     expect(markup.indexOf('data-testid="deck-collection"')).toBeLessThan(markup.indexOf('data-testid="deck-list"'));
     expect([...markup.matchAll(/data-testid="deck-remove-/g)]).toHaveLength(40);
     expect(markup).toContain('Nenhuma carta dropada ainda');
+  });
+
+  it('bloqueia a quarta cópia de uma carta que já está três vezes no deck', () => {
+    expect(canAddCardToDeck(3, 3, 39, true)).toBe(false);
+    expect(canAddCardToDeck(4, 2, 39, true)).toBe(true);
   });
 
 });

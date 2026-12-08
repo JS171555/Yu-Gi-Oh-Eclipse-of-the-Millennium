@@ -32,6 +32,10 @@ function countById(ids: readonly number[]): Map<number, number> {
   return counts;
 }
 
+export function canAddCardToDeck(ownedCopies: number, inDeck: number, deckSize: number, supported: boolean): boolean {
+  return supported && deckSize < DECK_SIZE && inDeck < MAX_COPIES && inDeck < ownedCopies;
+}
+
 /**
  * Editor de deck do jogador. Cada alteração é persistida imediatamente no
  * rascunho somente quando ele tem 40 cartas válidas; nesse momento também
@@ -288,7 +292,7 @@ export function DeckEditor({ onBack }: { onBack: () => void }) {
               const inDeck = deckCounts.get(card.id) ?? 0;
               const dropped = dropCounts.get(card.id) ?? 0;
               const supported = isSupported(card);
-              const canAdd = supported && draft.length < DECK_SIZE && inDeck < MAX_COPIES && inDeck < ownedCopies;
+              const canAdd = canAddCardToDeck(ownedCopies, inDeck, draft.length, supported);
               return (
                 <button
                   type="button"
