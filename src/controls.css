@@ -310,6 +310,7 @@ button:focus-visible {
   content: '';
   opacity: 0.68;
   pointer-events: none;
+  display: none;
 }
 
 .main-menu__option::after {
@@ -551,9 +552,9 @@ button:focus-visible {
 .play-selection-summary {
   gap: 5px 8px;
   padding: 5px 7px;
-  border-left: 2px solid rgba(232, 200, 128, 0.72);
+  border-left: 2px solid transparent;
   border-radius: 0 6px 6px 0;
-  background: linear-gradient(90deg, rgba(217, 178, 90, 0.09), rgba(0, 0, 0, 0.24) 72%);
+  background: rgba(0, 0, 0, 0.2);
   color: rgba(239, 222, 179, 0.8);
 }
 
@@ -616,15 +617,15 @@ button:focus-visible {
 .play-hint,
 .play-blocked {
   padding: 4px 7px;
-  border-left: 2px solid rgba(232, 200, 128, 0.48);
+  border-left: 2px solid transparent;
   border-radius: 0 4px 4px 0;
-  background: rgba(217, 178, 90, 0.055);
+  background: rgba(0, 0, 0, 0.14);
   color: rgba(243, 227, 188, 0.86);
 }
 
 .play-blocked[role="alert"] {
-  border-left-color: rgba(235, 145, 122, 0.82);
-  background: rgba(143, 51, 45, 0.14);
+  border-left-color: transparent;
+  background: rgba(143, 51, 45, 0.12);
   color: #ffc9b9;
 }
 
@@ -1107,6 +1108,44 @@ button:focus-visible {
     height: 54px;
     min-height: 54px;
   }
+}
+
+/* ---------- Superfícies limpas: sem divisórias horizontais ---------- */
+.card-modal-header,
+.deck-editor__header,
+.deck-panel__header,
+.deck-panel__toolbar,
+.deck-validation {
+  border-bottom-color: transparent;
+}
+
+.card-modal .card-modal-actions,
+.card-modal-embedded .card-modal-actions,
+.arena-sidebar .card-modal-actions {
+  border-top-color: transparent;
+  border-left-color: transparent;
+}
+
+.simon-intro__dialogue-heading {
+  border-bottom-color: transparent;
+}
+
+.card-modal::before,
+.card-modal::after {
+  display: none;
+}
+
+.result-card::after {
+  background: none;
+  box-shadow: none;
+}
+
+.result-card__rule {
+  background: none;
+}
+
+.result-card__rule span {
+  display: none;
 }
 
 /* ---------- Movimento reduzido ---------- */
