@@ -1817,6 +1817,8 @@ button:focus-visible {
 }
 .iona-transformation__figure img.iona-transformation__human {
   object-fit: contain;
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 58%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 0%, #000 58%, transparent 100%);
 }
 .iona-transformation__human {
   filter: drop-shadow(0 0 30px rgba(205, 222, 159, .38));
