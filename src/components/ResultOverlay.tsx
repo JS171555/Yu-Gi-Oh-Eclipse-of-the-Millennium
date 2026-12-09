@@ -91,7 +91,7 @@ export function ResultOverlay({
             <button
               type="button"
               onClick={handleMenu}
-              className="result-card__menu-button btn-gold"
+              className="result-card__menu-button btn-ghost"
               data-testid="result-menu"
               aria-label="Voltar ao menu principal"
             >
