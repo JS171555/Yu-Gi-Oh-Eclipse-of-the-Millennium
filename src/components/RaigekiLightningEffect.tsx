@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
+import type { CSSProperties } from 'react';
 import type { PlayerId } from '../types/player';
 
 interface Props {
@@ -69,7 +70,7 @@ export function RaigekiLightningEffect({ targetOwner, onComplete }: Props) {
           <span
             className={`raigeki-lightning-strike raigeki-lightning-strike--slot-${slot + 1}`}
             key={slot}
-            style={{ left: `${point.x}px`, top: `${point.y}px` }}
+            style={{ left: `${point.x}px`, top: `${point.y}px`, '--impact-y': `${point.y}px` } as CSSProperties}
           >
             <img src={LIGHTNING_IMAGE} alt="" draggable={false} />
             <i className="raigeki-lightning-impact" />

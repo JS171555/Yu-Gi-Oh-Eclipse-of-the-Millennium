@@ -294,7 +294,7 @@
 .swords-revealing-light-overlay { position: absolute; z-index: 80; inset: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); grid-template-rows: minmax(0, 1fr); column-gap: min(1.4vw, 8px); overflow: visible; pointer-events: none; }
 .raigeki-lightning-overlay { position: fixed; z-index: 120; inset: 0; overflow: hidden; pointer-events: none; }
 .raigeki-lightning-strike { position: absolute; width: 0; height: 0; }
-.raigeki-lightning-strike img { position: absolute; left: 0; top: 0; display: block; width: auto; height: 120vh; max-height: 1400px; max-width: none; object-fit: fill; opacity: 0; transform: translate(-50%, calc(-100% - 16%)); transform-origin: center bottom; will-change: transform, opacity, filter; filter: drop-shadow(0 0 7px rgba(255, 255, 220, 1)) drop-shadow(0 0 18px rgba(255, 126, 10, .98)) drop-shadow(0 0 40px rgba(255, 38, 14, .82)); animation: raigeki-lightning-drop 430ms cubic-bezier(.13,.78,.18,1) var(--strike-delay, 0ms) both; }
+.raigeki-lightning-strike img { position: absolute; left: 0; top: 0; display: block; width: auto; height: max(48vh, calc(var(--impact-y, 0px) + 28px)); max-height: 1000px; max-width: none; object-fit: fill; opacity: 0; transform: translate(-50%, calc(-100% - 16%)); transform-origin: center bottom; will-change: transform, opacity, filter; filter: drop-shadow(0 0 7px rgba(255, 255, 220, 1)) drop-shadow(0 0 18px rgba(255, 126, 10, .98)) drop-shadow(0 0 40px rgba(255, 38, 14, .82)); animation: raigeki-lightning-drop 430ms cubic-bezier(.13,.78,.18,1) var(--strike-delay, 0ms) both; }
 .raigeki-lightning-strike--slot-5 { --strike-delay: 0ms; }
 .raigeki-lightning-strike--slot-4 { --strike-delay: 105ms; }
 .raigeki-lightning-strike--slot-3 { --strike-delay: 210ms; }
