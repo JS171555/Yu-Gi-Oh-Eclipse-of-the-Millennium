@@ -17,9 +17,9 @@ interface Props {
 }
 
 const STRIKE_ORDER = [4, 3, 2, 1, 0] as const;
-const STRIKE_INTERVAL_MS = 175;
-const BOLT_DURATION_MS = 310;
-const SEQUENCE_DURATION_MS = 1_150;
+const STRIKE_INTERVAL_MS = 400;
+const BOLT_DURATION_MS = 600;
+const SEQUENCE_DURATION_MS = 2_400;
 const SHEET_COLUMNS = 8;
 const SHEET_ROWS = 8;
 const SHEET_FRAMES = SHEET_COLUMNS * SHEET_ROWS;
@@ -42,7 +42,7 @@ function makeStrike(slot: number, rect: DOMRect): Strike {
     y,
     centerY: y - (SOURCE_END - 0.5) * beamHeight,
     beamHeight,
-    beamWidth: rect.width * 1.45,
+    beamWidth: rect.width * 3,
     radius: Math.max(rect.width, rect.height) * 0.52,
     delay: (4 - slot) * STRIKE_INTERVAL_MS,
   };
@@ -55,10 +55,10 @@ function drawSpriteBolt(
   progress: number,
 ) {
   const frameSize = sheet.naturalWidth / SHEET_COLUMNS;
-  const frame = Math.floor((progress * BOLT_DURATION_MS / 1_000) * SHEET_FPS * 1.5) % SHEET_FRAMES;
+  const frame = Math.floor((progress * BOLT_DURATION_MS / 1_000) * SHEET_FPS) % SHEET_FRAMES;
   const sourceX = (frame % SHEET_COLUMNS) * frameSize;
   const sourceY = Math.floor(frame / SHEET_COLUMNS) * frameSize;
-  const reveal = eased(Math.min(1, progress / 0.58));
+  const reveal = eased(Math.min(1, progress / 0.64));
   const visibleHeadY = BOLT_TOP + (strike.y - BOLT_TOP) * reveal;
   const fadeIn = eased(progress / 0.09);
   const fadeOut = 1 - eased(Math.max(0, (progress - 0.74) / 0.26));
@@ -92,7 +92,7 @@ function drawSpriteBolt(
 }
 
 function drawImpact(context: CanvasRenderingContext2D, strike: Strike, progress: number) {
-  const arrival = Math.max(0, Math.min(1, (progress - 0.56) / 0.44));
+  const arrival = Math.max(0, Math.min(1, (progress - 0.62) / 0.38));
   if (arrival <= 0) return;
   const fade = 1 - eased(Math.max(0, (arrival - 0.3) / 0.7));
   const pulse = eased(Math.min(1, arrival * 1.6));
