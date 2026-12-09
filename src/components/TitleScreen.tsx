@@ -124,6 +124,10 @@ export function TitleScreen({ onStart, onDeck, onOpenFreeDuel, onOpenIonaChallen
           Em breve
         </div>
       ) : null}
+      <p className="main-menu__attribution">
+        “Electric Arc Loop” by <a href="https://vinish.dev/free-vfx" target="_blank" rel="noreferrer">vinish.dev</a>,{' '}
+        <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">CC BY 4.0</a> · rotated for Raigeki
+      </p>
     </main>
   );
 }

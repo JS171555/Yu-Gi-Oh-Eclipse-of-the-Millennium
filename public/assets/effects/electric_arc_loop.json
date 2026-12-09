@@ -1,0 +1,19 @@
+{
+  "id": "electric_arc_loop",
+  "title": "Electric Arc Loop",
+  "columns": 8,
+  "rows": 8,
+  "frames": 64,
+  "fps": 30,
+  "loop": true,
+  "rotationDegrees": 90,
+  "blending": "additive",
+  "alpha": "straight",
+  "order": "row-major from the top-left cell",
+  "sheets": {
+    "1024": "electric_arc_loop_sheet_1024.png"
+  },
+  "source": "https://vinish.dev/free-vfx/lightning-and-electricity",
+  "license": "CC BY 4.0",
+  "credit": "\"Electric Arc Loop\" by vinish.dev, CC BY 4.0; rotated 90 degrees for Raigeki."
+}
