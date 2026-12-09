@@ -292,16 +292,16 @@
 }
 .field-row { position: relative; z-index: 1; width: 100%; max-width: calc(var(--field-slot-w, var(--slot-w)) * 5 + min(1.4vw, 8px) * 4); }
 .swords-revealing-light-overlay { position: absolute; z-index: 80; inset: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); grid-template-rows: minmax(0, 1fr); column-gap: min(1.4vw, 8px); overflow: visible; pointer-events: none; }
-.raigeki-lightning-overlay { position: absolute; z-index: 82; inset: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); grid-template-rows: minmax(0, 1fr); column-gap: min(1.4vw, 8px); overflow: visible; pointer-events: none; }
-.raigeki-lightning-strike { position: relative; grid-row: 1; align-self: stretch; justify-self: stretch; display: block; width: 100%; height: 100%; min-width: 0; min-height: 0; }
-.raigeki-lightning-strike img { position: absolute; left: 50%; top: 50%; display: block; width: auto; height: 285%; max-width: none; object-fit: fill; opacity: 0; transform: translate(-50%, calc(-100% - 70%)); transform-origin: center bottom; will-change: transform, opacity, filter; filter: drop-shadow(0 0 4px rgba(255, 255, 220, .98)) drop-shadow(0 0 12px rgba(255, 126, 10, .94)) drop-shadow(0 0 26px rgba(255, 38, 14, .68)); animation: raigeki-lightning-drop 430ms cubic-bezier(.13,.78,.18,1) var(--strike-delay, 0ms) both; }
-.raigeki-lightning-strike--slot-5 { grid-column: 5; --strike-delay: 0ms; }
-.raigeki-lightning-strike--slot-4 { grid-column: 4; --strike-delay: 105ms; }
-.raigeki-lightning-strike--slot-3 { grid-column: 3; --strike-delay: 210ms; }
-.raigeki-lightning-strike--slot-2 { grid-column: 2; --strike-delay: 315ms; }
-.raigeki-lightning-strike--slot-1 { grid-column: 1; --strike-delay: 420ms; }
-.raigeki-lightning-impact { position: absolute; z-index: 1; top: 50%; left: 50%; display: block; width: 32%; aspect-ratio: 1; border: 2px solid rgba(255, 248, 181, .96); border-radius: 50%; background: radial-gradient(circle, rgba(255,255,225,.96) 0 8%, rgba(255,183,35,.72) 22%, rgba(255,61,10,.3) 54%, transparent 72%); box-shadow: 0 0 10px 5px rgba(255, 177, 24, .78), 0 0 28px 10px rgba(255, 54, 15, .52); opacity: 0; transform: translate(-50%, -50%) scale(.15); animation: raigeki-lightning-impact 260ms ease-out calc(var(--strike-delay, 0ms) + 245ms) both; }
-@keyframes raigeki-lightning-drop { 0% { opacity: 0; transform: translate(-50%, calc(-100% - 70%)); } 12% { opacity: 1; } 72% { opacity: 1; transform: translate(-50%, -100%); } 84% { opacity: .95; transform: translate(-50%, calc(-100% + 2%)); filter: brightness(1.7) drop-shadow(0 0 18px rgba(255,255,230,1)) drop-shadow(0 0 34px rgba(255,126,10,1)); } 100% { opacity: 0; transform: translate(-50%, -100%); } }
+.raigeki-lightning-overlay { position: fixed; z-index: 120; inset: 0; overflow: hidden; pointer-events: none; }
+.raigeki-lightning-strike { position: absolute; width: 0; height: 0; }
+.raigeki-lightning-strike img { position: absolute; left: 0; top: 0; display: block; width: auto; height: 120vh; max-height: 1400px; max-width: none; object-fit: fill; opacity: 0; transform: translate(-50%, calc(-100% - 16%)); transform-origin: center bottom; will-change: transform, opacity, filter; filter: drop-shadow(0 0 7px rgba(255, 255, 220, 1)) drop-shadow(0 0 18px rgba(255, 126, 10, .98)) drop-shadow(0 0 40px rgba(255, 38, 14, .82)); animation: raigeki-lightning-drop 430ms cubic-bezier(.13,.78,.18,1) var(--strike-delay, 0ms) both; }
+.raigeki-lightning-strike--slot-5 { --strike-delay: 0ms; }
+.raigeki-lightning-strike--slot-4 { --strike-delay: 105ms; }
+.raigeki-lightning-strike--slot-3 { --strike-delay: 210ms; }
+.raigeki-lightning-strike--slot-2 { --strike-delay: 315ms; }
+.raigeki-lightning-strike--slot-1 { --strike-delay: 420ms; }
+.raigeki-lightning-impact { position: absolute; z-index: 1; top: 0; left: 0; display: block; width: clamp(34px, 5vw, 72px); aspect-ratio: 1; border: 2px solid rgba(255, 248, 181, .98); border-radius: 50%; background: radial-gradient(circle, rgba(255,255,235,1) 0 8%, rgba(255,183,35,.82) 22%, rgba(255,61,10,.34) 54%, transparent 72%); box-shadow: 0 0 14px 7px rgba(255, 177, 24, .88), 0 0 38px 14px rgba(255, 54, 15, .68); opacity: 0; transform: translate(-50%, -50%) scale(.15); animation: raigeki-lightning-impact 260ms ease-out calc(var(--strike-delay, 0ms) + 245ms) both; }
+@keyframes raigeki-lightning-drop { 0% { opacity: 0; transform: translate(-50%, calc(-100% - 16%)); } 12% { opacity: 1; } 72% { opacity: 1; transform: translate(-50%, -100%); } 84% { opacity: 1; transform: translate(-50%, calc(-100% + 2%)); filter: brightness(1.85) drop-shadow(0 0 22px rgba(255,255,230,1)) drop-shadow(0 0 44px rgba(255,126,10,1)); } 100% { opacity: 0; transform: translate(-50%, -100%); } }
 @keyframes raigeki-lightning-impact { 0% { opacity: 0; transform: translate(-50%, -50%) scale(.15); } 24% { opacity: 1; transform: translate(-50%, -50%) scale(1.24); } 100% { opacity: 0; transform: translate(-50%, -50%) scale(1.9); } }
 @media (prefers-reduced-motion: reduce) { .raigeki-lightning-strike img { animation-duration: 180ms; } .raigeki-lightning-impact { animation-duration: 140ms; } }
 .swords-revealing-light-sword { position: relative; grid-row: 1; align-self: stretch; justify-self: stretch; display: block; width: 100%; height: 100%; min-width: 0; min-height: 0; }
