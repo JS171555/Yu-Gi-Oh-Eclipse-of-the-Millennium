@@ -292,7 +292,6 @@
 }
 .field-row { position: relative; z-index: 1; width: 100%; max-width: calc(var(--field-slot-w, var(--slot-w)) * 5 + min(1.4vw, 8px) * 4); }
 .swords-revealing-light-overlay { position: absolute; z-index: 80; inset: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); grid-template-rows: minmax(0, 1fr); column-gap: min(1.4vw, 8px); overflow: visible; pointer-events: none; }
-.raigeki-lightning-canvas { position: fixed; z-index: 120; inset: 0; display: block; width: 100vw; height: 100dvh; pointer-events: none; mix-blend-mode: screen; }
 .swords-revealing-light-sword { position: relative; grid-row: 1; align-self: stretch; justify-self: stretch; display: block; width: 100%; height: 100%; min-width: 0; min-height: 0; }
 .swords-revealing-light-sword img { position: absolute; left: 50%; top: 50%; display: block; width: var(--sword-width, 100%); height: auto; object-fit: contain; opacity: 0; transform: translate(-50%, -100%) scale(1); transform-origin: center bottom; will-change: transform, opacity; filter: drop-shadow(0 0 3px rgba(160, 255, 112, .95)) drop-shadow(0 0 10px rgba(58, 255, 33, .72)) drop-shadow(0 0 20px rgba(58, 255, 33, .4)); animation: swordsRevealDrop var(--drop-duration, 1100ms) cubic-bezier(.16,.78,.2,1) var(--drop-delay, 0ms) both, swordsRevealGlow 2.4s ease-in-out infinite alternate; }
 .swords-revealing-light-sword--slot-1 { grid-column: 1; --sword-width: 146.4%; --drop-duration: 1300ms; --drop-delay: 0ms; }
