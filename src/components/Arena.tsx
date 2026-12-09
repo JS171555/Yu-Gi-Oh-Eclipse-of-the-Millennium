@@ -14,10 +14,12 @@ import { FieldSide } from './FieldSide';
 import { Hand } from './Hand';
 import { ResultOverlay } from './ResultOverlay';
 import { SwordsOfRevealingLightEffect } from './SwordsOfRevealingLightEffect';
+import { RaigekiLightningEffect } from './RaigekiLightningEffect';
 import type { GameEvent } from '../types/game';
 import type { Terrain } from '../types/field';
 
 const SWORDS_OF_REVEALING_LIGHT_ID = 348;
+const RAIGEKI_ID = 337;
 const FIELD_ENTRY_FALLBACK_MS = 7_000;
 
 type MagicEvent = Extract<GameEvent, { type: 'magic' }>;
@@ -27,6 +29,12 @@ interface MagicActivation {
   terrain: Terrain | null;
   cardId: number | null;
   magicEvent: MagicEvent | null;
+}
+
+interface RaigekiSequence {
+  id: number;
+  targetOwner: MagicEvent['player'];
+  magicEvent: MagicEvent;
 }
 
 interface ArenaProps {
@@ -179,10 +187,12 @@ export function Arena({ onRestart, onMenu, resultAutoContinueAfterMs, onResultAu
   const spellActivationSequence = useRef(0);
   const [spellActivation, setSpellActivation] = useState<MagicActivation | null>(null);
   const [releasedMagicEvent, setReleasedMagicEvent] = useState<MagicEvent | null>(null);
+  const [raigekiSequence, setRaigekiSequence] = useState<RaigekiSequence | null>(null);
   const currentMagicEvent = lastEvents.find((event): event is MagicEvent => event.type === 'magic') ?? null;
   const isSpellCinematicPending = Boolean(
     (currentMagicEvent && currentMagicEvent !== releasedMagicEvent)
-    || (spellActivation?.magicEvent && spellActivation.magicEvent !== releasedMagicEvent),
+    || (spellActivation?.magicEvent && spellActivation.magicEvent !== releasedMagicEvent)
+    || (raigekiSequence?.magicEvent && raigekiSequence.magicEvent !== releasedMagicEvent),
   );
   const game = isSpellCinematicPending && prevGame ? prevGame : storedGame;
   const showResult = useDelayedResult(isSpellCinematicPending ? 6500 : 1500);
@@ -299,6 +309,26 @@ export function Arena({ onRestart, onMenu, resultAutoContinueAfterMs, onResultAu
   const opponentMonsterOverlay = playerHasActiveSwords && pendingSwordsEvent?.player !== 'player'
     ? <SwordsOfRevealingLightEffect targetOwner="opponent" />
     : null;
+  const playerFieldRaigeki = raigekiSequence?.targetOwner === 'player' ? (
+    <RaigekiLightningEffect
+      key={`raigeki-${raigekiSequence.id}`}
+      targetOwner="player"
+      onComplete={() => {
+        setReleasedMagicEvent(raigekiSequence.magicEvent);
+        setRaigekiSequence(null);
+      }}
+    />
+  ) : null;
+  const opponentFieldRaigeki = raigekiSequence?.targetOwner === 'opponent' ? (
+    <RaigekiLightningEffect
+      key={`raigeki-${raigekiSequence.id}`}
+      targetOwner="opponent"
+      onComplete={() => {
+        setReleasedMagicEvent(raigekiSequence.magicEvent);
+        setRaigekiSequence(null);
+      }}
+    />
+  ) : null;
   const myTurn = game.active === 'player' && !game.winner;
 
   const endTurn = (
@@ -365,9 +395,9 @@ export function Arena({ onRestart, onMenu, resultAutoContinueAfterMs, onResultAu
               data-terrain={game.terrain ?? 'none'}
               data-terrain-activation={spellActivation?.terrain ? 'active' : undefined}
             >
-              <FieldSide game={game} owner="opponent" monsterOverlay={opponentMonsterOverlay} />
+              <FieldSide game={game} owner="opponent" monsterOverlay={<>{opponentMonsterOverlay}{opponentFieldRaigeki}</>} />
               <CenterStrip game={game} />
-              <FieldSide game={game} owner="player" monsterOverlay={playerMonsterOverlay} />
+              <FieldSide game={game} owner="player" monsterOverlay={<>{playerMonsterOverlay}{playerFieldRaigeki}</>} />
               <Hand game={game} />
             </main>
             <aside className="arena-sidebar" aria-label="Informações e controles do duelo">
@@ -392,9 +422,9 @@ export function Arena({ onRestart, onMenu, resultAutoContinueAfterMs, onResultAu
               data-terrain={game.terrain ?? 'none'}
               data-terrain-activation={spellActivation?.terrain ? 'active' : undefined}
             >
-              <FieldSide game={game} owner="opponent" monsterOverlay={opponentMonsterOverlay} />
+              <FieldSide game={game} owner="opponent" monsterOverlay={<>{opponentMonsterOverlay}{opponentFieldRaigeki}</>} />
               <CenterStrip game={game} />
-              <FieldSide game={game} owner="player" monsterOverlay={playerMonsterOverlay} />
+              <FieldSide game={game} owner="player" monsterOverlay={<>{playerMonsterOverlay}{playerFieldRaigeki}</>} />
               <Hand game={game} />
               <DuelistBar game={game} owner="player" />
             </main>
@@ -420,10 +450,10 @@ export function Arena({ onRestart, onMenu, resultAutoContinueAfterMs, onResultAu
           >
             <div className="mobile-field-units">
               <div className="mobile-opponent-field">
-                <FieldSide game={game} owner="opponent" monsterOverlay={opponentMonsterOverlay} />
+                <FieldSide game={game} owner="opponent" monsterOverlay={<>{opponentMonsterOverlay}{opponentFieldRaigeki}</>} />
               </div>
               <CenterStrip game={game} />
-              <FieldSide game={game} owner="player" monsterOverlay={playerMonsterOverlay} />
+              <FieldSide game={game} owner="player" monsterOverlay={<>{playerMonsterOverlay}{playerFieldRaigeki}</>} />
             </div>
           </main>
           <section className="mobile-info-area" aria-label="Detalhes da carta selecionada">
@@ -444,7 +474,16 @@ export function Arena({ onRestart, onMenu, resultAutoContinueAfterMs, onResultAu
           onComplete={(id) => {
             if (spellActivation.id !== id) return;
             setSpellActivation(null);
-            if (spellActivation.magicEvent) setReleasedMagicEvent(spellActivation.magicEvent);
+            const magicEvent = spellActivation.magicEvent;
+            if (magicEvent?.cardId === RAIGEKI_ID) {
+              setRaigekiSequence({
+                id,
+                targetOwner: magicEvent.player === 'player' ? 'opponent' : 'player',
+                magicEvent,
+              });
+              return;
+            }
+            if (magicEvent) setReleasedMagicEvent(magicEvent);
           }}
         />
       ) : null}
