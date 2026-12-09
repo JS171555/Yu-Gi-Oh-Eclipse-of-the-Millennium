@@ -2,11 +2,14 @@ import { db } from '../data';
 import { directAttackDamage, resolveBattle } from './battleRules';
 import {
   MAGIC_EFFECTS,
+  REVERSE_TRAP_ID,
   SWORDS_CARD_ID,
   SWORDS_TURNS,
+  TRAP_EFFECTS,
   equipLevelsOf,
   isSupported,
   type MagicEffect,
+  type TrapEffect,
 } from './cardEffects';
 import { prepareDecks } from './deckManager';
 import { destroyMonsterAt, effectiveStats, firstFreeSlot, newPlayerZones } from './fieldEngine';
@@ -126,7 +129,11 @@ function chainStart(state: GameState, who: PlayerId, fieldSlot: number | undefin
  * Avalia uma cadeia de combinação só a partir de ids de cartas (sem GameState).
  * Usada pela interface (pré-visualização) e pela IA (que só conhece a própria mão).
  */
-export function evaluateChain(ids: readonly number[], start?: ChainMonster): PlayPreview {
+export function evaluateChain(
+  ids: readonly number[],
+  start?: ChainMonster,
+  reverseEquip?: (equipId: number) => boolean,
+): PlayPreview {
   if (ids.length === 0) return { valid: false, reason: 'Selecione ao menos uma carta' };
   for (const id of ids) {
     const card = db.getCard(id);
@@ -136,7 +143,7 @@ export function evaluateChain(ids: readonly number[], start?: ChainMonster): Pla
   if (ids.length === 1 && start && first.kind === 'equip' && !db.canEquip(start.cardId, first.id)) {
     return { valid: false, reason: 'Esse equipamento não pode ser usado nesse monstro' };
   }
-  const chain = resolveChain(ids, equipLevelsOf, start);
+  const chain = resolveChain(ids, equipLevelsOf, start, reverseEquip);
   const hasMultipleMaterials = ids.length > 1 || start !== undefined;
   const lastStep = chain.steps.at(-1);
   const failedFinalMonsterPair = lastStep?.kind === 'none'
@@ -190,7 +197,15 @@ export function previewChain(state: GameState, who: PlayerId, handIndices: reado
   const ids = handIndices.map((i) => hand[i] as number);
   const cards = ids.map((id) => db.getCard(id));
   if (cards.some((card) => !isSupported(card))) return { valid: false, reason: 'Carta não suportada' };
-  return evaluateChain(ids, start);
+  let reverseTraps = state.players[otherPlayer(who)].spells.filter(
+    (slot) => slot?.faceDown && slot.cardId === REVERSE_TRAP_ID,
+  ).length;
+  const reverseEquip = () => {
+    if (reverseTraps <= 0) return false;
+    reverseTraps -= 1;
+    return true;
+  };
+  return evaluateChain(ids, start, reverseEquip);
 }
 
 // ---------------------------------------------------------------------------
@@ -232,7 +247,6 @@ function assertCanPlay(state: GameState): void {
 
 function assertCanActivateSet(state: GameState): void {
   assertMainPhase(state);
-  if (state.hasActivatedSet) throw new RuleError('Você já ativou uma carta baixada neste turno');
 }
 
 function destroyList(state: GameState, who: PlayerId, slots: number[], events: GameEvent[]): void {
@@ -259,18 +273,66 @@ function flipUp(state: GameState, who: PlayerId, events: GameEvent[]): void {
   });
 }
 
+function consumeSetTrap(
+  state: GameState,
+  owner: PlayerId,
+  matches: (effect: TrapEffect) => boolean,
+): number | null {
+  const player = state.players[owner];
+  const slotIndex = player.spells.findIndex((slot) => {
+    if (!slot?.faceDown) return false;
+    const effect = TRAP_EFFECTS[slot.cardId];
+    return effect !== undefined && matches(effect);
+  });
+  if (slotIndex < 0) return null;
+  const cardId = (player.spells[slotIndex] as SpellSlot).cardId;
+  player.spells[slotIndex] = null;
+  player.graveyard.push(cardId);
+  state.stats[owner].trapsTriggered += 1;
+  return cardId;
+}
+
+function consumeChainReverseTraps(state: GameState, who: PlayerId, chain: ChainResult): void {
+  const equipCount = chain.steps.filter((step) => step.kind === 'equip').length;
+  for (let i = 0; i < equipCount; i++) {
+    if (consumeSetTrap(state, otherPlayer(who), (effect) => effect.kind === 'reverse-equip') === null) break;
+  }
+}
+
+function resolveAttackTrap(state: GameState, owner: PlayerId, attacker: MonsterInstance): 'destroy' | 'cancel' | null {
+  const atk = effectiveStats(attacker, state.terrain).atk;
+  let result: 'destroy' | 'cancel' | null = null;
+  const consumed = consumeSetTrap(state, owner, (effect) => {
+    if (effect.kind === 'cancel-attack') {
+      result = 'cancel';
+      return true;
+    }
+    if (effect.kind === 'destroy-attacker' && (effect.maxAtk === undefined || atk <= effect.maxAtk)) {
+      result = 'destroy';
+      return true;
+    }
+    return false;
+  });
+  return consumed === null ? null : result;
+}
+
 function resolveMagic(state: GameState, who: PlayerId, cardId: number, effect: MagicEffect, events: GameEvent[]): void {
   const foe = otherPlayer(who);
   const me = state.players[who];
   const opp = state.players[foe];
   events.push({ type: 'magic', player: who, cardId });
   switch (effect.kind) {
-    case 'damage':
-      applyDamage(state, foe, effect.amount, events);
+    case 'damage': {
+      const reflected = consumeSetTrap(state, foe, (trap) => trap.kind === 'reflect-damage') !== null;
+      applyDamage(state, reflected ? who : foe, effect.amount, events);
       break;
-    case 'heal':
-      applyHeal(state, who, effect.amount, events);
+    }
+    case 'heal': {
+      const reversed = consumeSetTrap(state, foe, (trap) => trap.kind === 'reverse-heal') !== null;
+      if (reversed) applyDamage(state, who, effect.amount, events);
+      else applyHeal(state, who, effect.amount, events);
       break;
+    }
     case 'raigeki':
       destroyList(state, foe, slotsWhere(opp, () => true), events);
       break;
@@ -313,6 +375,12 @@ function resolveMagic(state: GameState, who: PlayerId, cardId: number, effect: M
           opp.graveyard.push(s.cardId);
           opp.spells[i] = null;
         }
+      });
+      opp.monsters.forEach((monster) => {
+        if (!monster || monster.equipCardIds.length === 0) return;
+        opp.graveyard.push(...monster.equipCardIds);
+        monster.equipCardIds = [];
+        monster.equipLevels = 0;
       });
       break;
     case 'shadow-spell':
@@ -369,7 +437,8 @@ function playEquipOnField(state: GameState, who: PlayerId, equipId: number, slot
   const m = state.players[who].monsters[slot];
   if (!m) throw new RuleError('Não há monstro nesse espaço do campo');
   if (!db.canEquip(m.cardId, equipId)) throw new RuleError('Esse equipamento não pode ser usado nesse monstro');
-  m.equipLevels += equipLevelsOf(equipId);
+  const reversed = consumeSetTrap(state, otherPlayer(who), (effect) => effect.kind === 'reverse-equip') !== null;
+  m.equipLevels += (reversed ? -1 : 1) * equipLevelsOf(equipId);
   m.equipCardIds.push(equipId);
   events.push({ type: 'equip', player: who, equipId, slot });
 }
@@ -426,6 +495,7 @@ function doPlay(state: GameState, who: PlayerId, a: Extract<GameAction, { type: 
   // Cadeia de fusão / equip em monstro
   const preview = previewChain(state, who, a.handIndices, a.fieldSlot);
   if (preview.fallbackPlay) {
+    if (preview.chain) consumeChainReverseTraps(state, who, preview.chain);
     const fieldMaterial = a.fieldSlot === undefined ? null : p.monsters[a.fieldSlot];
     const lastHandIndex = a.handIndices[a.handIndices.length - 1];
     const discardedIds = ids.slice(0, -1);
@@ -452,6 +522,7 @@ function doPlay(state: GameState, who: PlayerId, a: Extract<GameAction, { type: 
   }
   if (!preview.valid || !preview.chain) throw new RuleError(preview.reason ?? 'Jogada inválida');
   const chain = preview.chain;
+  consumeChainReverseTraps(state, who, chain);
   // Cada animação de fusão/equipamento conta uma vez, inclusive em cadeias longas.
   const fusionSteps = chain.steps.filter((step) => step.kind === 'fusion').length;
   const equipSteps = chain.steps.filter((step) => step.kind === 'equip').length;
@@ -544,7 +615,6 @@ function doActivateSet(state: GameState, who: PlayerId, a: Extract<GameAction, {
     playEquipOnField(state, who, card.id, a.targetSlot, events);
     state.stats[who].equipMagics += 1;
     p.spells[a.spellSlot] = null;
-    p.graveyard.push(card.id);
   } else if (card.kind === 'ritual') {
     assertRitualPlayable(state, who, card.id);
     p.spells[a.spellSlot] = null;
@@ -600,11 +670,23 @@ function doAttack(state: GameState, who: PlayerId, a: Extract<GameAction, { type
 
   if (a.target === 'direct') {
     if (hasTargets) throw new RuleError('Há monstros defendendo: ataque direto não é permitido');
+    const trap = resolveAttackTrap(state, foe, attacker);
+    if (trap === 'destroy') {
+      destroyList(state, who, [a.attackerSlot], events);
+      return;
+    }
+    if (trap === 'cancel') return;
     applyDamage(state, foe, directAttackDamage(attacker, state.terrain), events);
     return;
   }
   const defender = oppMonsters[a.target];
   if (!defender) throw new RuleError('Não há monstro alvo nesse espaço');
+  const trap = resolveAttackTrap(state, foe, attacker);
+  if (trap === 'destroy') {
+    destroyList(state, who, [a.attackerSlot], events);
+    return;
+  }
+  if (trap === 'cancel') return;
   if (defender.faceDown) {
     defender.faceDown = false;
     events.push({ type: 'flip', player: foe, slot: a.target, cardId: defender.cardId });

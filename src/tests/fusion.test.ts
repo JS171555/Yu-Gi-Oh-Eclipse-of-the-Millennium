@@ -57,6 +57,21 @@ describe('fusão', () => {
     expect(r.monster?.equipLevels).toBe(1);
   });
 
+  it('Reverse Trap reverte e consome Equip usado numa cadeia', () => {
+    const treasure = idOf('Dragon Treasure');
+    const dragon = idOf('Petit Dragon');
+    const state = setup(baseGame(), 'player', { hand: [treasure, dragon, 4, 5, 6] });
+    state.players.opponent.spells[0] = { uid: 9300, cardId: 689, faceDown: true, turnsLeft: null };
+
+    expect(previewChain(state, 'player', [0, 1]).chain?.monster?.equipLevels).toBe(-1);
+    const result = applyAction(state, { type: 'play', handIndices: [0, 1] });
+    expect(result.state.players.player.monsters[0]?.equipLevels).toBe(-1);
+    expect(result.state.players.player.monsters[0]?.equipCardIds).toContain(treasure);
+    expect(result.state.players.player.graveyard).not.toContain(treasure);
+    expect(result.state.players.opponent.graveyard).toContain(689);
+    expect(result.state.stats.opponent.trapsTriggered).toBe(1);
+  });
+
   it('cadeia só de equips não gera monstro', () => {
     expect(evaluateChain([idOf('Dragon Treasure')]).valid).toBe(false);
   });
@@ -110,10 +125,13 @@ describe('fusão', () => {
     expect(result.events.some((event) => event.type === 'magic' && event.cardId === featherDuster)).toBe(true);
   });
 
-  it('mantém armadilhas fora da cadeia enquanto não forem suportadas', () => {
+  it('suporta Armadilhas para serem baixadas, mas não como jogada autônoma de uma cadeia', () => {
     const trap = db.cards.find((card) => card.kind === 'trap')!;
-    expect(isSupported(trap)).toBe(false);
-    expect(evaluateChain([idOf('Petit Dragon'), trap.id]).valid).toBe(false);
+    expect(isSupported(trap)).toBe(true);
+    expect(evaluateChain([trap.id]).valid).toBe(false);
+    const combined = evaluateChain([idOf('Petit Dragon'), trap.id]);
+    expect(combined.valid).toBe(true);
+    expect(combined.chain?.discarded).toEqual([trap.id]);
   });
 
   it('jogar uma fusão consome as cartas, invoca o resultado e usa a jogada do turno', () => {

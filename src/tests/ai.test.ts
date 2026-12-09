@@ -65,6 +65,11 @@ describe('decisões da IA', () => {
     if (a.type === 'play') expect(a.handIndices).toEqual([0]); // o mais forte
   });
 
+  it('baixa uma Armadilha quando não há outra jogada útil na mão', () => {
+    const s = aiTurn(setup(baseGame(), 'opponent', { hand: [681] }));
+    expect(chooseAction(s)).toEqual({ type: 'play', handIndices: [0], faceDown: true });
+  });
+
   it('funde quando o resultado compensa', () => {
     const monsters = db.cards.filter((c) => c.kind === 'monster' && c.id > 21);
     let pair: [number, number] | null = null;

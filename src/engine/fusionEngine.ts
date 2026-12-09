@@ -47,6 +47,7 @@ export function resolveChain(
   cardIds: readonly number[],
   equipLevelOf: (equipId: number) => number,
   start?: ChainMonster,
+  reverseEquip?: (equipId: number) => boolean,
 ): ChainResult {
   const steps: FusionStepLog[] = [];
   const discarded: number[] = [];
@@ -99,11 +100,11 @@ export function resolveChain(
         monsterSources = [inputIndex];
       } else if (isEquip(id) && db.canEquip(monster.cardId, id)) {
         steps.push({ inputs: [monster.cardId, id], output: monster.cardId, kind: 'equip' });
-        monster = {
-          ...monster,
-          equipLevels: monster.equipLevels + equipLevelOf(id),
-          equipCardIds: [...monster.equipCardIds, id],
-        };
+        const levels = equipLevelOf(id);
+        const reversed = reverseEquip?.(id) ?? false;
+        monster = reversed
+          ? { ...monster, equipLevels: monster.equipLevels - levels, equipCardIds: [...monster.equipCardIds, id] }
+          : { ...monster, equipLevels: monster.equipLevels + levels, equipCardIds: [...monster.equipCardIds, id] };
         monsterSources = [...monsterSources, inputIndex];
       } else {
         // Com exatamente um monstro, ele é preservado e a carta não-monstro é descartada.
@@ -121,7 +122,13 @@ export function resolveChain(
     } else if (isMonster(id)) {
       if (isEquip(previous) && db.canEquip(id, previous)) {
         steps.push({ inputs: [previous, id], output: id, kind: 'equip' });
-        monster = { ...fresh(id), equipLevels: equipLevelOf(previous), equipCardIds: [previous] };
+        const levels = equipLevelOf(previous);
+        const reversed = reverseEquip?.(previous) ?? false;
+        monster = {
+          ...fresh(id),
+          equipLevels: reversed ? -levels : levels,
+          equipCardIds: [previous],
+        };
         monsterSources = [...trailingSources, inputIndex];
         trailing = null;
         trailingSources = [];

@@ -1,6 +1,7 @@
 import { db } from '../data';
 import { effectiveStats } from '../engine/fieldEngine';
 import { previewChain } from '../engine/gameEngine';
+import { matchRitualMaterials } from '../engine/ritualMaterials';
 import { playBlockReason } from '../engine/queries';
 import type { GameAction, GameState } from '../types/game';
 import { dispatchPlayer } from '../ui/actions';
@@ -71,6 +72,29 @@ export function PlayBuilder({ game }: { game: GameState }) {
 
   const blocked = block ? <p className="play-blocked" role="alert">{block}</p> : null;
 
+  // Armadilha só pode ser colocada virada para baixo; a ativação é automática pelo motor.
+  if (cards.length === 1 && fieldTarget === null && first.kind === 'trap') {
+    return (
+      <div className="play-builder" data-testid="play-builder">
+        {chips}
+        {blocked}
+        <div className="play-actions w-full">
+          <button
+            type="button"
+            disabled={invocationInProgress || Boolean(block)}
+            className="btn-ghost flex h-10 w-full items-center justify-center p-0"
+            aria-label="Baixar armadilha"
+            data-testid="set-trap-card"
+            onClick={() => dispatchPlayer({ type: 'play', handIndices: sel, faceDown: true })}
+          >
+            <LayerArrowDownIcon className="h-5 w-5" aria-hidden="true" />
+            <span className="desktop-button-label">Baixar armadilha</span>
+          </button>
+        </div>
+      </div>
+    );
+  }
+
   // Magia ou ritual (carta única, sem monstro do campo)
   if (cards.length === 1 && fieldTarget === null && (first.kind === 'magic' || first.kind === 'ritual')) {
     const isMagic = first.kind === 'magic';
@@ -85,10 +109,11 @@ export function PlayBuilder({ game }: { game: GameState }) {
           <div className="play-ritual-info">
             <p>Ritual → <b>{resultCard.name}</b> <span>({resultCard.atk}/{resultCard.def})</span></p>
             <p className="play-ritual-materials">
-              {ritual.materials.map((m) => {
-                const ok = game.players.player.monsters.some((x) => x && !x.faceDown && x.cardId === m);
+              {matchRitualMaterials(ritual.materials, game.players.player.monsters).map((match, index) => {
+                const m = ritual.materials[index];
+                const ok = match !== null;
                 return (
-                  <span key={m} className={ok ? 'text-emerald-300' : 'text-red-300'}>
+                  <span key={`${m}:${index}`} className={ok ? 'text-emerald-300' : 'text-red-300'}>
                     {ok ? '✓' : '×'} {name(m)}
                   </span>
                 );

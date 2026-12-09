@@ -25,7 +25,7 @@ export interface DuelStats {
   equipMagics: number;
   /** Magias puras resolvidas (não equipamento/ritual). */
   pureMagics: number;
-  /** Armadilhas acionadas (o motor atual ainda não suporta armadilhas). */
+  /** Armadilhas acionadas automaticamente por uma condição. */
   trapsTriggered: number;
 }
 
@@ -41,7 +41,7 @@ export interface GameState {
   phase: Phase;
   /** Já usou a jogada única de cartas neste turno. */
   hasPlayed: boolean;
-  /** Já ativou uma carta baixada neste turno. */
+  /** Marcador informativo; ativar cartas já baixadas não tem limite por turno. */
   hasActivatedSet: boolean;
   terrain: Terrain | null;
   players: Record<PlayerId, PlayerState>;

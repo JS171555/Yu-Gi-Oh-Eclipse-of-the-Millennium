@@ -152,13 +152,11 @@ function SetEquipActivation({ game, spellSlot }: { game: GameState; spellSlot: n
     ? 'Não é o seu turno'
     : game.phase !== 'main'
       ? 'Só é possível ativar cartas na fase principal.'
-      : game.hasActivatedSet
-        ? 'Você já ativou uma carta baixada neste turno.'
-        : targetSlots.length === 0
-          ? 'Não há monstro compatível para este equipamento.'
-          : targetSlot === null
-            ? `Toque em um monstro compatível para equipar ${equipId === undefined ? 'esta carta' : db.getCard(equipId).name}.`
-            : `Monstro ${targetSlot + 1} selecionado. Confirme no botão de equipar.`;
+      : targetSlots.length === 0
+        ? 'Não há monstro compatível para este equipamento.'
+        : targetSlot === null
+          ? `Toque em um monstro compatível para equipar ${equipId === undefined ? 'esta carta' : db.getCard(equipId).name}.`
+          : `Monstro ${targetSlot + 1} selecionado. Confirme no botão de equipar.`;
 
   return (
     <div className="play-builder" data-testid="set-equip-actions">

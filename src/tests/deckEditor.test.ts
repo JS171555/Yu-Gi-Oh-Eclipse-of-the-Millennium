@@ -52,11 +52,12 @@ describe('coleção e deck', () => {
     expect(store.deck).toEqual(db.starterDeck.cards);
   });
 
-  it('recusa carta não suportada mesmo que possuída por drop', () => {
+  it('permite incluir uma Armadilha suportada obtida por drop', () => {
     useCollectionStore.getState().addDrop(681); // House of Adhesive Tape (armadilha)
     const withTrap = [...db.starterDeck.cards.slice(1), 681];
     const errors = useCollectionStore.getState().saveDeck(withTrap);
-    expect(errors.some((error) => error.includes('não suportada'))).toBe(true);
+    expect(errors).toEqual([]);
+    expect(useCollectionStore.getState().deck).toEqual(withTrap);
   });
 
   it('salva um deck válido e restaura o inicial', () => {

@@ -115,7 +115,11 @@ function singleCardCandidates(obs: Observation): Candidate[] {
     if (seenIds.has(id)) return;
     seenIds.add(id);
     const card = db.getCard(id);
-    if (card.kind === 'magic') {
+    if (card.kind === 'trap') {
+      if (isSupported(card)) {
+        out.push({ action: { type: 'play', handIndices: [index], faceDown: true }, score: Number.EPSILON });
+      }
+    } else if (card.kind === 'magic') {
       const effect = MAGIC_EFFECTS[id];
       if (!effect) return;
       const score = magicScore(obs, effect, id);

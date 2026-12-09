@@ -24,6 +24,13 @@ export type MagicEffect =
   | { kind: 'shadow-spell' }
   | { kind: 'cursebreaker' };
 
+export type TrapEffect =
+  | { kind: 'destroy-attacker'; maxAtk?: number }
+  | { kind: 'cancel-attack' }
+  | { kind: 'reflect-damage' }
+  | { kind: 'reverse-heal' }
+  | { kind: 'reverse-equip' };
+
 export const SWORDS_CARD_ID = 348;
 export const SWORDS_TURNS = 3;
 
@@ -70,6 +77,21 @@ export const LEVEL_POINTS = 500;
 export const EQUIP_LEVELS: Readonly<Record<number, number>> = { 657: 2 };
 export const DEFAULT_EQUIP_LEVELS = 1;
 
+/** Efeitos documentados das dez Armadilhas de Forbidden Memories. */
+export const TRAP_EFFECTS: Readonly<Record<number, TrapEffect>> = {
+  681: { kind: 'destroy-attacker', maxAtk: 500 },
+  682: { kind: 'destroy-attacker', maxAtk: 1000 },
+  683: { kind: 'destroy-attacker', maxAtk: 1500 },
+  684: { kind: 'destroy-attacker', maxAtk: 2000 },
+  685: { kind: 'destroy-attacker', maxAtk: 3000 },
+  686: { kind: 'destroy-attacker' },
+  687: { kind: 'reflect-damage' },
+  688: { kind: 'reverse-heal' },
+  689: { kind: 'reverse-equip' },
+  690: { kind: 'cancel-attack' },
+};
+export const REVERSE_TRAP_ID = 689;
+
 /** Cartas cujo comportamento exato não está documentado o bastante — não implementadas. */
 export const UNSUPPORTED: Readonly<Record<number, string>> = {
   318: 'Elegant Egotist: cria cópias de Harpie Lady (efeito especial)',
@@ -99,7 +121,7 @@ export function isSupported(card: Card): boolean {
       return r !== null;
     }
     case 'trap':
-      return false;
+      return card.id in TRAP_EFFECTS;
   }
 }
 

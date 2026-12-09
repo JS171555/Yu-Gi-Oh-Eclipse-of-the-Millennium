@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { db } from '../data';
 import { applyAction, createGame, previewChain } from '../engine/gameEngine';
+import { destroyMonsterAt } from '../engine/fieldEngine';
 import { EXODIA_PIECES } from '../engine/cardEffects';
 import { asActive, baseGame, idOf, mon, setup } from './helpers';
 
@@ -206,24 +207,75 @@ describe('mágicas', () => {
     expect(activated.hasActivatedSet).toBe(true);
   });
 
-  it('limita a uma ativação de carta baixada por turno e libera no próximo', () => {
+  it('permite ativar várias cartas baixadas no mesmo turno', () => {
     const state = baseGame();
     state.players.player.spells[0] = { uid: 9001, cardId: idOf('Sparks'), faceDown: true, turnsLeft: null };
     state.players.player.spells[1] = { uid: 9002, cardId: idOf('Hinotama'), faceDown: true, turnsLeft: null };
     const activated = applyAction(state, { type: 'activateSet', spellSlot: 0 }).state;
     expect(activated.hasActivatedSet).toBe(true);
-    expect(() => applyAction(activated, { type: 'activateSet', spellSlot: 1 }))
-      .toThrow('Você já ativou uma carta baixada neste turno');
+    const second = applyAction(activated, { type: 'activateSet', spellSlot: 1 }).state;
+    expect(second.players.opponent.lp).toBe(8000 - 50 - 100);
+    expect(second.players.player.graveyard).toEqual([idOf('Sparks'), idOf('Hinotama')]);
+    expect(second.players.player.spells[0]).toBeNull();
+    expect(second.players.player.spells[1]).toBeNull();
 
-    const nextPlayerTurn = applyAction(applyAction(activated, { type: 'endTurn' }).state, { type: 'endTurn' }).state;
+    const nextPlayerTurn = applyAction(applyAction(second, { type: 'endTurn' }).state, { type: 'endTurn' }).state;
     expect(nextPlayerTurn.hasActivatedSet).toBe(false);
-    expect(applyAction(nextPlayerTurn, { type: 'activateSet', spellSlot: 1 }).state.hasActivatedSet).toBe(true);
   });
 
-  it('cartas não suportadas (armadilhas) são recusadas', () => {
-    const trap = db.cards.find((c) => c.kind === 'trap')!.id;
+  it('baixa Armadilha virada para baixo e não permite ativação manual', () => {
+    const trap = 682;
     const s = setup(baseGame(), 'player', { hand: [trap, 4, 5, 6, 7] });
-    expect(() => applyAction(s, { type: 'play', handIndices: [0] })).toThrow();
+    const set = applyAction(s, { type: 'play', handIndices: [0], faceDown: true }).state;
+    expect(set.players.player.spells[0]).toMatchObject({ cardId: trap, faceDown: true });
+    expect(() => applyAction(set, { type: 'activateSet', spellSlot: 0 })).toThrow();
+    expect(set.players.player.spells[0]?.cardId).toBe(trap);
+  });
+
+  it('Armadilhas de ataque disparam automaticamente e são consumidas; Fake Trap cancela sem destruir', () => {
+    const state = asActive(setup(baseGame(), 'opponent', { monsters: [mon(petit)] }), 'opponent');
+    state.players.player.spells[0] = { uid: 9010, cardId: 682, faceDown: true, turnsLeft: null };
+    const destroyed = applyAction(state, { type: 'attack', attackerSlot: 0, target: 'direct' });
+    expect(destroyed.state.players.opponent.monsters[0]).toBeNull();
+    expect(destroyed.state.players.player.graveyard).toContain(682);
+    expect(destroyed.state.stats.player.trapsTriggered).toBe(1);
+    expect(destroyed.state.players.player.lp).toBe(8000);
+
+    const cancelState = asActive(setup(baseGame(), 'opponent', { monsters: [mon(petit)] }), 'opponent');
+    cancelState.players.player.spells[0] = { uid: 9011, cardId: 690, faceDown: true, turnsLeft: null };
+    const canceled = applyAction(cancelState, { type: 'attack', attackerSlot: 0, target: 'direct' });
+    expect(canceled.state.players.opponent.monsters[0]).not.toBeNull();
+    expect(canceled.state.players.opponent.lp).toBe(8000);
+    expect(canceled.state.players.player.graveyard).toContain(690);
+    expect(canceled.state.stats.player.trapsTriggered).toBe(1);
+  });
+
+  it('Armadilha com limite de ATK só dispara no limite e procura outras Armadilhas elegíveis', () => {
+    const state = asActive(setup(baseGame(), 'opponent', { monsters: [mon(petit)] }), 'opponent');
+    state.players.player.spells[0] = { uid: 9012, cardId: 681, faceDown: true, turnsLeft: null };
+    state.players.player.spells[1] = { uid: 9013, cardId: 682, faceDown: true, turnsLeft: null };
+    const attacked = applyAction(state, { type: 'attack', attackerSlot: 0, target: 'direct' });
+    expect(attacked.state.players.opponent.monsters[0]).toBeNull();
+    expect(attacked.state.players.player.graveyard).toEqual([682]);
+    expect(attacked.state.players.player.spells[0]).toMatchObject({ cardId: 681, faceDown: true });
+    expect(attacked.state.players.player.spells[1]).toBeNull();
+  });
+
+  it('Goblin Fan reflete dano de magia e Bad Reaction to Simochi reverte recuperação', () => {
+    const damage = setup(baseGame(), 'player', { hand: [idOf('Sparks'), 4, 5, 6, 7] });
+    damage.players.opponent.spells[0] = { uid: 9014, cardId: 687, faceDown: true, turnsLeft: null };
+    const reflected = applyAction(damage, { type: 'play', handIndices: [0] }).state;
+    expect(reflected.players.player.lp).toBe(7950);
+    expect(reflected.players.opponent.lp).toBe(8000);
+    expect(reflected.players.opponent.graveyard).toContain(687);
+    expect(reflected.stats.opponent.trapsTriggered).toBe(1);
+
+    const heal = setup(baseGame(), 'player', { hand: [idOf('Red Medicine'), 4, 5, 6, 7], lp: 5000 });
+    heal.players.opponent.spells[0] = { uid: 9015, cardId: 688, faceDown: true, turnsLeft: null };
+    const reversed = applyAction(heal, { type: 'play', handIndices: [0] }).state;
+    expect(reversed.players.player.lp).toBe(4500);
+    expect(reversed.players.opponent.graveyard).toContain(688);
+    expect(reversed.stats.opponent.trapsTriggered).toBe(1);
   });
 
   it('dano de mágica pode encerrar a partida', () => {
@@ -251,7 +303,26 @@ describe('equipamentos', () => {
 
     expect(activated.players.player.spells[0]).toBeNull();
     expect(activated.players.player.monsters[0]?.equipCardIds).toContain(equipId);
+    expect(activated.players.player.graveyard).not.toContain(equipId);
     expect(activated.hasActivatedSet).toBe(true);
+
+    expect(destroyMonsterAt(activated, 'player', 0)).toBe(compatible!.id);
+    expect(activated.players.player.monsters[0]).toBeNull();
+    expect(activated.players.player.graveyard).toContain(equipId);
+  });
+
+  it('Reverse Trap transforma em penalidade o bônus de Equip ativado no campo', () => {
+    const state = setup(baseGame(), 'player', { monsters: [mon(compatible!.id)] });
+    state.players.player.spells[0] = { uid: 9200, cardId: equipId, faceDown: true, turnsLeft: null };
+    state.players.opponent.spells[0] = { uid: 9201, cardId: 689, faceDown: true, turnsLeft: null };
+    const result = applyAction(state, { type: 'activateSet', spellSlot: 0, targetSlot: 0 }).state;
+
+    expect(result.players.player.monsters[0]?.equipLevels).toBe(-1);
+    expect(result.players.player.monsters[0]?.equipCardIds).toContain(equipId);
+    expect(result.players.player.graveyard).not.toContain(equipId);
+    expect(result.players.opponent.spells[0]).toBeNull();
+    expect(result.players.opponent.graveyard).toContain(689);
+    expect(result.stats.opponent.trapsTriggered).toBe(1);
   });
 
   for (const owner of ['player', 'opponent'] as const) {
