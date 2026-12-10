@@ -1,11 +1,9 @@
 <div align="center">
-  <img src="public/icons/icon-512.png" alt="Ícone de eclipse de Yu-Gi-Oh! Eclipse of the Millennium" width="160" />
+  <img src="public/assets/menu/duel-title-logo.webp" alt="Logo de Yu-Gi-Oh! Eclipse of the Millennium" width="560" />
   <h1>Yu-Gi-Oh! Eclipse of the Millennium</h1>
   <p><strong>Uma experiência de duelo de cartas para navegador, inspirada em Forbidden Memories.</strong></p>
   <p><strong>Status: demo jogável - projeto em desenvolvimento.</strong></p>
 </div>
-
-![Logo de Yu-Gi-Oh! Eclipse of the Millennium](public/icons/icon-512.png)
 
 **Importante:** este repositório contém uma demo jogável, ainda em desenvolvimento. No momento, é possível montar o deck, iniciar um duelo demonstrativo contra Simon Muran e receber drops oficiais ao vencer. Campanha, duelo livre, modo online e sincronização de progresso entre dispositivos ainda não estão disponíveis.
 
