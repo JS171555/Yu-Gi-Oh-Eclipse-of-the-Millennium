@@ -5,7 +5,7 @@
   <p><strong>Status: demo jogável - projeto em desenvolvimento.</strong></p>
 </div>
 
-![Imagem do menu principal de Yu-Gi-Oh! Eclipse of the Millennium](public/assets/menu/duel-menu-desktop.webp)
+![Logo de Yu-Gi-Oh! Eclipse of the Millennium](public/icons/icon-512.png)
 
 **Importante:** este repositório contém uma demo jogável, ainda em desenvolvimento. No momento, é possível montar o deck, iniciar um duelo demonstrativo contra Simon Muran e receber drops oficiais ao vencer. Campanha, duelo livre, modo online e sincronização de progresso entre dispositivos ainda não estão disponíveis.
 
