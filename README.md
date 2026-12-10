@@ -1,6 +1,5 @@
 <div align="center">
   <img src="public/assets/menu/duel-title-logo.webp" alt="Logo de Yu-Gi-Oh! Eclipse of the Millennium" width="560" />
-  <h1>Yu-Gi-Oh! Eclipse of the Millennium</h1>
   <p><strong>Uma experiência de duelo de cartas para navegador, inspirada em Forbidden Memories.</strong></p>
   <p><strong>Status: demo jogável - projeto em desenvolvimento.</strong></p>
 </div>
