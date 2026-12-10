@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { db } from '../data';
 import { DECK_SIZE, MAX_COPIES } from '../engine/deckManager';
 import { isSupported } from '../engine/cardEffects';
@@ -11,10 +11,7 @@ import { CardView } from './CardView';
 type CollectionTab = 'drops' | 'all';
 type SortMode = 'id' | 'name' | 'atk';
 
-const DECK_EXIT_MS = 320;
-const DECK_CARD_ADD_MS = 760;
-const DECK_CARD_REMOVE_MS = 520;
-const DECK_CLEAR_MS = 660;
+const NOTICE_MS = 2200;
 
 function compareCards(a: Card, b: Card, mode: SortMode): number {
   if (mode === 'name') return a.name.localeCompare(b.name, 'pt-BR');
@@ -55,19 +52,10 @@ export function DeckEditor({ onBack }: { onBack: () => void }) {
   const [collectionSort, setCollectionSort] = useState<SortMode>('id');
   const [deckSort, setDeckSort] = useState<SortMode>('id');
   const [notice, setNotice] = useState<string | null>(null);
-  const [leaving, setLeaving] = useState(false);
-  const [addedCardId, setAddedCardId] = useState<number | null>(null);
-  const [removingCardKey, setRemovingCardKey] = useState<string | null>(null);
-  const leavingRef = useRef(false);
-  const leaveTimer = useRef<number | null>(null);
-  const addAnimationTimer = useRef<number | null>(null);
-  const removeAnimationTimer = useRef<number | null>(null);
-  const removalInProgressRef = useRef(false);
+  const noticeTimer = useRef<number | null>(null);
 
   useEffect(() => () => {
-    if (leaveTimer.current !== null) window.clearTimeout(leaveTimer.current);
-    if (addAnimationTimer.current !== null) window.clearTimeout(addAnimationTimer.current);
-    if (removeAnimationTimer.current !== null) window.clearTimeout(removeAnimationTimer.current);
+    if (noticeTimer.current !== null) window.clearTimeout(noticeTimer.current);
   }, []);
 
   const dropCounts = useMemo(() => countById(drops), [drops]);
@@ -83,21 +71,26 @@ export function DeckEditor({ onBack }: { onBack: () => void }) {
     return sortCards(filtered, collectionSort);
   }, [owned, tab, collectionSort, dropCounts]);
 
-  const sortedDraft = useMemo(
-    () => draft
+  const sortedDraft = useMemo(() => {
+    const seen = new Map<number, number>();
+    return draft
       .map((id, originalIndex) => ({ card: db.getCard(id), originalIndex }))
-      .sort((a, b) => compareCards(a.card, b.card, deckSort)),
-    [draft, deckSort],
-  );
-  const newestAddedTileIndex = addedCardId === null
-    ? -1
-    : sortedDraft.reduce((lastIndex, entry, index) => entry.card.id === addedCardId ? index : lastIndex, -1);
-
+      .sort((a, b) => compareCards(a.card, b.card, deckSort))
+      .map((entry) => {
+        const copy = seen.get(entry.card.id) ?? 0;
+        seen.set(entry.card.id, copy + 1);
+        return { ...entry, tileKey: `${entry.card.id}-${copy}` };
+      });
+  }, [draft, deckSort]);
   const totalDrops = drops.length;
 
   function showNotice(message: string) {
     setNotice(message);
-    window.setTimeout(() => setNotice((current) => (current === message ? null : current)), 2200);
+    if (noticeTimer.current !== null) window.clearTimeout(noticeTimer.current);
+    noticeTimer.current = window.setTimeout(() => {
+      setNotice(null);
+      noticeTimer.current = null;
+    }, NOTICE_MS);
   }
 
   /** Atualiza a tela; o rascunho só é persistido quando fica válido. */
@@ -106,14 +99,7 @@ export function DeckEditor({ onBack }: { onBack: () => void }) {
     saveDraft(next);
   }
 
-  function cancelAddAnimation() {
-    if (addAnimationTimer.current !== null) window.clearTimeout(addAnimationTimer.current);
-    addAnimationTimer.current = null;
-    setAddedCardId(null);
-  }
-
   function addCard(card: Card) {
-    if (removalInProgressRef.current) return;
     const ownedCopies = owned[card.id] ?? 0;
     const inDeck = deckCounts.get(card.id) ?? 0;
     if (draft.length >= DECK_SIZE) {
@@ -132,46 +118,20 @@ export function DeckEditor({ onBack }: { onBack: () => void }) {
       showNotice(`${card.name} ainda não tem efeito implementado nesta demo.`);
       return;
     }
-    setAddedCardId(card.id);
-    if (addAnimationTimer.current !== null) window.clearTimeout(addAnimationTimer.current);
-    const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
-    addAnimationTimer.current = window.setTimeout(() => {
-      setAddedCardId((current) => current === card.id ? null : current);
-      addAnimationTimer.current = null;
-    }, reducedMotion ? 0 : DECK_CARD_ADD_MS);
     updateDraft([...draft, card.id]);
   }
 
-  function removeAt(index: number, tileKey: string) {
-    if (removalInProgressRef.current || index < 0) return;
-    cancelAddAnimation();
-    removalInProgressRef.current = true;
-    setRemovingCardKey(tileKey);
-    const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
-    removeAnimationTimer.current = window.setTimeout(() => {
-      updateDraft(draft.filter((_, i) => i !== index));
-      setRemovingCardKey(null);
-      removalInProgressRef.current = false;
-      removeAnimationTimer.current = null;
-    }, reducedMotion ? 0 : DECK_CARD_REMOVE_MS);
+  function removeAt(index: number) {
+    if (index < 0) return;
+    updateDraft(draft.filter((_, i) => i !== index));
   }
 
   function clearDeck() {
-    if (removalInProgressRef.current || draft.length === 0) return;
-    cancelAddAnimation();
-    removalInProgressRef.current = true;
-    setRemovingCardKey('all');
-    const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
-    removeAnimationTimer.current = window.setTimeout(() => {
-      updateDraft([]);
-      setRemovingCardKey(null);
-      removalInProgressRef.current = false;
-      removeAnimationTimer.current = null;
-    }, reducedMotion ? 0 : DECK_CLEAR_MS);
+    if (draft.length === 0) return;
+    updateDraft([]);
   }
 
   function handleBack() {
-    if (leavingRef.current || removalInProgressRef.current) return;
     const saveErrors = saveDraft(draft);
     if (saveErrors.length > 0) {
       const missing = DECK_SIZE - draft.length;
@@ -181,33 +141,21 @@ export function DeckEditor({ onBack }: { onBack: () => void }) {
       showNotice(message);
       return;
     }
-    leavingRef.current = true;
-    setLeaving(true);
-    const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
-    leaveTimer.current = window.setTimeout(onBack, reducedMotion ? 0 : DECK_EXIT_MS);
+    onBack();
   }
 
   function handleRestoreStarter() {
-    if (removalInProgressRef.current) return;
-    cancelAddAnimation();
     restoreStarterDeck();
     setDraft([...db.starterDeck.cards]);
     setDeckSort('id');
     showNotice('Deck inicial restaurado.');
   }
 
-  function deckTileExitStyle(index: number): CSSProperties | undefined {
-    return removingCardKey === 'all'
-      ? { '--deck-exit-delay': `${Math.min(index * 7, 120)}ms` } as CSSProperties
-      : undefined;
-  }
-
   return (
     <main
-      className={`deck-editor${leaving ? ' is-leaving' : ''}`}
+      className="deck-editor"
       data-testid="deck-editor"
       aria-label="Editar Deck"
-      aria-busy={leaving}
     >
       <div className="deck-editor__landscape" aria-hidden="true" />
       <div className="deck-editor__vignette" aria-hidden="true" />
@@ -217,7 +165,6 @@ export function DeckEditor({ onBack }: { onBack: () => void }) {
           type="button"
           className="deck-editor__back btn-ghost"
           onClick={handleBack}
-          disabled={removingCardKey !== null}
           aria-label="Voltar ao menu principal"
           data-testid="deck-back"
         >
@@ -297,9 +244,9 @@ export function DeckEditor({ onBack }: { onBack: () => void }) {
                 <button
                   type="button"
                   key={card.id}
-                  className={`deck-collection-row${canAdd ? '' : ' is-disabled'}${addedCardId === card.id ? ' is-added' : ''}`}
+                  className={`deck-collection-row${canAdd ? '' : ' is-disabled'}`}
                   onClick={() => addCard(card)}
-                  disabled={!canAdd || removingCardKey !== null}
+                  disabled={!canAdd}
                   data-testid={`deck-card-${card.id}`}
                   aria-label={`Adicionar ${card.name}. Possui ${ownedCopies}; ${inDeck} no deck.`}
                   title={supported ? undefined : 'Efeito ainda não implementado nesta demo'}
@@ -342,7 +289,6 @@ export function DeckEditor({ onBack }: { onBack: () => void }) {
               <select
                 value={deckSort}
                 onChange={(event) => setDeckSort(event.target.value as SortMode)}
-                disabled={removingCardKey !== null}
                 aria-label="Classificar deck"
                 data-testid="deck-sort"
               >
@@ -356,7 +302,6 @@ export function DeckEditor({ onBack }: { onBack: () => void }) {
                 type="button"
                 className="btn-ghost deck-small-button"
                 onClick={handleRestoreStarter}
-                disabled={removingCardKey !== null}
                 data-testid="deck-restore-starter"
               >
                 <RefreshCw size={14} aria-hidden /> RESTAURAR
@@ -365,7 +310,7 @@ export function DeckEditor({ onBack }: { onBack: () => void }) {
                 type="button"
                 className="btn-ghost deck-small-button"
                 onClick={clearDeck}
-                disabled={draft.length === 0 || removingCardKey !== null}
+                disabled={draft.length === 0}
                 data-testid="deck-clear"
               >
                 LIMPAR
@@ -387,18 +332,12 @@ export function DeckEditor({ onBack }: { onBack: () => void }) {
                 <strong>Seu deck está vazio.</strong>
                 <span>Toque em uma carta da coleção para adicioná-la.</span>
               </div>
-            ) : sortedDraft.map(({ card, originalIndex }, index) => {
-              const tileKey = `${card.id}-${index}`;
-              const isRemoving = removingCardKey === 'all' || removingCardKey === tileKey;
-              const isAdding = newestAddedTileIndex === index;
-              return (
+            ) : sortedDraft.map(({ card, originalIndex, tileKey }) => (
                 <button
                   type="button"
                   key={tileKey}
-                  className={`deck-tile${isAdding ? ' is-adding' : ''}${isRemoving ? ' is-removing' : ''}`}
-                  onClick={() => removeAt(originalIndex, tileKey)}
-                  disabled={removingCardKey !== null}
-                  style={deckTileExitStyle(index)}
+                  className="deck-tile"
+                  onClick={() => removeAt(originalIndex)}
                   aria-label={`Remover ${card.name} do deck`}
                   data-testid={`deck-remove-${card.id}`}
                   title={`Remover ${card.name}`}
@@ -406,8 +345,7 @@ export function DeckEditor({ onBack }: { onBack: () => void }) {
                   <CardView cardId={card.id} />
                   <span className="deck-tile__remove" aria-hidden><X size={12} /></span>
                 </button>
-              );
-            })}
+            ))}
           </div>
         </section>
       </div>

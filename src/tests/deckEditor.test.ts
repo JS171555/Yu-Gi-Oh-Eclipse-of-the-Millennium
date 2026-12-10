@@ -181,6 +181,15 @@ describe('editor de deck', () => {
     expect(markup).toContain('Nenhuma carta dropada ainda');
   });
 
+  it('renderiza o editor sem estados de animação ou saída', () => {
+    const markup = renderToStaticMarkup(createElement(DeckEditor, { onBack: vi.fn() }));
+    expect(markup).not.toContain('is-leaving');
+    expect(markup).not.toContain('is-adding');
+    expect(markup).not.toContain('is-removing');
+    expect(markup).not.toContain('aria-busy');
+    expect(markup).not.toContain('--deck-exit-delay');
+  });
+
   it('bloqueia a quarta cópia de uma carta que já está três vezes no deck', () => {
     expect(canAddCardToDeck(3, 3, 39, true)).toBe(false);
     expect(canAddCardToDeck(4, 2, 39, true)).toBe(true);

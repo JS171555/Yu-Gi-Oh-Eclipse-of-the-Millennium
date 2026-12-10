@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { memo, useState } from 'react';
 import { db } from '../data';
 import type { GuardianStarName } from '../types/card';
 import { STAR_INFO, attrClass, cardIcon } from '../ui/labels';
@@ -23,13 +23,13 @@ function Art({ cardId, Icon, useLocalArt }: { cardId: number; Icon: ReturnType<t
   const localArt = `/cards/${cardId}.jpg`;
   const artSrc = useLocalArt || !ART_BASE ? localArt : `${ART_BASE}/${cardId}.jpg`;
   if (artSrc && !failed) {
-    return <img src={artSrc} alt="" loading="lazy" onError={() => setFailed(true)} />;
+    return <img src={artSrc} alt="" loading="lazy" decoding="async" draggable={false} onError={() => setFailed(true)} />;
   }
   return <Icon aria-hidden strokeWidth={1.6} />;
 }
 
 /** Carta de proporção tradicional que escala por container query (funciona em qualquer tamanho). */
-export function CardView({ cardId, faceDown = false, star, stats, useLocalArt = false, className = '' }: CardViewProps) {
+export const CardView = memo(function CardView({ cardId, faceDown = false, star, stats, useLocalArt = false, className = '' }: CardViewProps) {
   if (cardId === null || faceDown) {
     return (
       <div className={`card-wrap ${className}`} aria-label="Carta virada para baixo">
@@ -67,4 +67,4 @@ export function CardView({ cardId, faceDown = false, star, stats, useLocalArt = 
       </div>
     </div>
   );
-}
+});
