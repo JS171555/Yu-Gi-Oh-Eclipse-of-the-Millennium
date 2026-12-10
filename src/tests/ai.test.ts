@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { chooseAction, playAITurn } from '../ai/opponentAI';
-import { decideNextAction } from '../ai/decisionEngine';
+import { decideNextAction, planAttacks } from '../ai/decisionEngine';
 import { observe } from '../ai/observation';
+import { trapRisk } from '../ai/strategy';
 import { db } from '../data';
 import { applyAction, createGame } from '../engine/gameEngine';
 import { fuseOrNull } from '../engine/fusionEngine';
@@ -19,7 +20,7 @@ describe('observação (informação oculta)', () => {
     const s = baseGame();
     const obs = observe(s, 'opponent');
     expect(obs.foe.handCount).toBe(5);
-    expect(Object.keys(obs.foe).sort()).toEqual(['deckCount', 'handCount', 'lp', 'monsters', 'spells']);
+    expect(Object.keys(obs.foe).sort()).toEqual(['deckCount', 'handCount', 'lp', 'monsters', 'spells', 'stats']);
     expect(JSON.stringify(obs)).not.toContain('"deck":');
   });
 
@@ -33,6 +34,18 @@ describe('observação (informação oculta)', () => {
     expect(Object.keys(hidden).sort()).toEqual(['hidden', 'position', 'slot']);
     expect(obs.foe.spells[0]).toEqual({ slot: 0, cardId: null });
     expect(JSON.stringify(obs.foe)).not.toContain(`"cardId":${bewd}`);
+  });
+
+  it('aprende o risco de armadilha pelo histórico público do adversário', () => {
+    const s = baseGame();
+    s.players.player.spells[0] = { uid: 1, cardId: 337, faceDown: true, turnsLeft: null };
+    const fresh = trapRisk(observe(s, 'opponent'));
+    s.stats.player = { ...s.stats.player, turns: 10, faceDownPlays: 20, trapsTriggered: 8 };
+    const trapper = trapRisk(observe(s, 'opponent'));
+    s.stats.player = { ...s.stats.player, trapsTriggered: 0 };
+    const bluffer = trapRisk(observe(s, 'opponent'));
+    expect(trapper).toBeGreaterThan(fresh);
+    expect(bluffer).toBeLessThan(trapper);
   });
 
   it('mudar a mão do jogador não altera a decisão da IA', () => {
@@ -129,6 +142,57 @@ describe('decisões da IA', () => {
     s.active = 'opponent';
     s.hasPlayed = true;
     expect(decideNextAction(observe(s, 'opponent')).type).not.toBe('attack');
+  });
+
+  it('ataca primeiro quando os ataques já vencem, sem gastar a jogada', () => {
+    const s = aiTurn(setup(baseGame(), 'opponent', { hand: [petit], monsters: [mon(bewd)] }));
+    s.hasPlayed = false;
+    s.players.player.monsters.fill(null);
+    s.players.player.lp = 2500;
+    expect(decideNextAction(observe(s, 'opponent'))).toEqual({ type: 'attack', attackerSlot: 0, target: 'direct' });
+  });
+
+  it('baixa para defesa virada para baixo um monstro ameaçado', () => {
+    const s = aiTurn(setup(baseGame(), 'opponent', { monsters: [mon(petit)] }));
+    s.hasPlayed = true;
+    setup(s, 'player', { monsters: [mon(bewd)] });
+    expect(decideNextAction(observe(s, 'opponent'))).toEqual({
+      type: 'setPosition',
+      slot: 0,
+      position: 'defense',
+      faceDown: true,
+    });
+  });
+
+  it('não tenta baixar armadilha quando as zonas de mágica estão cheias', () => {
+    const s = aiTurn(setup(baseGame(), 'opponent', { hand: [681] }));
+    s.players.opponent.spells = s.players.opponent.spells.map((_, i) => ({
+      uid: 100 + i,
+      cardId: 337,
+      faceDown: true,
+      turnsLeft: null,
+    }));
+    expect(decideNextAction(observe(s, 'opponent')).type).toBe('endTurn');
+  });
+
+  it('usa remoção para liberar o campo e vencer no mesmo turno', () => {
+    const s = aiTurn(setup(baseGame(), 'opponent', { hand: [337, petit], monsters: [mon(bewd)] }));
+    s.players.player.lp = 3000;
+    setup(s, 'player', { monsters: [mon(elf, { position: 'defense' })] });
+    const a = decideNextAction(observe(s, 'opponent'));
+    expect(a).toEqual({ type: 'play', handIndices: [0] });
+    expect(playAITurn(s).state.winner).toBe('opponent');
+  });
+
+  it('ordena os ataques para limpar o campo e ainda atacar direto com o monstro fraco', () => {
+    const s = aiTurn(setup(baseGame(), 'opponent', { monsters: [mon(elf), mon(bewd)] }));
+    s.hasPlayed = true;
+    s.players.player.lp = 10000;
+    setup(s, 'player', { monsters: [mon(elf, { position: 'defense' })] });
+    const plan = planAttacks(observe(s, 'opponent'));
+    expect(plan).not.toBeNull();
+    expect(plan?.actions[0]).toEqual({ attackerSlot: 1, target: 0 });
+    expect(plan?.actions).toContainEqual({ attackerSlot: 0, target: 'direct' });
   });
 
   it('um turno completo termina passando a vez', () => {

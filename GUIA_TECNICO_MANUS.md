@@ -114,7 +114,11 @@ A UI carrega recursos estáticos de `public/` por caminhos absolutos da raiz, co
 
 ## IA
 
-`src/ai/observation.ts` limita o estado que a IA enxerga, especialmente cartas ocultas do oponente. `decisionEngine.ts` gera e pontua jogadas, ataques e posições; `strategy.ts` contém funções heurísticas; `opponentAI.ts` executa um passo de cada vez ou um turno completo. Não faça a IA ler informação escondida do estado bruto: adicione campos à observação somente se forem legitimamente observáveis. Como o motor valida também ações da IA, trate `RuleError` e preserve a proteção de fim de turno em `stepAI()`.
+`src/ai/observation.ts` limita o estado que a IA enxerga, especialmente cartas ocultas do oponente. `decisionEngine.ts` gera e pontua jogadas, ataques e posições; `strategy.ts` contém funções heurísticas; `opponentAI.ts` executa um passo de cada vez ou um turno completo.
+
+O planejamento é feito no turno inteiro. `planAttacks` usa programação dinâmica com memoização sobre a máscara de defensores e a de atacantes já usados para escolher a melhor combinação de ataques, diretos e trocas: prioriza letalidade, guarda monstros fortes para dano direto quando o campo pode ser limpo, pondera o dano recebido conforme os LP (mais defensivo abaixo de 2500), penaliza o risco de armadilha e a exposição de quem sai da defesa. Antes de gastar a jogada, `decidePlay` simula a consequência de cada candidata (invocação, ritual, equipamento, dano, cura, remoção, terreno) e soma ao valor material o plano de ataques que ela viabiliza; se o plano atual já é letal, a IA ataca primeiro. `decideNextAction` converte em defesa virada para baixo apenas monstros ameaçados que não fazem parte do plano.
+
+As heurísticas se adaptam ao que é público: o palpite de defesa oculta cresce com o turno, o tamanho da mão e a frequência de fusões do oponente; o risco de armadilha considera quantas mágicas estão baixadas e aprende pelo histórico (`faceDownPlays` e `trapsTriggered`), elevando a cautela contra quem dispara muitas armadilhas e reduzindo-a diante de blefes. `Observation.foe.stats` expõe somente esses contadores públicos. Não faça a IA ler informação escondida do estado bruto: adicione campos à observação somente se forem legitimamente observáveis. Como o motor valida também ações da IA, trate `RuleError` e preserve a proteção de fim de turno em `stepAI()`.
 
 ## Plano futuro — modo de duelo online
 

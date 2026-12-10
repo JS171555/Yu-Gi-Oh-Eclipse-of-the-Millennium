@@ -19,7 +19,7 @@ O projeto é construído como uma aplicação client-side: a partida, as regras 
 - Abrir **DECK** no menu principal para visualizar a coleção, adicionar, remover e organizar as cartas do deck atual.
 - Jogar cartas e acompanhar o duelo em uma interface adaptada para telas pequenas e grandes.
 - Experimentar combate, pontos de vida, fusões, equipamentos, rituais, terrenos e estrelas guardiãs, conforme as regras atualmente implementadas.
-- Enfrentar a IA do oponente e acompanhar os eventos do duelo por meio de animações e mensagens na interface.
+- Enfrentar uma IA que planeja o turno inteiro, busca jogadas letais e adapta a cautela ao estilo do oponente, acompanhando os eventos do duelo por animações e mensagens na interface.
 - Vencer Simon Muran para receber uma carta da tabela oficial de drops dele, escolhida pelo rank POW/TEC do duelo.
 - Voltar ao menu principal pela tela de resultado, com troca imediata do menu e abertura instantânea do editor de deck.
 - Instalar a aplicação como PWA em navegadores compatíveis.

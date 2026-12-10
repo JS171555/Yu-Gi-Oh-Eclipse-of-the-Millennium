@@ -1,7 +1,7 @@
 import { db } from '../data';
 import { resolveBattle } from '../engine/battleRules';
 import type { MagicEffect } from '../engine/cardEffects';
-import { effectiveStats, terrainModifier } from '../engine/fieldEngine';
+import { effectiveStats } from '../engine/fieldEngine';
 import { starAdvantage } from '../engine/guardianStars';
 import type { ChainMonster } from '../engine/fusionEngine';
 import type { Card, GuardianStarName } from '../types/card';
@@ -15,6 +15,51 @@ export const statValue = (atk: number, def: number): number => atk + 0.4 * def;
 export function monsterValue(m: Pick<MonsterInstance, 'cardId' | 'equipLevels' | 'curseLevels'>, terrain: Terrain | null): number {
   const s = effectiveStats(m, terrain);
   return statValue(s.atk, s.def);
+}
+
+/** DEF esperada de um monstro oculto; sobe um pouco com o turno e a mão do adversário. */
+export function hiddenDefenseGuess(obs: Observation): number {
+  const turnFactor = Math.min(1.12, 0.9 + obs.turn * 0.008);
+  const handFactor = Math.min(1.08, 1 + obs.foe.handCount * 0.012);
+  // Quem funde com frequência tende a guardar monstros grandes virados para baixo.
+  const turns = Math.max(1, obs.foe.stats.turns);
+  const fusionFactor = Math.min(1.1, 1 + (obs.foe.stats.fusions / turns) * 0.06);
+  return Math.round(HIDDEN_DEF_GUESS * turnFactor * handFactor * fusionFactor);
+}
+
+/** Dano direto que a IA ainda pode causar neste turno com os monstros que não atacaram. */
+export function directDamagePotential(obs: Observation): number {
+  let total = 0;
+  for (const m of obs.self.monsters) {
+    if (!m || m.hasAttacked) continue;
+    total += effectiveStats(m, obs.terrain).atk;
+  }
+  return total;
+}
+
+/**
+ * Bônus para efeitos que limpam o campo: se o dano direto restante já mata,
+ * remover os defensores vale mais do que qualquer invocação.
+ */
+export function removalLethalBonus(obs: Observation): number {
+  return obs.foe.monsters.length > 0 && directDamagePotential(obs) >= obs.foe.lp ? 1_000_000 : 0;
+}
+
+/** Quantidade de mágicas/armadilhas baixadas que podem responder a um ataque. */
+export function faceDownSpellCount(obs: Observation): number {
+  return obs.foe.spells.filter((s) => s.cardId === null).length;
+}
+
+/** Penalidade esperada por atacar às cegas contra cartas baixadas. */
+export function trapRisk(obs: Observation): number {
+  const s = obs.foe.stats;
+  const turns = Math.max(1, s.turns);
+  // Aprende o estilo: muitas cartas baixadas e armadilhas que dispararam elevam o risco;
+  // baixar muito sem nenhuma disparar sugere blefe e reduz a cautela.
+  const setRate = Math.min(1, s.faceDownPlays / turns / 2);
+  const triggerRate = s.trapsTriggered / Math.max(1, s.faceDownPlays);
+  const learned = 160 * setRate * (0.35 + 1.3 * Math.min(1, triggerRate * 2));
+  return Math.min(3, faceDownSpellCount(obs)) * 220 + Math.round(learned);
 }
 
 /** Valor "cru" de uma carta da mão (para penalizar o consumo em fusões). */
@@ -53,12 +98,23 @@ export function chooseStar(obs: Observation, stars: readonly [GuardianStarName, 
 export function choosePlacement(obs: Observation, cm: Pick<ChainMonster, 'cardId' | 'equipLevels' | 'curseLevels'>): Placement {
   const card = db.getCard(cm.cardId);
   const stats = effectiveStats(cm, obs.terrain);
-  const threat = foeMaxVisibleAtk(obs);
+  const hiddenThreat = obs.foe.monsters.some((f) => f.hidden) ? hiddenDefenseGuess(obs) : 0;
+  const threat = Math.max(foeMaxVisibleAtk(obs), hiddenThreat);
   const star = card.stars ? chooseStar(obs, card.stars) : undefined;
   const aggressive = obs.foe.monsters.length === 0 || stats.atk >= threat;
   return aggressive
     ? { position: 'attack', faceDown: false, star }
     : { position: 'defense', faceDown: true, star };
+}
+
+/** Valor de um monstro já posicionado: defesa oculta vale mais que defesa exposta. */
+export function placedMonsterValue(obs: Observation, cm: Pick<ChainMonster, 'cardId' | 'equipLevels' | 'curseLevels'>, placement: Placement): number {
+  const stats = effectiveStats(cm, obs.terrain);
+  if (placement.position === 'attack') {
+    const exposure = Math.max(0, foeMaxVisibleAtk(obs) - stats.atk);
+    return stats.atk + 0.35 * stats.def - exposure * 0.5;
+  }
+  return stats.def + 0.15 * stats.atk + (placement.faceDown ? 140 : 0);
 }
 
 // ---------------------------------------------------------------------------
@@ -72,12 +128,12 @@ const foeHiddenCount = (obs: Observation) => obs.foe.monsters.filter((f) => f.hi
 const HIDDEN_VALUE = 900;
 
 function terrainSwing(obs: Observation, terrain: Terrain): number {
-  const delta = (m: Pick<MonsterInstance, 'cardId' | 'equipLevels' | 'curseLevels'>) => {
-    const type = db.getCard(m.cardId).type;
-    return (terrainModifier(terrain, type) - terrainModifier(obs.terrain, type)) * 1.4;
+  const value = (m: MonsterInstance, t: Terrain | null) => {
+    const s = effectiveStats(m, t);
+    return s.atk + 0.4 * s.def;
   };
-  const mine = obs.self.monsters.reduce((s, m) => s + (m ? delta(m) : 0), 0);
-  const theirs = foeVisible(obs).reduce((s, m) => s + delta(m), 0);
+  const mine = obs.self.monsters.reduce((s, m) => s + (m ? value(m, terrain) - value(m, obs.terrain) : 0), 0);
+  const theirs = foeVisible(obs).reduce((s, m) => s + value(m, terrain) - value(m, obs.terrain), 0);
   return mine - theirs;
 }
 
@@ -94,26 +150,28 @@ export function magicScore(obs: Observation, effect: MagicEffect, cardId: number
       return obs.foe.lp <= effect.amount ? 1_000_000 : effect.amount * 0.5;
     case 'heal': {
       const useful = Math.min(effect.amount, Math.max(0, 8000 - obs.self.lp));
-      return useful > 0 ? useful * 0.6 : null;
+      if (useful <= 0) return null;
+      const urgency = obs.self.lp <= 2000 ? 0.9 : 0.6;
+      return useful * urgency;
     }
     case 'raigeki':
-      return foeCount > 0 ? foeValue : null;
+      return foeCount > 0 ? foeValue + removalLethalBonus(obs) : null;
     case 'dark-hole': {
       const s = foeValue - myValue;
-      return s > 0 ? s : null;
+      return s > 0 ? s + removalLethalBonus(obs) : null;
     }
     case 'destroy-type': {
       const hit = (m: MonsterInstance) => effect.types.includes(db.getCard(m.cardId).type);
       const gain = vis.filter(hit).reduce((s, m) => s + monsterValue(m, obs.terrain), 0);
       const loss =
         effect.side === 'both' ? obs.self.monsters.reduce((s, m) => s + (m && hit(m) ? monsterValue(m, obs.terrain) : 0), 0) : 0;
-      return gain - loss > 0 ? gain - loss : null;
+      return gain - loss > 0 ? gain - loss + removalLethalBonus(obs) : null;
     }
     case 'destroy-atk-min': {
       const gain = vis
         .filter((m) => effectiveStats(m, obs.terrain).atk >= effect.min)
         .reduce((s, m) => s + monsterValue(m, obs.terrain), 0);
-      return gain > 0 ? gain : null;
+      return gain > 0 ? gain + removalLethalBonus(obs) : null;
     }
     case 'terrain': {
       if (obs.terrain === effect.terrain) return null;
@@ -123,15 +181,17 @@ export function magicScore(obs: Observation, effect: MagicEffect, cardId: number
     case 'stop-defense': {
       if (mineCount === 0) return null;
       const n = obs.foe.monsters.filter((f) => f.hidden || f.monster.position === 'defense').length;
-      return n > 0 ? n * 250 : null;
+      if (n === 0) return null;
+      const lethal = directDamagePotential(obs) >= obs.foe.lp ? 1_000_000 : 0;
+      return n * 250 + lethal;
     }
     case 'swords':
       if (cardId !== 348 || foeCount === 0 || obs.self.spells.every((s) => s !== null)) return null;
-      return Math.min(2500, 700 + 400 * foeCount);
+      return Math.min(2500, 700 + 400 * foeCount) + (8000 - obs.self.lp) * 0.08;
     case 'reveal-all':
       return hidden > 0 ? 100 : null;
     case 'feather-duster': {
-      const v = obs.foe.spells.reduce((s, sp) => s + (sp.cardId === 348 ? 2000 : 200), 0);
+      const v = obs.foe.spells.reduce((s, sp) => s + (sp.cardId === 348 ? 2000 : 320), 0);
       return v > 0 ? v : null;
     }
     case 'shadow-spell':

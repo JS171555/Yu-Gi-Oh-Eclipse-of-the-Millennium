@@ -1,6 +1,6 @@
 import { isAttackBlocked } from '../engine/turnManager';
 import type { MonsterInstance, SpellSlot, Terrain } from '../types/field';
-import type { GameState, Phase } from '../types/game';
+import type { DuelStats, GameState, Phase } from '../types/game';
 import { otherPlayer, type PlayerId } from '../types/player';
 
 /** Monstro do adversário: virado para cima (identidade conhecida) ou oculto (nada além da posição). */
@@ -13,6 +13,9 @@ export interface FoeSpellView {
   /** null quando a carta está virada para baixo. */
   cardId: number | null;
 }
+
+/** Placar público do adversário, usado para inferir o estilo de jogo sem revelar cartas. */
+export type FoeStatsView = Pick<DuelStats, 'turns' | 'fusions' | 'faceDownPlays' | 'trapsTriggered'>;
 
 /**
  * Tudo o que a IA pode saber. É construída a partir do GameState mas NUNCA inclui
@@ -40,12 +43,14 @@ export interface Observation {
     deckCount: number;
     monsters: readonly FoeMonsterView[];
     spells: readonly FoeSpellView[];
+    stats: FoeStatsView;
   };
 }
 
 export function observe(state: GameState, me: PlayerId): Observation {
   const self = state.players[me];
   const foe = state.players[otherPlayer(me)];
+  const foeStats = state.stats[otherPlayer(me)];
   const foeMonsters: FoeMonsterView[] = [];
   foe.monsters.forEach((m, slot) => {
     if (!m) return;
@@ -75,6 +80,12 @@ export function observe(state: GameState, me: PlayerId): Observation {
       deckCount: foe.deck.length,
       monsters: foeMonsters,
       spells: foeSpells,
+      stats: {
+        turns: foeStats.turns,
+        fusions: foeStats.fusions,
+        faceDownPlays: foeStats.faceDownPlays,
+        trapsTriggered: foeStats.trapsTriggered,
+      },
     },
   };
 }
