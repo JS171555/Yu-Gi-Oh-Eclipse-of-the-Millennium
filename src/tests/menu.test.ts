@@ -42,17 +42,19 @@ describe('fluxo do menu principal e abertura do duelo', () => {
     expect(markup).toContain('Online mode');
     expect(markup).toContain('aria-label="Seleção de modos de jogo"');
     expect(markup).not.toContain('main-menu__option-icon');
-    expect(buttons.filter((button) => button.includes('data-entry-side=')).map((button) => button.match(/data-entry-side="(left|right)"/)?.[1]))
-      .toEqual(['left', 'right', 'left', 'right', 'left']);
+    expect(buttons.map((button) => button.match(/data-testid="menu-([a-z-]+)"/)?.[1]).filter((id) => id && id !== 'iona-gift'))
+      .toEqual(['demo', 'campaign', 'free-duel', 'deck', 'online-mode']);
     expect(buttons.find((button) => button.includes('data-testid="menu-iona-gift"'))).toContain('aria-label="Desafiar Iona"');
     for (const removedContent of ['Yi-Gi-Oh Project', 'Forbidden Memories — Duel Experience', 'FM Duel', 'FORBIDDEN', 'MEMORIES', 'PRIMEIRO OPONENTE', 'Simon Muran', 'Konami', 'MODO DE JOGO']) {
       expect(markup).not.toContain(removedContent);
     }
   });
 
-  it('usa entrada curta ao reaparecer depois do editor', () => {
-    const markup = renderToStaticMarkup(createElement(TitleScreen, { ...menuProps(), skipIntro: true }));
-    expect(markup).toContain('is-returning');
+  it('renderiza sem classes de animação de entrada ou saída', () => {
+    const markup = renderToStaticMarkup(createElement(TitleScreen, menuProps()));
+    for (const animationClass of ['title-screen-enter', 'is-returning', 'is-leaving', 'is-deck-leaving', 'is-iona-leaving']) {
+      expect(markup).not.toContain(animationClass);
+    }
   });
 
   it('oculta o presente do menu depois que Iona é desbloqueada', () => {

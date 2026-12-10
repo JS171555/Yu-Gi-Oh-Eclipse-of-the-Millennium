@@ -28,7 +28,6 @@ const IONA_RESULT_HOLD_MS = 3_000;
 export function App() {
   const game = useGameStore((s) => s.game);
   const [openingStep, setOpeningStep] = useState<OpeningStep>('splash');
-  const [menuIntroSeen, setMenuIntroSeen] = useState(false);
   const [simonUnlocked, setSimonUnlocked] = useState(() => hasDefeatedSimon());
   const [simonDefeatCount, setSimonDefeatCount] = useState(() => getSimonDefeatCount());
   const [ionaUnlocked, setIonaUnlocked] = useState(() => hasDefeatedIona());
@@ -94,17 +93,14 @@ export function App() {
   }, [startDuel]);
   const enterDeckEditor = useCallback(() => {
     duelOriginRef.current = null;
-    setMenuIntroSeen(true);
     setOpeningStep('deck');
   }, []);
   const enterFreeDuel = useCallback(() => {
     duelOriginRef.current = null;
-    setMenuIntroSeen(true);
     setOpeningStep('free-duel');
   }, []);
   const backToMenu = useCallback(() => {
     duelOriginRef.current = null;
-    setMenuIntroSeen(true);
     setOpeningStep('menu');
   }, []);
   const returnToMenu = useCallback(() => {
@@ -113,7 +109,6 @@ export function App() {
     duelOriginRef.current = null;
     useGameStore.getState().leaveGame();
     setEntryPhase('idle');
-    setMenuIntroSeen(true);
     setOpeningStep(returnStep);
   }, []);
   const startSimonPostDuelTransition = useCallback(() => {
@@ -126,7 +121,6 @@ export function App() {
       duelOriginRef.current = null;
       useGameStore.getState().leaveGame();
       setEntryPhase('idle');
-      setMenuIntroSeen(true);
       setOpeningStep('simon-post-duel');
     }, reducedMotion ? 240 : POST_DUEL_TRANSITION_SWAP_MS);
   }, [showSimonPostDuelDialogue]);
@@ -141,7 +135,6 @@ export function App() {
     duelOriginRef.current = null;
     useGameStore.getState().leaveGame();
     setEntryPhase('idle');
-    setMenuIntroSeen(true);
     setOpeningStep('iona-post-duel');
     setIonaTransformationActive(false);
   }, []);
@@ -207,7 +200,7 @@ export function App() {
 
   if (openingStep === 'splash') return <GameSplash onComplete={() => setOpeningStep('menu')} />;
   if (openingStep === 'menu') {
-    return <TitleScreen onStart={enterSimonIntro} onDeck={enterDeckEditor} onOpenFreeDuel={enterFreeDuel} onOpenIonaChallenge={enterIonaIntro} showIonaChallenge={!ionaUnlocked} skipIntro={menuIntroSeen} />;
+    return <TitleScreen onStart={enterSimonIntro} onDeck={enterDeckEditor} onOpenFreeDuel={enterFreeDuel} onOpenIonaChallenge={enterIonaIntro} showIonaChallenge={!ionaUnlocked} />;
   }
   if (openingStep === 'deck') return <DeckEditor onBack={backToMenu} />;
   if (openingStep === 'free-duel') {

@@ -25,6 +25,18 @@ describe('Free Duel', () => {
     expect(markup).not.toContain('data-testid="free-duel-simon"');
   });
 
+  it('renderiza a seleção de duelistas sem classes de animação ou botões desabilitados', () => {
+    const markup = renderToStaticMarkup(createElement(FreeDuelScreen, {
+      simonUnlocked: true,
+      simonDefeatCount: 0,
+      onBack: vi.fn(),
+      onSelectDuelist: vi.fn(),
+    }));
+
+    expect(markup).not.toContain('is-leaving');
+    expect(markup).not.toContain('disabled=""');
+  });
+
   it('exibe Iona no Free Duel somente após marcar o desbloqueio', () => {
     const markup = renderToStaticMarkup(createElement(FreeDuelScreen, {
       simonUnlocked: false,

@@ -21,7 +21,7 @@ O projeto é construído como uma aplicação client-side: a partida, as regras 
 - Experimentar combate, pontos de vida, fusões, equipamentos, rituais, terrenos e estrelas guardiãs, conforme as regras atualmente implementadas.
 - Enfrentar a IA do oponente e acompanhar os eventos do duelo por meio de animações e mensagens na interface.
 - Vencer Simon Muran para receber uma carta da tabela oficial de drops dele, escolhida pelo rank POW/TEC do duelo.
-- Voltar ao menu principal pela tela de resultado, com transições suaves entre menu, editor de deck e duelo.
+- Voltar ao menu principal pela tela de resultado, com troca imediata do menu e transições suaves no editor de deck e no duelo.
 - Instalar a aplicação como PWA em navegadores compatíveis.
 
 A disponibilidade de efeitos e regras varia de carta para carta; nem todo o conteúdo do catálogo tem comportamento implementado. A demo não representa ainda o jogo completo nem garante equivalência integral com o título original.
@@ -32,7 +32,7 @@ O editor segue as regras de composição de *Forbidden Memories*: o deck usado n
 
 Cada vitória contra Simon Muran concede exatamente uma carta sorteada entre os três pools oficiais dele (`SAPow`, `BCD` e `SATec`, somando 2048 cada). O pool é definido pelo rank do duelo, calculado a partir de turnos, ataques eficazes, vitórias defensivas, jogadas viradas para baixo, fusões, equipamentos, magias, armadilhas, cartas restantes e LP final. Nenhuma carta fora da tabela oficial de Simon é dropada. Algumas cartas da tabela ainda não têm efeito implementado no motor; elas podem ser obtidas e aparecem na coleção, mas ficam marcadas como não jogáveis e não entram no deck.
 
-O layout do editor é responsivo: no mobile em retrato, as cartas dropadas ficam na parte superior e o deck do jogador na parte inferior; no desktop (e em mobile na horizontal, para não esmagar as listas), o deck fica à esquerda e as cartas dropadas à direita. A interface não tem busca nem rótulos de ordenação: restam os filtros Drops/Todas e os seletores de ordenação. As transições de entrada e saída do menu, do editor e da tela de resultado respeitam `prefers-reduced-motion`.
+O layout do editor é responsivo: no mobile em retrato, as cartas dropadas ficam na parte superior e o deck do jogador na parte inferior; no desktop (e em mobile na horizontal, para não esmagar as listas), o deck fica à esquerda e as cartas dropadas à direita. A interface não tem busca nem rótulos de ordenação: restam os filtros Drops/Todas e os seletores de ordenação. O menu principal e a seleção do Free Duel abrem e fecham de forma imediata, sem animações de entrada ou saída; a seleção usa apenas transições curtas de cor, borda e opacidade. As transições do editor e da tela de resultado respeitam `prefers-reduced-motion`.
 
 ## Executar localmente
 
