@@ -1737,7 +1737,7 @@ button:focus-visible {
   inset: 0;
   background: radial-gradient(ellipse at center, rgba(17, 15, 11, 0.92), #020203 72%);
   opacity: 0;
-  pointer-events: auto;
+  pointer-events: none;
   animation: simon-post-duel-crossfade 1.9s cubic-bezier(0.42, 0, 0.2, 1) forwards;
   will-change: opacity;
 }

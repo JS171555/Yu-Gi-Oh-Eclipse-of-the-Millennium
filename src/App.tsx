@@ -23,6 +23,7 @@ type OpeningStep = 'splash' | 'menu' | 'deck' | 'free-duel' | 'simon' | 'iona-in
 
 const SIMON_RESULT_HOLD_MS = 3_000;
 const POST_DUEL_TRANSITION_SWAP_MS = 900;
+const POST_DUEL_TRANSITION_FALLBACK_MS = 2_300;
 const IONA_RESULT_HOLD_MS = 3_000;
 
 /** Fluxo inicial e telas do menu; o Free Duel reutiliza o fluxo normal de duelo. */
@@ -40,6 +41,7 @@ export function App() {
   const victoryRecordedForCurrentGame = useRef(false);
   const duelOriginRef = useRef<DuelOrigin>(null);
   const postDuelTransitionStartedRef = useRef(false);
+  const postDuelTransitionFallbackRef = useRef<number | null>(null);
   const ionaTransformationStartedRef = useRef(false);
   const ionaPostDuelReturnStepRef = useRef<'menu' | 'free-duel'>('menu');
   const [entryPhase, setEntryPhase] = useState<EntryPhase>('idle');
@@ -91,6 +93,11 @@ export function App() {
     setOpeningStep('iona-intro');
   }, []);
   const enterRoyalGuardDialogue = useCallback(() => {
+    if (postDuelTransitionFallbackRef.current !== null) {
+      window.clearTimeout(postDuelTransitionFallbackRef.current);
+      postDuelTransitionFallbackRef.current = null;
+    }
+    setPostDuelTransition(false);
     duelOriginRef.current = 'royal-guard-story';
     setOpeningStep('royal-guard-dialogue');
   }, []);
@@ -132,6 +139,13 @@ export function App() {
     postDuelTransitionStartedRef.current = true;
     setPostDuelTransition(true);
     const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+    if (postDuelTransitionFallbackRef.current !== null) {
+      window.clearTimeout(postDuelTransitionFallbackRef.current);
+    }
+    postDuelTransitionFallbackRef.current = window.setTimeout(() => {
+      postDuelTransitionFallbackRef.current = null;
+      setPostDuelTransition(false);
+    }, reducedMotion ? 1_000 : POST_DUEL_TRANSITION_FALLBACK_MS);
     window.setTimeout(() => {
       duelOriginRef.current = null;
       useGameStore.getState().leaveGame();
@@ -170,10 +184,14 @@ export function App() {
       className="simon-post-duel-transition"
       data-testid="simon-post-duel-transition"
       aria-hidden="true"
-      onAnimationEnd={(event) => {
-        if (event.target === event.currentTarget && event.animationName === 'simon-post-duel-crossfade') {
-          setPostDuelTransition(false);
-        }
+        onAnimationEnd={(event) => {
+          if (event.target === event.currentTarget && event.animationName === 'simon-post-duel-crossfade') {
+            if (postDuelTransitionFallbackRef.current !== null) {
+              window.clearTimeout(postDuelTransitionFallbackRef.current);
+              postDuelTransitionFallbackRef.current = null;
+            }
+            setPostDuelTransition(false);
+          }
       }}
     />
   ) : null;
@@ -257,6 +275,7 @@ export function App() {
   }
   if (openingStep === 'royal-guard-dialogue') {
     return <SimonIntro
+      key="royal-guard-dialogue"
       onComplete={startRoyalGuardDuel}
       dialogues={ROYAL_GUARD_INTRO_DIALOGUES}
       sceneLabel="Diálogo no Corredor Principal do Palácio"
@@ -272,6 +291,7 @@ export function App() {
   return (
     <>
       <SimonIntro
+        key="simon-post-duel"
         onComplete={enterRoyalGuardDialogue}
         dialogues={SIMON_POST_DUEL_DIALOGUES}
         sceneLabel="Diálogo após a vitória contra Simon Muran"
