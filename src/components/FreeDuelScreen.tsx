@@ -1,5 +1,7 @@
-import { useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ArrowLeft, Swords } from '../ui/icons';
+
+const ROUTE_EXIT_MS = 260;
 
 interface Props {
   simonUnlocked: boolean;
@@ -12,19 +14,31 @@ interface Props {
 
 /** Lista de oponentes disponíveis no Free Duel; todos usam o fluxo normal de partida. */
 export function FreeDuelScreen({ simonUnlocked, simonDefeatCount, ionaUnlocked = false, ionaDefeatCount = 0, onBack, onSelectDuelist }: Props) {
+  const [leaving, setLeaving] = useState(false);
   const navigatingRef = useRef(false);
+  const transitionTimer = useRef<number | null>(null);
 
-  function leaveTo(next: () => void) {
+  useEffect(() => () => {
+    if (transitionTimer.current !== null) window.clearTimeout(transitionTimer.current);
+  }, []);
+
+  function leaveTo(next: () => void, animateExit = false) {
     if (navigatingRef.current) return;
     navigatingRef.current = true;
-    next();
+    if (!animateExit) {
+      next();
+      return;
+    }
+    setLeaving(true);
+    const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+    transitionTimer.current = window.setTimeout(next, reducedMotion ? 0 : ROUTE_EXIT_MS);
   }
 
   const hasAvailableDuelists = ionaUnlocked || simonUnlocked;
 
   return (
     <main
-      className="free-duel-screen"
+      className={`free-duel-screen${leaving ? ' is-leaving' : ''}`}
       data-testid="free-duel-screen"
       aria-label="Duelo livre"
     >
@@ -33,7 +47,8 @@ export function FreeDuelScreen({ simonUnlocked, simonDefeatCount, ionaUnlocked =
       <button
         type="button"
         className="free-duel-screen__back"
-        onClick={() => leaveTo(onBack)}
+        onClick={() => leaveTo(onBack, true)}
+        disabled={leaving}
         data-testid="free-duel-back"
       >
         <ArrowLeft size={18} aria-hidden="true" />

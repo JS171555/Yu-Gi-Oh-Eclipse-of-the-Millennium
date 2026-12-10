@@ -12,6 +12,7 @@ type CollectionTab = 'drops' | 'all';
 type SortMode = 'id' | 'name' | 'atk';
 
 const NOTICE_MS = 2200;
+const ROUTE_EXIT_MS = 260;
 
 function compareCards(a: Card, b: Card, mode: SortMode): number {
   if (mode === 'name') return a.name.localeCompare(b.name, 'pt-BR');
@@ -52,10 +53,14 @@ export function DeckEditor({ onBack }: { onBack: () => void }) {
   const [collectionSort, setCollectionSort] = useState<SortMode>('id');
   const [deckSort, setDeckSort] = useState<SortMode>('id');
   const [notice, setNotice] = useState<string | null>(null);
+  const [leaving, setLeaving] = useState(false);
+  const leavingRef = useRef(false);
   const noticeTimer = useRef<number | null>(null);
+  const leaveTimer = useRef<number | null>(null);
 
   useEffect(() => () => {
     if (noticeTimer.current !== null) window.clearTimeout(noticeTimer.current);
+    if (leaveTimer.current !== null) window.clearTimeout(leaveTimer.current);
   }, []);
 
   const dropCounts = useMemo(() => countById(drops), [drops]);
@@ -132,6 +137,7 @@ export function DeckEditor({ onBack }: { onBack: () => void }) {
   }
 
   function handleBack() {
+    if (leavingRef.current) return;
     const saveErrors = saveDraft(draft);
     if (saveErrors.length > 0) {
       const missing = DECK_SIZE - draft.length;
@@ -141,7 +147,10 @@ export function DeckEditor({ onBack }: { onBack: () => void }) {
       showNotice(message);
       return;
     }
-    onBack();
+    leavingRef.current = true;
+    setLeaving(true);
+    const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+    leaveTimer.current = window.setTimeout(onBack, reducedMotion ? 0 : ROUTE_EXIT_MS);
   }
 
   function handleRestoreStarter() {
@@ -153,7 +162,7 @@ export function DeckEditor({ onBack }: { onBack: () => void }) {
 
   return (
     <main
-      className="deck-editor"
+      className={`deck-editor${leaving ? ' is-leaving' : ''}`}
       data-testid="deck-editor"
       aria-label="Editar Deck"
     >
@@ -165,6 +174,7 @@ export function DeckEditor({ onBack }: { onBack: () => void }) {
           type="button"
           className="deck-editor__back btn-ghost"
           onClick={handleBack}
+          disabled={leaving}
           aria-label="Voltar ao menu principal"
           data-testid="deck-back"
         >

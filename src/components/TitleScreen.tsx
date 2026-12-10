@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Gift } from '../ui/icons';
 
 const FEEDBACK_DURATION_MS = 1400;
+const ROUTE_EXIT_MS = 260;
 
 /** Menu principal centralizado com modos de jogo e entradas para o editor e Free Duel. */
 export function TitleScreen({ onStart, onDeck, onOpenFreeDuel, onOpenIonaChallenge, showIonaChallenge = true }: {
@@ -12,11 +13,14 @@ export function TitleScreen({ onStart, onDeck, onOpenFreeDuel, onOpenIonaChallen
   showIonaChallenge?: boolean;
 }) {
   const [showComingSoon, setShowComingSoon] = useState(false);
+  const [leavingTarget, setLeavingTarget] = useState<'deck' | 'free-duel' | null>(null);
   const navigatingRef = useRef(false);
   const feedbackTimer = useRef<number | null>(null);
+  const exitTimer = useRef<number | null>(null);
 
   useEffect(() => () => {
     if (feedbackTimer.current !== null) window.clearTimeout(feedbackTimer.current);
+    if (exitTimer.current !== null) window.clearTimeout(exitTimer.current);
   }, []);
 
   function showComingSoonNotice() {
@@ -28,10 +32,16 @@ export function TitleScreen({ onStart, onDeck, onOpenFreeDuel, onOpenIonaChallen
     }, FEEDBACK_DURATION_MS);
   }
 
-  function navigate(action: () => void) {
+  function navigate(action: () => void, target?: 'deck' | 'free-duel') {
     if (navigatingRef.current) return;
     navigatingRef.current = true;
-    action();
+    if (!target) {
+      action();
+      return;
+    }
+    setLeavingTarget(target);
+    const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+    exitTimer.current = window.setTimeout(action, reducedMotion ? 0 : ROUTE_EXIT_MS);
   }
 
   function openIonaChallenge() {
@@ -40,7 +50,7 @@ export function TitleScreen({ onStart, onDeck, onOpenFreeDuel, onOpenIonaChallen
 
   return (
     <main
-      className="main-menu-screen"
+      className={`main-menu-screen${leavingTarget ? ` is-leaving is-${leavingTarget}-leaving` : ''}`}
       data-testid="main-menu"
       aria-label="Menu principal"
     >
@@ -65,10 +75,10 @@ export function TitleScreen({ onStart, onDeck, onOpenFreeDuel, onOpenIonaChallen
             <button type="button" className="main-menu__option is-locked" aria-disabled="true" onClick={showComingSoonNotice} data-testid="menu-campaign">
               <span className="main-menu__option-copy"><strong>CAMPAIGN</strong></span>
             </button>
-            <button type="button" className="main-menu__option is-free-duel" onClick={() => navigate(onOpenFreeDuel)} data-testid="menu-free-duel">
+            <button type="button" className="main-menu__option is-free-duel" onClick={() => navigate(onOpenFreeDuel, 'free-duel')} disabled={leavingTarget !== null} data-testid="menu-free-duel">
               <span className="main-menu__option-copy"><strong>FREE DUEL</strong></span>
             </button>
-            <button type="button" className="main-menu__option is-deck" onClick={() => navigate(onDeck)} data-testid="menu-deck">
+            <button type="button" className="main-menu__option is-deck" onClick={() => navigate(onDeck, 'deck')} disabled={leavingTarget !== null} data-testid="menu-deck">
               <span className="main-menu__option-copy"><strong>DECK</strong></span>
             </button>
             <button type="button" className="main-menu__option is-locked" aria-disabled="true" onClick={showComingSoonNotice} data-testid="menu-online-mode">
