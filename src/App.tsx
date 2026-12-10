@@ -30,6 +30,7 @@ const IONA_RESULT_HOLD_MS = 3_000;
 export function App() {
   const game = useGameStore((s) => s.game);
   const [openingStep, setOpeningStep] = useState<OpeningStep>('splash');
+  const menuEnteredRef = useRef(false);
   const [simonUnlocked, setSimonUnlocked] = useState(() => hasDefeatedSimon());
   const [simonDefeatCount, setSimonDefeatCount] = useState(() => getSimonDefeatCount());
   const [ionaUnlocked, setIonaUnlocked] = useState(() => hasDefeatedIona());
@@ -48,6 +49,10 @@ export function App() {
   const [postDuelTransition, setPostDuelTransition] = useState(false);
   const showSimonPostDuelDialogue = shouldShowSimonPostDuelDialogue(duelOriginRef.current, game);
   const showIonaRedemptionDialogue = shouldShowIonaRedemptionDialogue(firstIonaVictory, game);
+
+  useEffect(() => {
+    if (openingStep === 'menu') menuEnteredRef.current = true;
+  }, [openingStep]);
 
   useEffect(() => {
     if (!game?.winner) {
@@ -237,7 +242,7 @@ export function App() {
 
   if (openingStep === 'splash') return <GameSplash onComplete={() => setOpeningStep('menu')} />;
   if (openingStep === 'menu') {
-    return <TitleScreen onStart={enterSimonIntro} onDeck={enterDeckEditor} onOpenFreeDuel={enterFreeDuel} onOpenIonaChallenge={enterIonaIntro} showIonaChallenge={!ionaUnlocked} />;
+    return <TitleScreen onStart={enterSimonIntro} onDeck={enterDeckEditor} onOpenFreeDuel={enterFreeDuel} onOpenIonaChallenge={enterIonaIntro} showIonaChallenge={!ionaUnlocked} entering={!menuEnteredRef.current} />;
   }
   if (openingStep === 'deck') return <DeckEditor onBack={backToMenu} />;
   if (openingStep === 'free-duel') {

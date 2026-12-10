@@ -57,6 +57,14 @@ describe('fluxo do menu principal e abertura do duelo', () => {
     }
   });
 
+  it('entra suavemente depois da logo, sem animar ao voltar de outras telas', () => {
+    const entering = renderToStaticMarkup(createElement(TitleScreen, { ...menuProps(), entering: true }));
+    const returning = renderToStaticMarkup(createElement(TitleScreen, menuProps()));
+    expect(entering).toContain('main-menu-screen is-entering');
+    expect(returning).toContain('class="main-menu-screen"');
+    expect(returning).not.toContain('is-entering');
+  });
+
   it('oculta o presente do menu depois que Iona é desbloqueada', () => {
     const markup = renderToStaticMarkup(createElement(TitleScreen, { ...menuProps(), showIonaChallenge: false }));
     expect(markup).not.toContain('data-testid="menu-iona-gift"');

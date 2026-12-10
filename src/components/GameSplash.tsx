@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 
-const SPLASH_DURATION_MS = 5_200;
+const SPLASH_DURATION_MS = 5_000;
 
 export function GameSplash({ onComplete }: { onComplete: () => void }) {
   const completionCallback = useRef(onComplete);

@@ -5,12 +5,14 @@ const FEEDBACK_DURATION_MS = 1400;
 const ROUTE_EXIT_MS = 260;
 
 /** Menu principal centralizado com modos de jogo e entradas para o editor e Free Duel. */
-export function TitleScreen({ onStart, onDeck, onOpenFreeDuel, onOpenIonaChallenge, showIonaChallenge = true }: {
+export function TitleScreen({ onStart, onDeck, onOpenFreeDuel, onOpenIonaChallenge, showIonaChallenge = true, entering = false }: {
   onStart: () => void;
   onDeck: () => void;
   onOpenFreeDuel: () => void;
   onOpenIonaChallenge?: () => void;
   showIonaChallenge?: boolean;
+  /** Entrada suave vinda da logo de abertura. */
+  entering?: boolean;
 }) {
   const [showComingSoon, setShowComingSoon] = useState(false);
   const [leavingTarget, setLeavingTarget] = useState<'deck' | 'free-duel' | null>(null);
@@ -50,7 +52,7 @@ export function TitleScreen({ onStart, onDeck, onOpenFreeDuel, onOpenIonaChallen
 
   return (
     <main
-      className={`main-menu-screen${leavingTarget ? ` is-leaving is-${leavingTarget}-leaving` : ''}`}
+      className={`main-menu-screen${entering ? ' is-entering' : ''}${leavingTarget ? ` is-leaving is-${leavingTarget}-leaving` : ''}`}
       data-testid="main-menu"
       aria-label="Menu principal"
     >
