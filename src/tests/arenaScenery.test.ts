@@ -2,7 +2,7 @@ import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import { ArenaScenery, getDuelScenery } from '../components/ArenaScenery';
-import { IONA_DUELIST_ID } from '../data';
+import { IONA_DUELIST_ID, ROYAL_GUARD_DUELIST_ID } from '../data';
 import { FIRST_OPPONENT_ID } from '../store/gameStore';
 
 describe('cenário de fundo do duelo', () => {
@@ -18,6 +18,19 @@ describe('cenário de fundo do duelo', () => {
     expect(scenery.id).toBe('iona');
     expect(scenery.desktopSrc).toBe('/assets/intro/iona-atlantis-desktop.webp');
     expect(scenery.mobileSrc).toBe('/assets/intro/iona-atlantis-mobile.webp');
+  });
+
+  it('usa o Corredor Principal do Palácio no duelo contra o Guarda Real', () => {
+    const scenery = getDuelScenery(ROYAL_GUARD_DUELIST_ID);
+    expect(scenery.id).toBe('royal-guard');
+    expect(scenery.desktopSrc).toBe('/assets/intro/palace-main-corridor-desktop.webp');
+    expect(scenery.mobileSrc).toBe('/assets/intro/palace-main-corridor.webp');
+
+    const markup = renderToStaticMarkup(createElement(ArenaScenery, { opponentId: ROYAL_GUARD_DUELIST_ID }));
+    expect(markup).toContain('data-scenery="royal-guard"');
+    expect(markup).toContain('class="arena-scenery arena-scenery--royal-guard"');
+    expect(markup).toContain('srcSet="/assets/intro/palace-main-corridor.webp"');
+    expect(markup).toContain('src="/assets/intro/palace-main-corridor-desktop.webp"');
   });
 
   it('renderiza uma camada decorativa atrás da interface, com troca responsiva de cenário', () => {
