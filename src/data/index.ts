@@ -26,6 +26,7 @@ const ritualById = new Map<number, RitualInfo>(rituals.map((r) => [r.id, r]));
 const duelistById = new Map<number, DuelistInfo>(duelists.map((d) => [d.id, d]));
 
 export const IONA_DUELIST_ID = 40;
+export const ROYAL_GUARD_DUELIST_ID = 41;
 
 export const db = {
   cards,

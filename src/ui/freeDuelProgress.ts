@@ -4,6 +4,8 @@ const SIMON_DEFEATED_KEY = 'eclipse-millennium:simon-defeated';
 const SIMON_DEFEAT_COUNT_KEY = 'eclipse-millennium:simon-defeat-count';
 const IONA_DEFEATED_KEY = 'eclipse-millennium:iona-defeated';
 const IONA_DEFEAT_COUNT_KEY = 'eclipse-millennium:iona-defeat-count';
+const ROYAL_GUARD_DEFEATED_KEY = 'eclipse-millennium:royal-guard-defeated';
+const ROYAL_GUARD_DEFEAT_COUNT_KEY = 'eclipse-millennium:royal-guard-defeat-count';
 
 type ProgressStorage = Pick<Storage, 'getItem' | 'setItem'>;
 
@@ -103,6 +105,43 @@ export function recordIonaVictory(
     storage?.setItem(IONA_DEFEAT_COUNT_KEY, String(nextCount));
   } catch {
     // A vitória ainda conta na sessão; a persistência local pode estar indisponível.
+  }
+  return true;
+}
+
+export function hasDefeatedRoyalGuard(storage: ProgressStorage | null = browserStorage()): boolean {
+  try {
+    return storage?.getItem(ROYAL_GUARD_DEFEATED_KEY) === 'true' || getRoyalGuardDefeatCount(storage) > 0;
+  } catch {
+    return false;
+  }
+}
+
+export function getRoyalGuardDefeatCount(storage: ProgressStorage | null = browserStorage()): number {
+  try {
+    const stored = storage?.getItem(ROYAL_GUARD_DEFEAT_COUNT_KEY);
+    if (stored !== null && stored !== undefined) {
+      const count = Number(stored);
+      return Number.isSafeInteger(count) && count >= 0 ? count : 0;
+    }
+    return storage?.getItem(ROYAL_GUARD_DEFEATED_KEY) === 'true' ? 1 : 0;
+  } catch {
+    return 0;
+  }
+}
+
+export function recordRoyalGuardVictory(
+  game: Pick<GameState, 'winner' | 'players'>,
+  royalGuardName = 'Guarda Real',
+  storage: ProgressStorage | null = browserStorage(),
+): boolean {
+  if (game.winner !== 'player' || game.players.opponent.name !== royalGuardName) return false;
+  const nextCount = getRoyalGuardDefeatCount(storage) + 1;
+  try {
+    storage?.setItem(ROYAL_GUARD_DEFEATED_KEY, 'true');
+    storage?.setItem(ROYAL_GUARD_DEFEAT_COUNT_KEY, String(nextCount));
+  } catch {
+    // O desbloqueio continua disponível durante a sessão se o armazenamento estiver indisponível.
   }
   return true;
 }

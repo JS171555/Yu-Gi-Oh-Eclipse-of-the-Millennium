@@ -12,7 +12,7 @@ export const SIMON_INTRO_DIALOGUES = [
 ] as const;
 
 export type DialogueLine = {
-  speaker: 'SIMON MURAN' | 'IONA' | 'ATEM';
+  speaker: 'SIMON MURAN' | 'IONA' | 'ATEM' | 'GUARDA REAL';
   text: string;
 };
 

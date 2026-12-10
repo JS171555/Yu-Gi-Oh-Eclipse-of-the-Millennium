@@ -30,7 +30,7 @@ export function SimonIntro({
   characterSrc?: string;
   characterTone?: 'iona-human';
   chapterTitle?: string;
-  variant?: 'simon' | 'iona';
+  variant?: 'simon' | 'iona' | 'royal-guard';
 }) {
   const [sceneVisible, setSceneVisible] = useState(false);
   const [entered, setEntered] = useState(false);
@@ -105,7 +105,9 @@ export function SimonIntro({
     ? 'FALA DO JOGADOR'
     : currentDialogue.speaker === 'IONA'
       ? 'A RAINHA DE ATLÂNTIDA'
-      : 'O CONSELHEIRO DO REINO';
+      : currentDialogue.speaker === 'GUARDA REAL'
+        ? 'PROTETOR DO PALÁCIO'
+        : 'O CONSELHEIRO DO REINO';
 
   return (
     <main

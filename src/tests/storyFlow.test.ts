@@ -29,6 +29,8 @@ describe('fluxo do epílogo de Simon', () => {
     expect(getDuelReturnStep(null, null)).toBe('menu');
     expect(getDuelReturnStep('iona-intro', createGame('player', 'Iona (Demônio)'))).toBe('menu');
     expect(getDuelReturnStep('iona-intro', createGame('opponent', 'Iona (Demônio)'))).toBe('menu');
+    expect(getDuelReturnStep('royal-guard-story', createGame('player', 'Guarda Real'))).toBe('menu');
+    expect(getDuelReturnStep('royal-guard-story', createGame('opponent', 'Guarda Real'))).toBe('menu');
   });
 });
 

@@ -1,5 +1,5 @@
 import { attackTargets } from '../engine/queries';
-import { IONA_DUELIST_ID } from '../data';
+import { IONA_DUELIST_ID, ROYAL_GUARD_DUELIST_ID } from '../data';
 import type { GameState } from '../types/game';
 import type { PlayerId } from '../types/player';
 import { dispatchPlayer } from '../ui/actions';
@@ -21,7 +21,9 @@ export function DuelistBar({ game, owner, children, directAttackBelow = false }:
     ? '/assets/portraits/yugi-muto-centered.webp'
     : game.opponentId === IONA_DUELIST_ID
       ? '/assets/portraits/iona-demon-centered.webp'
-      : '/assets/portraits/simon-muran-centered.webp';
+      : game.opponentId === ROYAL_GUARD_DUELIST_ID
+        ? '/assets/portraits/royal-guard-centered.webp'
+        : '/assets/portraits/simon-muran-centered.webp';
   const active = game.active === owner && !game.winner;
   const allFloaters = useUiStore((s) => s.floaters);
   const floaters = allFloaters.filter((f) => f.player === owner);

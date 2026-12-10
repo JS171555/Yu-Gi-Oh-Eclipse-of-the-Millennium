@@ -9,16 +9,17 @@ import { IonaTransformation } from './components/IonaTransformation';
 import { SimonIntro } from './components/SimonIntro';
 import { TitleScreen } from './components/TitleScreen';
 import { SIMON_POST_DUEL_DIALOGUES } from './data/simonIntro';
+import { ROYAL_GUARD_INTRO_DIALOGUES } from './data/royalGuardIntro';
 import { IONA_INTRO_DIALOGUES, IONA_REDEMPTION_DIALOGUES } from './data/ionaIntro';
-import { IONA_DUELIST_ID } from './data';
+import { IONA_DUELIST_ID, ROYAL_GUARD_DUELIST_ID } from './data';
 import { FIRST_OPPONENT_ID, useGameStore } from './store/gameStore';
 import { startNewDuel } from './ui/actions';
-import { getIonaDefeatCount, getSimonDefeatCount, hasDefeatedIona, hasDefeatedSimon, recordIonaVictory, recordSimonVictory } from './ui/freeDuelProgress';
+import { getIonaDefeatCount, getRoyalGuardDefeatCount, getSimonDefeatCount, hasDefeatedIona, hasDefeatedRoyalGuard, hasDefeatedSimon, recordIonaVictory, recordRoyalGuardVictory, recordSimonVictory } from './ui/freeDuelProgress';
 import { getDuelReturnStep, shouldShowIonaRedemptionDialogue, shouldShowSimonPostDuelDialogue, type DuelOrigin } from './ui/storyFlow';
 import { useUiStore } from './ui/uiStore';
 
 type EntryPhase = 'idle' | 'duelists' | 'field' | 'scene' | 'lp';
-type OpeningStep = 'splash' | 'menu' | 'deck' | 'free-duel' | 'simon' | 'iona-intro' | 'simon-post-duel' | 'iona-post-duel';
+type OpeningStep = 'splash' | 'menu' | 'deck' | 'free-duel' | 'simon' | 'iona-intro' | 'simon-post-duel' | 'royal-guard-dialogue' | 'iona-post-duel';
 
 const SIMON_RESULT_HOLD_MS = 3_000;
 const POST_DUEL_TRANSITION_SWAP_MS = 900;
@@ -32,6 +33,8 @@ export function App() {
   const [simonDefeatCount, setSimonDefeatCount] = useState(() => getSimonDefeatCount());
   const [ionaUnlocked, setIonaUnlocked] = useState(() => hasDefeatedIona());
   const [ionaDefeatCount, setIonaDefeatCount] = useState(() => getIonaDefeatCount());
+  const [royalGuardUnlocked, setRoyalGuardUnlocked] = useState(() => hasDefeatedRoyalGuard());
+  const [royalGuardDefeatCount, setRoyalGuardDefeatCount] = useState(() => getRoyalGuardDefeatCount());
   const [firstIonaVictory, setFirstIonaVictory] = useState(false);
   const [ionaTransformationActive, setIonaTransformationActive] = useState(false);
   const victoryRecordedForCurrentGame = useRef(false);
@@ -61,6 +64,10 @@ export function App() {
       setIonaDefeatCount((count) => Math.max(count + 1, getIonaDefeatCount()));
       setFirstIonaVictory(wasIonaFirstVictory);
     }
+    if (recordRoyalGuardVictory(game)) {
+      setRoyalGuardUnlocked(true);
+      setRoyalGuardDefeatCount((count) => Math.max(count + 1, getRoyalGuardDefeatCount()));
+    }
     victoryRecordedForCurrentGame.current = true;
   }, [game]);
 
@@ -83,9 +90,17 @@ export function App() {
     duelOriginRef.current = 'iona-intro';
     setOpeningStep('iona-intro');
   }, []);
+  const enterRoyalGuardDialogue = useCallback(() => {
+    duelOriginRef.current = 'royal-guard-story';
+    setOpeningStep('royal-guard-dialogue');
+  }, []);
   const startIonaDuel = useCallback(() => {
     duelOriginRef.current = 'iona-intro';
     startDuel(IONA_DUELIST_ID);
+  }, [startDuel]);
+  const startRoyalGuardDuel = useCallback(() => {
+    duelOriginRef.current = 'royal-guard-story';
+    startDuel(ROYAL_GUARD_DUELIST_ID);
   }, [startDuel]);
   const startFreeDuel = useCallback((duelistId: number) => {
     duelOriginRef.current = 'free-duel';
@@ -169,7 +184,11 @@ export function App() {
         <DuelEntry
           playerName={game.players.player.name}
           opponentName={game.players.opponent.name}
-          opponentPortraitSrc={game.opponentId === IONA_DUELIST_ID ? '/assets/portraits/iona-demon-centered.webp' : '/assets/portraits/simon-muran-centered.webp'}
+          opponentPortraitSrc={game.opponentId === ROYAL_GUARD_DUELIST_ID
+            ? '/assets/portraits/royal-guard-centered.webp'
+            : game.opponentId === IONA_DUELIST_ID
+              ? '/assets/portraits/iona-demon-centered.webp'
+              : '/assets/portraits/simon-muran-centered.webp'}
           onComplete={finishDuelistPresentation}
         />
       );
@@ -204,7 +223,7 @@ export function App() {
   }
   if (openingStep === 'deck') return <DeckEditor onBack={backToMenu} />;
   if (openingStep === 'free-duel') {
-    return <FreeDuelScreen simonUnlocked={simonUnlocked} simonDefeatCount={simonDefeatCount} ionaUnlocked={ionaUnlocked} ionaDefeatCount={ionaDefeatCount} onBack={backToMenu} onSelectDuelist={startFreeDuel} />;
+    return <FreeDuelScreen simonUnlocked={simonUnlocked} simonDefeatCount={simonDefeatCount} ionaUnlocked={ionaUnlocked} ionaDefeatCount={ionaDefeatCount} royalGuardUnlocked={royalGuardUnlocked} royalGuardDefeatCount={royalGuardDefeatCount} onBack={backToMenu} onSelectDuelist={startFreeDuel} />;
   }
   if (openingStep === 'simon') return <SimonIntro onComplete={startDuel} />;
   if (openingStep === 'iona-intro') {
@@ -236,10 +255,24 @@ export function App() {
       variant="iona"
     />;
   }
+  if (openingStep === 'royal-guard-dialogue') {
+    return <SimonIntro
+      onComplete={startRoyalGuardDuel}
+      dialogues={ROYAL_GUARD_INTRO_DIALOGUES}
+      sceneLabel="Diálogo no Corredor Principal do Palácio"
+      dataTestId="royal-guard-dialogue"
+      finalPrompt="TOQUE PARA INICIAR O DUELO"
+      backgroundSrc="/assets/intro/palace-main-corridor-desktop.webp"
+      mobileBackgroundSrc="/assets/intro/palace-main-corridor.webp"
+      characterSrc="/assets/intro/royal-guard.webp"
+      chapterTitle="PALÁCIO · CORREDOR PRINCIPAL"
+      variant="royal-guard"
+    />;
+  }
   return (
     <>
       <SimonIntro
-        onComplete={backToMenu}
+        onComplete={enterRoyalGuardDialogue}
         dialogues={SIMON_POST_DUEL_DIALOGUES}
         sceneLabel="Diálogo após a vitória contra Simon Muran"
         dataTestId="simon-post-duel-dialogue"

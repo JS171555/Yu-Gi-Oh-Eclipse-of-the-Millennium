@@ -4,10 +4,11 @@ import { describe, expect, it, vi } from 'vitest';
 import { FreeDuelScreen } from '../components/FreeDuelScreen';
 import { DuelistBar } from '../components/DuelistBar';
 import { createGame } from '../engine/gameEngine';
-import { db, IONA_DUELIST_ID } from '../data';
+import { db, IONA_DUELIST_ID, ROYAL_GUARD_DUELIST_ID } from '../data';
 import { createDuelistDeck, validateDeck } from '../engine/deckManager';
+import { isSupported } from '../engine/cardEffects';
 import { drawDropCard } from '../engine/drops';
-import { getIonaDefeatCount, getSimonDefeatCount, hasDefeatedIona, hasDefeatedSimon, markSimonDefeated, recordIonaVictory, recordSimonVictory } from '../ui/freeDuelProgress';
+import { getIonaDefeatCount, getRoyalGuardDefeatCount, getSimonDefeatCount, hasDefeatedIona, hasDefeatedRoyalGuard, hasDefeatedSimon, markSimonDefeated, recordIonaVictory, recordRoyalGuardVictory, recordSimonVictory } from '../ui/freeDuelProgress';
 import { createRng } from '../utils/random';
 
 describe('Free Duel', () => {
@@ -23,6 +24,7 @@ describe('Free Duel', () => {
     expect(markup).toContain('data-testid="free-duel-empty-state"');
     expect(markup).toContain('Enfrente Iona pelo presente no menu principal');
     expect(markup).not.toContain('data-testid="free-duel-simon"');
+    expect(markup).not.toContain('data-testid="free-duel-royal-guard"');
   });
 
   it('renderiza a seleção de duelistas sem classes de animação ou botões desabilitados', () => {
@@ -86,6 +88,70 @@ describe('Free Duel', () => {
     expect(markup).not.toContain('data-testid="free-duel-iona"');
   });
 
+  it('exibe o Guarda Real no Free Duel somente após o desbloqueio', () => {
+    const locked = renderToStaticMarkup(createElement(FreeDuelScreen, {
+      simonUnlocked: false,
+      simonDefeatCount: 0,
+      royalGuardUnlocked: false,
+      onBack: vi.fn(),
+      onSelectDuelist: vi.fn(),
+    }));
+    expect(locked).not.toContain('data-testid="free-duel-royal-guard"');
+
+    const unlocked = renderToStaticMarkup(createElement(FreeDuelScreen, {
+      simonUnlocked: false,
+      simonDefeatCount: 0,
+      royalGuardUnlocked: true,
+      royalGuardDefeatCount: 2,
+      onBack: vi.fn(),
+      onSelectDuelist: vi.fn(),
+    }));
+    expect(unlocked).toContain('data-testid="free-duel-royal-guard"');
+    expect(unlocked).toContain('GUARDA REAL');
+    expect(unlocked).toContain('PROTETOR DO PALÁCIO');
+    expect(unlocked).toContain('/assets/portraits/royal-guard-centered.webp');
+    expect(unlocked).toMatch(/data-testid="free-duel-royal-guard-defeats"[^>]*>2<\/span>/);
+    expect(unlocked).not.toContain('data-testid="free-duel-empty-state"');
+  });
+
+  it('inicia um duelo funcional contra o Guarda Real com deck médio de cartas suportadas', () => {
+    const { state } = createGame({ seed: 4101, playerDeck: db.starterDeck.cards, duelistId: ROYAL_GUARD_DUELIST_ID });
+    expect(db.getDuelist(ROYAL_GUARD_DUELIST_ID)).toEqual({ id: 41, name: 'Guarda Real', handSize: 5 });
+    expect(state.opponentId).toBe(ROYAL_GUARD_DUELIST_ID);
+    expect(state.players.opponent.name).toBe('Guarda Real');
+
+    const pool = db.getDeckPool(ROYAL_GUARD_DUELIST_ID);
+    expect(pool.reduce((total, [, weight]) => total + weight, 0)).toBe(2048);
+    const cardsInPool = pool.map(([id]) => db.getCard(id));
+    expect(cardsInPool.some((card) => card.kind === 'monster' && card.type === 'Warrior')).toBe(true);
+    expect(cardsInPool.some((card) => card.kind === 'equip')).toBe(true);
+    expect(cardsInPool.some((card) => card.kind === 'magic')).toBe(true);
+    expect(cardsInPool.every(isSupported)).toBe(true);
+
+    const monsters = cardsInPool.filter((card) => card.kind === 'monster');
+    const averageAttack = monsters.reduce((sum, card) => sum + card.atk, 0) / monsters.length;
+    expect(averageAttack).toBeGreaterThan(1200);
+    expect(averageAttack).toBeLessThan(1500);
+    expect(Math.max(...monsters.map((card) => card.atk))).toBe(1900);
+    for (let seed = 1; seed <= 100; seed += 1) {
+      const deck = createDuelistDeck(ROYAL_GUARD_DUELIST_ID, createRng(seed));
+      expect(deck).toHaveLength(40);
+      expect(validateDeck(deck, { requireSupported: true })).toEqual([]);
+    }
+  });
+
+  it('sorteia em todos os ranks apenas drops de nível inicial do deck do jogador', () => {
+    const starterCards = new Set(db.starterDeck.cards);
+    for (const kind of ['SAPow', 'BCD', 'SATec'] as const) {
+      const pool = db.getDropPool(ROYAL_GUARD_DUELIST_ID, kind);
+      expect(pool.reduce((total, [, weight]) => total + weight, 0)).toBe(2048);
+      expect(pool.every(([cardId]) => starterCards.has(cardId))).toBe(true);
+      for (let seed = 1; seed <= 100; seed += 1) {
+        expect(starterCards.has(drawDropCard(ROYAL_GUARD_DUELIST_ID, kind, createRng(seed)))).toBe(true);
+      }
+    }
+  });
+
   it('inicia o motor contra Iona com um deck temático de 40 cartas suportadas', () => {
     const { state } = createGame({ seed: 4096, playerDeck: db.starterDeck.cards, duelistId: IONA_DUELIST_ID });
     expect(db.getDuelist(IONA_DUELIST_ID).name).toBe('Iona (Demônio)');
@@ -114,12 +180,16 @@ describe('Free Duel', () => {
   it('mostra o retrato correspondente na barra de LP sem alterar o de Simon', () => {
     const iona = createGame({ seed: 77, playerDeck: db.starterDeck.cards, duelistId: IONA_DUELIST_ID }).state;
     const simon = createGame({ seed: 77, playerDeck: db.starterDeck.cards, duelistId: 1 }).state;
+    const royalGuard = createGame({ seed: 77, playerDeck: db.starterDeck.cards, duelistId: ROYAL_GUARD_DUELIST_ID }).state;
     const ionaMarkup = renderToStaticMarkup(createElement(DuelistBar, { game: iona, owner: 'opponent' }));
     const simonMarkup = renderToStaticMarkup(createElement(DuelistBar, { game: simon, owner: 'opponent' }));
+    const royalGuardMarkup = renderToStaticMarkup(createElement(DuelistBar, { game: royalGuard, owner: 'opponent' }));
 
     expect(ionaMarkup).toContain('/assets/portraits/iona-demon-centered.webp');
     expect(ionaMarkup).not.toContain('/assets/portraits/simon-muran-centered.webp');
     expect(simonMarkup).toContain('/assets/portraits/simon-muran-centered.webp');
+    expect(royalGuardMarkup).toContain('/assets/portraits/royal-guard-centered.webp');
+    expect(royalGuardMarkup).not.toContain('/assets/portraits/simon-muran-centered.webp');
   });
 
   it('usa Dragon Zombie como único drop em todos os ranks e sementes', () => {
@@ -202,6 +272,31 @@ describe('Free Duel', () => {
       setItem: (key: string, value: string) => { legacyValues.set(key, value); },
     };
     expect(getIonaDefeatCount(legacyStorage)).toBe(1);
+  });
+
+  it('desbloqueia o Guarda Real na primeira vitória e conta as revanches', () => {
+    const values = new Map<string, string>();
+    const storage = {
+      getItem: (key: string) => values.get(key) ?? null,
+      setItem: (key: string, value: string) => { values.set(key, value); },
+    };
+    const winAgainstGuard = { winner: 'player', players: { opponent: { name: 'Guarda Real' } } } as Parameters<typeof recordRoyalGuardVictory>[0];
+    const lossAgainstGuard = { winner: 'opponent', players: { opponent: { name: 'Guarda Real' } } } as Parameters<typeof recordRoyalGuardVictory>[0];
+    const winAgainstOther = { winner: 'player', players: { opponent: { name: 'Simon Muran' } } } as Parameters<typeof recordRoyalGuardVictory>[0];
+
+    expect(hasDefeatedRoyalGuard(storage)).toBe(false);
+    expect(getRoyalGuardDefeatCount(storage)).toBe(0);
+    expect(recordRoyalGuardVictory(lossAgainstGuard, undefined, storage)).toBe(false);
+    expect(recordRoyalGuardVictory(winAgainstOther, undefined, storage)).toBe(false);
+    expect(hasDefeatedRoyalGuard(storage)).toBe(false);
+    expect(recordRoyalGuardVictory(winAgainstGuard, undefined, storage)).toBe(true);
+    expect(hasDefeatedRoyalGuard(storage)).toBe(true);
+    expect(getRoyalGuardDefeatCount(storage)).toBe(1);
+    expect(values.get('eclipse-millennium:royal-guard-defeated')).toBe('true');
+    expect(values.get('eclipse-millennium:royal-guard-defeat-count')).toBe('1');
+    expect(recordRoyalGuardVictory(winAgainstGuard, undefined, storage)).toBe(true);
+    expect(getRoyalGuardDefeatCount(storage)).toBe(2);
+    expect(getSimonDefeatCount(storage)).toBe(0);
   });
 
   it('registra apenas vitórias contra Simon Muran', () => {

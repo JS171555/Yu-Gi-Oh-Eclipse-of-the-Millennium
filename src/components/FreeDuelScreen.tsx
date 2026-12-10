@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { ROYAL_GUARD_DUELIST_ID } from '../data';
 import { ArrowLeft, Swords } from '../ui/icons';
 
 const ROUTE_EXIT_MS = 260;
@@ -8,12 +9,14 @@ interface Props {
   simonDefeatCount: number;
   ionaUnlocked?: boolean;
   ionaDefeatCount?: number;
+  royalGuardUnlocked?: boolean;
+  royalGuardDefeatCount?: number;
   onBack: () => void;
   onSelectDuelist: (duelistId: number) => void;
 }
 
 /** Lista de oponentes disponíveis no Free Duel; todos usam o fluxo normal de partida. */
-export function FreeDuelScreen({ simonUnlocked, simonDefeatCount, ionaUnlocked = false, ionaDefeatCount = 0, onBack, onSelectDuelist }: Props) {
+export function FreeDuelScreen({ simonUnlocked, simonDefeatCount, ionaUnlocked = false, ionaDefeatCount = 0, royalGuardUnlocked = false, royalGuardDefeatCount = 0, onBack, onSelectDuelist }: Props) {
   const [leaving, setLeaving] = useState(false);
   const navigatingRef = useRef(false);
   const transitionTimer = useRef<number | null>(null);
@@ -34,7 +37,7 @@ export function FreeDuelScreen({ simonUnlocked, simonDefeatCount, ionaUnlocked =
     transitionTimer.current = window.setTimeout(next, reducedMotion ? 0 : ROUTE_EXIT_MS);
   }
 
-  const hasAvailableDuelists = ionaUnlocked || simonUnlocked;
+  const hasAvailableDuelists = ionaUnlocked || simonUnlocked || royalGuardUnlocked;
 
   return (
     <main
@@ -107,6 +110,32 @@ export function FreeDuelScreen({ simonUnlocked, simonDefeatCount, ionaUnlocked =
                 aria-hidden="true"
               >
                 {simonDefeatCount}
+              </span>
+              <Swords className="free-duelist-card__action" size={20} aria-hidden="true" />
+            </button>
+          )}
+
+          {royalGuardUnlocked && (
+            <button
+              type="button"
+              className="free-duelist-card"
+              onClick={() => leaveTo(() => onSelectDuelist(ROYAL_GUARD_DUELIST_ID))}
+              data-testid="free-duel-royal-guard"
+              aria-label={`Iniciar duelo contra o Guarda Real. Derrotado ${royalGuardDefeatCount} ${royalGuardDefeatCount === 1 ? 'vez' : 'vezes'}`}
+            >
+              <span className="free-duelist-card__portrait">
+                <img src="/assets/portraits/royal-guard-centered.webp" alt="" draggable={false} />
+              </span>
+              <span className="free-duelist-card__copy">
+                <strong>GUARDA REAL</strong>
+                <small>PROTETOR DO PALÁCIO</small>
+              </span>
+              <span
+                className="free-duelist-card__wins"
+                data-testid="free-duel-royal-guard-defeats"
+                aria-hidden="true"
+              >
+                {royalGuardDefeatCount}
               </span>
               <Swords className="free-duelist-card__action" size={20} aria-hidden="true" />
             </button>
