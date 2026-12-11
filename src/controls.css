@@ -963,6 +963,20 @@ button:focus-visible {
 .main-menu__settings span,
 .main-menu__gift-label { display: none; }
 
+/* Configurações: retorno fixo no alto à esquerda, acima do título. */
+.settings-header {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  padding-top: 54px;
+}
+.settings-back {
+  position: fixed;
+  z-index: 2;
+  top: max(18px, env(safe-area-inset-top));
+  left: max(18px, env(safe-area-inset-left));
+}
+
 @media (max-width: 767px) {
   .btn-menu-return {
     width: 42px;
@@ -974,6 +988,8 @@ button:focus-visible {
   }
   .btn-menu-return > span { display: none; }
   .deck-editor__back.btn-menu-return { width: 42px; min-width: 42px; }
+  .settings-header { display: flex; padding-top: 52px; }
+  .settings-back { top: max(12px, env(safe-area-inset-top)); left: max(12px, env(safe-area-inset-left)); }
 
   /* Os controles continuam fixos; a tela não reserva uma faixa vazia acima do conteúdo. */
   .main-menu-screen { padding-top: max(12px, env(safe-area-inset-top)); }

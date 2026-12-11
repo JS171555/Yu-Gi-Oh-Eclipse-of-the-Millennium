@@ -104,6 +104,8 @@ describe('fluxo do menu principal e abertura do duelo', () => {
     expect(markup).toContain('Somente animações.');
     expect(markup).toContain('Movimento reduzido');
     expect(markup).toContain('Restaurar padrão');
+    expect(markup).toContain('settings-back btn-ghost btn-menu-return');
+    expect(markup).toContain('Voltar ao menu');
   });
 
   it('apresenta os dois duelistas e usa retratos distintos na entrada da partida', () => {
