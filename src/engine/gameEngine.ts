@@ -1,4 +1,4 @@
-import { db } from '../data';
+import { db } from '../data/index';
 import { directAttackDamage, resolveBattle } from './battleRules';
 import {
   MAGIC_EFFECTS,
