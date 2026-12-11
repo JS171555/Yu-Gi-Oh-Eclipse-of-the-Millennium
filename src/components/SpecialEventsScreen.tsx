@@ -8,7 +8,7 @@ interface Props {
   onStartEvent: () => void;
 }
 
-const EVENT_DESCRIPTION = 'Nas misteriosas ruínas da antiga Atlântida, uma força sombria mantém uma alma aprisionada. Enfrente Iona em sua terrível forma demoníaca e descubra os segredos de sua transformação. Somente um verdadeiro duelista poderá vencer esse desafio e libertar sua alma da maldição!';
+const EVENT_SUMMARY = 'Nas ruínas submersas da antiga Atlântida, uma alma permanece aprisionada pela escuridão. Enfrente Iona em sua forma demoníaca e liberte-a da maldição.';
 
 /** Catálogo de eventos especiais; a aventura de Iona reutiliza o fluxo narrativo já existente. */
 export function SpecialEventsScreen({ ionaUnlocked, ionaDefeatCount, onBack, onStartEvent }: Props) {
@@ -18,7 +18,7 @@ export function SpecialEventsScreen({ ionaUnlocked, ionaDefeatCount, onBack, onS
   const progressLabel = eventCompleted
     ? ionaDefeatCount > 0
       ? `ALMA LIBERTA · ${ionaDefeatCount} ${ionaDefeatCount === 1 ? 'VITÓRIA' : 'VITÓRIAS'}`
-      : 'ALMA LIBERTA · PROGRESSO MANTIDO'
+      : 'ALMA LIBERTA'
     : 'DESAFIO DISPONÍVEL';
   const startLabel = eventCompleted ? 'JOGAR NOVAMENTE' : 'INICIAR EVENTO';
   const mapLabel = eventCompleted ? 'Jogar novamente A Maldição de Atlântida' : 'Iniciar A Maldição de Atlântida';
@@ -39,10 +39,8 @@ export function SpecialEventsScreen({ ionaUnlocked, ionaDefeatCount, onBack, onS
 
       <div className="special-events-screen__content">
         <header className="special-events-screen__heading">
-          <p className="special-events-screen__eyebrow">MEMÓRIAS OCULTAS · DESAFIOS LENDÁRIOS</p>
           <h1>EVENTOS ESPECIAIS</h1>
           <div className="special-events-screen__rule" aria-hidden="true"><span /></div>
-          <p className="special-events-screen__subtitle">HISTÓRIAS QUE DESPERTAM ALÉM DO DUELO</p>
         </header>
 
         <article className="special-event-card" aria-labelledby="atlantis-event-title">
@@ -64,30 +62,22 @@ export function SpecialEventsScreen({ ionaUnlocked, ionaDefeatCount, onBack, onS
                 decoding="async"
               />
             </span>
-            <span className="special-event-card__map-status">
-              {eventCompleted ? 'HISTÓRIA CONCLUÍDA' : 'EVENTO EM DESTAQUE'}
-            </span>
-            <span className="special-event-card__map-action">{startLabel}<span aria-hidden="true">›</span></span>
+            <span className="special-event-card__map-play" aria-hidden="true" />
           </button>
 
           <div className="special-event-card__copy">
-            <p className="special-event-card__eyebrow"><span>EVENTO 01</span><span>ATLÂNTIDA</span></p>
             <h2 id="atlantis-event-title">A Maldição <span>de Atlântida</span></h2>
-            <div className="special-event-card__rule" aria-hidden="true"><span /></div>
-            <p className="special-event-card__description">{EVENT_DESCRIPTION}</p>
+            <p className="special-event-card__description">{EVENT_SUMMARY}</p>
             <div className={`special-event-card__progress${eventCompleted ? ' is-completed' : ''}`} role="status" data-testid="special-event-progress">
-              <span className="special-event-card__progress-mark" aria-hidden="true">◇</span>
+              <span className="special-event-card__progress-mark" aria-hidden="true" />
               <span>{progressLabel}</span>
             </div>
             <button type="button" className="special-event-card__start" onClick={beginEventTransition} disabled={transitioning} data-testid="special-event-start">
               <span>{startLabel}</span>
               <span className="special-event-card__start-arrow" aria-hidden="true">›</span>
             </button>
-            <p className="special-event-card__note">Seu progresso e as recompensas já registradas permanecem preservados nas próximas tentativas.</p>
           </div>
         </article>
-
-        <p className="special-events-screen__hint">TOQUE NO MAPA OU NO BOTÃO PARA INICIAR O DESAFIO</p>
       </div>
       {transitioning && (
         <div
