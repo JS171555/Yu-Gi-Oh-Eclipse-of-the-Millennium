@@ -42,7 +42,7 @@ function animateDirectAttack(attacker: PlayerId, slot: number): DirectAttackMoti
   if (!sourceRect.width || !sourceRect.height || !targetRect.width || !targetRect.height) return 'unavailable';
   const targetX = targetRect.left + targetRect.width / 2 - (sourceRect.left + sourceRect.width / 2);
   const targetY = targetRect.top + targetRect.height / 2 - (sourceRect.top + sourceRect.height / 2);
-  const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+  const reducedMotion = shouldReduceMotion();
 
   if (reducedMotion) {
     target.animate(

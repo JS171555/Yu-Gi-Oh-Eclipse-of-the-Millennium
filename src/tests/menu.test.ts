@@ -91,11 +91,11 @@ describe('fluxo do menu principal e abertura do duelo', () => {
     expect(markup).toContain('Deck ativo');
   });
 
-  it('renderiza a tela de configurações com desempenho, efeitos e movimento reduzido', () => {
+  it('renderiza a tela minimalista de configurações com efeitos e movimento reduzido', () => {
     const markup = renderToStaticMarkup(createElement(SettingsScreen, { onBack: vi.fn() }));
 
     expect(markup).toContain('data-testid="settings-screen"');
-    expect(markup).toContain('Desempenho visual');
+    expect(markup).toContain('Efeitos visuais');
     expect(markup).toContain('Completo');
     expect(markup).toContain('Reduzido');
     expect(markup).toContain('Desativado');
