@@ -13,11 +13,13 @@ import { DuelistBar } from './DuelistBar';
 import { FieldSide } from './FieldSide';
 import { Hand } from './Hand';
 import { ResultOverlay } from './ResultOverlay';
+import { RaigekiLightningEffect } from './RaigekiLightningEffect';
 import { SwordsOfRevealingLightEffect } from './SwordsOfRevealingLightEffect';
 import type { GameEvent } from '../types/game';
 import type { Terrain } from '../types/field';
 
 const SWORDS_OF_REVEALING_LIGHT_ID = 348;
+const RAIGEKI_ID = 337;
 const FIELD_ENTRY_FALLBACK_MS = 7_000;
 
 type MagicEvent = Extract<GameEvent, { type: 'magic' }>;
@@ -27,6 +29,11 @@ interface MagicActivation {
   terrain: Terrain | null;
   cardId: number | null;
   magicEvent: MagicEvent | null;
+}
+
+interface RaigekiStrike {
+  id: number;
+  magicEvent: MagicEvent;
 }
 
 interface ArenaProps {
@@ -178,6 +185,7 @@ export function Arena({ onRestart, onMenu, resultAutoContinueAfterMs, onResultAu
   const desktopLayout = useMediaQuery('(min-width: 1280px)');
   const spellActivationSequence = useRef(0);
   const [spellActivation, setSpellActivation] = useState<MagicActivation | null>(null);
+  const [raigekiStrike, setRaigekiStrike] = useState<RaigekiStrike | null>(null);
   const [releasedMagicEvent, setReleasedMagicEvent] = useState<MagicEvent | null>(null);
   const currentMagicEvent = lastEvents.find((event): event is MagicEvent => event.type === 'magic') ?? null;
   const isSpellCinematicPending = Boolean(
@@ -285,6 +293,12 @@ export function Arena({ onRestart, onMenu, resultAutoContinueAfterMs, onResultAu
       ? latestSwordsEvent
       : null;
 
+  const finishRaigekiStrike = (id: number) => {
+    if (!raigekiStrike || raigekiStrike.id !== id) return;
+    setRaigekiStrike(null);
+    setReleasedMagicEvent(raigekiStrike.magicEvent);
+  };
+
   if (!game) return null;
   const playerHasActiveSwords = game.players.player.spells.some(
     (spell) => spell?.cardId === SWORDS_OF_REVEALING_LIGHT_ID && !spell.faceDown,
@@ -293,12 +307,34 @@ export function Arena({ onRestart, onMenu, resultAutoContinueAfterMs, onResultAu
     (spell) => spell?.cardId === SWORDS_OF_REVEALING_LIGHT_ID && !spell.faceDown,
   );
   // A carta fica no campo do lançador, mas as espadas atingem o campo adversário.
-  const playerMonsterOverlay = opponentHasActiveSwords && pendingSwordsEvent?.player !== 'opponent'
-    ? <SwordsOfRevealingLightEffect targetOwner="player" />
-    : null;
-  const opponentMonsterOverlay = playerHasActiveSwords && pendingSwordsEvent?.player !== 'player'
-    ? <SwordsOfRevealingLightEffect targetOwner="opponent" />
-    : null;
+  const playerMonsterOverlay = (
+    <>
+      {opponentHasActiveSwords && pendingSwordsEvent?.player !== 'opponent'
+        ? <SwordsOfRevealingLightEffect targetOwner="player" />
+        : null}
+      {raigekiStrike?.magicEvent.player === 'opponent' ? (
+        <RaigekiLightningEffect
+          key={raigekiStrike.id}
+          targetOwner="player"
+          onComplete={() => finishRaigekiStrike(raigekiStrike.id)}
+        />
+      ) : null}
+    </>
+  );
+  const opponentMonsterOverlay = (
+    <>
+      {playerHasActiveSwords && pendingSwordsEvent?.player !== 'player'
+        ? <SwordsOfRevealingLightEffect targetOwner="opponent" />
+        : null}
+      {raigekiStrike?.magicEvent.player === 'player' ? (
+        <RaigekiLightningEffect
+          key={raigekiStrike.id}
+          targetOwner="opponent"
+          onComplete={() => finishRaigekiStrike(raigekiStrike.id)}
+        />
+      ) : null}
+    </>
+  );
   const myTurn = game.active === 'player' && !game.winner;
 
   const endTurn = (
@@ -444,7 +480,11 @@ export function Arena({ onRestart, onMenu, resultAutoContinueAfterMs, onResultAu
           onComplete={(id) => {
             if (spellActivation.id !== id) return;
             setSpellActivation(null);
-            if (spellActivation.magicEvent) setReleasedMagicEvent(spellActivation.magicEvent);
+            if (spellActivation.magicEvent?.cardId === RAIGEKI_ID) {
+              setRaigekiStrike({ id, magicEvent: spellActivation.magicEvent });
+            } else if (spellActivation.magicEvent) {
+              setReleasedMagicEvent(spellActivation.magicEvent);
+            }
           }}
         />
       ) : null}
