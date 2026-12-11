@@ -3866,3 +3866,17 @@ button:focus-visible {
   }
   .online-screen__grid { opacity: .12; }
 }
+
+/* Fundo vertical do Online PvP para celulares. */
+@media (max-width: 680px) {
+  .online-screen__backdrop {
+    background-image:
+      linear-gradient(180deg, rgba(7, 7, 18, .62) 0%, rgba(8, 8, 20, .44) 46%, rgba(6, 7, 17, .78) 100%),
+      linear-gradient(90deg, rgba(8, 8, 20, .3), rgba(25, 10, 54, .1) 50%, rgba(8, 8, 20, .32)),
+      url('/assets/online-egyptian-neon-mobile-bg.png');
+    background-position: center, center, center;
+    background-size: cover, cover, cover;
+    background-repeat: no-repeat;
+  }
+  .online-screen__grid { opacity: .08; }
+}
