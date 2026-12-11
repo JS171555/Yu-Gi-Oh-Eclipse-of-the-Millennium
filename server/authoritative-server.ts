@@ -177,5 +177,5 @@ export function createPvpServer() {
 }
 
 const pvpServer = createPvpServer();
-if (process.env.VERCEL !== '1') pvpServer.listen(PORT, '127.0.0.1', () => console.log(`Eclipse PvP listening on http://127.0.0.1:${PORT}`));
+if (process.env.VERCEL !== '1' && process.env.NODE_ENV !== 'production') pvpServer.listen(PORT, '127.0.0.1', () => console.log(`Eclipse PvP listening on http://127.0.0.1:${PORT}`));
 export default pvpServer;
