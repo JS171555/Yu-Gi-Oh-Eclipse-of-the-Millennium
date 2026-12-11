@@ -45,18 +45,10 @@ export function OnlinePvpScreen({ onBack }: { onBack: () => void }) {
           <button type="button" className="online-back" onClick={returnToMenu} aria-label="Voltar ao menu principal">
             <span aria-hidden="true">←</span> Menu principal
           </button>
-          <div className="online-header__mark" aria-label="Eclipse of the Millennium">
-            <span className="online-header__mark-line" />
-            <span>ECLIPSE <b>·</b> ONLINE</span>
-            <span className="online-header__mark-line" />
-          </div>
-          <span className="online-beta">TEST BUILD</span>
         </header>
 
         <section className="online-hero" aria-labelledby="online-title">
-          <p className="online-kicker">NETWORK DUEL · MATCHMAKING</p>
           <h1 id="online-title">Modo Online</h1>
-          <p className="online-hero__lead">Encontre um duelista real e escreva o próximo capítulo da sua lenda.</p>
           <div className="online-beta-notice" role="note">
             <span className="online-beta-notice__dot" aria-hidden="true" />
             <span>Modo Online em fase de testes</span>
@@ -66,20 +58,17 @@ export function OnlinePvpScreen({ onBack }: { onBack: () => void }) {
         <section className="online-content" aria-label="Acesso ao duelo online">
           <article className="online-card online-card--identity">
             <div className="online-card__heading">
-              <span className="online-card__index">01</span>
-              <div><p>IDENTIDADE</p><h2>Seu duelista</h2></div>
+              <h2>Seu duelista</h2>
             </div>
             <label className="online-field" htmlFor="online-name">
               <span>Nome exibido na arena</span>
               <input id="online-name" value={name} maxLength={24} onChange={(event) => setName(event.target.value)} placeholder="Duelista" />
             </label>
-            <p className="online-field__hint">Use até 24 caracteres. O nome fica salvo apenas neste dispositivo.</p>
           </article>
 
           <article className="online-card online-card--deck">
             <div className="online-card__heading">
-              <span className="online-card__index">02</span>
-              <div><p>LOADOUT</p><h2>Deck ativo</h2></div>
+              <h2>Deck ativo</h2>
             </div>
             <div className="online-deck-status">
               <span className="online-deck-status__seal" aria-hidden="true">✦</span>
@@ -93,7 +82,6 @@ export function OnlinePvpScreen({ onBack }: { onBack: () => void }) {
         <section className={`online-queue online-queue--${statusInfo.tone}`} role="status" aria-live="polite">
           <span className="online-queue__signal" aria-hidden="true" />
           <div className="online-queue__copy"><strong>{statusInfo.title}</strong><small>{statusInfo.detail}</small></div>
-          <span className="online-queue__protocol">SERVER AUTH · v1</span>
         </section>
 
         <div className="online-actions">
@@ -103,7 +91,6 @@ export function OnlinePvpScreen({ onBack }: { onBack: () => void }) {
           {isBusy ? <button type="button" className="online-cancel" onClick={returnToMenu}>Cancelar e voltar</button> : null}
         </div>
 
-        <footer className="online-footer">PARTIDAS VALIDADAS NO SERVIDOR <span /> SEM ACESSO À MÃO DO OPONENTE</footer>
       </div>
     </main>
   );

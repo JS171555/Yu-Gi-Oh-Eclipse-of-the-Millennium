@@ -3839,3 +3839,16 @@ button:focus-visible {
 @media (prefers-reduced-motion: reduce) {
   .online-screen, .online-primary, .online-back, .online-cancel, .online-field input { animation: none !important; transition: none !important; }
 }
+
+/* Redução visual: somente o fluxo essencial permanece em evidência. */
+.online-hero { padding-block: clamp(34px, 6vh, 58px) clamp(24px, 4vh, 36px); }
+.online-hero h1 { letter-spacing: .05em; }
+.online-beta-notice { margin-top: 18px; }
+.online-card__heading { padding-bottom: 14px; }
+.online-card__heading h2 { margin: 0; }
+.online-field { margin-top: 16px; }
+.online-deck-status { margin-top: 16px; }
+.online-footer, .online-header__mark, .online-beta, .online-kicker, .online-hero__lead, .online-queue__protocol { display: none; }
+@media (max-width: 680px) {
+  .online-hero { padding-block: 38px 24px; }
+}
