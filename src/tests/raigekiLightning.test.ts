@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { RaigekiLightningEffect } from '../components/RaigekiLightningEffect';
 
 describe('efeito de relâmpago do Raigeki', () => {
-  it('alinha cinco raios individuais às cinco zonas do campo-alvo', () => {
+  it('alinha cinco impactos individuais às cinco zonas do campo-alvo', () => {
     const markup = renderToStaticMarkup(createElement(RaigekiLightningEffect, {
       targetOwner: 'opponent',
       onComplete: vi.fn(),
@@ -12,8 +12,9 @@ describe('efeito de relâmpago do Raigeki', () => {
 
     expect(markup).toContain('data-testid="raigeki-lightning-effect"');
     expect(markup).toContain('data-target-owner="opponent"');
+    expect(markup).toContain('data-target-row="monsters"');
     expect(markup).toContain('data-slot-order="5,4,3,2,1"');
-    expect(markup).toContain('data-frame-count="9"');
+    expect(markup).toContain('data-frame-count="16"');
     for (let slot = 1; slot <= 5; slot++) {
       expect(markup).toContain(`data-testid="raigeki-lightning-slot-${slot}"`);
       expect(markup).toContain(`raigeki-lightning-bolt--slot-${slot}`);

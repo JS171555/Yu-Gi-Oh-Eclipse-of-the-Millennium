@@ -8,15 +8,15 @@ interface Props {
 }
 
 const SLOT_COUNT = 5;
-const FRAME_COUNT = 9;
-const FRAME_DURATION_MS = 40;
-const BOLT_DURATION_MS = FRAME_COUNT * FRAME_DURATION_MS;
-const TOTAL_DURATION_MS = BOLT_DURATION_MS * SLOT_COUNT;
+const FRAME_COUNT = 16;
+const FRAME_DURATION_MS = 60;
+const IMPACT_DURATION_MS = FRAME_COUNT * FRAME_DURATION_MS;
+const TOTAL_DURATION_MS = IMPACT_DURATION_MS * SLOT_COUNT;
 const RIGHT_TO_LEFT_SLOTS = [5, 4, 3, 2, 1] as const;
-// Quadros estáticos extraídos do WEBP enviado para impedir que o navegador repita o loop nativo.
-const BOLT_FRAMES = Array.from(
+// Quadros estáticos extraídos do WEBP do Drive para impedir repetição do loop nativo.
+const IMPACT_FRAMES = Array.from(
   { length: FRAME_COUNT },
-  (_, frame) => `/assets/effects/raigeki-lightning-frames/frame-${frame}.png`,
+  (_, frame) => `/assets/effects/raigeki-lightning-purple-yellow-frames/frame-${frame}.png`,
 );
 
 interface OverlayBounds {
@@ -28,7 +28,7 @@ interface OverlayBounds {
 
 const useIsomorphicLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect;
 
-/** Sequencia um raio por vez, da zona mais à direita até a mais à esquerda. */
+/** Sequencia um impacto por vez, da zona mais à direita até a mais à esquerda. */
 export function RaigekiLightningEffect({ targetOwner, onComplete }: Props) {
   const [activeSlot, setActiveSlot] = useState<number | null>(null);
   const [activeFrame, setActiveFrame] = useState<number | null>(null);
@@ -40,6 +40,7 @@ export function RaigekiLightningEffect({ targetOwner, onComplete }: Props) {
   }, [onComplete]);
 
   useIsomorphicLayoutEffect(() => {
+    // A fileira de monstros define o centro de cada zona de invocação atingida.
     const targetRow = document.querySelector<HTMLElement>(`.field-side--${targetOwner} .field-row--monsters`);
     if (!targetRow) return;
 
@@ -82,7 +83,7 @@ export function RaigekiLightningEffect({ targetOwner, onComplete }: Props) {
       }
       timers.push(window.setTimeout(() => onCompleteRef.current(), TOTAL_DURATION_MS));
     };
-    const preload = BOLT_FRAMES.map((src) => new Promise<void>((resolve) => {
+    const preload = IMPACT_FRAMES.map((src) => new Promise<void>((resolve) => {
       const image = new Image();
       image.onload = () => resolve();
       image.onerror = () => resolve();
@@ -103,6 +104,7 @@ export function RaigekiLightningEffect({ targetOwner, onComplete }: Props) {
       aria-hidden="true"
       data-testid="raigeki-lightning-effect"
       data-target-owner={targetOwner}
+      data-target-row="monsters"
       data-slot-order={RIGHT_TO_LEFT_SLOTS.join(',')}
       data-frame-count={FRAME_COUNT}
       style={overlayBounds ?? undefined}
@@ -116,7 +118,7 @@ export function RaigekiLightningEffect({ targetOwner, onComplete }: Props) {
             data-testid={`raigeki-lightning-slot-${slot}`}
           >
             {activeSlot === slot && activeFrame !== null ? (
-              <img src={BOLT_FRAMES[activeFrame]} alt="" draggable={false} data-frame={activeFrame} />
+              <img src={IMPACT_FRAMES[activeFrame]} alt="" draggable={false} data-frame={activeFrame} />
             ) : null}
           </span>
         );
