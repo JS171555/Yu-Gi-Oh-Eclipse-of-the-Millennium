@@ -4,6 +4,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { DuelEntry } from '../components/DuelEntry';
 import { ResultOverlay } from '../components/ResultOverlay';
 import { TitleScreen } from '../components/TitleScreen';
+import { OnlinePvpScreen } from '../components/OnlinePvpScreen';
 import type { GameState } from '../types/game';
 
 const menuProps = () => ({ onStart: vi.fn(), onDeck: vi.fn(), onOpenFreeDuel: vi.fn(), onOpenSpecialEvents: vi.fn(), onOpenOnline: vi.fn() });
@@ -75,6 +76,17 @@ describe('fluxo do menu principal e abertura do duelo', () => {
     const markup = renderToStaticMarkup(createElement(TitleScreen, menuProps()));
     expect(markup).toContain('data-testid="menu-iona-gift"');
     expect(markup).toContain('title="Eventos especiais"');
+  });
+
+  it('renderiza o acesso ao PvP com aviso de testes, fila e retorno ao menu', () => {
+    vi.stubGlobal('localStorage', { getItem: vi.fn(() => 'Duelista'), setItem: vi.fn() });
+    const markup = renderToStaticMarkup(createElement(OnlinePvpScreen, { onBack: vi.fn() }));
+
+    expect(markup).toContain('Modo Online em fase de testes');
+    expect(markup).toContain('data-testid="online-pvp-screen"');
+    expect(markup).toContain('Entrar na fila PvP');
+    expect(markup).toContain('aria-label="Voltar ao menu principal"');
+    expect(markup).toContain('Deck ativo');
   });
 
   it('apresenta os dois duelistas e usa retratos distintos na entrada da partida', () => {

@@ -15,7 +15,7 @@ export function TitleScreen({ onStart, onDeck, onOpenFreeDuel, onOpenSpecialEven
   entering?: boolean;
 }) {
   const [showComingSoon, setShowComingSoon] = useState(false);
-  const [leavingTarget, setLeavingTarget] = useState<'deck' | 'free-duel' | null>(null);
+  const [leavingTarget, setLeavingTarget] = useState<'deck' | 'free-duel' | 'online' | null>(null);
   const navigatingRef = useRef(false);
   const feedbackTimer = useRef<number | null>(null);
   const exitTimer = useRef<number | null>(null);
@@ -34,7 +34,7 @@ export function TitleScreen({ onStart, onDeck, onOpenFreeDuel, onOpenSpecialEven
     }, FEEDBACK_DURATION_MS);
   }
 
-  function navigate(action: () => void, target?: 'deck' | 'free-duel') {
+  function navigate(action: () => void, target?: 'deck' | 'free-duel' | 'online') {
     if (navigatingRef.current) return;
     navigatingRef.current = true;
     if (!target) {
@@ -93,7 +93,7 @@ export function TitleScreen({ onStart, onDeck, onOpenFreeDuel, onOpenSpecialEven
               <span className="main-menu__option-copy"><strong>DECK</strong><small>CARD LABORATORY</small></span>
               <span className="main-menu__option-arrow" aria-hidden="true">↗</span>
             </button>
-            <button type="button" className="main-menu__option is-online" onClick={() => onOpenOnline?.()} data-testid="menu-online-mode">
+            <button type="button" className="main-menu__option is-online" onClick={() => onOpenOnline && navigate(onOpenOnline, 'online')} data-testid="menu-online-mode">
               <span className="main-menu__option-index">05</span>
               <span className="main-menu__option-copy"><strong>Online mode</strong><small>REAL DUELISTS</small></span>
               <span className="main-menu__option-arrow" aria-hidden="true">↗</span>
