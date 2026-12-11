@@ -8,10 +8,16 @@ interface Props {
 }
 
 const SLOT_COUNT = 5;
-const BOLT_DURATION_MS = 460;
+const FRAME_COUNT = 9;
+const FRAME_DURATION_MS = 40;
+const BOLT_DURATION_MS = FRAME_COUNT * FRAME_DURATION_MS;
 const TOTAL_DURATION_MS = BOLT_DURATION_MS * SLOT_COUNT;
 const RIGHT_TO_LEFT_SLOTS = [5, 4, 3, 2, 1] as const;
-const BOLT_IMAGE = '/assets/effects/raigeki-lightning.webp';
+// Quadros estáticos extraídos do WEBP enviado para impedir que o navegador repita o loop nativo.
+const BOLT_FRAMES = Array.from(
+  { length: FRAME_COUNT },
+  (_, frame) => `/assets/effects/raigeki-lightning-frames/frame-${frame}.png`,
+);
 
 interface OverlayBounds {
   left: number;
@@ -25,6 +31,7 @@ const useIsomorphicLayoutEffect = typeof window === 'undefined' ? useEffect : us
 /** Sequencia um raio por vez, da zona mais à direita até a mais à esquerda. */
 export function RaigekiLightningEffect({ targetOwner, onComplete }: Props) {
   const [activeSlot, setActiveSlot] = useState<number | null>(null);
+  const [activeFrame, setActiveFrame] = useState<number | null>(null);
   const [overlayBounds, setOverlayBounds] = useState<OverlayBounds | null>(null);
   const onCompleteRef = useRef(onComplete);
 
@@ -60,13 +67,34 @@ export function RaigekiLightningEffect({ targetOwner, onComplete }: Props) {
       return () => window.clearTimeout(timeout);
     }
 
-    setActiveSlot(RIGHT_TO_LEFT_SLOTS[0]);
+    let cancelled = false;
     const timers: number[] = [];
-    RIGHT_TO_LEFT_SLOTS.slice(1).forEach((slot, index) => {
-      timers.push(window.setTimeout(() => setActiveSlot(slot), BOLT_DURATION_MS * (index + 1)));
-    });
-    timers.push(window.setTimeout(() => onCompleteRef.current(), TOTAL_DURATION_MS));
-    return () => timers.forEach((timer) => window.clearTimeout(timer));
+    const startSequence = () => {
+      if (cancelled) return;
+      setActiveSlot(RIGHT_TO_LEFT_SLOTS[0]);
+      setActiveFrame(0);
+      for (let step = 1; step < SLOT_COUNT * FRAME_COUNT; step += 1) {
+        timers.push(window.setTimeout(() => {
+          const slotIndex = Math.floor(step / FRAME_COUNT);
+          setActiveSlot(RIGHT_TO_LEFT_SLOTS[slotIndex] ?? null);
+          setActiveFrame(step % FRAME_COUNT);
+        }, step * FRAME_DURATION_MS));
+      }
+      timers.push(window.setTimeout(() => onCompleteRef.current(), TOTAL_DURATION_MS));
+    };
+    const preload = BOLT_FRAMES.map((src) => new Promise<void>((resolve) => {
+      const image = new Image();
+      image.onload = () => resolve();
+      image.onerror = () => resolve();
+      image.src = src;
+      if (image.complete) resolve();
+    }));
+    Promise.all(preload).then(startSequence);
+
+    return () => {
+      cancelled = true;
+      timers.forEach((timer) => window.clearTimeout(timer));
+    };
   }, []);
 
   const overlay = (
@@ -76,6 +104,7 @@ export function RaigekiLightningEffect({ targetOwner, onComplete }: Props) {
       data-testid="raigeki-lightning-effect"
       data-target-owner={targetOwner}
       data-slot-order={RIGHT_TO_LEFT_SLOTS.join(',')}
+      data-frame-count={FRAME_COUNT}
       style={overlayBounds ?? undefined}
     >
       {Array.from({ length: SLOT_COUNT }, (_, index) => {
@@ -86,7 +115,9 @@ export function RaigekiLightningEffect({ targetOwner, onComplete }: Props) {
             key={slot}
             data-testid={`raigeki-lightning-slot-${slot}`}
           >
-            {activeSlot === slot ? <img src={BOLT_IMAGE} alt="" draggable={false} /> : null}
+            {activeSlot === slot && activeFrame !== null ? (
+              <img src={BOLT_FRAMES[activeFrame]} alt="" draggable={false} data-frame={activeFrame} />
+            ) : null}
           </span>
         );
       })}
