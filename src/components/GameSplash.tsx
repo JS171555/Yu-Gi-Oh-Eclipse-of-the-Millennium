@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import { shouldReduceMotion } from '../store/settingsStore';
 
 const SPLASH_DURATION_MS = 5_000;
 
@@ -10,7 +11,7 @@ export function GameSplash({ onComplete }: { onComplete: () => void }) {
   }, [onComplete]);
 
   useEffect(() => {
-    const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+    const reducedMotion = shouldReduceMotion();
     const timer = window.setTimeout(() => completionCallback.current(), reducedMotion ? 800 : SPLASH_DURATION_MS);
     return () => window.clearTimeout(timer);
   }, []);

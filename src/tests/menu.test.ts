@@ -5,6 +5,7 @@ import { DuelEntry } from '../components/DuelEntry';
 import { ResultOverlay } from '../components/ResultOverlay';
 import { TitleScreen } from '../components/TitleScreen';
 import { OnlinePvpScreen } from '../components/OnlinePvpScreen';
+import { SettingsScreen } from '../components/SettingsScreen';
 import type { GameState } from '../types/game';
 
 const menuProps = () => ({ onStart: vi.fn(), onDeck: vi.fn(), onOpenFreeDuel: vi.fn(), onOpenSpecialEvents: vi.fn(), onOpenOnline: vi.fn() });
@@ -14,7 +15,7 @@ describe('fluxo do menu principal e abertura do duelo', () => {
     const markup = renderToStaticMarkup(createElement(TitleScreen, menuProps()));
     const buttons = [...markup.matchAll(/<button\b[^>]*>/g)].map(([button]) => button);
 
-    expect(buttons).toHaveLength(6);
+    expect(buttons).toHaveLength(7);
     expect(buttons[0]).toContain('data-testid="menu-demo"');
     expect(markup).toContain('src="/assets/menu/duel-title-logo.webp"');
     expect(markup).toContain('alt="Yu-Gi-Oh Eclipse of the Millennium"');
@@ -50,8 +51,9 @@ describe('fluxo do menu principal e abertura do duelo', () => {
     expect(markup).not.toContain('ANCIENT DUELS');
     expect(markup).not.toContain('SELECT A MODE TO CONTINUE');
     expect(buttons.map((button) => button.match(/data-testid="menu-([a-z-]+)"/)?.[1]).filter((id) => id && id !== 'iona-gift'))
-      .toEqual(['demo', 'campaign', 'free-duel', 'deck', 'online-mode']);
+      .toEqual(['demo', 'campaign', 'free-duel', 'deck', 'online-mode', 'settings']);
     expect(buttons.find((button) => button.includes('data-testid="menu-iona-gift"'))).toContain('aria-label="Eventos especiais"');
+    expect(buttons.find((button) => button.includes('data-testid="menu-settings"'))).toContain('aria-label="Abrir configurações"');
     for (const removedContent of ['Yi-Gi-Oh Project', 'Forbidden Memories — Duel Experience', 'FM Duel', 'FORBIDDEN', 'MEMORIES', 'PRIMEIRO OPONENTE', 'Simon Muran', 'Konami', 'MODO DE JOGO']) {
       expect(markup).not.toContain(removedContent);
     }
@@ -87,6 +89,18 @@ describe('fluxo do menu principal e abertura do duelo', () => {
     expect(markup).toContain('Entrar na fila PvP');
     expect(markup).toContain('aria-label="Voltar ao menu principal"');
     expect(markup).toContain('Deck ativo');
+  });
+
+  it('renderiza a tela de configurações com desempenho, efeitos e movimento reduzido', () => {
+    const markup = renderToStaticMarkup(createElement(SettingsScreen, { onBack: vi.fn() }));
+
+    expect(markup).toContain('data-testid="settings-screen"');
+    expect(markup).toContain('Desempenho visual');
+    expect(markup).toContain('Completo');
+    expect(markup).toContain('Reduzido');
+    expect(markup).toContain('Desativado');
+    expect(markup).toContain('Movimento reduzido');
+    expect(markup).toContain('Restaurar padrão');
   });
 
   it('apresenta os dois duelistas e usa retratos distintos na entrada da partida', () => {

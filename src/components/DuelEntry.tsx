@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef } from 'react';
 import type { AnimationEvent as ReactAnimationEvent } from 'react';
+import { shouldReduceMotion } from '../store/settingsStore';
 
 const ENTRY_DURATION_MS = 3_900;
 const ENTRY_FALLBACK_PADDING_MS = 1_000;
@@ -37,7 +38,7 @@ export function DuelEntry({ playerName, opponentName, opponentPortraitSrc = '/as
   }, []);
 
   useEffect(() => {
-    const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+    const reducedMotion = shouldReduceMotion();
     const fallbackDelay = reducedMotion ? ENTRY_FALLBACK_PADDING_MS : ENTRY_DURATION_MS + ENTRY_FALLBACK_PADDING_MS;
     const timer = window.setTimeout(completeOnce, fallbackDelay);
     return () => window.clearTimeout(timer);

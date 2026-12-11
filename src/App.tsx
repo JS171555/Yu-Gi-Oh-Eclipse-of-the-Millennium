@@ -10,6 +10,7 @@ import { SimonIntro } from './components/SimonIntro';
 import { SpecialEventsScreen } from './components/SpecialEventsScreen';
 import { TitleScreen } from './components/TitleScreen';
 import { OnlinePvpScreen } from './components/OnlinePvpScreen';
+import { SettingsScreen } from './components/SettingsScreen';
 import { SIMON_POST_DUEL_DIALOGUES } from './data/simonIntro';
 import { ROYAL_GUARD_INTRO_DIALOGUES } from './data/royalGuardIntro';
 import { IONA_INTRO_DIALOGUES, IONA_REDEMPTION_DIALOGUES } from './data/ionaIntro';
@@ -21,7 +22,7 @@ import { getDuelReturnStep, shouldShowIonaRedemptionDialogue, shouldShowSimonPos
 import { useUiStore } from './ui/uiStore';
 
 type EntryPhase = 'idle' | 'duelists' | 'field' | 'scene' | 'lp';
-type OpeningStep = 'splash' | 'menu' | 'special-events' | 'deck' | 'free-duel' | 'online' | 'simon' | 'iona-intro' | 'simon-post-duel' | 'royal-guard-dialogue' | 'iona-post-duel';
+type OpeningStep = 'splash' | 'menu' | 'settings' | 'special-events' | 'deck' | 'free-duel' | 'online' | 'simon' | 'iona-intro' | 'simon-post-duel' | 'royal-guard-dialogue' | 'iona-post-duel';
 
 const SIMON_RESULT_HOLD_MS = 3_000;
 const POST_DUEL_TRANSITION_SWAP_MS = 900;
@@ -149,6 +150,9 @@ export function App() {
     duelOriginRef.current = null;
     setOnlinePresentationComplete(false);
     setOpeningStep('online');
+  }, []);
+  const enterSettings = useCallback(() => {
+    setOpeningStep('settings');
   }, []);
   const backToMenu = useCallback(() => {
     duelOriginRef.current = null;
@@ -284,8 +288,9 @@ export function App() {
 
   if (openingStep === 'splash') return <GameSplash onComplete={() => setOpeningStep('menu')} />;
   if (openingStep === 'menu') {
-    return <TitleScreen onStart={enterSimonIntro} onDeck={enterDeckEditor} onOpenFreeDuel={enterFreeDuel} onOpenSpecialEvents={enterSpecialEvents} onOpenOnline={enterOnline} entering={!menuEnteredRef.current} />;
+    return <TitleScreen onStart={enterSimonIntro} onDeck={enterDeckEditor} onOpenFreeDuel={enterFreeDuel} onOpenSpecialEvents={enterSpecialEvents} onOpenOnline={enterOnline} onOpenSettings={enterSettings} entering={!menuEnteredRef.current} />;
   }
+  if (openingStep === 'settings') return <SettingsScreen onBack={backToMenu} />;
   if (openingStep === 'special-events') return <SpecialEventsScreen ionaUnlocked={ionaUnlocked} ionaDefeatCount={ionaDefeatCount} onBack={backToMenu} onStartEvent={enterIonaIntro} />;
   if (openingStep === 'deck') return <DeckEditor onBack={backToMenu} />;
   if (openingStep === 'free-duel') {

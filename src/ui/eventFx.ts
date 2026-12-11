@@ -6,6 +6,7 @@ import { playFusionArrival } from './fusionFx';
 import { attackTransform } from './attackFx';
 import { TERRAIN_PT } from './labels';
 import { useUiStore } from './uiStore';
+import { areEffectsDisabled, shouldReduceMotion } from '../store/settingsStore';
 
 const name = (id: number) => db.getCard(id).name;
 
@@ -191,6 +192,8 @@ export function describeEvents(events: readonly GameEvent[], game: GameState, pr
 /** Converte eventos do motor em mensagens, classes de animação, fantasmas e números flutuantes. */
 export function runEventFx(events: readonly GameEvent[], game: GameState, prev: GameState | null): void {
   const ui = useUiStore.getState();
+  const effectsDisabled = areEffectsDisabled();
+  const reducedMotion = shouldReduceMotion();
   const playerFusionWasPreviewed = ui.consumeFusionPreviewCommitPending();
   const fx: Record<string, string> = {};
   const put = (key: string, cls: string) => {
@@ -235,6 +238,7 @@ export function runEventFx(events: readonly GameEvent[], game: GameState, prev: 
         pendingReveal = 'ritual';
         break;
       case 'attack':
+        if (effectsDisabled) break;
         if (e.target === 'direct') {
           let motion: DirectAttackMotion = 'unavailable';
           try {
@@ -247,7 +251,7 @@ export function runEventFx(events: readonly GameEvent[], game: GameState, prev: 
             fx[`${e.attacker}:${e.attackerSlot}`] = e.attacker === 'player' ? 'fx-lunge-up' : 'fx-lunge-down';
           }
         } else {
-          const reduceMotion = typeof window !== 'undefined' && (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false);
+          const reduceMotion = reducedMotion;
           if (!reduceMotion) {
             deferredDamage.set(e.attacker, 520);
             deferredDamage.set(otherPlayer(e.attacker), 520);
@@ -293,7 +297,7 @@ export function runEventFx(events: readonly GameEvent[], game: GameState, prev: 
       }
     }
   }
-  const opponentFusion = events.find((event) => event.type === 'fusion' && event.player === 'opponent');
+  const opponentFusion = effectsDisabled ? null : events.find((event) => event.type === 'fusion' && event.player === 'opponent');
   if (opponentFusion?.type === 'fusion') {
     const resultSummon = events.find(
       (event) => event.type === 'summon' && event.player === 'opponent' && event.cardId === opponentFusion.resultId,
@@ -304,7 +308,7 @@ export function runEventFx(events: readonly GameEvent[], game: GameState, prev: 
     if (resultSlot >= 0) playFusionArrival('opponent', resultSlot);
   }
   if (drawn > 0) ui.setFreshDraw(drawn);
-  if (Object.keys(fx).length > 0) ui.addFx(fx, 1200);
+  if (!effectsDisabled && Object.keys(fx).length > 0) ui.addFx(fx, 1200);
   const msgs = describeEvents(events, game, prev);
   if (msgs.length > 0) ui.pushLog(msgs);
 }

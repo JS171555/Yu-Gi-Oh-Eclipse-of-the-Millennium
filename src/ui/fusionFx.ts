@@ -1,3 +1,5 @@
+import { shouldReduceMotion } from '../store/settingsStore';
+
 export interface FusionSource {
   clone: HTMLElement;
   left: number;
@@ -73,7 +75,7 @@ function afterPaint(action: () => void): void {
 }
 
 function reducedMotion(): boolean {
-  return window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+  return shouldReduceMotion();
 }
 
 function mobileLayout(): boolean {

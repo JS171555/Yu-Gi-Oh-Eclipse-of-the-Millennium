@@ -1,16 +1,17 @@
 import { useEffect, useRef, useState } from 'react';
-import { Gift } from '../ui/icons';
+import { Cog, Gift } from '../ui/icons';
 
 const FEEDBACK_DURATION_MS = 1400;
 const ROUTE_EXIT_MS = 260;
 
 /** Menu principal centralizado com modos de jogo, editor, Free Duel e Eventos Especiais. */
-export function TitleScreen({ onStart, onDeck, onOpenFreeDuel, onOpenSpecialEvents, onOpenOnline, entering = false }: {
+export function TitleScreen({ onStart, onDeck, onOpenFreeDuel, onOpenSpecialEvents, onOpenOnline, onOpenSettings, entering = false }: {
   onStart: () => void;
   onDeck: () => void;
   onOpenFreeDuel: () => void;
   onOpenSpecialEvents: () => void;
   onOpenOnline?: () => void;
+  onOpenSettings?: () => void;
   /** Entrada suave vinda da logo de abertura. */
   entering?: boolean;
 }) {
@@ -101,6 +102,17 @@ export function TitleScreen({ onStart, onDeck, onOpenFreeDuel, onOpenSpecialEven
           </nav>
         </section>
       </div>
+      <button
+        type="button"
+        className="main-menu__settings"
+        onClick={() => onOpenSettings?.()}
+        data-testid="menu-settings"
+        aria-label="Abrir configurações"
+        title="Configurações"
+      >
+        <Cog size={19} strokeWidth={1.7} aria-hidden="true" />
+        <span>CONFIG</span>
+      </button>
       <button
         type="button"
         className="main-menu__gift"
