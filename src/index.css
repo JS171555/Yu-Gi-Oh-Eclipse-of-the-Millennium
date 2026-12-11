@@ -1582,6 +1582,9 @@ button:focus-visible {
 .simon-intro__character.is-visible {
   animation: simon-arrive 1.45s cubic-bezier(0.18, 0.72, 0.24, 1) forwards;
 }
+.simon-intro.is-cinematic-entry .simon-intro__character.is-visible {
+  animation-duration: 2.3s;
+}
 .simon-intro__dialogue {
   position: absolute;
   z-index: 3;
@@ -1720,6 +1723,10 @@ button:focus-visible {
   opacity: 1;
   pointer-events: none;
   transition: opacity 900ms ease-out;
+}
+.simon-intro.is-cinematic-entry .simon-intro__fade {
+  transition-duration: 2.3s;
+  transition-timing-function: cubic-bezier(0.22, 0.61, 0.36, 1);
 }
 .simon-intro.is-scene-visible .simon-intro__fade {
   opacity: 0;

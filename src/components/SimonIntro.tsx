@@ -3,6 +3,7 @@ import { SIMON_INTRO_DIALOGUES, type DialogueLine } from '../data/simonIntro';
 import { SIMON_DUEL_SCENERY } from './ArenaScenery';
 
 const ENTRY_DURATION_MS = 1_450;
+const CINEMATIC_ENTRY_DURATION_MS = 2_300;
 const EXIT_DURATION_MS = 950;
 const TYPEWRITER_STEP_MS = 24;
 const INTRO_DIALOGUE_LINES = SIMON_INTRO_DIALOGUES.map((text) => ({ speaker: 'SIMON MURAN' as const, text }));
@@ -19,6 +20,7 @@ export function SimonIntro({
   characterTone,
   chapterTitle = 'MEMÓRIAS DO REINO',
   variant = 'simon',
+  cinematicEntry = false,
 }: {
   onComplete: () => void;
   dialogues?: readonly DialogueLine[];
@@ -31,6 +33,7 @@ export function SimonIntro({
   characterTone?: 'iona-human';
   chapterTitle?: string;
   variant?: 'simon' | 'iona' | 'royal-guard';
+  cinematicEntry?: boolean;
 }) {
   const [sceneVisible, setSceneVisible] = useState(false);
   const [entered, setEntered] = useState(false);
@@ -53,10 +56,12 @@ export function SimonIntro({
   }, []);
 
   useEffect(() => {
-    const delay = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : ENTRY_DURATION_MS;
+    const delay = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      ? 0
+      : cinematicEntry ? CINEMATIC_ENTRY_DURATION_MS : ENTRY_DURATION_MS;
     const timer = window.setTimeout(() => setEntered(true), delay);
     return () => window.clearTimeout(timer);
-  }, []);
+  }, [cinematicEntry]);
 
   useEffect(() => {
     if (!entered || leaving || lineComplete) return;
@@ -111,7 +116,7 @@ export function SimonIntro({
 
   return (
     <main
-      className={`simon-intro simon-intro--${variant}${sceneVisible ? ' is-scene-visible' : ''}${entered ? ' is-entered' : ''}${leaving ? ' is-leaving' : ''}`}
+      className={`simon-intro simon-intro--${variant}${cinematicEntry ? ' is-cinematic-entry' : ''}${sceneVisible ? ' is-scene-visible' : ''}${entered ? ' is-entered' : ''}${leaving ? ' is-leaving' : ''}`}
       role="button"
       tabIndex={0}
       aria-label={`${sceneLabel}. Toque, clique ou pressione Enter para avançar.`}
