@@ -23,6 +23,7 @@ describe('tela de Eventos Especiais', () => {
     expect(markup).toContain('src="/assets/events/atlantis-minimap.webp"');
     expect(markup).toContain('data-testid="special-event-map"');
     expect(markup).toContain('aria-label="Iniciar A Maldição de Atlântida"');
+    expect(markup).not.toContain('special-event-card__map-play');
     expect(markup).toContain('data-testid="special-event-start"');
     expect(markup).toContain('INICIAR EVENTO');
     expect(markup).toContain('DESAFIO DISPONÍVEL');

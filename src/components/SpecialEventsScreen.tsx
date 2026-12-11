@@ -93,7 +93,6 @@ export function SpecialEventsScreen({ ionaUnlocked, ionaDefeatCount, onBack, onS
                 decoding="async"
               />
             </span>
-            <span className="special-event-card__map-play" aria-hidden="true" />
           </button>
 
           <div className="special-event-card__copy">

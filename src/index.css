@@ -3064,7 +3064,7 @@ button:focus-visible {
 
 .special-event-card { display: grid; grid-template-columns: minmax(0, .95fr) minmax(0, 1.05fr); overflow: hidden; border: 1px solid rgba(217, 178, 90, .5); background: linear-gradient(135deg, rgba(16, 20, 23, .94), rgba(7, 8, 13, .96)); box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .72), inset 0 0 36px rgba(95, 140, 124, .045), 0 24px 72px rgba(0, 0, 0, .58), 0 0 30px rgba(217, 178, 90, .08); }
 
-.special-event-card__map-launch { position: relative; display: grid; min-width: 0; place-items: center; overflow: hidden; padding: clamp(26px, 4vw, 46px) clamp(26px, 4vw, 46px) clamp(48px, 6vw, 66px); border: 0; border-right: 1px solid rgba(217, 178, 90, .2); color: inherit; background: radial-gradient(ellipse at 50% 46%, rgba(36, 77, 70, .26), transparent 60%), linear-gradient(180deg, rgba(4, 8, 10, .3), rgba(3, 4, 8, .88)); cursor: pointer; }
+.special-event-card__map-launch { position: relative; display: grid; min-width: 0; place-items: center; overflow: hidden; padding: clamp(26px, 4vw, 46px); border: 0; border-right: 1px solid rgba(217, 178, 90, .2); color: inherit; background: radial-gradient(ellipse at 50% 46%, rgba(36, 77, 70, .26), transparent 60%), linear-gradient(180deg, rgba(4, 8, 10, .3), rgba(3, 4, 8, .88)); cursor: pointer; }
 .special-event-card__map-launch::after { position: absolute; inset: 0; background: linear-gradient(180deg, transparent 58%, rgba(4, 5, 9, .66)); content: ''; pointer-events: none; }
 .special-event-card__map-launch:hover { background-color: rgba(52, 79, 69, .12); }
 .special-event-card__map-launch:disabled { cursor: default; }
@@ -3072,9 +3072,6 @@ button:focus-visible {
 .special-event-card__map-orbit { position: absolute; inset: 9%; border: 1px solid rgba(192, 214, 154, .16); border-radius: 50%; box-shadow: 0 0 34px rgba(71, 147, 126, .12), inset 0 0 30px rgba(71, 147, 126, .08); }
 .special-event-card__map-image { position: relative; width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 16px 28px rgba(0, 0, 0, .58)) saturate(1.06); animation: special-events-map-float 6.4s ease-in-out infinite; transition: filter 220ms ease, transform 220ms ease; }
 .special-event-card__map-launch:hover .special-event-card__map-image { filter: drop-shadow(0 18px 32px rgba(0, 0, 0, .62)) saturate(1.12) brightness(1.04); }
-.special-event-card__map-play { position: absolute; z-index: 1; bottom: clamp(18px, 2.4vw, 28px); left: 50%; display: grid; width: 46px; height: 46px; place-items: center; border: 1px solid rgba(231, 199, 114, .55); border-radius: 50%; background: rgba(8, 8, 12, .66); box-shadow: 0 8px 20px rgba(0, 0, 0, .4); transform: translateX(-50%); transition: border-color 160ms ease, background 160ms ease, box-shadow 160ms ease; }
-.special-event-card__map-play::before { margin-left: 3px; border-top: 7px solid transparent; border-bottom: 7px solid transparent; border-left: 11px solid #e7c772; content: ''; }
-.special-event-card__map-launch:hover .special-event-card__map-play { border-color: #f5d98f; background: rgba(34, 27, 16, .82); box-shadow: 0 0 18px rgba(217, 178, 90, .22); }
 
 .special-event-card__copy { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; padding: clamp(32px, 4.5vw, 56px); }
 .special-event-card__copy h2 { margin: 0; color: #f0dfa9; font: 900 clamp(30px, 3.6vw, 44px)/1.05 var(--font-display); letter-spacing: .02em; text-shadow: 0 0 18px rgba(217, 178, 90, .18), 0 3px 10px rgba(0, 0, 0, .74); }
@@ -3099,10 +3096,8 @@ button:focus-visible {
   .special-events-screen__heading h1 { font-size: clamp(24px, 7vw, 32px); letter-spacing: .1em; text-indent: .1em; }
   .special-events-screen__rule { width: 130px; }
   .special-event-card { grid-template-columns: minmax(0, 1fr); }
-  .special-event-card__map-launch { padding: 20px 20px 30px; border-right: 0; border-bottom: 1px solid rgba(217, 178, 90, .2); }
+  .special-event-card__map-launch { padding: 20px; border-right: 0; border-bottom: 1px solid rgba(217, 178, 90, .2); }
   .special-event-card__map-frame { width: min(100%, 270px); }
-  .special-event-card__map-play { bottom: 12px; width: 38px; height: 38px; }
-  .special-event-card__map-play::before { border-top-width: 6px; border-bottom-width: 6px; border-left-width: 10px; }
   .special-event-card__copy { padding: 24px 22px 28px; }
   .special-event-card__copy h2 { font-size: clamp(27px, 8vw, 34px); }
   .special-event-card__description { margin-top: 16px; font-size: 13.5px; line-height: 1.6; }
@@ -3123,9 +3118,8 @@ button:focus-visible {
   .special-events-screen { padding-top: max(76px, calc(env(safe-area-inset-top) + 66px)); }
   .special-events-screen__content { gap: 16px; }
   .special-events-screen__heading h1 { font-size: clamp(21px, 6.4vw, 26px); }
-  .special-event-card__map-launch { padding: 16px 16px 24px; }
+  .special-event-card__map-launch { padding: 16px; }
   .special-event-card__map-frame { width: min(100%, 230px); }
-  .special-event-card__map-play { bottom: 8px; width: 34px; height: 34px; }
   .special-event-card__copy { padding: 20px 18px 24px; }
   .special-event-card__description { margin-top: 12px; font-size: 13px; }
   .special-event-card__progress { margin-top: 16px; }
@@ -3141,10 +3135,8 @@ button:focus-visible {
   .special-events-screen__heading h1 { font-size: clamp(22px, 3.2vw, 28px); }
   .special-events-screen__rule { width: 120px; }
   .special-event-card { grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr); }
-  .special-event-card__map-launch { padding: 12px 16px 14px; border-right: 1px solid rgba(217, 178, 90, .2); border-bottom: 0; }
+  .special-event-card__map-launch { padding: 12px 16px; border-right: 1px solid rgba(217, 178, 90, .2); border-bottom: 0; }
   .special-event-card__map-frame { width: min(100%, min(190px, 42dvh)); }
-  .special-event-card__map-play { bottom: 8px; width: 32px; height: 32px; }
-  .special-event-card__map-play::before { border-top-width: 5px; border-bottom-width: 5px; border-left-width: 8px; }
   .special-event-card__copy { padding: 16px clamp(20px, 3vw, 30px); }
   .special-event-card__copy h2 { font-size: clamp(24px, 3vw, 30px); }
   .special-event-card__description { margin-top: 10px; font-size: 12px; line-height: 1.5; }
