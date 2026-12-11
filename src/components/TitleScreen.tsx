@@ -57,10 +57,6 @@ export function TitleScreen({ onStart, onDeck, onOpenFreeDuel, onOpenSpecialEven
     >
       <div className="main-menu__landscape" aria-hidden="true" />
       <div className="main-menu__vignette" aria-hidden="true" />
-      <div className="main-menu__meta" aria-hidden="true">
-        <span>EPISODE 01</span>
-        <span>ANCIENT DUELS</span>
-      </div>
 
       <div className="main-menu__layout">
         <section className="main-menu__panel" aria-label="Seleção de modos de jogo">
@@ -102,7 +98,6 @@ export function TitleScreen({ onStart, onDeck, onOpenFreeDuel, onOpenSpecialEven
               <span className="main-menu__option-arrow" aria-hidden="true">—</span>
             </button>
           </nav>
-          <p className="main-menu__hint">SELECT A MODE TO CONTINUE</p>
         </section>
       </div>
       <button

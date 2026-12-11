@@ -42,6 +42,9 @@ describe('fluxo do menu principal e abertura do duelo', () => {
     expect(markup).toContain('Online mode');
     expect(markup).toContain('aria-label="Seleção de modos de jogo"');
     expect(markup).not.toContain('main-menu__option-icon');
+    expect(markup).not.toContain('EPISODE 01');
+    expect(markup).not.toContain('ANCIENT DUELS');
+    expect(markup).not.toContain('SELECT A MODE TO CONTINUE');
     expect(buttons.map((button) => button.match(/data-testid="menu-([a-z-]+)"/)?.[1]).filter((id) => id && id !== 'iona-gift'))
       .toEqual(['demo', 'campaign', 'free-duel', 'deck', 'online-mode']);
     expect(buttons.find((button) => button.includes('data-testid="menu-iona-gift"'))).toContain('aria-label="Eventos especiais"');
