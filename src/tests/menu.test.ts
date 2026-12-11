@@ -6,10 +6,10 @@ import { ResultOverlay } from '../components/ResultOverlay';
 import { TitleScreen } from '../components/TitleScreen';
 import type { GameState } from '../types/game';
 
-const menuProps = () => ({ onStart: vi.fn(), onDeck: vi.fn(), onOpenFreeDuel: vi.fn() });
+const menuProps = () => ({ onStart: vi.fn(), onDeck: vi.fn(), onOpenFreeDuel: vi.fn(), onOpenSpecialEvents: vi.fn() });
 
 describe('fluxo do menu principal e abertura do duelo', () => {
-  it('exibe a marca do projeto, cinco modos, Free Duel, Deck e o presente de Iona', () => {
+  it('exibe a marca do projeto, cinco modos, Free Duel, Deck e o acesso a Eventos Especiais', () => {
     const markup = renderToStaticMarkup(createElement(TitleScreen, menuProps()));
     const buttons = [...markup.matchAll(/<button\b[^>]*>/g)].map(([button]) => button);
 
@@ -44,7 +44,7 @@ describe('fluxo do menu principal e abertura do duelo', () => {
     expect(markup).not.toContain('main-menu__option-icon');
     expect(buttons.map((button) => button.match(/data-testid="menu-([a-z-]+)"/)?.[1]).filter((id) => id && id !== 'iona-gift'))
       .toEqual(['demo', 'campaign', 'free-duel', 'deck', 'online-mode']);
-    expect(buttons.find((button) => button.includes('data-testid="menu-iona-gift"'))).toContain('aria-label="Desafiar Iona"');
+    expect(buttons.find((button) => button.includes('data-testid="menu-iona-gift"'))).toContain('aria-label="Eventos especiais"');
     for (const removedContent of ['Yi-Gi-Oh Project', 'Forbidden Memories — Duel Experience', 'FM Duel', 'FORBIDDEN', 'MEMORIES', 'PRIMEIRO OPONENTE', 'Simon Muran', 'Konami', 'MODO DE JOGO']) {
       expect(markup).not.toContain(removedContent);
     }
@@ -65,9 +65,10 @@ describe('fluxo do menu principal e abertura do duelo', () => {
     expect(returning).not.toContain('is-entering');
   });
 
-  it('oculta o presente do menu depois que Iona é desbloqueada', () => {
-    const markup = renderToStaticMarkup(createElement(TitleScreen, { ...menuProps(), showIonaChallenge: false }));
-    expect(markup).not.toContain('data-testid="menu-iona-gift"');
+  it('mantém o acesso a Eventos Especiais no menu após a vitória sobre Iona', () => {
+    const markup = renderToStaticMarkup(createElement(TitleScreen, menuProps()));
+    expect(markup).toContain('data-testid="menu-iona-gift"');
+    expect(markup).toContain('title="Eventos especiais"');
   });
 
   it('apresenta os dois duelistas e usa retratos distintos na entrada da partida', () => {

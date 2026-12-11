@@ -4,13 +4,12 @@ import { Gift } from '../ui/icons';
 const FEEDBACK_DURATION_MS = 1400;
 const ROUTE_EXIT_MS = 260;
 
-/** Menu principal centralizado com modos de jogo e entradas para o editor e Free Duel. */
-export function TitleScreen({ onStart, onDeck, onOpenFreeDuel, onOpenIonaChallenge, showIonaChallenge = true, entering = false }: {
+/** Menu principal centralizado com modos de jogo, editor, Free Duel e Eventos Especiais. */
+export function TitleScreen({ onStart, onDeck, onOpenFreeDuel, onOpenSpecialEvents, entering = false }: {
   onStart: () => void;
   onDeck: () => void;
   onOpenFreeDuel: () => void;
-  onOpenIonaChallenge?: () => void;
-  showIonaChallenge?: boolean;
+  onOpenSpecialEvents: () => void;
   /** Entrada suave vinda da logo de abertura. */
   entering?: boolean;
 }) {
@@ -46,8 +45,8 @@ export function TitleScreen({ onStart, onDeck, onOpenFreeDuel, onOpenIonaChallen
     exitTimer.current = window.setTimeout(action, reducedMotion ? 0 : ROUTE_EXIT_MS);
   }
 
-  function openIonaChallenge() {
-    if (onOpenIonaChallenge) navigate(onOpenIonaChallenge);
+  function openSpecialEvents() {
+    navigate(onOpenSpecialEvents);
   }
 
   return (
@@ -89,18 +88,16 @@ export function TitleScreen({ onStart, onDeck, onOpenFreeDuel, onOpenIonaChallen
           </nav>
         </section>
       </div>
-      {showIonaChallenge && (
-        <button
-          type="button"
-          className="main-menu__gift"
-          onClick={openIonaChallenge}
-          data-testid="menu-iona-gift"
-          aria-label="Desafiar Iona"
-          title="Desafiar Iona"
-        >
-          <Gift size={22} strokeWidth={1.8} aria-hidden="true" />
-        </button>
-      )}
+      <button
+        type="button"
+        className="main-menu__gift"
+        onClick={openSpecialEvents}
+        data-testid="menu-iona-gift"
+        aria-label="Eventos especiais"
+        title="Eventos especiais"
+      >
+        <Gift size={22} strokeWidth={1.8} aria-hidden="true" />
+      </button>
       {showComingSoon ? (
         <div
           className="main-menu__feedback"
