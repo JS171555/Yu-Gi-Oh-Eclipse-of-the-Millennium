@@ -47,6 +47,11 @@ interface ArenaProps {
   onSceneRevealComplete?: () => void;
   lpRevealActive?: boolean;
   onLpRevealComplete?: () => void;
+  online?: boolean;
+  rematchStatus?: 'idle' | 'waiting' | 'starting';
+  rematchAccepted?: boolean;
+  rematchAcceptedCount?: number;
+  onRematch?: () => void;
 }
 
 function MagicActivationCinematic({
@@ -172,7 +177,7 @@ function TurnBannerAnchor({ banner }: { banner: { id: number; text: string } }) 
 }
 
 /** Mantém campo, mão e controles visíveis em todas as larguras de tela. */
-export function Arena({ onRestart, onMenu, resultAutoContinueAfterMs, onResultAutoContinue, introActive = false, onIntroComplete, sceneRevealActive = false, onSceneRevealComplete, lpRevealActive = false, onLpRevealComplete }: ArenaProps) {
+export function Arena({ onRestart, onMenu, resultAutoContinueAfterMs, onResultAutoContinue, introActive = false, onIntroComplete, sceneRevealActive = false, onSceneRevealComplete, lpRevealActive = false, onLpRevealComplete, online = false, rematchStatus = 'idle', rematchAccepted = false, rematchAcceptedCount = 0, onRematch }: ArenaProps) {
   const storedGame = useGameStore((s) => s.game);
   const prevGame = useGameStore((s) => s.prevGame);
   const lastEvents = useGameStore((s) => s.lastEvents);
@@ -502,6 +507,11 @@ export function Arena({ onRestart, onMenu, resultAutoContinueAfterMs, onResultAu
           reward={reward}
           autoContinueAfterMs={resultAutoContinueAfterMs}
           onAutoContinue={onResultAutoContinue}
+          online={online}
+          rematchStatus={rematchStatus}
+          rematchAccepted={rematchAccepted}
+          rematchAcceptedCount={rematchAcceptedCount}
+          onRematch={onRematch}
         />
       ) : null}
       <CardPreviewOverlay game={game} />

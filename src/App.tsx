@@ -32,6 +32,10 @@ const IONA_RESULT_HOLD_MS = 3_000;
 export function App() {
   const game = useGameStore((s) => s.game);
   const online = useGameStore((s) => s.online);
+  const onlineRematchStatus = useGameStore((s) => s.onlineRematchStatus);
+  const onlineRematchAccepted = useGameStore((s) => s.onlineRematchAccepted);
+  const onlineRematchAcceptedCount = useGameStore((s) => s.onlineRematchAcceptedCount);
+  const acceptRematch = useGameStore((s) => s.acceptRematch);
   const [openingStep, setOpeningStep] = useState<OpeningStep>('splash');
   const menuEnteredRef = useRef(false);
   const [simonUnlocked, setSimonUnlocked] = useState(() => hasDefeatedSimon());
@@ -86,6 +90,12 @@ export function App() {
   useEffect(() => {
     if (!game?.winner) postDuelTransitionStartedRef.current = false;
   }, [game?.winner]);
+
+  useEffect(() => {
+    if (onlineRematchStatus !== 'starting') return;
+    setOnlinePresentationComplete(false);
+    setEntryPhase('duelists');
+  }, [onlineRematchStatus]);
 
   const startDuel = useCallback((duelistId = FIRST_OPPONENT_ID) => {
     setFirstIonaVictory(false);
@@ -152,6 +162,12 @@ export function App() {
     setEntryPhase('idle');
     setOpeningStep(returnStep);
   }, []);
+  const returnToOnline = useCallback(() => {
+    useGameStore.getState().leaveGame();
+    setEntryPhase('idle');
+    setOnlinePresentationComplete(false);
+    setOpeningStep('online');
+  }, []);
   const startSimonPostDuelTransition = useCallback(() => {
     if (!showSimonPostDuelDialogue || postDuelTransitionStartedRef.current) return;
 
@@ -198,7 +214,10 @@ export function App() {
   }, []);
   const finishLpReveal = useCallback(() => {
     setEntryPhase('idle');
-    if (useGameStore.getState().online) setOnlinePresentationComplete(true);
+    if (useGameStore.getState().online) {
+      setOnlinePresentationComplete(true);
+      useGameStore.setState({ onlineRematchStatus: 'idle', onlineRematchAccepted: false, onlineRematchAcceptedCount: 0 });
+    }
   }, []);
 
   const postDuelTransitionLayer = postDuelTransition ? (
@@ -237,8 +256,8 @@ export function App() {
     return (
       <>
         <Arena
-            onRestart={() => online ? returnToMenu() : startDuel(game.opponentId)}
-          onMenu={returnToMenu}
+          onRestart={() => online ? acceptRematch() : startDuel(game.opponentId)}
+          onMenu={online ? returnToOnline : returnToMenu}
           resultAutoContinueAfterMs={showSimonPostDuelDialogue
             ? SIMON_RESULT_HOLD_MS
             : showIonaRedemptionDialogue ? IONA_RESULT_HOLD_MS : undefined}
@@ -251,6 +270,11 @@ export function App() {
           onSceneRevealComplete={finishSceneReveal}
           lpRevealActive={entryPhase === 'lp'}
           onLpRevealComplete={finishLpReveal}
+          online={online}
+          rematchStatus={onlineRematchStatus}
+          rematchAccepted={onlineRematchAccepted}
+          rematchAcceptedCount={onlineRematchAcceptedCount}
+          onRematch={acceptRematch}
         />
         {postDuelTransitionLayer}
         {ionaTransformationActive ? <IonaTransformation onComplete={finishIonaTransformation} /> : null}

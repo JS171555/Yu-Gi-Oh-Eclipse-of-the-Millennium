@@ -11,6 +11,8 @@ export type QueueMessage = {
   deck: number[];
 };
 export type CancelQueueMessage = { type: 'queue.cancel' };
+export type LeaveSessionMessage = { type: 'session.leave' };
+export type RematchMessage = { type: 'duel.rematch' };
 export type ActionMessage = {
   type: 'duel.action';
   actionId: string;
@@ -18,7 +20,7 @@ export type ActionMessage = {
   action: GameAction;
 };
 export type ResumeMessage = { type: 'session.resume'; roomId: string; resumeToken: string };
-export type ClientMessage = QueueMessage | CancelQueueMessage | ActionMessage | ResumeMessage;
+export type ClientMessage = QueueMessage | CancelQueueMessage | LeaveSessionMessage | RematchMessage | ActionMessage | ResumeMessage;
 
 export type ServerMessage =
   | { type: 'queue.waiting'; playerId: string; queuePosition: number }
@@ -26,6 +28,8 @@ export type ServerMessage =
   | { type: 'duel.snapshot'; roomId: string; revision: number; state: GameState; events: GameState extends never ? never : unknown[] }
   | { type: 'duel.rejected'; actionId?: string; code: string; message: string; revision: number }
   | { type: 'duel.peer'; status: 'connected' | 'disconnected' | 'reconnected'; graceMs?: number }
+  | { type: 'duel.peer'; status: 'left'; graceMs?: number }
+  | { type: 'duel.rematch'; status: 'waiting' | 'starting'; acceptedCount: number; acceptedByMe: boolean }
   | { type: 'duel.result'; winner: 'player' | 'opponent'; reason: string; revision: number }
   | { type: 'error'; code: string; message: string };
 
@@ -36,6 +40,8 @@ export function parseClientMessage(raw: string): ClientMessage | null {
     const message = value as Record<string, unknown>;
     if (typeof message.type !== 'string') return null;
     if (message.type === 'queue.cancel') return { type: 'queue.cancel' };
+    if (message.type === 'session.leave') return { type: 'session.leave' };
+    if (message.type === 'duel.rematch') return { type: 'duel.rematch' };
     if (message.type === 'session.resume' && typeof message.roomId === 'string' && typeof message.resumeToken === 'string') {
       return { type: 'session.resume', roomId: message.roomId, resumeToken: message.resumeToken };
     }

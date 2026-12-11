@@ -11,7 +11,7 @@ const GRACE_MS = 30_000;
 const HEARTBEAT_MS = 10_000;
 
 type Seat = 'player' | 'opponent';
-type Participant = { playerId: string; displayName: string; deck: number[]; socket: WebSocket | null; resumeToken: string; lastActionIds: Set<string> };
+type Participant = { playerId: string; displayName: string; deck: number[]; socket: WebSocket | null; resumeToken: string; lastActionIds: Set<string>; rematchAccepted: boolean };
 type Room = { id: string; players: Record<Seat, Participant>; state: GameState; revision: number; disconnectedAt: Partial<Record<Seat, number>>; timer?: NodeJS.Timeout };
 const queue: Participant[] = [];
 const rooms = new Map<string, Room>();
@@ -64,7 +64,7 @@ function join(socket: WebSocket, message: Extract<ClientMessage, { type: 'queue.
   if (!validIdentity(message.playerId) || !message.displayName.trim()) return error(socket, 'INVALID_IDENTITY', 'Identidade inválida');
   const deckError = validDeck(message.deck);
   if (deckError) return error(socket, 'INVALID_DECK', deckError);
-  const participant: Participant = { playerId: message.playerId, displayName: message.displayName.trim(), deck: [...message.deck], socket, resumeToken: randomUUID(), lastActionIds: new Set() };
+  const participant: Participant = { playerId: message.playerId, displayName: message.displayName.trim(), deck: [...message.deck], socket, resumeToken: randomUUID(), lastActionIds: new Set(), rematchAccepted: false };
   queue.push(participant);
   sockets.set(socket, { participant });
   send(socket, { type: 'queue.waiting', playerId: participant.playerId, queuePosition: queue.length });
@@ -113,6 +113,45 @@ function action(socket: WebSocket, message: Extract<ClientMessage, { type: 'duel
     send(socket, { type: 'duel.rejected', actionId: message.actionId, code: 'INVALID_ACTION', message: cause instanceof Error ? cause.message : 'Jogada inválida', revision: room.revision });
   }
 }
+function rematch(socket: WebSocket): void {
+  const entry = sockets.get(socket);
+  if (!entry?.room || !entry.seat) return error(socket, 'NOT_IN_DUEL', 'Você não está em um duelo');
+  const room = entry.room;
+  if (!room.state.winner) return error(socket, 'DUEL_IN_PROGRESS', 'A revanche só pode ser solicitada após o resultado');
+
+  room.players[entry.seat].rematchAccepted = true;
+  const acceptedCount = Number(room.players.player.rematchAccepted) + Number(room.players.opponent.rematchAccepted);
+  broadcast(room, (seat) => ({ type: 'duel.rematch', status: 'waiting', acceptedCount, acceptedByMe: room.players[seat].rematchAccepted }));
+  if (acceptedCount < 2) return;
+
+  broadcast(room, (seat) => ({ type: 'duel.rematch', status: 'starting', acceptedCount: 2, acceptedByMe: true }));
+  room.state = createGame({
+    seed: Math.floor(Math.random() * 0xffffffff),
+    playerDeck: room.players.player.deck,
+    opponentDeck: room.players.opponent.deck,
+    duelistId: 1,
+    playerName: room.players.player.displayName,
+    opponentName: room.players.opponent.displayName,
+  }).state;
+  room.revision += 1;
+  for (const participant of Object.values(room.players)) {
+    participant.rematchAccepted = false;
+    participant.lastActionIds.clear();
+  }
+  broadcast(room, (seat) => snapshot(room, seat));
+}
+function leaveSession(socket: WebSocket): void {
+  const entry = sockets.get(socket);
+  if (!entry?.room || !entry.seat) return cancel(socket);
+  const room = entry.room;
+  broadcast(room, () => ({ type: 'duel.peer', status: 'left' }));
+  for (const participant of Object.values(room.players)) {
+    if (participant.socket && participant.socket !== socket) sockets.delete(participant.socket);
+    participant.socket = null;
+  }
+  rooms.delete(room.id);
+  sockets.delete(socket);
+}
 function disconnect(socket: WebSocket): void {
   const entry = sockets.get(socket);
   sockets.delete(socket);
@@ -128,7 +167,7 @@ function disconnect(socket: WebSocket): void {
 const httpServer = createServer((_req, res) => { res.writeHead(200, { 'content-type': 'application/json' }); res.end(JSON.stringify({ ok: true, service: 'eclipse-pvp', protocol: ONLINE_PROTOCOL_VERSION, queue: queue.length, rooms: rooms.size })); });
 const wss = new WebSocketServer({ server: httpServer, path: '/ws', maxPayload: 64 * 1024 });
 wss.on('connection', (socket) => {
-  socket.on('message', (data) => { const message = parseClientMessage(data.toString()); if (!message) return error(socket, 'BAD_MESSAGE', 'Mensagem inválida'); if (message.type === 'queue.join') join(socket, message); else if (message.type === 'queue.cancel') cancel(socket); else if (message.type === 'session.resume') resume(socket, message.roomId, message.resumeToken); else if (message.type === 'duel.action') action(socket, message); });
+  socket.on('message', (data) => { const message = parseClientMessage(data.toString()); if (!message) return error(socket, 'BAD_MESSAGE', 'Mensagem inválida'); if (message.type === 'queue.join') join(socket, message); else if (message.type === 'queue.cancel') cancel(socket); else if (message.type === 'session.leave') leaveSession(socket); else if (message.type === 'session.resume') resume(socket, message.roomId, message.resumeToken); else if (message.type === 'duel.action') action(socket, message); else if (message.type === 'duel.rematch') rematch(socket); });
   socket.on('close', () => disconnect(socket));
   socket.on('error', () => disconnect(socket));
 });

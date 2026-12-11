@@ -27,6 +27,11 @@ describe('online PvP', () => {
     expect(parseClientMessage(JSON.stringify({ type: 'duel.action', actionId: 'x', baseRevision: '1', action: { type: 'endTurn' } }))).toBeNull();
   });
 
+  it('aceita os comandos de revanche e encerramento explícito da sessão', () => {
+    expect(parseClientMessage(JSON.stringify({ type: 'duel.rematch' }))).toEqual({ type: 'duel.rematch' });
+    expect(parseClientMessage(JSON.stringify({ type: 'session.leave' }))).toEqual({ type: 'session.leave' });
+  });
+
   it('não revela mão nem deck ocultos do adversário', () => {
     const state = createGame({ seed: 9, playerDeck: db.starterDeck.cards, duelistId: 1 }).state;
     const view = redactForSeat(state, 'player');

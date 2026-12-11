@@ -16,6 +16,11 @@ export function ResultOverlay({
   reward = null,
   autoContinueAfterMs,
   onAutoContinue,
+  online = false,
+  rematchStatus = 'idle',
+  rematchAccepted = false,
+  rematchAcceptedCount = 0,
+  onRematch,
 }: {
   game: GameState;
   onRestart: () => void;
@@ -23,6 +28,11 @@ export function ResultOverlay({
   reward?: DuelReward | null;
   autoContinueAfterMs?: number;
   onAutoContinue?: () => void;
+  online?: boolean;
+  rematchStatus?: 'idle' | 'waiting' | 'starting';
+  rematchAccepted?: boolean;
+  rematchAcceptedCount?: number;
+  onRematch?: () => void;
 }) {
   const [leaving, setLeaving] = useState(false);
   const leaveTimer = useRef<number | null>(null);
@@ -47,6 +57,11 @@ export function ResultOverlay({
     setLeaving(true);
     const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
     leaveTimer.current = window.setTimeout(onMenu, reducedMotion ? 0 : RESULT_EXIT_MS);
+  }
+
+  function handleRestart() {
+    if (online) onRematch?.();
+    else onRestart();
   }
 
   return (
@@ -85,8 +100,8 @@ export function ResultOverlay({
         ) : null}
         {autoContinueAfterMs !== undefined && onAutoContinue ? null : (
           <div className="result-card__actions">
-            <button type="button" onClick={onRestart} className="result-card__button btn-gold" data-testid="play-again" aria-label="Tentar novamente">
-              <RotateCcw className="h-5 w-5" aria-hidden /> <span className="result-card__button-label">JOGAR NOVAMENTE</span>
+            <button type="button" onClick={handleRestart} disabled={online && (rematchAccepted || rematchStatus === 'starting')} className="result-card__button btn-gold" data-testid="play-again" aria-label="Tentar novamente">
+              <RotateCcw className="h-5 w-5" aria-hidden /> <span className="result-card__button-label">{online && rematchAccepted ? 'AGUARDANDO REVANCHE' : 'JOGAR NOVAMENTE'}</span>
             </button>
             <button
               type="button"
@@ -101,6 +116,7 @@ export function ResultOverlay({
             </button>
           </div>
         )}
+        {online && rematchStatus === 'waiting' ? <p className="result-card__reason" data-testid="rematch-status">{rematchAccepted ? `Aguardando o adversário aceitar (${rematchAcceptedCount}/2)` : 'O adversário já aceitou a revanche. Confirme para reiniciar.'}</p> : null}
       </section>
     </div>
   );
