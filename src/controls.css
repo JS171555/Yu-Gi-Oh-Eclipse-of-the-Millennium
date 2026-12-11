@@ -931,3 +931,54 @@ button:focus-visible {
     animation: none;
   }
 }
+
+
+/* ---------- Retorno ao menu: padrão único entre telas ---------- */
+.btn-menu-return {
+  box-sizing: border-box;
+  display: inline-flex;
+  min-width: 42px;
+  min-height: 42px;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  padding: 0 14px;
+  border-radius: 3px;
+  white-space: nowrap;
+}
+.btn-menu-return > svg { flex: 0 0 auto; }
+.btn-menu-return > span { display: inline; }
+
+/* Configurações e Eventos permanecem fixos e têm a mesma caixa visual. */
+.main-menu__settings,
+.main-menu__gift {
+  box-sizing: border-box;
+  width: 42px;
+  height: 42px;
+  min-height: 42px;
+  padding: 0;
+  border-radius: 50%;
+  justify-content: center;
+}
+.main-menu__settings span,
+.main-menu__gift-label { display: none; }
+
+@media (max-width: 767px) {
+  .btn-menu-return {
+    width: 42px;
+    min-width: 42px;
+    height: 42px;
+    min-height: 42px;
+    padding: 0;
+    gap: 0;
+  }
+  .btn-menu-return > span { display: none; }
+  .deck-editor__back.btn-menu-return { width: 42px; min-width: 42px; }
+
+  /* Os controles continuam fixos; a tela não reserva uma faixa vazia acima do conteúdo. */
+  .main-menu-screen { padding-top: max(12px, env(safe-area-inset-top)); }
+}
+
+@media (min-width: 768px) {
+  .btn-menu-return { min-height: 42px; }
+}

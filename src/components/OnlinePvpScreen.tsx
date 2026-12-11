@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useCollectionStore } from '../store/collectionStore';
 import { useGameStore } from '../store/gameStore';
+import { ArrowLeft } from '../ui/icons';
 
 function statusCopy(status: string): { title: string; detail: string; tone: 'idle' | 'active' | 'warning' } {
   if (status === 'waiting') return { title: 'Procurando duelista', detail: 'Você será conectado automaticamente quando outro jogador entrar na fila.', tone: 'active' };
@@ -46,8 +47,8 @@ export function OnlinePvpScreen({ onBack, onOpenDeck }: { onBack: () => void; on
       <div className="online-screen__grid" aria-hidden="true" />
       <div className="online-shell">
         <header className="online-header">
-          <button type="button" className="online-back" onClick={returnToMenu} aria-label="Voltar ao menu principal">
-            <span aria-hidden="true">←</span> Menu principal
+          <button type="button" className="online-back btn-menu-return" onClick={returnToMenu} aria-label="Voltar ao menu">
+            <ArrowLeft size={18} aria-hidden="true" /> <span>Voltar ao menu</span>
           </button>
         </header>
 

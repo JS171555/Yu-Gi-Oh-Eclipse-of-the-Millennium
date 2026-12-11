@@ -49,13 +49,14 @@ export function FreeDuelScreen({ simonUnlocked, simonDefeatCount, ionaUnlocked =
       <div className="free-duel-screen__vignette" aria-hidden="true" />
       <button
         type="button"
-        className="free-duel-screen__back"
+        className="free-duel-screen__back btn-menu-return"
         onClick={() => leaveTo(onBack, true)}
         disabled={leaving}
+        aria-label="Voltar ao menu"
         data-testid="free-duel-back"
       >
         <ArrowLeft size={18} aria-hidden="true" />
-        <span>MENU PRINCIPAL</span>
+        <span>Voltar ao menu</span>
       </button>
 
       <section className="free-duel-screen__content" aria-labelledby="free-duel-title">

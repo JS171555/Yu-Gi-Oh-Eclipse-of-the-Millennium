@@ -87,7 +87,7 @@ describe('fluxo do menu principal e abertura do duelo', () => {
     expect(markup).toContain('Modo Online em fase de testes');
     expect(markup).toContain('data-testid="online-pvp-screen"');
     expect(markup).toContain('Entrar na fila PvP');
-    expect(markup).toContain('aria-label="Voltar ao menu principal"');
+    expect(markup).toContain('aria-label="Voltar ao menu"');
     expect(markup).toContain('Deck ativo');
   });
 
@@ -141,7 +141,7 @@ describe('fluxo do menu principal e abertura do duelo', () => {
     expect(markup).toContain('JOGAR NOVAMENTE');
     expect(markup).toContain('data-testid="result-menu"');
     expect(markup).toContain('Voltar ao menu');
-    expect(markup).toContain('aria-label="Voltar ao menu principal"');
+    expect(markup).toContain('aria-label="Voltar ao menu"');
   });
 
   it('mantém a tela de resultado sem botões quando a continuação automática está ativa', () => {

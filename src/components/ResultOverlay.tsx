@@ -106,9 +106,9 @@ export function ResultOverlay({
             <button
               type="button"
               onClick={handleMenu}
-              className="result-card__menu-button btn-ghost"
+              className="result-card__menu-button btn-ghost btn-menu-return"
               data-testid="result-menu"
-              aria-label="Voltar ao menu principal"
+              aria-label="Voltar ao menu"
             >
               <ArrowLeft className="result-card__menu-icon--mobile" size={20} aria-hidden />
               <ArrowLeft className="result-card__menu-icon--desktop" size={17} aria-hidden />

@@ -172,14 +172,14 @@ export function DeckEditor({ onBack }: { onBack: () => void }) {
       <header className="deck-editor__header">
         <button
           type="button"
-          className="deck-editor__back btn-ghost"
+          className="deck-editor__back btn-ghost btn-menu-return"
           onClick={handleBack}
           disabled={leaving}
-          aria-label="Voltar ao menu principal"
+          aria-label="Voltar ao menu"
           data-testid="deck-back"
         >
           <ArrowLeft size={18} aria-hidden />
-          <span>MENU</span>
+          <span>Voltar ao menu</span>
         </button>
         <div className="deck-editor__heading">
           <h1>DECK</h1>
