@@ -3191,6 +3191,10 @@ button:focus-visible {
   .special-event-card__note { display: none; }
 }
 
+.special-event-transition { position: absolute; z-index: 4; inset: 0; pointer-events: auto; background: radial-gradient(ellipse at 50% 46%, rgba(119, 8, 27, .86) 0%, rgba(55, 1, 13, .95) 50%, rgba(2, 0, 3, .99) 100%), linear-gradient(160deg, rgba(132, 8, 30, .32), rgba(2, 1, 4, .96)); opacity: 0; animation: special-event-red-suspense 1900ms cubic-bezier(.34, .06, .2, 1) forwards; will-change: opacity; }
+@keyframes special-event-red-suspense { 0% { opacity: 0; } 38% { opacity: .2; } 72% { opacity: .72; } 100% { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .special-event-transition { animation-duration: 420ms; } }
+
 .simon-intro--iona {
   background:
     radial-gradient(ellipse at 50% 18%, rgba(49, 88, 76, .24), transparent 48%),

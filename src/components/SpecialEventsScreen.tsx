@@ -1,3 +1,4 @@
+import { useRef, useState } from 'react';
 import { ArrowLeft } from '../ui/icons';
 
 interface Props {
@@ -11,6 +12,8 @@ const EVENT_DESCRIPTION = 'Nas misteriosas ruínas da antiga Atlântida, uma for
 
 /** Catálogo de eventos especiais; a aventura de Iona reutiliza o fluxo narrativo já existente. */
 export function SpecialEventsScreen({ ionaUnlocked, ionaDefeatCount, onBack, onStartEvent }: Props) {
+  const [transitioning, setTransitioning] = useState(false);
+  const transitionStarted = useRef(false);
   const eventCompleted = ionaUnlocked || ionaDefeatCount > 0;
   const progressLabel = eventCompleted
     ? ionaDefeatCount > 0
@@ -19,6 +22,11 @@ export function SpecialEventsScreen({ ionaUnlocked, ionaDefeatCount, onBack, onS
     : 'DESAFIO DISPONÍVEL';
   const startLabel = eventCompleted ? 'JOGAR NOVAMENTE' : 'INICIAR EVENTO';
   const mapLabel = eventCompleted ? 'Jogar novamente A Maldição de Atlântida' : 'Iniciar A Maldição de Atlântida';
+  const beginEventTransition = () => {
+    if (transitionStarted.current) return;
+    transitionStarted.current = true;
+    setTransitioning(true);
+  };
 
   return (
     <main className="special-events-screen" data-testid="special-events-screen" aria-label="Eventos especiais">
@@ -41,7 +49,8 @@ export function SpecialEventsScreen({ ionaUnlocked, ionaDefeatCount, onBack, onS
           <button
             type="button"
             className="special-event-card__map-launch"
-            onClick={onStartEvent}
+            onClick={beginEventTransition}
+            disabled={transitioning}
             aria-label={mapLabel}
             data-testid="special-event-map"
           >
@@ -70,7 +79,7 @@ export function SpecialEventsScreen({ ionaUnlocked, ionaDefeatCount, onBack, onS
               <span className="special-event-card__progress-mark" aria-hidden="true">◇</span>
               <span>{progressLabel}</span>
             </div>
-            <button type="button" className="special-event-card__start" onClick={onStartEvent} data-testid="special-event-start">
+            <button type="button" className="special-event-card__start" onClick={beginEventTransition} disabled={transitioning} data-testid="special-event-start">
               <span>{startLabel}</span>
               <span className="special-event-card__start-arrow" aria-hidden="true">›</span>
             </button>
@@ -80,6 +89,14 @@ export function SpecialEventsScreen({ ionaUnlocked, ionaDefeatCount, onBack, onS
 
         <p className="special-events-screen__hint">TOQUE NO MAPA OU NO BOTÃO PARA INICIAR O DESAFIO</p>
       </div>
+      {transitioning && (
+        <div
+          className="special-event-transition"
+          data-testid="special-event-transition"
+          aria-hidden="true"
+          onAnimationEnd={onStartEvent}
+        />
+      )}
     </main>
   );
 }
