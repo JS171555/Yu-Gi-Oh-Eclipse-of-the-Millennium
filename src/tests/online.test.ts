@@ -4,6 +4,12 @@ import { createGame } from '../engine/gameEngine';
 import { redactForSeat, parseClientMessage } from '../online/protocol';
 
 describe('online PvP', () => {
+  it('mantém o turno sob autoridade dos clientes e do servidor, sem IA local', () => {
+    const state = createGame({ seed: 123, playerDeck: db.starterDeck.cards, opponentDeck: db.starterDeck.cards, duelistId: 1 }).state;
+    expect(state.active).toBe('player');
+    expect(state.winner).toBeNull();
+  });
+
   it('cria a partida com os dois decks reais usando o motor único', () => {
     const playerDeck = [...db.starterDeck.cards];
     const opponentDeck = [...db.starterDeck.cards].reverse();

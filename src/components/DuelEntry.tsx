@@ -16,11 +16,12 @@ interface Props {
   playerName: string;
   opponentName: string;
   opponentPortraitSrc?: string;
+  playerPortraitSrc?: string;
   onComplete: () => void;
 }
 
 /** Cena breve de abertura: os dois duelistas entram de lados opostos antes do campo ser revelado. */
-export function DuelEntry({ playerName, opponentName, opponentPortraitSrc = '/assets/portraits/simon-muran-centered.webp', onComplete }: Props) {
+export function DuelEntry({ playerName, opponentName, opponentPortraitSrc = '/assets/portraits/simon-muran-centered.webp', playerPortraitSrc = '/assets/portraits/yugi-muto-centered.webp', onComplete }: Props) {
   const completedAnimations = useRef(new Set<string>());
   const completionCalled = useRef(false);
   const onCompleteRef = useRef(onComplete);
@@ -69,7 +70,7 @@ export function DuelEntry({ playerName, opponentName, opponentPortraitSrc = '/as
         <span className="duel-entry__identity"><small>OPPONENT · CHALLENGER</small><strong>{opponentName}</strong></span>
       </div>
       <div className="duel-entry__duelist duel-entry__duelist--player">
-        <img src="/assets/portraits/yugi-muto-centered.webp" alt="" draggable={false} />
+        <img src={playerPortraitSrc} alt="" draggable={false} />
         <span className="duel-entry__identity"><small>PLAYER · DUELIST</small><strong>{playerName}</strong></span>
       </div>
 

@@ -95,7 +95,10 @@ function action(socket: WebSocket, message: Extract<ClientMessage, { type: 'duel
   const room = entry.room;
   const participant = room.players[entry.seat];
   if (participant.socket !== socket) return error(socket, 'STALE_SOCKET', 'Esta conexão perdeu a autoridade');
-  if (message.baseRevision !== room.revision) return send(socket, { type: 'duel.rejected', actionId: message.actionId, code: 'STALE_REVISION', message: 'Estado desatualizado; sincronizando a sala', revision: room.revision });
+  if (message.baseRevision !== room.revision) {
+    send(socket, { type: 'duel.rejected', actionId: message.actionId, code: 'STALE_REVISION', message: 'Estado desatualizado; sincronizando a sala', revision: room.revision });
+    return send(socket, snapshot(room, entry.seat));
+  }
   if (participant.lastActionIds.has(message.actionId)) return send(socket, snapshot(room, entry.seat));
   participant.lastActionIds.add(message.actionId);
   if (participant.lastActionIds.size > 100) participant.lastActionIds.delete(participant.lastActionIds.values().next().value as string);

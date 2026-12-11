@@ -93,7 +93,10 @@ export const useGameStore = create<GameStore>((set, get) => ({
     connect({
       onStatus: (status, message) => useGameStore.setState({ onlineStatus: message ?? status }),
       onMatched: (roomId, seat, _token, opponentName, revision, state) => useGameStore.setState({ game: state, prevGame: null, lastEvents: [], online: true, onlineRoomId: roomId, onlineSeat: seat, onlineRevision: revision, onlineOpponentName: opponentName, onlineStatus: 'matched' }),
-      onSnapshot: (snapshot) => useGameStore.setState({ game: snapshot.state, prevGame: get().game, lastEvents: snapshot.events as GameEvent[], onlineRevision: snapshot.revision, online: true }),
+      onSnapshot: (snapshot) => {
+        if (snapshot.revision < get().onlineRevision) return;
+        useGameStore.setState({ game: snapshot.state, prevGame: get().game, lastEvents: snapshot.events as GameEvent[], onlineRevision: snapshot.revision, online: true });
+      },
       onRejected: (message) => useGameStore.setState({ error: message }),
       onPeer: (status) => useGameStore.setState({ onlineStatus: status === 'disconnected' ? 'opponent disconnected — reconnecting' : 'matched' }),
     });

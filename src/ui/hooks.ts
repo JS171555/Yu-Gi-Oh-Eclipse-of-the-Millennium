@@ -39,14 +39,15 @@ const STEP_DELAY = 1150;
  */
 export function useOpponentTurn(paused = false): void {
   const game = useGameStore((s) => s.game);
+  const online = useGameStore((s) => s.online);
   const lastActor = useGameStore((s) => s.lastEvents);
   useEffect(() => {
-    if (paused || !game || game.winner || game.active !== 'opponent') return;
+    if (online || paused || !game || game.winner || game.active !== 'opponent') return;
     // Primeira ação do turno espera o banner; as seguintes, a animação anterior.
     const justStarted = lastActor.some((e) => e.type === 'turn-start');
     const timer = setTimeout(() => useGameStore.getState().stepOpponent(), justStarted ? FIRST_STEP_DELAY : STEP_DELAY);
     return () => clearTimeout(timer);
-  }, [game, lastActor, paused]);
+  }, [game, lastActor, online, paused]);
 
   // Ao iniciar o turno do jogador, limpa qualquer seleção residual.
   const active = game?.active;

@@ -49,6 +49,7 @@ export function App() {
   const ionaTransformationStartedRef = useRef(false);
   const ionaPostDuelReturnStepRef = useRef<'menu' | 'free-duel'>('menu');
   const [entryPhase, setEntryPhase] = useState<EntryPhase>('idle');
+  const [onlinePresentationComplete, setOnlinePresentationComplete] = useState(false);
   const [postDuelTransition, setPostDuelTransition] = useState(false);
   const showSimonPostDuelDialogue = shouldShowSimonPostDuelDialogue(duelOriginRef.current, game);
   const showIonaRedemptionDialogue = shouldShowIonaRedemptionDialogue(firstIonaVictory, game);
@@ -90,6 +91,7 @@ export function App() {
     setFirstIonaVictory(false);
     setIonaTransformationActive(false);
     ionaTransformationStartedRef.current = false;
+    setOnlinePresentationComplete(false);
     setEntryPhase('duelists');
     startNewDuel(duelistId);
   }, []);
@@ -135,6 +137,7 @@ export function App() {
   }, []);
   const enterOnline = useCallback(() => {
     duelOriginRef.current = null;
+    setOnlinePresentationComplete(false);
     setOpeningStep('online');
   }, []);
   const backToMenu = useCallback(() => {
@@ -193,7 +196,10 @@ export function App() {
     if (initialHandCount > 0) useUiStore.getState().setFreshDraw(initialHandCount);
     setEntryPhase('lp');
   }, []);
-  const finishLpReveal = useCallback(() => setEntryPhase('idle'), []);
+  const finishLpReveal = useCallback(() => {
+    setEntryPhase('idle');
+    if (useGameStore.getState().online) setOnlinePresentationComplete(true);
+  }, []);
 
   const postDuelTransitionLayer = postDuelTransition ? (
     <div
@@ -213,16 +219,17 @@ export function App() {
   ) : null;
 
   if (game) {
-    if (entryPhase === 'duelists') {
+    if (entryPhase === 'duelists' || (online && !onlinePresentationComplete && !game.winner)) {
       return (
         <DuelEntry
           playerName={game.players.player.name}
           opponentName={game.players.opponent.name}
-          opponentPortraitSrc={game.opponentId === ROYAL_GUARD_DUELIST_ID
+          playerPortraitSrc={online ? '/assets/portraits/yugi-muto-centered.webp' : undefined}
+          opponentPortraitSrc={online ? '/assets/portraits/yugi-muto-centered.webp' : (game.opponentId === ROYAL_GUARD_DUELIST_ID
             ? '/assets/portraits/royal-guard-centered.webp'
             : game.opponentId === IONA_DUELIST_ID
               ? '/assets/portraits/iona-demon-centered.webp'
-              : '/assets/portraits/simon-muran-centered.webp'}
+              : '/assets/portraits/simon-muran-centered.webp')}
           onComplete={finishDuelistPresentation}
         />
       );
