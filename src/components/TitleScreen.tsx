@@ -57,10 +57,15 @@ export function TitleScreen({ onStart, onDeck, onOpenFreeDuel, onOpenSpecialEven
     >
       <div className="main-menu__landscape" aria-hidden="true" />
       <div className="main-menu__vignette" aria-hidden="true" />
+      <div className="main-menu__meta" aria-hidden="true">
+        <span>EPISODE 01</span>
+        <span>ANCIENT DUELS</span>
+      </div>
 
       <div className="main-menu__layout">
         <section className="main-menu__panel" aria-label="Seleção de modos de jogo">
           <header className="main-menu__brand">
+            <p className="main-menu__eyebrow">DUEL ACADEMY · 2000 BC</p>
             <h1>
               <img
                 src="/assets/menu/duel-title-logo.webp"
@@ -68,24 +73,36 @@ export function TitleScreen({ onStart, onDeck, onOpenFreeDuel, onOpenSpecialEven
                 decoding="async"
               />
             </h1>
+            <p className="main-menu__caption">ENTER THE SHADOWS · WRITE YOUR LEGEND</p>
           </header>
           <nav className="main-menu__options" aria-label="Modos de jogo">
             <button type="button" className="main-menu__option is-demo" onClick={() => navigate(onStart)} data-testid="menu-demo" data-action="start-battle">
-              <span className="main-menu__option-copy"><strong>DEMO</strong></span>
+              <span className="main-menu__option-index">01</span>
+              <span className="main-menu__option-copy"><strong>DEMO</strong><small>STORY DUEL</small></span>
+              <span className="main-menu__option-arrow" aria-hidden="true">↗</span>
             </button>
             <button type="button" className="main-menu__option is-locked" aria-disabled="true" onClick={showComingSoonNotice} data-testid="menu-campaign">
-              <span className="main-menu__option-copy"><strong>CAMPAIGN</strong></span>
+              <span className="main-menu__option-index">02</span>
+              <span className="main-menu__option-copy"><strong>CAMPAIGN</strong><small>COMING SOON</small></span>
+              <span className="main-menu__option-arrow" aria-hidden="true">—</span>
             </button>
             <button type="button" className="main-menu__option is-free-duel" onClick={() => navigate(onOpenFreeDuel, 'free-duel')} disabled={leavingTarget !== null} data-testid="menu-free-duel">
-              <span className="main-menu__option-copy"><strong>FREE DUEL</strong></span>
+              <span className="main-menu__option-index">03</span>
+              <span className="main-menu__option-copy"><strong>FREE DUEL</strong><small>CUSTOM MATCH</small></span>
+              <span className="main-menu__option-arrow" aria-hidden="true">↗</span>
             </button>
             <button type="button" className="main-menu__option is-deck" onClick={() => navigate(onDeck, 'deck')} disabled={leavingTarget !== null} data-testid="menu-deck">
-              <span className="main-menu__option-copy"><strong>DECK</strong></span>
+              <span className="main-menu__option-index">04</span>
+              <span className="main-menu__option-copy"><strong>DECK</strong><small>CARD LABORATORY</small></span>
+              <span className="main-menu__option-arrow" aria-hidden="true">↗</span>
             </button>
             <button type="button" className="main-menu__option is-locked" aria-disabled="true" onClick={showComingSoonNotice} data-testid="menu-online-mode">
-              <span className="main-menu__option-copy"><strong>Online mode</strong></span>
+              <span className="main-menu__option-index">05</span>
+              <span className="main-menu__option-copy"><strong>Online mode</strong><small>COMING SOON</small></span>
+              <span className="main-menu__option-arrow" aria-hidden="true">—</span>
             </button>
           </nav>
+          <p className="main-menu__hint">SELECT A MODE TO CONTINUE</p>
         </section>
       </div>
       <button
@@ -97,6 +114,7 @@ export function TitleScreen({ onStart, onDeck, onOpenFreeDuel, onOpenSpecialEven
         title="Eventos especiais"
       >
         <Gift size={22} strokeWidth={1.8} aria-hidden="true" />
+        <span className="main-menu__gift-label">EVENTS</span>
       </button>
       {showComingSoon ? (
         <div
