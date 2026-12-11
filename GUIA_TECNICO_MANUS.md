@@ -1,104 +1,236 @@
-# Guia técnico — Yu-Gi-Oh Eclipse of the Millennium
+# Guia técnico — Yu-Gi-Oh! Eclipse of the Millennium
 
-Este documento descreve a estrutura atualmente existente no repositório e serve como referência para manutenção, correções e desenvolvimento de funcionalidades. O projeto está em desenvolvimento: a interface apresenta uma demo jogável, editor de deck, drops oficiais e Free Duel com Simon Muran e Iona. Campanha e modo online continuam desabilitados.
+Este guia descreve o estado atual do projeto, seus pontos de extensão e os limites conhecidos da demo. O jogo é uma aplicação web client-side com duelo local contra IA, editor de deck, coleção persistida, eventos narrativos e Free Duel desbloqueável. Campanha completa, contas de usuário, sincronização entre dispositivos e modo online ainda não estão implementados.
 
-## Visão geral
+## Estado atual do produto
 
-Aplicação web client-side Yu-Gi-Oh Eclipse of the Millennium. O frontend usa React 19, TypeScript, Vite, Zustand e Tailwind CSS 4. O motor de duelo, a IA e os dados do jogo são executados e armazenados no navegador; não há backend ou API de servidor configurados no código atual. O Vite PWA gera service worker e manifesto com a marca Yu-Gi-Oh Eclipse of the Millennium para instalação e cache offline.
+O menu principal oferece quatro caminhos funcionais:
 
-O fluxo principal é: `src/main.tsx` monta `src/App.tsx`; a interface envia ações pelo store Zustand; `src/engine/gameEngine.ts` valida e aplica regras, produzindo novo estado e eventos; a UI atualiza o tabuleiro, o log e as animações. A IA consulta uma observação filtrada do estado e usa o mesmo motor para executar ações.
+- **DEMO:** inicia a introdução narrativa de Simon Muran e o duelo demonstrativo.
+- **DECK:** abre o editor de coleção e deck.
+- **FREE DUEL:** lista os duelistas liberados após vitórias anteriores.
+- **EVENTS:** abre o evento narrativo de Iona, `A Maldição de Atlântida`.
 
-## Preparar e executar
+**CAMPAIGN** e **Online mode** aparecem como `COMING SOON` e não executam navegação.
 
-Requer Node.js e npm compatíveis com Vite 7. O repositório não contém lockfile; para instalar as dependências declaradas, use:
+O fluxo de história disponível é composto por:
+
+1. Introdução e duelo contra Simon Muran.
+2. Diálogo pós-duelo de Simon quando a partida veio da DEMO.
+3. Diálogo do Guarda Real e duelo correspondente após a vitória narrativa contra Simon.
+4. Evento de Iona, com introdução, duelo contra sua forma demoníaca, transformação e diálogo de libertação.
+5. Registro local das vitórias e desbloqueio dos duelistas no Free Duel.
+
+Iona também pode ser enfrentada novamente pelo evento. Simon, Iona e o Guarda Real aparecem no Free Duel quando possuem pelo menos uma vitória registrada.
+
+## Stack e execução
+
+O projeto usa React 19, TypeScript, Vite 7, Zustand, Tailwind CSS 4 via plugin Vite, Vitest e `vite-plugin-pwa`. O frontend, as regras, a IA, a coleção e o progresso são executados no navegador. Não há backend, autenticação, banco remoto ou API de partidas configurados neste repositório.
+
+O ponto de entrada é `src/main.tsx`. Ele monta `App` dentro de `StrictMode` e importa, nesta ordem, `src/index.css`, `src/duel-field.css` e `src/controls.css`. A ordem é relevante: `controls.css` aplica a camada final de estilos dos controles.
+
+### Requisitos e comandos
+
+Requer Node.js e npm compatíveis com Vite 7. O repositório contém `package-lock.json`, portanto instalações reproduzíveis podem usar `npm ci`.
 
 ```bash
 npm install
 npm run dev
 ```
 
-O Vite imprime a URL local no terminal. Os comandos disponíveis são:
+Comandos disponíveis:
 
-```bash
-npm run typecheck  # verifica os tipos sem gerar arquivos
-npm test            # executa a suíte uma vez
-npm run test:watch  # executa a suíte em modo de observação
-npm run build       # typecheck e build de produção em dist/
-npm run preview     # serve localmente o build já criado
-npm run data:build  # regenera os JSONs derivados das fontes de dados
-```
+| Comando | Finalidade |
+| --- | --- |
+| `npm run dev` | Inicia o servidor de desenvolvimento do Vite. |
+| `npm run typecheck` | Executa `tsc --noEmit`. |
+| `npm test` | Executa a suíte Vitest uma vez. |
+| `npm run test:watch` | Executa a suíte em modo de observação. |
+| `npm run build` | Executa typecheck e gera o build de produção em `dist/`. |
+| `npm run preview` | Serve o build de produção localmente. |
+| `npm run data:build` | Reconstrói os JSONs derivados em `src/data/`. |
 
-Antes de enviar uma alteração, rode `npm run typecheck`, `npm test` e `npm run build`. Em uma instalação verificada durante a elaboração deste guia, os três passaram e os 415 testes passaram. O build exibiu um aviso de bundle JavaScript acima de 500 kB; considere code splitting se a interface e os recursos continuarem crescendo.
+A última validação do projeto passou com **440 testes em 29 arquivos**, além de typecheck e build. O build informa um aviso de bundle JavaScript acima de 500 kB após minificação. Esse aviso não impede a geração do `dist/`, mas code splitting deve ser avaliado se o bundle continuar crescendo.
 
-## Mapa do repositório
+## Arquitetura do runtime
 
-- `src/App.tsx`: composição das telas e transição entre menu, editor de deck, entrada de duelo, arena e resultado.
-- `src/components/`: componentes React da interface — menu, arena, cartas, slots, painéis, tela de resultado e efeitos de cena.
-- `src/engine/`: regras determinísticas da partida, sem responsabilidade de apresentação.
-- `src/ai/`: observação do oponente e avaliação/escolha de ações.
-- `src/store/gameStore.ts`: estado de partida e integração do store com motor e IA.
-- `src/store/collectionStore.ts`: coleção persistida, drops acumulados, deck válido, rascunho do editor e validação de propriedade.
-- `src/components/DeckEditor.tsx`: editor responsivo da coleção e do deck, com salvamento automático.
-- `src/store` e `src/ui/uiStore.ts`: separar o estado das regras do estado transitório da interface (seleção, foco, toasts, animações e log).
-- `src/ui/`: despacho das ações humanas, textos auxiliares e efeitos visuais de combate, fusão, equipamento e eventos.
-- `src/types/`: tipos TypeScript centrais para cartas, campo, jogador, ações e estado do duelo.
-- `src/data/`: JSONs consumidos pelo runtime e `index.ts`, que cria as consultas indexadas `db`.
-- `data-source/ygofm-gamedata/`: dados de origem do jogo e licença do conjunto de dados.
-- `data-source/app/starter-deck.json`: definição do deck inicial mantido pelo aplicativo.
-- `scripts/build-data.mjs`: normalizador/verificador que reconstrói os dados de `src/data/`.
-- `src/tests/`: testes unitários e de integração do motor, da IA, da UI e dos dados; `fixtures/` guarda estados conhecidos.
-- `public/cards/`: imagens de cartas servidas estaticamente; `public/assets/` e `public/icons/` guardam outros recursos.
-- `index.html`, `vite.config.ts`, `tsconfig.json` e `package.json`: entrada e configuração de build, PWA, TypeScript e scripts.
+`src/App.tsx` coordena as telas e o fluxo de história. O estado `openingStep` controla splash, menu, Eventos, Deck, Free Duel e diálogos narrativos. Quando existe uma partida em `gameStore`, `App` renderiza a entrada de duelistas, a arena ou as transições pós-duelo.
 
-## Arquitetura e pontos de extensão
+O estado da partida é separado do estado visual:
 
-### Motor de jogo
+- `src/store/gameStore.ts` mantém `GameState`, eventos da última ação, erro de regra, recompensa e operações de início, despacho, IA e saída.
+- `src/ui/uiStore.ts` mantém seleção de cartas, foco, prévias de fusão e invocação, alvos, painel, mensagens, log, efeitos temporários, números flutuantes e animações.
+- `src/store/collectionStore.ts` mantém coleção, histórico de drops, deck válido e rascunho do editor.
 
-`src/engine/gameEngine.ts` é a fachada das regras. `createGame()` constrói uma partida; `previewChain()` e `evaluateChain()` permitem pré-visualizar combinações; `applyAction()` valida uma `GameAction` e retorna `ActionResult` com estado e eventos; `tryAction()` converte `RuleError` em resultado tratável pela interface. `applyAction()` clona o estado recebido com `structuredClone`, portanto as regras não devem depender de mutações no objeto de entrada.
+Uma ação visual deve montar um `GameAction` e passar pelo store. Componentes não devem alterar diretamente `GameState` para contornar uma regra. A camada visual pode falhar sem desfazer uma ação já aceita pelo motor.
 
-Módulos especializados:
+### Mapa de diretórios
 
-- `battleRules.ts`: comparação de ataque/defesa, dano e estrelas guardiãs.
-- `fieldEngine.ts`: estatísticas efetivas, terrenos, zonas e destruição de monstros.
-- `fusionEngine.ts`: consulta de fusões e resolução ordenada de cadeias de fusão/equipamento.
-- `cardEffects.ts`: catálogo de efeitos suportados, parâmetros de terreno/equipamento e lista de cartas não suportadas.
-- `turnManager.ts`: início e fim de turno, compra, LP, Exodia, Swords of Revealing Light e condições de vitória.
-- `deckManager.ts`: deck de 40 cartas, limite de cópias e preparação/embaralhamento.
-- `duelRank.ts`: pontuação POW/TEC do duelo e escolha do pool oficial de recompensa.
-- `drops.ts`: sorteio da carta de drop no pool oficial do duelista e montagem da recompensa.
-- `queries.ts`: consultas derivadas para regras e interface.
+- `src/App.tsx`: roteamento de telas e fluxo de história.
+- `src/components/`: telas e componentes React do menu, arena, cartas, diálogos, eventos, deck, resultado e efeitos.
+- `src/engine/`: regras determinísticas do duelo.
+- `src/ai/`: observação filtrada, estratégia, decisão e execução da IA.
+- `src/store/`: estado persistente ou de partida, usando Zustand.
+- `src/ui/`: despacho de ações, labels, efeitos visuais, progresso de Free Duel e estado visual.
+- `src/types/`: contratos de cartas, campo, jogadores e jogo.
+- `src/data/`: JSONs derivados, diálogos e consultas indexadas em `data/index.ts`.
+- `src/tests/`: testes unitários, de integração, de markup e de fluxos narrativos.
+- `data-source/ygofm-gamedata/`: fontes normalizadas de cartas, fusões, duelistas, equipamentos, rituais, decks e drops.
+- `data-source/app/starter-deck.json`: composição do deck inicial do aplicativo.
+- `scripts/build-data.mjs`: normalização e validação dos dados derivados.
+- `public/cards/`: imagens das cartas.
+- `public/assets/`: cenários, logos, retratos, mapas, efeitos e outros recursos estáticos.
+- `index.html`: documento base do Vite.
+- `vite.config.ts`: plugins Vite, PWA e configuração Vitest.
+- `package.json` e `package-lock.json`: dependências e scripts.
+- `dist/`: artefatos gerados por `npm run build`; não editar manualmente.
 
-Mantenha as validações no motor. Um componente não deve alterar diretamente o estado de jogo para “forçar” uma jogada; deve montar uma ação tipada e encaminhá-la por `dispatchPlayer()` ou pelo store. Erros esperados de regras devem usar `RuleError`, para que `tryAction()` apresente feedback sem encerrar a aplicação.
+## Fluxo de telas e narrativa
 
-### Ações, estado e eventos
+### Menu, Demo e entrada do duelo
 
-Os contratos principais estão em `src/types/game.ts`. `GameAction` representa as entradas (jogar, ativar carta baixada, mudar posição, atacar e encerrar turno); `GameEvent` comunica efeitos resultantes da ação (compra, fusão, invocação, dano, destruição, etc.). Para uma regra nova, verifique se precisa de novo tipo de ação ou evento, implemente sua validação no motor e cubra a mudança com testes. A camada visual usa `lastEvents` e `prevGame` para narrar/animar resultados.
+`TitleScreen.tsx` preserva os IDs funcionais `menu-demo`, `menu-campaign`, `menu-free-duel`, `menu-deck`, `menu-online-mode` e `menu-iona-gift`. O botão de Eventos é flutuante e permanece fixo na viewport. A barra de rolagem do menu fica visualmente oculta sem desativar a rolagem.
 
-O estado durável do duelo pertence a `GameState` e `PlayerState`. O estado visual não deve ser colocado no motor: `uiStore` é deliberadamente separado para seleção de cartas, painel, foco, animações, mensagens e histórico visual.
+A DEMO abre `SimonIntro` com `cinematicEntry`. Essa entrada usa fade e chegada do personagem sincronizados em 2,3 segundos. A preferência `prefers-reduced-motion` reduz a animação para uma troca imediata.
 
-### Interface e animações
+`DuelEntry.tsx` apresenta os duelistas antes da arena. Depois da apresentação, `Arena.tsx` passa pelas fases `field`, `scene` e `lp` para materializar o campo, revelar a interface e apresentar os pontos de vida. Essas fases são visuais e não alteram a autoridade das regras.
 
-`src/App.tsx` organiza as etapas da experiência; `TitleScreen.tsx` abre o menu, `DeckEditor.tsx` monta a coleção/deck, e `Arena.tsx`, `FieldSide.tsx`, `MonsterSlot.tsx`, `SpellSlot.tsx`, `Hand.tsx` e `ActionPanel.tsx` compõem o campo e a interação. `ResultOverlay.tsx` apresenta o rank, a carta dropada e as ações de revanche e retorno ao menu. `src/ui/actions.ts` é o ponto central para despachar ações humanas e iniciar efeitos visuais associados. `src/index.css` concentra a maior parte dos estilos; `src/duel-field.css` contém estilos específicos do campo; `src/controls.css` é importado por último em `src/main.tsx` e aplica o sistema visual unificado dos controles sobre as duas camadas anteriores.
+### Diálogos narrativos
 
-O duelo usa o mesmo cenário da introdução narrativa do oponente como plano de fundo. `ArenaScenery.tsx` escolhe `temple-night-simon.webp` para Simon e `iona-atlantis-desktop.webp`/`iona-atlantis-mobile.webp` para Iona, com troca responsiva por `picture`; a camada fica em `z-index: 0`, atrás do véu de entrada (`z-index: 1`) e dos layouts (`z-index: 2`). Essa ordem preserva a animação de materialização e rotação do tabuleiro sobre o véu. `App.tsx` e `SimonIntro.tsx` reutilizam as constantes `IONA_DUEL_SCENERY` e `SIMON_DUEL_SCENERY` para manter diálogo e duelo sincronizados. No mobile, os painéis de status usam fundo translúcido para deixar o cenário perceptível sem prejudicar a leitura.
+`SimonIntro.tsx` é o componente compartilhado por Simon, Iona e Guarda Real. As linhas ficam em:
 
-No editor, o DOM mantém a coleção antes do deck para leitores de tela e testes; o CSS usa `order` para colocar o deck à esquerda no desktop e a coleção acima no mobile em retrato (breakpoint de 899 px). Em mobile na horizontal com altura até 520 px, o layout passa para duas colunas para manter as listas utilizáveis. Preserve essas ordens ao alterar o layout. As cartas usam chaves estáveis por cópia (`carta-n`), de modo que remover uma carta preserve os componentes das demais. O editor não possui busca; a coleção é filtrada pelas abas Drops/Todas e classificada pelos seletores compactos, sem rótulos visuais.
+- `src/data/simonIntro.ts`;
+- `src/data/ionaIntro.ts`;
+- `src/data/royalGuardIntro.ts`.
 
-A camada `controls.css` define botões primários em ouro polido, secundários em obsidiana e ações destrutivas em carmesim, com biséis, brilho de foco, varredura de luz no hover e resposta de pressão. Ela também unifica abas do editor, cartas da mão, cartas do campo, seletor de posição/estrela, painel de ação, faixa central, barras de LP e tela de resultado. O menu usa botões centralizados sem ícones; as barras laterais dos botões e as divisórias horizontais dos cabeçalhos do editor, do painel de ação, do resultado e do diálogo foram neutralizadas com bordas transparentes para preservar o espaçamento. No mobile, os controles compactos de monstro e de jogada mantêm o ícone e exibem um rótulo curto para preservar a legibilidade. O ataque direto usa alerta carmesim e pulsação discreta, desligada por completo em `prefers-reduced-motion`. Todos os `data-testid`, handlers e estados do motor permanecem inalterados.
+O componente controla digitação progressiva, avanço por clique ou teclado, contador de falas, progresso e encerramento. As artes usam um quadro proporcional comum, com `object-fit: contain`, para preservar o enquadramento de cada arquivo sem distorção. As regras responsivas mantêm a mesma relação entre personagem e caixa de diálogo no desktop e no mobile.
 
-Ao adicionar animações, mantenha-as desacopladas das regras: uma falha ou ausência de efeito visual não deve desfazer uma ação já aceita pelo motor. Respeite as preferências de movimento reduzido quando introduzir novas transições e preserve os atributos `data-testid` utilizados pelos testes. A tela de resultado usa as transições `screen-enter`/`screen-exit`; o menu (principal e Free Duel) e o editor de deck são a exceção deliberada: abrem e fecham de forma imediata, sem coreografia de entrada, para eliminar atrasos e trabalho de composição. O botão de retorno do resultado é ícone-only no mobile e mostra “Voltar ao menu” a partir de 768 px; ele chama `gameStore.leaveGame()`, que limpa a partida e o `uiStore` antes de voltar ao menu.
+`ArenaScenery.tsx` fornece os cenários compartilhados entre diálogo e duelo. Simon usa o cenário noturno do templo. Iona usa versões desktop e mobile das ruínas de Atlântida. O Guarda Real usa versões desktop e mobile do corredor principal do palácio.
 
-O menu principal e o Free Duel são estáticos: o logo usa apenas uma sombra fixa, os modos não têm entrada escalonada, aura, reflexo mascarado ou varredura de luz, e os cards de duelista não se deslocam no hover. A seleção é comunicada por borda dourada, barra lateral e uma camada quente que surgem com transições curtas de cor e opacidade; o estado de pressão usa a mesma camada e um sombreado interno. Não reintroduza filtros animados, `mix-blend-mode` ou deslocamentos no hover: o custo deve ficar restrito a pintura de cor e opacidade em elementos pequenos.
+### Eventos Especiais
 
-O editor de deck segue o mesmo princípio: não há animação de entrada/saída da tela, `backdrop-filter` no cabeçalho, `will-change`, animação 3D de banimento, partículas ou aura ao adicionar cartas. Adicionar, remover e limpar são aplicados no mesmo clique, sem timers; o feedback fica restrito à borda dourada e à opacidade das linhas e dos cards, com transições de 140 ms. As listas usam `contain: layout paint` e as artes são carregadas com `loading="lazy"` e `decoding="async"`.
+`SpecialEventsScreen.tsx` apresenta `A Maldição de Atlântida` com mini mapa, resumo, progresso local e ações de início. O início usa a transição vermelha `special-event-red-suspense`, com fallback por timer para que uma interrupção de animação não deixe a tela bloqueada. O evento abre a introdução de Iona e reutiliza o fluxo normal de duelo.
 
-O Free Duel exibe Simon e Iona somente depois de seus respectivos desbloqueios. Cada card mantém seu próprio contador persistido: `simon-defeat-count` e `iona-defeat-count` em `localStorage`. Saves antigos que só tinham o booleano de desbloqueio são migrados como uma vitória. `recordSimonVictory()` e `recordIonaVictory()` atualizam apenas o contador do oponente correspondente; não compartilhe o estado de vitórias entre os dois cards.
+A vitória contra Iona ativa a transformação em `IonaTransformation.tsx`. Depois da transformação, o jogo abre o diálogo de libertação e retorna ao menu ou ao Free Duel, conforme a origem da partida.
 
-## Dados de cartas e recursos
+### Free Duel
 
-Os dados utilizados durante o jogo são importados estaticamente de `src/data/`. Eles incluem 722 cartas, 25.146 entradas de fusão, 40 duelistas, 24 rituais, alvos de equipamento, pools de deck e os três pools oficiais de drops de cada duelista. `src/data/index.ts` expõe `db`, com buscas por ID, deck, fusão, equipamento, ritual e drops (`getDropPool`, `getDropPools`).
+`FreeDuelScreen.tsx` reutiliza o fluxo normal de partida. Os cards disponíveis são Simon, Iona e Guarda Real, conforme o progresso persistido. Cada card mostra o contador próprio de vitórias. A tela possui estado vazio quando nenhum duelista foi liberado.
 
-As fontes normalizadas vêm de `data-source/ygofm-gamedata/`; `scripts/build-data.mjs` converte esses arquivos para os formatos esperados pelo runtime e valida, entre outros pontos, referências de cartas, pools de deck e de drops somando 2048 e deck inicial com 40 cartas. O gerador produz `drops.json` com os pools `SAPow`, `BCD` e `SATec` de cada duelista. Para alterar o deck inicial, edite `data-source/app/starter-deck.json`. Para atualizar dados de origem, altere os arquivos de `data-source/ygofm-gamedata/`. Depois rode:
+A origem do duelo é registrada em `src/ui/storyFlow.ts`. Ela determina se a vitória deve abrir o diálogo pós-duelo de Simon, o diálogo de Iona ou retornar diretamente ao menu/Free Duel.
+
+## Motor de regras
+
+`src/engine/gameEngine.ts` é a fachada das regras. As principais operações são:
+
+- `createGame()`: cria uma partida com decks preparados, mãos iniciais, 8000 LP e jogador ativo no turno 1.
+- `previewChain()`: valida uma combinação sem alterar o estado.
+- `evaluateChain()`: resolve uma cadeia de fusão ou equipamento sem mutar a partida.
+- `applyAction()`: valida e aplica uma ação, produzindo novo estado e eventos.
+- `tryAction()`: transforma `RuleError` em resultado que a interface pode exibir.
+
+O motor clona o estado antes de aplicar ações. A implementação usa RNG determinístico de 32 bits em `src/utils/random.ts`; seeds devem ser mantidas nos testes que dependem de reprodução.
+
+### Estado e contratos
+
+`src/types/game.ts` define:
+
+- `GameState`: duelista adversário, seed, turno, jogador ativo, fase, terreno, jogadores, estatísticas, vencedor e motivo da vitória.
+- `GameAction`: jogar carta ou cadeia, ativar carta baixada, alterar posição, atacar e encerrar turno.
+- `GameEvent`: compra, invocação, fusão, equipamento, mágica, ritual, terreno, posição, ataque, virada, destruição, dano, cura e fim de jogo.
+- `RuleError`: erro esperado de regra, tratado sem encerrar a aplicação.
+
+As condições de vitória são `life-points`, `deck-out` e `exodia`. A partida começa com 8000 LP para cada lado. O jogador começa no turno 1, recebe mão inicial de cinco cartas e não pode atacar no primeiro turno. Há uma jogada principal de carta por turno. Cartas baixadas podem ser ativadas conforme as regras da carta.
+
+### Módulos de regras
+
+- `battleRules.ts`: ataques, dano, batalha direta e confronto entre posições.
+- `fieldEngine.ts`: zonas, estatísticas efetivas, terreno e destruição.
+- `fusionEngine.ts`: combinações, fusões, equipamentos e cadeias.
+- `cardEffects.ts`: efeitos de mágicas e armadilhas, cartas suportadas e lista de exceções.
+- `turnManager.ts`: compra, turnos, LP, Exodia, Swords of Revealing Light e encerramento.
+- `deckManager.ts`: deck de 40 cartas, limite de três cópias, preparação e embaralhamento.
+- `duelRank.ts`: rank do duelo e escolha do pool de drop.
+- `drops.ts`: sorteio determinístico da recompensa oficial.
+- `guardianStars.ts`: relações das estrelas guardiãs.
+- `queries.ts`: consultas derivadas utilizadas pelo motor e pela interface.
+- `ritualMaterials.ts`: validação e resolução de materiais de ritual.
+
+### Mecânicas implementadas
+
+O motor cobre monstros em ataque, defesa e virados para baixo; ataques diretos; fusões; equipamentos; rituais; estrelas guardiãs; terrenos; mágicas; armadilhas suportadas; dano; cura; destruição; deck-out; Exodia; e Swords of Revealing Light.
+
+Os terrenos aplicam bônus de 500 pontos aos tipos beneficiados. Equipamentos aplicam níveis de 500 pontos. Megamorph usa dois níveis. As cartas de efeito são mantidas em catálogos explícitos em `cardEffects.ts`.
+
+As mágicas implementadas incluem dano, cura, Raigeki, Dark Hole, destruição por tipo, destruição por ATK mínimo, terrenos, parada de defesa, Swords of Revealing Light, revelação de cartas, Feather Duster, Shadow Spell e Cursebreaker. As dez armadilhas catalogadas em `TRAP_EFFECTS` cobrem destruição do atacante, cancelamento de ataque, reflexão de dano, cura invertida, equipamento invertido e variações por ATK.
+
+Cartas sem efeito inequívoco permanecem em `UNSUPPORTED`. Um card existir no catálogo não significa que possa ser usado no deck ou no duelo. O editor e `validateCollectionDeck()` recusam cartas não suportadas.
+
+## Deck, coleção e recompensas
+
+### Regras do deck
+
+`src/engine/deckManager.ts` define `DECK_SIZE = 40` e `MAX_COPIES = 3`. O deck do jogador precisa ter exatamente 40 cartas, respeitar o limite de cópias, usar cartas possuídas e conter somente cartas suportadas pelo motor.
+
+`DeckEditor.tsx` mantém o rascunho em memória enquanto ele está incompleto. Cada alteração atualiza a tela. A persistência e a promoção para o deck ativo acontecem quando o rascunho é válido. O botão de retorno bloqueia a saída enquanto faltarem cartas ou existir outro erro de validação. O editor oferece abas **Drops** e **Todas**, além de ordenação por número, nome ou ATK. Não há busca.
+
+No desktop, o deck fica à esquerda e a coleção à direita. No mobile em retrato, a coleção fica acima e o deck abaixo. Em paisagem baixa, o layout usa duas colunas para preservar a área útil.
+
+### Persistência local
+
+`collectionStore.ts` usa a chave `yugioh-eclipse:collection:v1` e mantém:
+
+- `owned`: quantidade possuída por ID;
+- `drops`: histórico de IDs obtidos, com duplicatas;
+- `deck`: último deck válido;
+- `draftDeck`: rascunho persistido somente quando válido.
+
+A coleção começa com as cartas do deck inicial. Remover uma carta do deck não remove a carta da coleção. Dados inválidos ou incompatíveis são sanitizados no carregamento, e o deck inicial funciona como fallback.
+
+O progresso de duelistas fica separado da coleção. `src/ui/freeDuelProgress.ts` usa estas chaves:
+
+- `eclipse-millennium:simon-defeated` e `eclipse-millennium:simon-defeat-count`;
+- `eclipse-millennium:iona-defeated` e `eclipse-millennium:iona-defeat-count`;
+- `eclipse-millennium:royal-guard-defeated` e `eclipse-millennium:royal-guard-defeat-count`.
+
+Saves antigos que armazenavam apenas o booleano de derrota são migrados para a contagem 1.
+
+### Drops e rank
+
+`src/engine/drops.ts` sorteia a recompensa com o mesmo RNG da partida. Cada vitória concede no máximo uma carta. `gameStore` marca `rewardAwarded` antes de registrar o drop, para impedir duplicação. Se o sorteio ou o armazenamento falhar, a vitória continua válida e o erro é enviado ao console.
+
+Os dados atuais contêm 41 duelistas, cada um com pools oficiais `SAPow`, `BCD` e `SATec`. Os pools devem somar 2048. `duelRank.ts` calcula o rank a partir de turnos, ataques eficazes, vitórias defensivas, cartas baixadas, fusões, equipamentos, mágicas, armadilhas, cartas restantes no deck e LP final. O valor é limitado a 0–101 e convertido nas faixas oficiais de POW/TEC.
+
+A recompensa usa o `opponentId` da partida. Não use o pool de Simon como fallback para vitórias contra Iona ou Guarda Real.
+
+## IA
+
+A IA está em `src/ai/`. `observation.ts` fornece uma projeção filtrada do estado e não deve expor cartas ocultas do jogador. `strategy.ts` contém heurísticas. `decisionEngine.ts` gera e pontua jogadas. `opponentAI.ts` executa uma ação por vez, para permitir animações, ou o turno inteiro.
+
+A IA planeja ataques usando as informações públicas do campo, considera letalidade, dano, trocas, risco de armadilha e monstros disponíveis. Ela simula jogadas de invocação, fusão, ritual, equipamento, magia, dano, cura, remoção e terreno antes de escolher. O estado não deve ser ampliado com informação escondida apenas para melhorar a decisão da IA.
+
+Como o motor também valida as ações da IA, `stepOpponent()` deve manter o tratamento de `RuleError` e a proteção contra chamadas fora do turno ou após o fim da partida.
+
+## Dados e geração
+
+Os JSONs importados pelo runtime ficam em `src/data/` e são indexados por `src/data/index.ts`. O catálogo atual contém:
+
+| Recurso | Quantidade atual |
+| --- | ---: |
+| Cartas | 722 |
+| Entradas de fusão | 25.146 |
+| Alvos de equipamento | 34 cartas de equipamento catalogadas |
+| Rituais | 24 |
+| Duelistas | 41 |
+| Pools de deck | 41 |
+| Duelistas com pools de drop | 41 |
+| Deck inicial | 40 cartas |
+
+`data/index.ts` expõe buscas por carta, duelista, deck, drop, fusão exata, equipamento e ritual. As constantes `IONA_DUELIST_ID = 40` e `ROYAL_GUARD_DUELIST_ID = 41` identificam os duelistas narrativos adicionados ao fluxo do aplicativo.
+
+`build-data.mjs` lê `data-source/ygofm-gamedata/`, normaliza os arquivos e sobrescreve os JSONs derivados. O script valida 722 cartas, referências de fusão, equipamentos, rituais, pools com soma 2048 e deck inicial de 40 cartas.
+
+Para atualizar dados:
 
 ```bash
 npm run data:build
@@ -106,115 +238,63 @@ git diff -- src/data
 npm test
 ```
 
-O comando sobrescreve os JSONs derivados em `src/data/`; revise o diff antes de aceitar as alterações. Evite corrigir manualmente apenas um JSON gerado, pois a próxima execução irá descartá-lo. Se surgir uma exceção editorial que não pertença aos dados de origem, documente-a e decida explicitamente se deve ser aplicada no gerador ou no formato-fonte.
+Edite a fonte correta. Não corrija manualmente somente um JSON gerado, porque a próxima execução do gerador irá sobrescrevê-lo. O arquivo `data-source/ygofm-gamedata/LICENSE` deve acompanhar qualquer redistribuição dos dados normalizados.
 
-`src/engine/cardEffects.ts` é a referência para determinar se uma carta não-monstro é jogável. A implementação é intencionalmente conservadora: magias usam `MAGIC_EFFECTS`; rituais dependem dos dados; armadilhas não são suportadas; cartas listadas em `UNSUPPORTED` não devem ser incluídas em decks executáveis sem implementar primeiro seu efeito e testes. Não confunda “existe no catálogo” com “comportamento implementado”.
+## Interface, recursos e responsividade
 
-A UI carrega recursos estáticos de `public/` por caminhos absolutos da raiz, como `/cards/...` e `/assets/...`. Ao adicionar ou renomear arquivos, atualize as referências e valide também o build e o service worker. O cache de imagens de carta está configurado em `vite.config.ts` com CacheFirst, até 800 imagens e expiração de 30 dias.
+`src/index.css` concentra o layout geral e as telas narrativas. `src/duel-field.css` trata o tabuleiro e os layouts do duelo. `src/controls.css` unifica botões, abas, cartas, painéis, barras de LP e ações de resultado.
 
-## IA
+As telas principais usam cenários estáticos em `public/assets/`. Cartas usam `/cards/<id>.jpg`. A tela do evento usa `events/atlantis-minimap.webp`. Logos e retratos ficam em `assets/menu/` e `assets/portraits/`.
 
-`src/ai/observation.ts` limita o estado que a IA enxerga, especialmente cartas ocultas do oponente. `decisionEngine.ts` gera e pontua jogadas, ataques e posições; `strategy.ts` contém funções heurísticas; `opponentAI.ts` executa um passo de cada vez ou um turno completo.
+O menu principal foi reorganizado em duas colunas no desktop e em composição empilhada no mobile. O logo e os textos de identidade compartilham o mesmo eixo no desktop. O botão de Eventos é fixo e flutuante. A barra de rolagem é ocultada visualmente, mas o menu continua rolável quando necessário.
 
-O planejamento é feito no turno inteiro. `planAttacks` usa programação dinâmica com memoização sobre a máscara de defensores e a de atacantes já usados para escolher a melhor combinação de ataques, diretos e trocas: prioriza letalidade, guarda monstros fortes para dano direto quando o campo pode ser limpo, pondera o dano recebido conforme os LP (mais defensivo abaixo de 2500), penaliza o risco de armadilha e a exposição de quem sai da defesa. Antes de gastar a jogada, `decidePlay` simula a consequência de cada candidata (invocação, ritual, equipamento, dano, cura, remoção, terreno) e soma ao valor material o plano de ataques que ela viabiliza; se o plano atual já é letal, a IA ataca primeiro. `decideNextAction` converte em defesa virada para baixo apenas monstros ameaçados que não fazem parte do plano.
+As últimas alterações visuais também padronizaram o quadro dos personagens nas cenas de diálogo e criaram uma entrada de 2,3 segundos para Simon na DEMO. As animações devem continuar desacopladas do motor e respeitar `prefers-reduced-motion`.
 
-As heurísticas se adaptam ao que é público: o palpite de defesa oculta cresce com o turno, o tamanho da mão e a frequência de fusões do oponente; o risco de armadilha considera quantas mágicas estão baixadas e aprende pelo histórico (`faceDownPlays` e `trapsTriggered`), elevando a cautela contra quem dispara muitas armadilhas e reduzindo-a diante de blefes. `Observation.foe.stats` expõe somente esses contadores públicos. Não faça a IA ler informação escondida do estado bruto: adicione campos à observação somente se forem legitimamente observáveis. Como o motor valida também ações da IA, trate `RuleError` e preserve a proteção de fim de turno em `stepAI()`.
+Preserve os `data-testid`, atributos de acessibilidade e handlers existentes. Eles são usados pelos testes e pelos fluxos de validação. Evite efeitos pesados, filtros animados e deslocamentos desnecessários em telas que são essencialmente estáticas.
 
-## Plano futuro — modo de duelo online
+## PWA e build de produção
 
-Este plano descreve trabalho futuro; o modo online ainda não está implementado e esta seção, por si só, não altera o comportamento do jogo. A meta é permitir login por email ou Google, salvar dados vinculados à conta no Supabase e permitir que um anfitrião crie uma sala, compartilhe um ID, aguarde um segundo participante e inicie um duelo PvP usando o motor existente. Priorize uma versão pequena, segura e testável; ranking e recursos sociais ficam fora do primeiro escopo.
+`vite.config.ts` usa `vite-plugin-pwa` com `registerType: 'autoUpdate'`. O manifesto define nome, idioma `pt-BR`, orientação livre, modo standalone e cores escuras do projeto.
 
-### Arquitetura-alvo
+O Workbox precacheia arquivos `js`, `css`, `html`, `ico`, `png`, `svg`, `webp`, `woff2` e `json` abaixo de 3 MiB. Imagens de carta em `/cards/<id>.jpg` usam `CacheFirst`, com no máximo 800 entradas e expiração de 30 dias.
 
-- Manter React, TypeScript, Vite, a interface da arena e os módulos de regras sempre que possível. Reutilizar `GameAction`, `GameEvent`, validações de cartas e regras de `src/engine/`; não duplicar regras no cliente ou no servidor.
-- Usar Supabase Auth para contas com email/senha e Google OAuth. Tratar o `auth.uid()` como identidade do proprietário dos dados persistentes; perfis públicos devem guardar somente informações necessárias à interface, nunca credenciais ou tokens de sessão.
-- Usar Postgres do Supabase para coleção, deck(s), progresso e preferências persistentes por conta. Toda tabela com dados de usuário deve ter chave de proprietário e Row Level Security (RLS) habilitada, com políticas que restrinjam leitura/alteração ao próprio `auth.uid()`. Validar no servidor dados e decks recebidos; RLS é uma camada de isolamento de dados, não substitui validação de regras do duelo.
-- Definir como migrar a coleção e o deck existentes em `localStorage` para a conta na primeira autenticação e como resolver divergências entre dispositivos. Não sobrescrever silenciosamente dados mais recentes; manter estado local útil para modo offline, se isso for aprovado, e especificar precedência, sincronização e recuperação.
-- Acrescentar um serviço de salas e partidas com comunicação em tempo real (WebSocket ou transporte gerenciado equivalente). O servidor é a autoridade: mantém o estado canônico, valida turno e participante, chama `applyAction()`/`tryAction()` e só então publica o resultado.
-- Supabase Realtime pode ser avaliado para presença/notificações de sala e transporte de atualizações, sujeito a teste de permissões e escala. Broadcast/Realtime e políticas de banco não tornam o navegador uma autoridade confiável: ações devem ser validadas por serviço de jogo confiável antes de alterar o estado oficial. Nunca distribuir `service_role` ou segredo de servidor no cliente.
-- Separar a regra de criação de partidas PvP da preparação atual contra duelistas da IA. Criar a partida com os dois decks enviados pelos participantes, validá-los no servidor usando as regras existentes e mapear as identidades para lados canônicos estáveis. Cada cliente deve receber uma projeção que apresenta o próprio lado como “Você”, independentemente de ter criado ou entrado na sala.
-- Tratar o estado de rede/sala e a conexão separadamente do `uiStore`. Adaptar o `gameStore` por uma interface de partida local/remota, para que `dispatchPlayer()` possa encaminhar ações ao servidor no modo online e continuar despachando localmente no modo atual.
-- Não depender de estado de sala somente em memória se o serviço operar com múltiplas instâncias. Persistir ou coordenar estado, presença e associação da sala; alternativamente, restringir explicitamente o primeiro protótipo a uma única instância e aceitar que salas ativas possam ser perdidas em reinicializações.
+O build sai em `dist/`. A hospedagem precisa servir a SPA na rota `/` e os recursos estáticos nos caminhos absolutos usados pela aplicação. Ao alterar manifesto, base URL, padrões de cache ou nomes de cache, revise o comportamento de usuários que já instalaram uma versão anterior.
 
-### Fases de implementação
+## Testes e fluxo de manutenção
 
-1. **Preparar autenticação e dados de usuário.** Configurar projeto Supabase, Auth com email/senha e Google OAuth, URLs de retorno/redirect e fluxo de verificação de email, login, logout, recuperação de senha e sessão expirada. Definir migrações versionadas para perfil mínimo, coleção, decks e progresso; ativar RLS desde a criação e testar acesso cruzado entre duas contas. Planejar a importação inicial de `localStorage`, sincronização entre dispositivos e resolução de conflito sem perda de dados.
-2. **Preparar motor e contratos PvP.** Criar uma API de inicialização PvP que receba nomes/decks dos dois lados, determine o primeiro turno com aleatoriedade gerada no servidor e inicialize RNG sem expor seed/estado interno ao navegador. Confirmar que o motor não depende de um `duelistId` real para preparar o segundo deck. Manter `GameState` canônico no servidor e testar partidas PvP sem interface, cobrindo ações válidas, inválidas, alternância de turnos, condições de vitória e simetria entre os lados.
-3. **Criar salas e presença.** Implementar estados explícitos `waiting`, `ready`, `in-game`, `finished` e `expired`; geração de ID não sequencial, ingresso por ID, limite de dois jogadores, validação do segundo ingresso, expiração de salas vazias e cancelamento/saída. Associar cada participante autenticado à própria identidade Supabase sem expor email nas salas. O anfitrião aguarda; ao entrar o adversário, ambos confirmam decks válidos e a partida começa. Definir limites de tempo e política para desconexão antes de iniciar.
-4. **Adicionar protocolo de tempo real e autoridade.** Definir mensagens versionadas para criar/entrar/sair, pronto, ação, estado inicial/projeção, eventos, erro de regra, reconexão e resultado. Toda ação deve ser ligada a uma identidade autenticada verificada no servidor e incluir sequência/revisão esperada; verificar sala, participação, fase, turno, formato e limite de frequência, rejeitando ações repetidas, atrasadas ou inválidas. Processar ações de modo serial por sala para impedir condições de corrida.
-5. **Filtrar informação privada.** Nunca enviar `GameState` bruto. Criar uma função de projeção por jogador, com testes de não vazamento: a própria mão é visível; a mão adversária e a ordem/identidade do deck permanecem ocultas; cartas viradas para baixo não revelam identidade, efeitos ou metadados; cemitérios, campo aberto, LP, turno e eventos são expostos conforme as regras do jogo. Não enviar seed, RNG, IDs internos de sessão ou estado oculto em eventos/logs. Tratar mensagens do cliente como entrada não confiável.
-6. **Integrar a interface sem bifurcar regras.** Acrescentar entrada “Online”, telas de login/cadastro e recuperação de acesso, tela de criar/aguardar sala e formulário para informar o ID; mostrar estado da conexão, adversário presente e ações de copiar/compartilhar ID. Reutilizar arena, cartas, animações, painel e tela de resultado. Em modo online, apresentar o lado local corretamente, desativar ações durante envio/validação e renderizar animações a partir de `GameEvent` confirmados pelo servidor, nunca de resultados previstos pelo cliente.
-7. **Reconexão e encerramento.** Usar um token de retomada aleatório e revogável, separado do ID público da sala e vinculado à sessão autenticada. Ao reconectar, confirmar que o participante pertence à sala e entregar a projeção mais recente com número de revisão. Definir prazo de reconexão, abandono/concessão, empate ou derrota por desconexão e limpeza da sala. Tornar ações e encerramento idempotentes para que reconexão/reenvio não duplique jogadas, vitórias, drops ou efeitos.
-8. **Testes, operação e liberação gradual.** Adicionar testes unitários para salas/projeções/protocolo e RLS, testes de integração com duas contas autenticadas e cenários de isolamento, desconexão, atraso, mensagens inválidas e ações concorrentes. Testar mobile/desktop, latência e atualização/reentrada da página. Instrumentar erros sem registrar mãos, decks ocultos, tokens ou credenciais. Liberar primeiro em ambiente de teste e depois como opção explícita, preservando duelo local e IA.
+A configuração Vitest fica em `vite.config.ts`, com ambiente Node e descoberta em `src/tests/**/*.test.ts`. A suíte cobre motor, combate, fusões, efeitos, decks, dados, IA, consultas, drops, rank, editor, menu, eventos, diálogos, efeitos visuais, caminhos de vitória e desbloqueios.
 
-### Decisões a fechar antes da implementação
+Os fixtures determinísticos ficam em `src/tests/fixtures/`. `src/tests/helpers.ts` fornece estados base e utilitários para montar partidas. Use seeds fixas quando o caso depender de RNG.
 
-- Quais dados serão persistidos na conta Supabase (perfil mínimo, coleção, decks, progresso e/ou histórico de partidas) e quais permanecerão somente locais? Definir formato, migração do `localStorage`, estratégia de conflito/offline, retenção e exclusão de conta/dados antes de criar as tabelas.
-- Quais URLs de domínio e retorno serão autorizadas para login por email e Google, e como serão configurados verificação de email, recuperação de senha e ambientes de desenvolvimento/produção? Chaves públicas Supabase podem ser usadas no cliente apenas com RLS correta; `service_role`, OAuth secrets e outras credenciais privadas ficam exclusivamente no servidor/ambiente seguro.
-- Qual mecanismo executará a autoridade do duelo e qual canal distribuirá atualizações? Supabase será a plataforma de Auth e persistência; avaliar Realtime para presença/entrega, mas selecionar separadamente o componente que valida cada ação de jogo antes de aceitá-la. Definir limites, escala e custos antes da escolha final.
-- Qual é a regra de desempate/iniciativa do primeiro turno em PvP? Deve ser aleatória e imparcial, decidida no servidor.
-- Duelos online concederão drops/progresso? Recomendação inicial: não conceder drops da campanha/Free Duel, nem permitir que um cliente registre vitórias localmente; decidir e desenhar proteção contra abuso antes de habilitar recompensas competitivas.
-- Como serão tratados abandono, perda prolongada de conexão, reinício do serviço e desconexão durante animações? As regras e tempos devem ser definidos antes de apresentar o modo como competitivo.
+Para uma alteração de regra:
 
-### Critérios mínimos para considerar o MVP pronto
+1. Defina casos válidos, inválidos e limites.
+2. Implemente a validação no módulo de `src/engine/` adequado.
+3. Atualize tipos, store e componentes somente se a interface precisar expor a mudança.
+4. Atualize a observação e a estratégia da IA se a regra puder ser usada pelo oponente.
+5. Acrescente testes em `src/tests/`.
+6. Execute `npm run typecheck`, `npm test` e `npm run build`.
+7. Revise `git diff`, assets, JSONs derivados e os fluxos desktop/mobile.
 
-- Dois navegadores independentes conseguem criar/entrar em sala, validar decks e jogar até o resultado, com a mesma regra do motor local.
-- O servidor rejeita ação fora do turno, ação de pessoa não autenticada/associada à sala, versão antiga, reenvio duplicado e estado de jogo inválido; ambas as telas convergem para a mesma revisão após cada ação aceita.
-- Duas contas de teste não conseguem ler ou modificar os dados persistentes uma da outra; políticas RLS são testadas para usuário autenticado, usuário não autenticado e acesso cruzado.
-- Testes automatizados demonstram que mãos, decks, seed e identidade de cartas cobertas do adversário não vazam por estado, eventos, mensagens de erro ou logs.
-- Uma atualização ou queda de conexão não permite controlar o participante adversário, duplicar jogadas ou retomar uma sala alheia; a interface comunica espera, reconexão e encerramento.
-- O modo local contra IA, Free Duel, coleção, recompensas locais existentes e experiência mobile continuam funcionando sem depender do serviço online.
+Para uma alteração visual:
 
-## Testes e fluxo recomendado
+1. Preserve `data-testid`, acessibilidade e handlers.
+2. Teste pelo menos um viewport desktop e um viewport mobile.
+3. Verifique cenas com e sem conteúdo desbloqueado.
+4. Respeite `prefers-reduced-motion`.
+5. Confirme que uma falha visual não interrompe uma ação já aceita pelo motor.
 
-A configuração Vitest está em `vite.config.ts`: ambiente Node e descoberta de `src/tests/**/*.test.ts`. A suíte atual cobre combate, fusões, efeitos, decks, dados, consultas, IA, fluxo de menu, efeitos visuais, drops oficiais, rank POW/TEC e editor de deck. `src/tests/victoryPaths.test.ts` percorre todos os duelistas e valida as vitórias por LP zerado (ataque direto, batalha e magia), deck-out e Exodia, além da derrota e da resiliência quando a recompensa não pode ser registrada. `src/tests/helpers.ts` oferece `baseGame()`, `setup()`, `mon()`, `idOf()` e `asActive()` para montar estados determinísticos; use seeds fixas nos testes sempre que o RNG fizer parte do cenário.
+## Limites conhecidos
 
-Os testes do editor usam `renderToStaticMarkup` para inspecionar o markup inicial. Lembre que o snapshot de servidor do Zustand não reflete mutações feitas no store depois da criação; para drops e persistência, teste as ações do store diretamente ou valide o comportamento no navegador.
+- Não há campanha completa.
+- Campaign e Online mode são apenas estados `COMING SOON` no menu.
+- Não há backend, autenticação, PvP remoto ou sincronização entre dispositivos.
+- A coleção e o progresso são locais ao navegador.
+- O catálogo possui cartas e dados de origem além dos efeitos implementados. Cartas não suportadas são recusadas pelo editor e pelo início do duelo.
+- O build ainda emite aviso de bundle principal acima de 500 kB.
 
-Fluxo para uma mudança de regra:
+## Licenças, marcas e recursos de terceiros
 
-1. Defina a regra e os casos de sucesso, rejeição e limites.
-2. Implemente no módulo do motor apropriado e acrescente um teste em `src/tests/`.
-3. Se a interface precisar expor a ação, atualize os tipos, o despacho e os componentes; mantenha as validações de autoridade no motor.
-4. Se a IA puder usar a regra, atualize observação/estratégia e teste que ela não consulte dados ocultos.
-5. Execute typecheck, testes e build; inspecione `git diff` para conferir arquivos gerados e recursos estáticos.
+`data-source/ygofm-gamedata/LICENSE` acompanha a licença do conjunto de dados normalizado. Ela não é uma licença geral do código, das marcas, das imagens ou dos demais recursos de terceiros.
 
-## Regras implementadas e limites atuais
-
-As regras e efeitos devem ser confirmados no código e nos testes antes de assumir equivalência integral com o jogo original. Há suporte para fusões, equipamentos, rituais, estrelas guardiãs, terrenos, combate, LP, compra e condições de vitória; vários efeitos mágicos estão implementados em `cardEffects.ts`. O primeiro turno não permite ataque; a mão do jogador é mantida em cinco cartas; o motor usa 8000 LP. O modo acessível pelo menu inicia a demo contra Simon Muran (ID 1).
-
-### Deck e coleção
-
-O editor é aberto pelo botão **DECK** do menu e não possui botão **Salvar** nem busca: cada adição, remoção, restauração ou limpeza altera o rascunho em memória, mas só o persiste quando ele tem 40 cartas válidas. Nesse momento o rascunho também vira o `deck` usado por `startGame()`. Um deck incompleto não é salvo e bloqueia a saída: o botão **MENU** informa quantas cartas faltam e mantém o editor aberto, preservando o último deck válido no armazenamento. Rascunhos incompletos deixados por versões antigas são descartados no carregamento. As regras aplicadas por `validateDeck()`/`validateCollectionDeck()` são: exatamente 40 cartas, no máximo 3 cópias por carta, somente cartas possuídas e somente cartas com efeito suportado pelo motor. A coleção inicial é derivada do deck inicial, de modo que todas as cópias desse deck continuam disponíveis. `collectionStore` mantém `owned`, `drops` (histórico, com duplicatas), `deck` e `draftDeck` em `localStorage` na chave `yugioh-eclipse:collection:v1`.
-
-Algumas cartas da tabela oficial de Simon não têm efeito implementado (por exemplo, armadilhas). Elas podem ser dropadas e aparecem na coleção com o aviso “NÃO JOGÁVEL NA DEMO”, mas o editor e o início do duelo recusam incluí-las. Não remova essa validação sem implementar e testar os efeitos correspondentes.
-
-### Drops e rank
-
-`drops.json` contém somente os pools de recompensa documentados em `data-source/ygofm-gamedata/droppool.json`. `drawDropCard()` replica o sorteio original com `rand() % 2048` e percorre a tabela de probabilidades; `rollVictoryDrop()` calcula o rank e escolhe o pool `SAPow`, `BCD` ou `SATec` do oponente da partida. A vitória concede exatamente uma carta: `gameStore.commitResult()` usa `rewardAwarded` para impedir duplicação e passa `state.opponentId` para `collectionStore.addDrop()`, que rejeita IDs fora da tabela oficial daquele oponente. Nunca use a tabela de Simon como padrão ao validar a vitória contra outro duelista, como Iona.
-
-O estado de vitória é aplicado antes do sorteio/registro do drop. A concessão da recompensa fica em um bloco protegido: se os dados do pool estiverem indisponíveis ou inconsistentes, a partida continua encerrada como vitória, sem recompensa, e o erro é registrado no console para diagnóstico. Essa separação cobre LP zerado por ataque direto, batalha ou magia, além de deck-out e Exodia; nenhuma falha de recompensa pode desfazer o resultado do motor.
-
-O rank parte de 50 pontos e soma os modificadores de vitória, turnos, ataques eficazes, vitórias defensivas, jogadas viradas para baixo, fusões, equipamentos, magias puras, armadilhas, cartas restantes no deck e LP final. O total é limitado a 0–101 antes de mapear para as dez faixas oficiais (S/A POW, B/C/D POW ou TEC, S/A TEC). As estatísticas ficam em `GameState.stats` e são registradas pelo motor; ao adicionar novas ações, mantenha a contagem correspondente e um teste.
-
-O progresso é local ao navegador. Não há, neste snapshot, campanha, duelo livre, modo online nem sincronização de coleção entre dispositivos. O editor e a tela de resultado são responsivos; valide alterações de layout em pelo menos um viewport móvel e um desktop.
-
-## PWA e implantação
-
-`vite.config.ts` usa `vite-plugin-pwa`, registro `autoUpdate`, manifesto instalado na raiz e cache de imagens de carta. O build de produção é criado em `dist/` e pode ser inspecionado localmente com `npm run preview`. A hospedagem deve servir corretamente a SPA na rota `/` e os arquivos estáticos sob os caminhos utilizados pelo código. Mudanças de URL-base, rotas ou política de cache exigem revisão conjunta do manifesto, service worker, referências absolutas e configuração do host.
-
-O precache é limitado a arquivos menores que 3 MiB e usa padrões de arquivo definidos na configuração. Imagens grandes podem ficar fora do precache inicial; as imagens `/cards/<n>.jpg` usam cache em tempo de execução. Ao mudar os padrões ou cache names, considere o comportamento de atualização para usuários com uma versão antiga instalada.
-
-## Cuidados de manutenção
-
-- Preserve tipagem estrita: `tsconfig.json` ativa `strict`, `noUnusedLocals`, `noUnusedParameters` e `noFallthroughCasesInSwitch`.
-- Preserve determinismo do RNG (`src/utils/random.ts`) onde a reprodução do duelo ou os testes dependerem da seed.
-- Para novos eventos de jogo, mantenha motor, `GameEvent`, textos em `src/ui/labels.ts`/`battleLabel.ts`, log e animação em sincronia.
-- Para alterações em dados, use a fonte e o gerador corretos; revise os JSONs derivados no diff.
-- Para efeitos novos, cubra alvos próprios/adversários, cartas viradas para baixo, cemitérios, turnos e condições de vitória conforme aplicável.
-- Não faça `npm audit fix --force` sem revisão: na instalação de verificação foram reportadas 7 vulnerabilidades nas dependências (5 moderadas e 2 críticas), e uma atualização forçada pode introduzir breaking changes. Consulte `npm audit` e avalie atualizações com lockfile e testes.
-- Mantenha o README e este guia atualizados quando a arquitetura, scripts, identidade do projeto ou funcionalidades mudarem.
-
-## Licença e atribuição dos dados
-
-`data-source/ygofm-gamedata/LICENSE` acompanha a licença do conjunto de dados normalizado de sg4e. Leia e preserve a atribuição e os termos aplicáveis antes de redistribuir ou modificar dados/fontes. A presença dessa licença não deve ser interpretada como concessão automática de direitos sobre marcas, imagens ou outros recursos de terceiros incluídos no projeto.
+Yu-Gi-Oh! e Forbidden Memories são propriedades de seus respectivos titulares. Este projeto é independente e não é apresentado como produto oficial. Revise os termos aplicáveis antes de redistribuir código, dados, imagens ou marcas.
