@@ -2,9 +2,9 @@ import { Cog, RotateCcw, ArrowLeft, Check } from '../ui/icons';
 import { useSettingsStore, type EffectsMode } from '../store/settingsStore';
 
 const EFFECT_OPTIONS: { value: EffectsMode; title: string; detail: string }[] = [
-  { value: 'full', title: 'Completo', detail: 'Visual original do jogo.' },
-  { value: 'reduced', title: 'Reduzido', detail: 'Menos efeitos decorativos.' },
-  { value: 'off', title: 'Desativado', detail: 'Máxima fluidez.' },
+  { value: 'full', title: 'Completo', detail: 'Animações, efeitos e partículas.' },
+  { value: 'reduced', title: 'Reduzido', detail: 'Animações e efeitos, sem partículas.' },
+  { value: 'off', title: 'Desativado', detail: 'Somente animações.' },
 ];
 
 export function SettingsScreen({ onBack }: { onBack: () => void }) {

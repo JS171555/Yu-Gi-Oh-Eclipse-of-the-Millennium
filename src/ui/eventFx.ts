@@ -238,8 +238,11 @@ export function runEventFx(events: readonly GameEvent[], game: GameState, prev: 
         pendingReveal = 'ritual';
         break;
       case 'attack':
-        if (effectsDisabled) break;
         if (e.target === 'direct') {
+          if (effectsDisabled) {
+            fx[`${e.attacker}:${e.attackerSlot}`] = e.attacker === 'player' ? 'fx-lunge-up' : 'fx-lunge-down';
+            break;
+          }
           let motion: DirectAttackMotion = 'unavailable';
           try {
             motion = animateDirectAttack(e.attacker, e.attackerSlot);
@@ -308,7 +311,7 @@ export function runEventFx(events: readonly GameEvent[], game: GameState, prev: 
     if (resultSlot >= 0) playFusionArrival('opponent', resultSlot);
   }
   if (drawn > 0) ui.setFreshDraw(drawn);
-  if (!effectsDisabled && Object.keys(fx).length > 0) ui.addFx(fx, 1200);
+  if (Object.keys(fx).length > 0) ui.addFx(fx, 1200);
   const msgs = describeEvents(events, game, prev);
   if (msgs.length > 0) ui.pushLog(msgs);
 }

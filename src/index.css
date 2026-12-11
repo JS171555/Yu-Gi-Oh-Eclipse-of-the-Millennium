@@ -901,15 +901,6 @@ button:focus-visible {
 .thinking-dot:nth-child(2) { animation-delay: 0.2s; }
 .thinking-dot:nth-child(3) { animation-delay: 0.4s; }
 
-@media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
-    animation-duration: 0.01ms !important;
-    animation-delay: 0s !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-  }
-}
-
 /* Cartas pequenas (campo no celular): menos texto, números maiores */
 @container (max-width: 72px) {
   .fm-card-meta { display: none; }
@@ -3920,45 +3911,18 @@ button:focus-visible {
 .settings-footer { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 6px 2px 0; color: #777386; font: 500 10px/1.4 var(--font-body); }
 .settings-reset { display: inline-flex; flex: 0 0 auto; align-items: center; gap: 6px; padding: 8px 0; border: 0; color: #b5a9c7; background: transparent; font: 700 9px/1 var(--font-display); letter-spacing: .1em; text-transform: uppercase; }
 .settings-reset:hover { color: #f2d58b; }
-html[data-effects='reduced'] .fx-ghost,
-html[data-effects='reduced'] .terrain-transition,
-html[data-effects='reduced'] .fusion-light-burst,
-html[data-effects='reduced'] .fusion-vortex,
-html[data-effects='reduced'] .attack-impact-flare,
+/* Reduzido = animações + efeitos, sem partículas. */
+html[data-effects='reduced'] .duel-entry__particles,
+html[data-effects='reduced'] .terrain-energy-particles,
+/* Desativado = somente animações. */
+html[data-effects='off'] .duel-entry__particles,
+html[data-effects='off'] .terrain-energy-particles,
 html[data-effects='off'] .fx-ghost,
 html[data-effects='off'] .terrain-transition,
 html[data-effects='off'] .fusion-light-burst,
 html[data-effects='off'] .fusion-vortex,
-html[data-effects='off'] .attack-impact-flare { display: none !important; }
-/* Não encurtar todas as animações: vários efeitos têm timers próprios e seriam cortados em 1ms. */
-html[data-effects='reduced'] .fx-summon,
-html[data-effects='reduced'] .fx-fusion,
-html[data-effects='reduced'] .fx-fusion-player,
-html[data-effects='reduced'] .fx-fusion-opponent,
-html[data-effects='reduced'] .fx-ritual-player,
-html[data-effects='reduced'] .fx-ritual-opponent,
-html[data-effects='reduced'] .fx-lunge-up,
-html[data-effects='reduced'] .fx-lunge-down,
-html[data-effects='reduced'] .fx-hit,
-html[data-effects='reduced'] .fx-flip,
-html[data-effects='reduced'] .fx-draw,
-html[data-effects='reduced'] .fx-deal,
-html[data-effects='reduced'] .fx-shake,
-html[data-effects='reduced'] .fx-lp,
-html[data-effects='off'] .fx-summon,
-html[data-effects='off'] .fx-fusion,
-html[data-effects='off'] .fx-fusion-player,
-html[data-effects='off'] .fx-fusion-opponent,
-html[data-effects='off'] .fx-ritual-player,
-html[data-effects='off'] .fx-ritual-opponent,
-html[data-effects='off'] .fx-lunge-up,
-html[data-effects='off'] .fx-lunge-down,
-html[data-effects='off'] .fx-hit,
-html[data-effects='off'] .fx-flip,
-html[data-effects='off'] .fx-draw,
-html[data-effects='off'] .fx-deal,
-html[data-effects='off'] .fx-shake,
-html[data-effects='off'] .fx-lp { animation: none !important; }
+html[data-effects='off'] .attack-impact-flare,
+html[data-effects='off'] .attack-visual-trail { display: none !important; }
 html[data-motion='reduced'] .main-menu-screen,
 html[data-motion='reduced'] .free-duel-screen,
 html[data-motion='reduced'] .deck-editor,

@@ -1,4 +1,4 @@
-import { shouldReduceMotion } from '../store/settingsStore';
+import { areEffectsDisabled, shouldReduceMotion } from '../store/settingsStore';
 
 export interface FusionSource {
   clone: HTMLElement;
@@ -90,6 +90,7 @@ function centerOf(sources: readonly FusionSource[]): { x: number; y: number } {
 }
 
 function showVortex(x: number, y: number, size: number): void {
+  if (areEffectsDisabled()) return;
   const vortex = document.createElement('div');
   vortex.className = 'fusion-vortex is-failed';
   vortex.setAttribute('aria-hidden', 'true');
@@ -108,6 +109,7 @@ function showVortex(x: number, y: number, size: number): void {
 }
 
 function showFusionBurst(x: number, y: number, cardWidth: number, compact = false, anchor?: HTMLElement, followFusionPreview = false): void {
+  if (areEffectsDisabled()) return;
   const mobile = mobileLayout();
   const sizeScale = compact ? 1.75 : 2.2;
   const minSize = mobile ? (compact ? 72 : 80) : compact ? 100 : 120;
@@ -183,7 +185,7 @@ function targetRect(owner: FusionOwner, resultSlot: number): DOMRect | null {
 
 /** Flash de impacto usado também quando o oponente funde cartas ocultas na mão. */
 export function playFusionArrival(owner: FusionOwner, resultSlot: number): void {
-  if (typeof window === 'undefined') return;
+  if (typeof window === 'undefined' || areEffectsDisabled()) return;
   try {
     afterPaint(() => {
       try {

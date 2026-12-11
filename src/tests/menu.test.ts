@@ -97,8 +97,11 @@ describe('fluxo do menu principal e abertura do duelo', () => {
     expect(markup).toContain('data-testid="settings-screen"');
     expect(markup).toContain('Efeitos visuais');
     expect(markup).toContain('Completo');
+    expect(markup).toContain('Animações, efeitos e partículas.');
     expect(markup).toContain('Reduzido');
+    expect(markup).toContain('Animações e efeitos, sem partículas.');
     expect(markup).toContain('Desativado');
+    expect(markup).toContain('Somente animações.');
     expect(markup).toContain('Movimento reduzido');
     expect(markup).toContain('Restaurar padrão');
   });

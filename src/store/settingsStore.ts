@@ -76,7 +76,6 @@ export function areEffectsDisabled(): boolean {
 
 export function shouldReduceMotion(): boolean {
   if (typeof document === 'undefined') return false;
-  return document.documentElement.dataset.effects !== 'full'
-    || document.documentElement.dataset.motion === 'reduced'
+  return document.documentElement.dataset.motion === 'reduced'
     || (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false);
 }
