@@ -15,6 +15,9 @@ describe('efeito de relâmpago do Raigeki', () => {
     expect(markup).toContain('data-target-row="monsters"');
     expect(markup).toContain('data-slot-order="5,4,3,2,1"');
     expect(markup).toContain('data-frame-count="16"');
+    expect(markup).toContain('data-frame-duration-ms="24"');
+    expect(markup).toContain('data-impact-duration-ms="384"');
+    expect(markup).toContain('data-total-duration-ms="1920"');
     for (let slot = 1; slot <= 5; slot++) {
       expect(markup).toContain(`data-testid="raigeki-lightning-slot-${slot}"`);
       expect(markup).toContain(`raigeki-lightning-bolt--slot-${slot}`);

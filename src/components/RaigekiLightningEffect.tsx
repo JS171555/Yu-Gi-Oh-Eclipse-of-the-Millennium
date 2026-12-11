@@ -9,7 +9,8 @@ interface Props {
 
 const SLOT_COUNT = 5;
 const FRAME_COUNT = 16;
-const FRAME_DURATION_MS = 60;
+// 16 quadros a 24 ms = 384 ms por zona; cinco zonas concluem em 1,92 s.
+const FRAME_DURATION_MS = 24;
 const IMPACT_DURATION_MS = FRAME_COUNT * FRAME_DURATION_MS;
 const TOTAL_DURATION_MS = IMPACT_DURATION_MS * SLOT_COUNT;
 const RIGHT_TO_LEFT_SLOTS = [5, 4, 3, 2, 1] as const;
@@ -107,6 +108,9 @@ export function RaigekiLightningEffect({ targetOwner, onComplete }: Props) {
       data-target-row="monsters"
       data-slot-order={RIGHT_TO_LEFT_SLOTS.join(',')}
       data-frame-count={FRAME_COUNT}
+      data-frame-duration-ms={FRAME_DURATION_MS}
+      data-impact-duration-ms={IMPACT_DURATION_MS}
+      data-total-duration-ms={TOTAL_DURATION_MS}
       style={overlayBounds ?? undefined}
     >
       {Array.from({ length: SLOT_COUNT }, (_, index) => {
