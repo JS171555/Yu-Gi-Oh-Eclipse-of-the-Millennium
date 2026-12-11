@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { RaigekiLightningEffect } from '../components/RaigekiLightningEffect';
 
 describe('efeito de relâmpago do Raigeki', () => {
-  it('alinha cinco impactos individuais às cinco zonas do campo-alvo', () => {
+  it('percorre o campo do oponente da direita para a esquerda', () => {
     const markup = renderToStaticMarkup(createElement(RaigekiLightningEffect, {
       targetOwner: 'opponent',
       onComplete: vi.fn(),
@@ -24,13 +24,14 @@ describe('efeito de relâmpago do Raigeki', () => {
     }
   });
 
-  it('também permite atingir o campo do jogador quando o oponente ativa Raigeki', () => {
+  it('percorre o campo do jogador da esquerda para a direita quando o oponente ativa Raigeki', () => {
     const markup = renderToStaticMarkup(createElement(RaigekiLightningEffect, {
       targetOwner: 'player',
       onComplete: vi.fn(),
     }));
 
     expect(markup).toContain('data-target-owner="player"');
+    expect(markup).toContain('data-slot-order="1,2,3,4,5"');
     expect([...markup.matchAll(/data-testid="raigeki-lightning-slot-\d"/g)]).toHaveLength(5);
   });
 });

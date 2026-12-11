@@ -14,6 +14,7 @@ const FRAME_DURATION_MS = 24;
 const IMPACT_DURATION_MS = FRAME_COUNT * FRAME_DURATION_MS;
 const TOTAL_DURATION_MS = IMPACT_DURATION_MS * SLOT_COUNT;
 const RIGHT_TO_LEFT_SLOTS = [5, 4, 3, 2, 1] as const;
+const LEFT_TO_RIGHT_SLOTS = [1, 2, 3, 4, 5] as const;
 // Quadros estáticos extraídos do WEBP do Drive para impedir repetição do loop nativo.
 const IMPACT_FRAMES = Array.from(
   { length: FRAME_COUNT },
@@ -35,6 +36,7 @@ export function RaigekiLightningEffect({ targetOwner, onComplete }: Props) {
   const [activeFrame, setActiveFrame] = useState<number | null>(null);
   const [overlayBounds, setOverlayBounds] = useState<OverlayBounds | null>(null);
   const onCompleteRef = useRef(onComplete);
+  const slotOrder = targetOwner === 'player' ? LEFT_TO_RIGHT_SLOTS : RIGHT_TO_LEFT_SLOTS;
 
   useEffect(() => {
     onCompleteRef.current = onComplete;
@@ -73,12 +75,12 @@ export function RaigekiLightningEffect({ targetOwner, onComplete }: Props) {
     const timers: number[] = [];
     const startSequence = () => {
       if (cancelled) return;
-      setActiveSlot(RIGHT_TO_LEFT_SLOTS[0]);
+      setActiveSlot(slotOrder[0]);
       setActiveFrame(0);
       for (let step = 1; step < SLOT_COUNT * FRAME_COUNT; step += 1) {
         timers.push(window.setTimeout(() => {
           const slotIndex = Math.floor(step / FRAME_COUNT);
-          setActiveSlot(RIGHT_TO_LEFT_SLOTS[slotIndex] ?? null);
+          setActiveSlot(slotOrder[slotIndex] ?? null);
           setActiveFrame(step % FRAME_COUNT);
         }, step * FRAME_DURATION_MS));
       }
@@ -97,7 +99,7 @@ export function RaigekiLightningEffect({ targetOwner, onComplete }: Props) {
       cancelled = true;
       timers.forEach((timer) => window.clearTimeout(timer));
     };
-  }, []);
+  }, [slotOrder]);
 
   const overlay = (
     <div
@@ -106,7 +108,7 @@ export function RaigekiLightningEffect({ targetOwner, onComplete }: Props) {
       data-testid="raigeki-lightning-effect"
       data-target-owner={targetOwner}
       data-target-row="monsters"
-      data-slot-order={RIGHT_TO_LEFT_SLOTS.join(',')}
+      data-slot-order={slotOrder.join(',')}
       data-frame-count={FRAME_COUNT}
       data-frame-duration-ms={FRAME_DURATION_MS}
       data-impact-duration-ms={IMPACT_DURATION_MS}
