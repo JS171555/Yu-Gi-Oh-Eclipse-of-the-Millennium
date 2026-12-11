@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState, type AnimationEvent } from 'react';
 import { ArrowLeft } from '../ui/icons';
 
 interface Props {
@@ -9,11 +9,17 @@ interface Props {
 }
 
 const EVENT_SUMMARY = 'Nas ruínas submersas da antiga Atlântida, uma alma permanece aprisionada pela escuridão. Enfrente Iona em sua forma demoníaca e liberte-a da maldição.';
+/** Deve acompanhar a duração de `special-event-red-suspense` em index.css. */
+const EVENT_TRANSITION_MS = 2_800;
+const REDUCED_TRANSITION_MS = 500;
+const TRANSITION_FALLBACK_MS = 150;
 
 /** Catálogo de eventos especiais; a aventura de Iona reutiliza o fluxo narrativo já existente. */
 export function SpecialEventsScreen({ ionaUnlocked, ionaDefeatCount, onBack, onStartEvent }: Props) {
   const [transitioning, setTransitioning] = useState(false);
   const transitionStarted = useRef(false);
+  const eventStarted = useRef(false);
+  const startEventCallback = useRef(onStartEvent);
   const eventCompleted = ionaUnlocked || ionaDefeatCount > 0;
   const progressLabel = eventCompleted
     ? ionaDefeatCount > 0
@@ -26,6 +32,31 @@ export function SpecialEventsScreen({ ionaUnlocked, ionaDefeatCount, onBack, onS
     if (transitionStarted.current) return;
     transitionStarted.current = true;
     setTransitioning(true);
+  };
+
+  useEffect(() => {
+    startEventCallback.current = onStartEvent;
+  }, [onStartEvent]);
+
+  const finishTransition = useCallback(() => {
+    if (eventStarted.current) return;
+    eventStarted.current = true;
+    startEventCallback.current();
+  }, []);
+
+  // Garante a troca de tela mesmo se o evento de animação for interrompido.
+  useEffect(() => {
+    if (!transitioning) return;
+    const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+    const timer = window.setTimeout(
+      finishTransition,
+      (reducedMotion ? REDUCED_TRANSITION_MS : EVENT_TRANSITION_MS) + TRANSITION_FALLBACK_MS,
+    );
+    return () => window.clearTimeout(timer);
+  }, [finishTransition, transitioning]);
+
+  const handleTransitionEnd = (event: AnimationEvent<HTMLDivElement>) => {
+    if (event.animationName === 'special-event-red-suspense') finishTransition();
   };
 
   return (
@@ -84,7 +115,7 @@ export function SpecialEventsScreen({ ionaUnlocked, ionaDefeatCount, onBack, onS
           className="special-event-transition"
           data-testid="special-event-transition"
           aria-hidden="true"
-          onAnimationEnd={onStartEvent}
+          onAnimationEnd={handleTransitionEnd}
         />
       )}
     </main>

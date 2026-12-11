@@ -3157,9 +3157,17 @@ button:focus-visible {
   .special-event-card__map-image { animation: none; }
 }
 
-.special-event-transition { position: absolute; z-index: 4; inset: 0; pointer-events: auto; background: radial-gradient(ellipse at 50% 46%, rgba(119, 8, 27, .86) 0%, rgba(55, 1, 13, .95) 50%, rgba(2, 0, 3, .99) 100%), linear-gradient(160deg, rgba(132, 8, 30, .32), rgba(2, 1, 4, .96)); opacity: 0; animation: special-event-red-suspense 1900ms cubic-bezier(.34, .06, .2, 1) forwards; will-change: opacity; }
-@keyframes special-event-red-suspense { 0% { opacity: 0; } 38% { opacity: .2; } 72% { opacity: .72; } 100% { opacity: 1; } }
-@media (prefers-reduced-motion: reduce) { .special-event-transition { animation-duration: 420ms; } }
+/* A mesma cortina entrega a intro de Iona: o vermelho se dissolve na cena em vez de cortar para o preto. */
+.special-event-transition { position: absolute; z-index: 4; inset: 0; overflow: hidden; pointer-events: auto; background: radial-gradient(ellipse at 50% 46%, rgba(119, 8, 27, .9) 0%, rgba(55, 1, 13, .96) 50%, rgba(2, 0, 3, .99) 100%), linear-gradient(160deg, rgba(132, 8, 30, .32), rgba(2, 1, 4, .96)); opacity: 0; animation: special-event-red-suspense 2800ms cubic-bezier(.35, .15, .65, .85) forwards; backface-visibility: hidden; will-change: opacity; }
+.special-event-transition::before { position: absolute; inset: -20%; background: radial-gradient(circle at 50% 46%, rgba(196, 20, 48, .5) 0%, rgba(120, 6, 26, .2) 36%, transparent 68%); content: ''; opacity: 0; transform: scale(.72); animation: special-event-red-bloom 2800ms linear forwards; will-change: opacity, transform; }
+/* Uma única curva por propriedade evita as micro-pausas que as paradas intermediárias criavam. */
+@keyframes special-event-red-suspense { from { opacity: 0; } to { opacity: 1; } }
+/* O brilho nasce, expande e é engolido até sumir: o último quadro é idêntico ao fade vermelho da intro. */
+@keyframes special-event-red-bloom {
+  0% { opacity: 0; transform: scale(.72); }
+  55% { opacity: .45; transform: scale(1.02); }
+  100% { opacity: 0; transform: scale(1.18); }
+}
 
 .simon-intro--iona {
   background:
@@ -3167,6 +3175,11 @@ button:focus-visible {
     radial-gradient(ellipse at 50% 0%, rgba(121, 37, 51, .12), transparent 62%),
     #05090b;
 }
+.simon-intro--iona:not(.is-leaving) .simon-intro__fade {
+  background: radial-gradient(ellipse at 50% 46%, rgba(119, 8, 27, .9) 0%, rgba(55, 1, 13, .96) 50%, rgba(2, 0, 3, .99) 100%), linear-gradient(160deg, rgba(132, 8, 30, .32), rgba(2, 1, 4, .96));
+  transition-duration: 1100ms;
+}
+.simon-intro--iona.is-leaving .simon-intro__fade { background: #000; }
 .simon-intro--iona .simon-intro__atmosphere {
   background:
     linear-gradient(180deg, rgba(3, 7, 8, .04), rgba(3, 7, 8, .04) 48%, rgba(3, 5, 8, .42) 100%),
