@@ -3852,3 +3852,17 @@ button:focus-visible {
 @media (max-width: 680px) {
   .online-hero { padding-block: 38px 24px; }
 }
+
+/* Fundo visual do Online PvP: usado apenas no desktop para preservar leveza no mobile. */
+@media (min-width: 681px) {
+  .online-screen__backdrop {
+    background-image:
+      linear-gradient(180deg, rgba(7, 7, 18, .58) 0%, rgba(8, 8, 20, .46) 48%, rgba(6, 7, 17, .76) 100%),
+      linear-gradient(90deg, rgba(8, 8, 20, .34), rgba(24, 12, 54, .08) 50%, rgba(8, 8, 20, .38)),
+      url('/assets/online-egyptian-neon-bg.png');
+    background-position: center, center, center;
+    background-size: cover, cover, cover;
+    background-repeat: no-repeat;
+  }
+  .online-screen__grid { opacity: .12; }
+}
