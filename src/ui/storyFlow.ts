@@ -1,7 +1,7 @@
 import type { GameState } from '../types/game';
 
 export type DuelOrigin = 'demo' | 'free-duel' | 'iona-intro' | 'royal-guard-story' | null;
-export type DuelReturnStep = 'simon-post-duel' | 'free-duel' | 'menu';
+export type DuelReturnStep = 'simon-post-duel' | 'special-events' | 'free-duel' | 'menu';
 
 /** O diálogo posterior pertence apenas à conclusão vitoriosa da Demo contra Simon. */
 export function shouldShowSimonPostDuelDialogue(origin: DuelOrigin, game: GameState | null): boolean {
@@ -20,6 +20,7 @@ export function shouldShowIonaRedemptionDialogue(firstIonaVictory: boolean, game
 /** Após fechar o resultado, retorna à tela de seleção que iniciou o duelo. */
 export function getDuelReturnStep(origin: DuelOrigin, game: GameState | null): DuelReturnStep {
   if (shouldShowSimonPostDuelDialogue(origin, game)) return 'simon-post-duel';
+  if (origin === 'iona-intro' && game?.winner === 'opponent') return 'special-events';
   if (origin === 'free-duel') return 'free-duel';
   return 'menu';
 }
