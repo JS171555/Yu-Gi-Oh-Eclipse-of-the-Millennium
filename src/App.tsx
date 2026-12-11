@@ -219,7 +219,7 @@ export function App() {
   ) : null;
 
   if (game) {
-    if (entryPhase === 'duelists' || (online && !onlinePresentationComplete && !game.winner)) {
+    if (entryPhase === 'duelists' || (online && entryPhase === 'idle' && !onlinePresentationComplete && !game.winner)) {
       return (
         <DuelEntry
           playerName={game.players.player.name}
