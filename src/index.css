@@ -3503,11 +3503,12 @@ button:focus-visible {
 .main-menu__brand {
   position: relative;
   display: grid;
-  justify-items: start;
+  justify-items: center;
   align-content: center;
   min-width: 0;
   margin: 0;
   padding-right: clamp(28px, 5vw, 72px);
+  text-align: center;
 }
 .main-menu__brand::after {
   position: absolute;
@@ -3532,7 +3533,7 @@ button:focus-visible {
 .main-menu__brand h1 { width: 100%; }
 .main-menu__brand img {
   width: min(100%, 570px);
-  margin: 0;
+  margin-inline: auto;
   filter: drop-shadow(0 10px 20px rgba(0, 0, 0, .8));
 }
 .main-menu__caption {
