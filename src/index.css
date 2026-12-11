@@ -3914,15 +3914,21 @@ button:focus-visible {
 /* Reduzido = animações + efeitos, sem partículas. */
 html[data-effects='reduced'] .duel-entry__particles,
 html[data-effects='reduced'] .terrain-energy-particles,
-/* Desativado = somente animações. */
+/* Desativado = animações preservadas, sem partículas e sem efeitos pesados. */
 html[data-effects='off'] .duel-entry__particles,
 html[data-effects='off'] .terrain-energy-particles,
-html[data-effects='off'] .fx-ghost,
-html[data-effects='off'] .terrain-transition,
 html[data-effects='off'] .fusion-light-burst,
 html[data-effects='off'] .fusion-vortex,
 html[data-effects='off'] .attack-impact-flare,
 html[data-effects='off'] .attack-visual-trail { display: none !important; }
+
+/* A transição Magic é a própria animação da carta; não ocultá-la por inteiro. */
+html[data-effects='off'] .terrain-transition::before,
+html[data-effects='off'] .terrain-transition::after { display: none !important; }
+html[data-effects='off'] .terrain-spell-card .fm-card {
+  box-shadow: inset 0 0 0 1cqw rgba(0, 0, 0, .35) !important;
+  animation: none !important;
+}
 html[data-motion='reduced'] .main-menu-screen,
 html[data-motion='reduced'] .free-duel-screen,
 html[data-motion='reduced'] .deck-editor,
