@@ -61,6 +61,7 @@ function matchQueue(): void {
   }
 }
 function join(socket: WebSocket, message: Extract<ClientMessage, { type: 'queue.join' }>): void {
+  if (sockets.has(socket)) return error(socket, 'ALREADY_QUEUED', 'Você já está na fila ou em um duelo');
   if (!validIdentity(message.playerId) || !message.displayName.trim()) return error(socket, 'INVALID_IDENTITY', 'Identidade inválida');
   const deckError = validDeck(message.deck);
   if (deckError) return error(socket, 'INVALID_DECK', deckError);

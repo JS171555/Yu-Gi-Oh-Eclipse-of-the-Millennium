@@ -101,7 +101,7 @@ export const useGameStore = create<GameStore>((set, get) => ({
     const deck = validateCollectionDeck(collection.deck, collection.owned).length === 0 ? collection.deck : db.starterDeck.cards;
     const playerId = globalThis.crypto?.randomUUID?.() ?? `${Date.now()}-${Math.random()}`;
     connect({
-      onStatus: (status, message) => useGameStore.setState({ onlineStatus: message ?? status }),
+      onStatus: (status) => useGameStore.setState({ onlineStatus: status }),
       onMatched: (roomId, seat, _token, opponentName, revision, state) => useGameStore.setState({ game: state, prevGame: null, lastEvents: [], online: true, onlineRoomId: roomId, onlineSeat: seat, onlineRevision: revision, onlineOpponentName: opponentName, onlineStatus: 'matched', onlineRematchStatus: 'idle', onlineRematchAccepted: false, onlineRematchAcceptedCount: 0 }),
       onSnapshot: (snapshot) => {
         if (snapshot.revision < get().onlineRevision) return;

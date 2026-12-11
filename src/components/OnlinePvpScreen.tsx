@@ -31,6 +31,10 @@ export function OnlinePvpScreen({ onBack, onOpenDeck }: { onBack: () => void; on
     startOnline(safeName);
   }
 
+  function cancelMatchmaking() {
+    leaveGame();
+  }
+
   function returnToMenu() {
     leaveGame();
     onBack();
@@ -85,10 +89,9 @@ export function OnlinePvpScreen({ onBack, onOpenDeck }: { onBack: () => void; on
         </section>
 
         <div className="online-actions">
-          <button type="button" className="online-primary" onClick={joinMatchmaking} disabled={isBusy}>
-            <span>{isBusy ? 'Aguardando oponente' : 'Entrar na fila PvP'}</span><b aria-hidden="true">↗</b>
+          <button type="button" className={`online-primary${isBusy ? ' online-primary--cancel' : ''}`} onClick={isBusy ? cancelMatchmaking : joinMatchmaking}>
+            <span>{isBusy ? 'Cancelar' : 'Entrar na fila PvP'}</span><b aria-hidden="true">{isBusy ? '×' : '↗'}</b>
           </button>
-          {isBusy ? <button type="button" className="online-cancel" onClick={returnToMenu}>Cancelar e voltar</button> : null}
         </div>
 
       </div>

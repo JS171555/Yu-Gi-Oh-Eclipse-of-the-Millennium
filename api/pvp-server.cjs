@@ -5082,6 +5082,7 @@ function matchQueue() {
   }
 }
 function join(socket, message) {
+  if (sockets.has(socket)) return error(socket, "ALREADY_QUEUED", "Voc\xEA j\xE1 est\xE1 na fila ou em um duelo");
   if (!validIdentity(message.playerId) || !message.displayName.trim()) return error(socket, "INVALID_IDENTITY", "Identidade inv\xE1lida");
   const deckError = validDeck(message.deck);
   if (deckError) return error(socket, "INVALID_DECK", deckError);
