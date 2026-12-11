@@ -1,4 +1,4 @@
-import { db } from '../data/index';
+import { db } from '../data/index.ts';
 import { isSupported } from './cardEffects';
 import { rand, type RngState } from '../utils/random';
 import { shuffleDeck } from '../utils/shuffle';

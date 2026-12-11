@@ -1,4 +1,4 @@
-import { createPvpServer } from '../server/authoritative-server';
+import { createPvpServer } from '../server/authoritative-server.ts';
 
 export const config = { runtime: 'nodejs' };
 

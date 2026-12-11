@@ -1,4 +1,4 @@
-import { createGame } from '../src/engine/gameEngine';
+import { createGame } from '../src/engine/gameEngine.ts';
 
 export default function handler(_req: unknown, res: { statusCode: number; end: (body: string) => void }) {
   try {

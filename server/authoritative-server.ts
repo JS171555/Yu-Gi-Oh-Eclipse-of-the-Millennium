@@ -1,10 +1,10 @@
 import { createServer } from 'node:http';
 import { randomUUID } from 'node:crypto';
 import { WebSocket, WebSocketServer } from 'ws';
-import { applyAction, createGame } from '../src/engine/gameEngine';
-import { validateDeck } from '../src/engine/deckManager';
-import type { GameAction, GameEvent, GameState } from '../src/types/game';
-import { ONLINE_PROTOCOL_VERSION, parseClientMessage, redactForSeat, type ClientMessage, type ServerMessage } from '../src/online/protocol';
+import { applyAction, createGame } from '../src/engine/gameEngine.ts';
+import { validateDeck } from '../src/engine/deckManager.ts';
+import type { GameAction, GameEvent, GameState } from '../src/types/game.ts';
+import { ONLINE_PROTOCOL_VERSION, parseClientMessage, redactForSeat, type ClientMessage, type ServerMessage } from '../src/online/protocol.ts';
 
 const PORT = Number(process.env.PVP_PORT ?? 8787);
 const GRACE_MS = 30_000;
