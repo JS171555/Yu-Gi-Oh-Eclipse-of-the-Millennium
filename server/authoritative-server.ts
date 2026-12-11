@@ -1,10 +1,10 @@
 import { createServer } from 'node:http';
 import { randomUUID } from 'node:crypto';
 import { WebSocket, WebSocketServer } from 'ws';
-import { applyAction, createGame } from '../src/engine/gameEngine.ts';
-import { validateDeck } from '../src/engine/deckManager.ts';
-import type { GameAction, GameEvent, GameState } from '../src/types/game.ts';
-import { ONLINE_PROTOCOL_VERSION, parseClientMessage, redactForSeat, type ClientMessage, type ServerMessage } from '../src/online/protocol.ts';
+import { applyAction, createGame } from '../src/engine/gameEngine';
+import { validateDeck } from '../src/engine/deckManager';
+import type { GameAction, GameEvent, GameState } from '../src/types/game';
+import { ONLINE_PROTOCOL_VERSION, parseClientMessage, redactForSeat, type ClientMessage, type ServerMessage } from '../src/online/protocol';
 
 const PORT = Number(process.env.PVP_PORT ?? 8787);
 const GRACE_MS = 30_000;
@@ -124,7 +124,7 @@ function rematch(socket: WebSocket): void {
   broadcast(room, (seat) => ({ type: 'duel.rematch', status: 'waiting', acceptedCount, acceptedByMe: room.players[seat].rematchAccepted }));
   if (acceptedCount < 2) return;
 
-  broadcast(room, (seat) => ({ type: 'duel.rematch', status: 'starting', acceptedCount: 2, acceptedByMe: true }));
+  broadcast(room, () => ({ type: 'duel.rematch', status: 'starting', acceptedCount: 2, acceptedByMe: true }));
   room.state = createGame({
     seed: Math.floor(Math.random() * 0xffffffff),
     playerDeck: room.players.player.deck,

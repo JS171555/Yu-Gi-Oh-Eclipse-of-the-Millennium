@@ -1,3 +1,3 @@
-import server from '../server/authoritative-server.ts';
+import server from '../server/authoritative-server';
 
 export default server;
