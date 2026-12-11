@@ -80,7 +80,7 @@ describe('fluxo do menu principal e abertura do duelo', () => {
 
   it('renderiza o acesso ao PvP com aviso de testes, fila e retorno ao menu', () => {
     vi.stubGlobal('localStorage', { getItem: vi.fn(() => 'Duelista'), setItem: vi.fn() });
-    const markup = renderToStaticMarkup(createElement(OnlinePvpScreen, { onBack: vi.fn() }));
+    const markup = renderToStaticMarkup(createElement(OnlinePvpScreen, { onBack: vi.fn(), onOpenDeck: vi.fn() }));
 
     expect(markup).toContain('Modo Online em fase de testes');
     expect(markup).toContain('data-testid="online-pvp-screen"');

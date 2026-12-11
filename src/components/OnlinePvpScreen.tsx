@@ -11,7 +11,7 @@ function statusCopy(status: string): { title: string; detail: string; tone: 'idl
   return { title: status, detail: 'Confira sua conexão e tente novamente.', tone: 'warning' };
 }
 
-export function OnlinePvpScreen({ onBack }: { onBack: () => void }) {
+export function OnlinePvpScreen({ onBack, onOpenDeck }: { onBack: () => void; onOpenDeck: () => void }) {
   const status = useGameStore((s) => s.onlineStatus);
   const startOnline = useGameStore((s) => s.startOnline);
   const leaveGame = useGameStore((s) => s.leaveGame);
@@ -75,7 +75,7 @@ export function OnlinePvpScreen({ onBack }: { onBack: () => void }) {
               <div><strong>Deck do laboratório</strong><small>{deckLabel} · usado exatamente como salvo</small></div>
               <span className="online-deck-status__ok">OK</span>
             </div>
-            <button type="button" className="online-secondary" onClick={onBack}>Editar deck antes de duelar <span aria-hidden="true">↗</span></button>
+            <button type="button" className="online-secondary" onClick={onOpenDeck}>Editar deck antes de duelar <span aria-hidden="true">↗</span></button>
           </article>
         </section>
 
