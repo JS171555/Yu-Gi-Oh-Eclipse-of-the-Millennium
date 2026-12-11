@@ -1933,11 +1933,14 @@ button:focus-visible {
   height: 100dvh;
   overflow-x: hidden;
   overflow-y: auto;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
   padding: clamp(18px, 4vw, 48px);
   color: #f1e6ca;
   background: #090a10;
   isolation: isolate;
 }
+.main-menu-screen::-webkit-scrollbar { display: none; }
 .main-menu-screen.is-entering { animation: main-menu-fade-in 480ms ease-out both; }
 .main-menu-screen.is-entering .main-menu__layout { animation: main-menu-settle 620ms cubic-bezier(.22, .61, .36, 1) both; }
 .main-menu__landscape,
@@ -3017,7 +3020,7 @@ button:focus-visible {
 
 /* ---------- Desafio narrativo de Iona ---------- */
 .main-menu__gift {
-  position: absolute;
+  position: fixed;
   z-index: 4;
   top: max(18px, env(safe-area-inset-top));
   right: max(18px, env(safe-area-inset-right));
