@@ -1567,7 +1567,9 @@ button:focus-visible {
   bottom: -4dvh;
   left: clamp(12px, 5vw, 88px);
   width: min(43vw, 600px);
+  aspect-ratio: 1280 / 1570;
   max-height: 88dvh;
+  box-sizing: border-box;
   object-fit: contain;
   object-position: center bottom;
   -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 72%, transparent 100%);
@@ -2281,7 +2283,9 @@ button:focus-visible {
     bottom: 24dvh;
     left: 50%;
     width: min(98vw, 480px);
+    aspect-ratio: 1280 / 1570;
     max-height: 68dvh;
+    box-sizing: border-box;
     transform: translate(-50%, 0) translateX(-115vw);
   }
   .simon-intro__character.is-visible {
