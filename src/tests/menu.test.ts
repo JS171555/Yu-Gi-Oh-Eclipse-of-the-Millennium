@@ -6,7 +6,7 @@ import { ResultOverlay } from '../components/ResultOverlay';
 import { TitleScreen } from '../components/TitleScreen';
 import type { GameState } from '../types/game';
 
-const menuProps = () => ({ onStart: vi.fn(), onDeck: vi.fn(), onOpenFreeDuel: vi.fn(), onOpenSpecialEvents: vi.fn() });
+const menuProps = () => ({ onStart: vi.fn(), onDeck: vi.fn(), onOpenFreeDuel: vi.fn(), onOpenSpecialEvents: vi.fn(), onOpenOnline: vi.fn() });
 
 describe('fluxo do menu principal e abertura do duelo', () => {
   it('exibe a marca do projeto, cinco modos, Free Duel, Deck e o acesso a Eventos Especiais', () => {
@@ -17,12 +17,15 @@ describe('fluxo do menu principal e abertura do duelo', () => {
     expect(buttons[0]).toContain('data-testid="menu-demo"');
     expect(markup).toContain('src="/assets/menu/duel-title-logo.webp"');
     expect(markup).toContain('alt="Yu-Gi-Oh Eclipse of the Millennium"');
-    for (const mode of ['campaign', 'online-mode']) {
+    for (const mode of ['campaign']) {
       const button = buttons.find((item) => item.includes(`data-testid="menu-${mode}"`));
       expect(button).toBeDefined();
       expect(button).toContain('aria-disabled="true"');
       expect(button).not.toContain('disabled=""');
     }
+    const online = buttons.find((item) => item.includes('data-testid="menu-online-mode"'));
+    expect(online).toBeDefined();
+    expect(online).not.toContain('aria-disabled="true"');
     const freeDuel = buttons.find((item) => item.includes('data-testid="menu-free-duel"'));
     expect(freeDuel).toBeDefined();
     expect(freeDuel).not.toContain('aria-disabled="true"');

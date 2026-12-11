@@ -5,11 +5,12 @@ const FEEDBACK_DURATION_MS = 1400;
 const ROUTE_EXIT_MS = 260;
 
 /** Menu principal centralizado com modos de jogo, editor, Free Duel e Eventos Especiais. */
-export function TitleScreen({ onStart, onDeck, onOpenFreeDuel, onOpenSpecialEvents, entering = false }: {
+export function TitleScreen({ onStart, onDeck, onOpenFreeDuel, onOpenSpecialEvents, onOpenOnline, entering = false }: {
   onStart: () => void;
   onDeck: () => void;
   onOpenFreeDuel: () => void;
   onOpenSpecialEvents: () => void;
+  onOpenOnline?: () => void;
   /** Entrada suave vinda da logo de abertura. */
   entering?: boolean;
 }) {
@@ -92,10 +93,10 @@ export function TitleScreen({ onStart, onDeck, onOpenFreeDuel, onOpenSpecialEven
               <span className="main-menu__option-copy"><strong>DECK</strong><small>CARD LABORATORY</small></span>
               <span className="main-menu__option-arrow" aria-hidden="true">↗</span>
             </button>
-            <button type="button" className="main-menu__option is-locked" aria-disabled="true" onClick={showComingSoonNotice} data-testid="menu-online-mode">
+            <button type="button" className="main-menu__option is-online" onClick={() => onOpenOnline?.()} data-testid="menu-online-mode">
               <span className="main-menu__option-index">05</span>
-              <span className="main-menu__option-copy"><strong>Online mode</strong><small>COMING SOON</small></span>
-              <span className="main-menu__option-arrow" aria-hidden="true">—</span>
+              <span className="main-menu__option-copy"><strong>Online mode</strong><small>REAL DUELISTS</small></span>
+              <span className="main-menu__option-arrow" aria-hidden="true">↗</span>
             </button>
           </nav>
         </section>

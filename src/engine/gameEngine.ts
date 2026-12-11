@@ -59,13 +59,15 @@ export interface NewGameOptions {
   /** ID do duelista no banco original (1 = Simon Muran). */
   duelistId: number;
   playerName?: string;
+  opponentDeck?: readonly number[];
+  opponentName?: string;
 }
 
 /** Cria uma partida: decks de 40, mãos iniciais, 8000 LP, jogador começa no turno 1. */
 export function createGame(opts: NewGameOptions): ActionResult {
   const rng = createRng(opts.seed);
   const duelist = db.getDuelist(opts.duelistId);
-  const decks = prepareDecks(opts.playerDeck, opts.duelistId, rng);
+  const decks = prepareDecks(opts.playerDeck, opts.duelistId, rng, opts.opponentDeck);
   const base = (id: PlayerId, name: string, deck: number[], handSize: number): PlayerState => ({
     id,
     name,
@@ -88,7 +90,7 @@ export function createGame(opts: NewGameOptions): ActionResult {
     terrain: null,
     players: {
       player: base('player', opts.playerName ?? 'Jogador', decks.player, PLAYER_HAND_SIZE),
-      opponent: base('opponent', duelist.name, decks.opponent, duelist.handSize),
+      opponent: base('opponent', opts.opponentName ?? duelist.name, decks.opponent, duelist.handSize),
     },
     stats: { player: emptyStats(), opponent: emptyStats() },
     winner: null,

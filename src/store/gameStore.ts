@@ -8,6 +8,7 @@ import type { GameAction, GameEvent, GameState } from '../types/game';
 import { captureAttackVisual, playAttackVisual } from '../ui/attackFx';
 import { useUiStore } from '../ui/uiStore';
 import { randomSeed } from '../utils/random';
+import { connect, disconnect, joinQueue, sendAction } from '../online/onlineClient';
 
 /** Primeiro duelista do jogo (Simon Muran, id 1 nos dados originais). */
 export const FIRST_OPPONENT_ID = 1;
@@ -24,8 +25,15 @@ export interface GameStore {
   lastReward: DuelReward | null;
   /** Garante que uma vitória conceda exatamente um drop. */
   rewardAwarded: boolean;
+  online: boolean;
+  onlineStatus: string;
+  onlineRevision: number;
+  onlineRoomId: string | null;
+  onlineSeat: 'player' | 'opponent' | null;
+  onlineOpponentName: string | null;
 
   startGame: (seed?: number, playerDeck?: readonly number[], duelistId?: number) => void;
+  startOnline: (displayName?: string) => void;
   /** Ação do jogador humano. Devolve false (e preenche `error`) se for inválida. */
   dispatch: (action: GameAction) => boolean;
   /** Executa UMA ação da IA (para animar passo a passo). */
@@ -44,6 +52,12 @@ export const useGameStore = create<GameStore>((set, get) => ({
   error: null,
   lastReward: null,
   rewardAwarded: false,
+  online: false,
+  onlineStatus: 'idle',
+  onlineRevision: 0,
+  onlineRoomId: null,
+  onlineSeat: null,
+  onlineOpponentName: null,
 
   startGame: (seed = randomSeed(), playerDeck, duelistId = FIRST_OPPONENT_ID) => {
     const collection = useCollectionStore.getState();
@@ -57,6 +71,12 @@ export const useGameStore = create<GameStore>((set, get) => ({
       duelistId,
     });
     set({
+      online: false,
+      onlineStatus: 'idle',
+      onlineRevision: 0,
+      onlineRoomId: null,
+      onlineSeat: null,
+      onlineOpponentName: null,
       game: state,
       prevGame: null,
       lastEvents: events,
@@ -66,8 +86,31 @@ export const useGameStore = create<GameStore>((set, get) => ({
     });
   },
 
+  startOnline: (displayName = 'Duelista') => {
+    const collection = useCollectionStore.getState();
+    const deck = validateCollectionDeck(collection.deck, collection.owned).length === 0 ? collection.deck : db.starterDeck.cards;
+    const playerId = globalThis.crypto?.randomUUID?.() ?? `${Date.now()}-${Math.random()}`;
+    connect({
+      onStatus: (status, message) => useGameStore.setState({ onlineStatus: message ?? status }),
+      onMatched: (roomId, seat, _token, opponentName, revision, state) => useGameStore.setState({ game: state, prevGame: null, lastEvents: [], online: true, onlineRoomId: roomId, onlineSeat: seat, onlineRevision: revision, onlineOpponentName: opponentName, onlineStatus: 'matched' }),
+      onSnapshot: (snapshot) => useGameStore.setState({ game: snapshot.state, prevGame: get().game, lastEvents: snapshot.events as GameEvent[], onlineRevision: snapshot.revision, online: true }),
+      onRejected: (message) => useGameStore.setState({ error: message }),
+      onPeer: (status) => useGameStore.setState({ onlineStatus: status === 'disconnected' ? 'opponent disconnected — reconnecting' : 'matched' }),
+    });
+    set({ online: true, onlineStatus: 'connecting', error: null, lastReward: null, rewardAwarded: false });
+    joinQueue(playerId, displayName, deck);
+  },
+
   dispatch: (action) => {
     const game = get().game;
+    if (get().online) {
+      if (!game || game.active !== 'player') {
+        set({ error: 'Não é o seu turno' });
+        return false;
+      }
+      sendAction(globalThis.crypto?.randomUUID?.() ?? `${Date.now()}-${Math.random()}`, get().onlineRevision, action);
+      return true;
+    }
     if (!game || game.active !== 'player') {
       set({ error: 'Não é o seu turno' });
       return false;
@@ -108,6 +151,7 @@ export const useGameStore = create<GameStore>((set, get) => ({
   },
 
   leaveGame: () => {
+    if (get().online) disconnect();
     set({
       game: null,
       prevGame: null,
@@ -115,6 +159,12 @@ export const useGameStore = create<GameStore>((set, get) => ({
       error: null,
       lastReward: null,
       rewardAwarded: false,
+      online: false,
+      onlineStatus: 'idle',
+      onlineRevision: 0,
+      onlineRoomId: null,
+      onlineSeat: null,
+      onlineOpponentName: null,
     });
     useUiStore.getState().resetAll();
   },

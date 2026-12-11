@@ -1,0 +1,42 @@
+import { ONLINE_PROTOCOL_VERSION, type ServerMessage } from './protocol';
+import type { GameAction, GameState } from '../types/game';
+
+export type OnlineStatus = 'idle' | 'connecting' | 'waiting' | 'matched' | 'disconnected' | 'error';
+export interface OnlineSnapshot { roomId: string; revision: number; state: GameState; events: unknown[]; }
+export interface OnlineClientHandlers { onStatus: (status: OnlineStatus, message?: string) => void; onMatched: (roomId: string, seat: 'player' | 'opponent', token: string, opponentName: string, revision: number, state: GameState) => void; onSnapshot: (snapshot: OnlineSnapshot) => void; onRejected: (message: string) => void; onPeer: (status: 'connected' | 'disconnected' | 'reconnected', graceMs?: number) => void; }
+
+let socket: WebSocket | null = null;
+let handlers: OnlineClientHandlers | null = null;
+let reconnectArgs: { roomId: string; token: string } | null = null;
+let reconnectTimer: number | null = null;
+let pendingJoin: { playerId: string; displayName: string; deck: number[] } | null = null;
+
+function endpoint(): string {
+  if (import.meta.env.VITE_PVP_WS_URL) return import.meta.env.VITE_PVP_WS_URL;
+  if (location.protocol === 'https:') return `wss://${location.host}/ws`;
+  return 'ws://127.0.0.1:8787/ws';
+}
+function send(message: object): void { if (socket?.readyState === WebSocket.OPEN) socket.send(JSON.stringify(message)); }
+function install(current: WebSocket): void {
+  current.onopen = () => {
+    handlers?.onStatus(reconnectArgs ? 'matched' : 'connecting');
+    if (reconnectArgs) send({ type: 'session.resume', ...reconnectArgs });
+    else if (pendingJoin) { send({ type: 'queue.join', protocol: ONLINE_PROTOCOL_VERSION, ...pendingJoin }); pendingJoin = null; }
+  };
+  current.onmessage = (event) => {
+    const message = JSON.parse(event.data) as ServerMessage;
+    if (message.type === 'queue.waiting') handlers?.onStatus('waiting', `Posição ${message.queuePosition}`);
+    else if (message.type === 'duel.found') { reconnectArgs = { roomId: message.roomId, token: message.resumeToken }; handlers?.onStatus('matched'); handlers?.onMatched(message.roomId, message.seat, message.resumeToken, message.opponentName, message.revision, message.state); }
+    else if (message.type === 'duel.snapshot') handlers?.onSnapshot({ roomId: message.roomId, revision: message.revision, state: message.state, events: message.events });
+    else if (message.type === 'duel.rejected') handlers?.onRejected(message.message);
+    else if (message.type === 'duel.peer') handlers?.onPeer(message.status, message.graceMs);
+    else if (message.type === 'error') handlers?.onStatus('error', message.message);
+  };
+  current.onclose = () => { handlers?.onStatus('disconnected', 'Conexão perdida. Tentando reconectar…'); if (reconnectArgs) reconnectTimer = window.setTimeout(() => connect(handlers as OnlineClientHandlers), 1500); };
+  current.onerror = () => handlers?.onStatus('error', 'Servidor PvP indisponível');
+}
+export function connect(nextHandlers: OnlineClientHandlers): void { handlers = nextHandlers; if (socket && socket.readyState <= WebSocket.OPEN) return; handlers.onStatus('connecting'); socket = new WebSocket(endpoint()); install(socket); }
+export function joinQueue(playerId: string, displayName: string, deck: readonly number[]): void { reconnectArgs = null; pendingJoin = { playerId, displayName, deck: [...deck] }; if (socket?.readyState === WebSocket.OPEN) { send({ type: 'queue.join', protocol: ONLINE_PROTOCOL_VERSION, ...pendingJoin }); pendingJoin = null; } }
+export function cancelQueue(): void { send({ type: 'queue.cancel' }); reconnectArgs = null; pendingJoin = null; }
+export function sendAction(actionId: string, baseRevision: number, action: GameAction): void { send({ type: 'duel.action', actionId, baseRevision, action }); }
+export function disconnect(): void { if (reconnectTimer !== null) window.clearTimeout(reconnectTimer); reconnectTimer = null; reconnectArgs = null; pendingJoin = null; handlers = null; socket?.close(); socket = null; }

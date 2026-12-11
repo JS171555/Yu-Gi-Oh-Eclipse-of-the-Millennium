@@ -9,6 +9,7 @@ import { IonaTransformation } from './components/IonaTransformation';
 import { SimonIntro } from './components/SimonIntro';
 import { SpecialEventsScreen } from './components/SpecialEventsScreen';
 import { TitleScreen } from './components/TitleScreen';
+import { OnlinePvpScreen } from './components/OnlinePvpScreen';
 import { SIMON_POST_DUEL_DIALOGUES } from './data/simonIntro';
 import { ROYAL_GUARD_INTRO_DIALOGUES } from './data/royalGuardIntro';
 import { IONA_INTRO_DIALOGUES, IONA_REDEMPTION_DIALOGUES } from './data/ionaIntro';
@@ -20,7 +21,7 @@ import { getDuelReturnStep, shouldShowIonaRedemptionDialogue, shouldShowSimonPos
 import { useUiStore } from './ui/uiStore';
 
 type EntryPhase = 'idle' | 'duelists' | 'field' | 'scene' | 'lp';
-type OpeningStep = 'splash' | 'menu' | 'special-events' | 'deck' | 'free-duel' | 'simon' | 'iona-intro' | 'simon-post-duel' | 'royal-guard-dialogue' | 'iona-post-duel';
+type OpeningStep = 'splash' | 'menu' | 'special-events' | 'deck' | 'free-duel' | 'online' | 'simon' | 'iona-intro' | 'simon-post-duel' | 'royal-guard-dialogue' | 'iona-post-duel';
 
 const SIMON_RESULT_HOLD_MS = 3_000;
 const POST_DUEL_TRANSITION_SWAP_MS = 900;
@@ -30,6 +31,7 @@ const IONA_RESULT_HOLD_MS = 3_000;
 /** Fluxo inicial e telas do menu; o Free Duel reutiliza o fluxo normal de duelo. */
 export function App() {
   const game = useGameStore((s) => s.game);
+  const online = useGameStore((s) => s.online);
   const [openingStep, setOpeningStep] = useState<OpeningStep>('splash');
   const menuEnteredRef = useRef(false);
   const [simonUnlocked, setSimonUnlocked] = useState(() => hasDefeatedSimon());
@@ -56,6 +58,7 @@ export function App() {
   }, [openingStep]);
 
   useEffect(() => {
+    if (online) return;
     if (!game?.winner) {
       victoryRecordedForCurrentGame.current = false;
       setFirstIonaVictory(false);
@@ -77,7 +80,7 @@ export function App() {
       setRoyalGuardDefeatCount((count) => Math.max(count + 1, getRoyalGuardDefeatCount()));
     }
     victoryRecordedForCurrentGame.current = true;
-  }, [game]);
+  }, [game, online]);
 
   useEffect(() => {
     if (!game?.winner) postDuelTransitionStartedRef.current = false;
@@ -129,6 +132,10 @@ export function App() {
   const enterFreeDuel = useCallback(() => {
     duelOriginRef.current = null;
     setOpeningStep('free-duel');
+  }, []);
+  const enterOnline = useCallback(() => {
+    duelOriginRef.current = null;
+    setOpeningStep('online');
   }, []);
   const backToMenu = useCallback(() => {
     duelOriginRef.current = null;
@@ -223,7 +230,7 @@ export function App() {
     return (
       <>
         <Arena
-          onRestart={() => startDuel(game.opponentId)}
+            onRestart={() => online ? returnToMenu() : startDuel(game.opponentId)}
           onMenu={returnToMenu}
           resultAutoContinueAfterMs={showSimonPostDuelDialogue
             ? SIMON_RESULT_HOLD_MS
@@ -246,13 +253,14 @@ export function App() {
 
   if (openingStep === 'splash') return <GameSplash onComplete={() => setOpeningStep('menu')} />;
   if (openingStep === 'menu') {
-    return <TitleScreen onStart={enterSimonIntro} onDeck={enterDeckEditor} onOpenFreeDuel={enterFreeDuel} onOpenSpecialEvents={enterSpecialEvents} entering={!menuEnteredRef.current} />;
+    return <TitleScreen onStart={enterSimonIntro} onDeck={enterDeckEditor} onOpenFreeDuel={enterFreeDuel} onOpenSpecialEvents={enterSpecialEvents} onOpenOnline={enterOnline} entering={!menuEnteredRef.current} />;
   }
   if (openingStep === 'special-events') return <SpecialEventsScreen ionaUnlocked={ionaUnlocked} ionaDefeatCount={ionaDefeatCount} onBack={backToMenu} onStartEvent={enterIonaIntro} />;
   if (openingStep === 'deck') return <DeckEditor onBack={backToMenu} />;
   if (openingStep === 'free-duel') {
     return <FreeDuelScreen simonUnlocked={simonUnlocked} simonDefeatCount={simonDefeatCount} ionaUnlocked={ionaUnlocked} ionaDefeatCount={ionaDefeatCount} royalGuardUnlocked={royalGuardUnlocked} royalGuardDefeatCount={royalGuardDefeatCount} onBack={backToMenu} onSelectDuelist={startFreeDuel} />;
   }
+  if (openingStep === 'online') return <OnlinePvpScreen onBack={backToMenu} />;
   if (openingStep === 'simon') return <SimonIntro onComplete={startDuel} cinematicEntry />;
   if (openingStep === 'iona-intro') {
     return <SimonIntro

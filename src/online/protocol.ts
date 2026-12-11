@@ -1,0 +1,74 @@
+import type { GameAction, GameState } from '../types/game';
+
+export const ONLINE_PROTOCOL_VERSION = 'eclipse-pvp-v1';
+export const MAX_MESSAGE_BYTES = 64 * 1024;
+
+export type QueueMessage = {
+  type: 'queue.join';
+  protocol: typeof ONLINE_PROTOCOL_VERSION;
+  playerId: string;
+  displayName: string;
+  deck: number[];
+};
+export type CancelQueueMessage = { type: 'queue.cancel' };
+export type ActionMessage = {
+  type: 'duel.action';
+  actionId: string;
+  baseRevision: number;
+  action: GameAction;
+};
+export type ResumeMessage = { type: 'session.resume'; roomId: string; resumeToken: string };
+export type ClientMessage = QueueMessage | CancelQueueMessage | ActionMessage | ResumeMessage;
+
+export type ServerMessage =
+  | { type: 'queue.waiting'; playerId: string; queuePosition: number }
+  | { type: 'duel.found'; roomId: string; seat: 'player' | 'opponent'; opponentName: string; resumeToken: string; revision: number; state: GameState }
+  | { type: 'duel.snapshot'; roomId: string; revision: number; state: GameState; events: GameState extends never ? never : unknown[] }
+  | { type: 'duel.rejected'; actionId?: string; code: string; message: string; revision: number }
+  | { type: 'duel.peer'; status: 'connected' | 'disconnected' | 'reconnected'; graceMs?: number }
+  | { type: 'duel.result'; winner: 'player' | 'opponent'; reason: string; revision: number }
+  | { type: 'error'; code: string; message: string };
+
+export function parseClientMessage(raw: string): ClientMessage | null {
+  try {
+    const value: unknown = JSON.parse(raw);
+    if (!value || typeof value !== 'object' || Array.isArray(value)) return null;
+    const message = value as Record<string, unknown>;
+    if (typeof message.type !== 'string') return null;
+    if (message.type === 'queue.cancel') return { type: 'queue.cancel' };
+    if (message.type === 'session.resume' && typeof message.roomId === 'string' && typeof message.resumeToken === 'string') {
+      return { type: 'session.resume', roomId: message.roomId, resumeToken: message.resumeToken };
+    }
+    if (message.type === 'queue.join' && message.protocol === ONLINE_PROTOCOL_VERSION && typeof message.playerId === 'string' && typeof message.displayName === 'string' && Array.isArray(message.deck)) {
+      const deck = message.deck.filter((id): id is number => Number.isInteger(id));
+      return { type: 'queue.join', protocol: ONLINE_PROTOCOL_VERSION, playerId: message.playerId.slice(0, 80), displayName: message.displayName.slice(0, 40), deck };
+    }
+    if (message.type === 'duel.action' && typeof message.actionId === 'string' && typeof message.baseRevision === 'number' && Number.isInteger(message.baseRevision) && message.action && typeof message.action === 'object') {
+      return { type: 'duel.action', actionId: message.actionId.slice(0, 80), baseRevision: message.baseRevision, action: message.action as GameAction };
+    }
+    return null;
+  } catch {
+    return null;
+  }
+}
+
+export function redactForSeat(state: GameState, seat: 'player' | 'opponent'): GameState {
+  const swapped = structuredClone(state);
+  const hideOpponentSecrets = (): void => {
+    const opponent = swapped.players.opponent;
+    opponent.hand = [];
+    opponent.deck = [];
+    opponent.monsters = opponent.monsters.map((monster) => monster?.faceDown ? { ...monster, cardId: 0, equipCardIds: [] } : monster);
+    opponent.spells = opponent.spells.map((spell) => spell?.faceDown ? { ...spell, cardId: 0 } : spell);
+  };
+  if (seat === 'player') {
+    hideOpponentSecrets();
+    return swapped;
+  }
+  swapped.players = { player: { ...swapped.players.opponent, id: 'player' }, opponent: { ...swapped.players.player, id: 'opponent' } };
+  swapped.stats = { player: swapped.stats.opponent, opponent: swapped.stats.player };
+  swapped.active = state.active === 'opponent' ? 'player' : 'opponent';
+  swapped.winner = state.winner === 'opponent' ? 'player' : state.winner === 'player' ? 'opponent' : null;
+  hideOpponentSecrets();
+  return swapped;
+}

@@ -60,9 +60,9 @@ export interface DealtDecks {
  * ordenado por ID, é embaralhado; em seguida o deck do duelista é gerado e embaralhado,
  * ambos consumindo o mesmo RNG.
  */
-export function prepareDecks(playerDeck: readonly number[], duelistId: number, rng: RngState): DealtDecks {
+export function prepareDecks(playerDeck: readonly number[], duelistId: number, rng: RngState, opponentDeck?: readonly number[]): DealtDecks {
   const sorted = [...playerDeck].sort((a, b) => a - b);
   const player = shuffleDeck(sorted, rng);
-  const opponent = shuffleDeck(createDuelistDeck(duelistId, rng), rng);
+  const opponent = shuffleDeck(opponentDeck ? [...opponentDeck].sort((a, b) => a - b) : createDuelistDeck(duelistId, rng), rng);
   return { player, opponent };
 }
