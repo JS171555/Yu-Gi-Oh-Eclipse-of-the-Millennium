@@ -1,6 +1,6 @@
 import { createServer } from 'node:http';
 import { randomUUID } from 'node:crypto';
-import { WebSocketServer, type WebSocket } from 'ws';
+import { WebSocket, WebSocketServer } from 'ws';
 import { applyAction, createGame } from '../src/engine/gameEngine.ts';
 import { validateDeck } from '../src/engine/deckManager.ts';
 import type { GameAction, GameEvent, GameState } from '../src/types/game.ts';
@@ -164,12 +164,18 @@ function disconnect(socket: WebSocket): void {
     if (Object.keys(room.disconnectedAt).length > 0) rooms.delete(room.id);
   }, GRACE_MS);
 }
-const httpServer = createServer((_req, res) => { res.writeHead(200, { 'content-type': 'application/json' }); res.end(JSON.stringify({ ok: true, service: 'eclipse-pvp', protocol: ONLINE_PROTOCOL_VERSION, queue: queue.length, rooms: rooms.size })); });
-const wss = new WebSocketServer({ server: httpServer, path: '/ws', maxPayload: 64 * 1024 });
-wss.on('connection', (socket) => {
-  socket.on('message', (data) => { const message = parseClientMessage(data.toString()); if (!message) return error(socket, 'BAD_MESSAGE', 'Mensagem inválida'); if (message.type === 'queue.join') join(socket, message); else if (message.type === 'queue.cancel') cancel(socket); else if (message.type === 'session.leave') leaveSession(socket); else if (message.type === 'session.resume') resume(socket, message.roomId, message.resumeToken); else if (message.type === 'duel.action') action(socket, message); else if (message.type === 'duel.rematch') rematch(socket); });
-  socket.on('close', () => disconnect(socket));
-  socket.on('error', () => disconnect(socket));
-});
-setInterval(() => { wss.clients.forEach((socket) => { if (socket.readyState === WebSocket.OPEN) socket.ping(); }); }, HEARTBEAT_MS).unref();
-httpServer.listen(PORT, '127.0.0.1', () => console.log(`Eclipse PvP listening on http://127.0.0.1:${PORT}`));
+export function createPvpServer() {
+  const httpServer = createServer((_req, res) => { res.writeHead(200, { 'content-type': 'application/json' }); res.end(JSON.stringify({ ok: true, service: 'eclipse-pvp', protocol: ONLINE_PROTOCOL_VERSION, queue: queue.length, rooms: rooms.size })); });
+  const wss = new WebSocketServer({ server: httpServer, maxPayload: 64 * 1024 });
+  wss.on('connection', (socket) => {
+    socket.on('message', (data) => { const message = parseClientMessage(data.toString()); if (!message) return error(socket, 'BAD_MESSAGE', 'Mensagem inválida'); if (message.type === 'queue.join') join(socket, message); else if (message.type === 'queue.cancel') cancel(socket); else if (message.type === 'session.leave') leaveSession(socket); else if (message.type === 'session.resume') resume(socket, message.roomId, message.resumeToken); else if (message.type === 'duel.action') action(socket, message); else if (message.type === 'duel.rematch') rematch(socket); });
+    socket.on('close', () => disconnect(socket));
+    socket.on('error', () => disconnect(socket));
+  });
+  setInterval(() => { wss.clients.forEach((socket) => { if (socket.readyState === WebSocket.OPEN) socket.ping(); }); }, HEARTBEAT_MS).unref();
+  return httpServer;
+}
+
+const pvpServer = createPvpServer();
+if (process.env.VERCEL !== '1') pvpServer.listen(PORT, '127.0.0.1', () => console.log(`Eclipse PvP listening on http://127.0.0.1:${PORT}`));
+export default pvpServer;

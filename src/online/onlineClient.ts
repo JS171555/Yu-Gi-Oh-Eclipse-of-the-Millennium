@@ -13,7 +13,7 @@ let pendingJoin: { playerId: string; displayName: string; deck: number[] } | nul
 
 function endpoint(): string {
   if (import.meta.env.VITE_PVP_WS_URL) return import.meta.env.VITE_PVP_WS_URL;
-  if (location.protocol === 'https:') return `wss://${location.host}/ws`;
+  if (location.protocol === 'https:') return `wss://${location.host}/api/server`;
   return 'ws://127.0.0.1:8787/ws';
 }
 function send(message: object): void { if (socket?.readyState === WebSocket.OPEN) socket.send(JSON.stringify(message)); }
