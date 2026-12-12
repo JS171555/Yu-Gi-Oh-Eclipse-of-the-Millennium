@@ -46,6 +46,8 @@ describe('fluxo do menu principal e abertura do duelo', () => {
     expect(markup).not.toContain('COMEÇAR BATALHA');
     expect(markup).toContain('Online mode');
     expect(markup).toContain('aria-label="Seleção de modos de jogo"');
+    expect(markup).toContain('class="main-menu__utilities"');
+    expect(markup).toContain('aria-label="Utilidades do menu"');
     expect(markup).not.toContain('main-menu__option-icon');
     expect(markup).not.toContain('EPISODE 01');
     expect(markup).not.toContain('ANCIENT DUELS');

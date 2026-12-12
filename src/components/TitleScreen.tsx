@@ -102,28 +102,30 @@ export function TitleScreen({ onStart, onDeck, onOpenFreeDuel, onOpenSpecialEven
           </nav>
         </section>
       </div>
-      <button
-        type="button"
-        className="main-menu__settings"
-        onClick={() => onOpenSettings?.()}
-        data-testid="menu-settings"
-        aria-label="Abrir configurações"
-        title="Configurações"
-      >
-        <Cog size={19} strokeWidth={1.7} aria-hidden="true" />
-        <span>CONFIG</span>
-      </button>
-      <button
-        type="button"
-        className="main-menu__gift"
-        onClick={openSpecialEvents}
-        data-testid="menu-iona-gift"
-        aria-label="Eventos especiais"
-        title="Eventos especiais"
-      >
-        <Gift size={22} strokeWidth={1.8} aria-hidden="true" />
-        <span className="main-menu__gift-label">EVENTS</span>
-      </button>
+      <div className="main-menu__utilities" aria-label="Utilidades do menu">
+        <button
+          type="button"
+          className="main-menu__settings"
+          onClick={() => onOpenSettings?.()}
+          data-testid="menu-settings"
+          aria-label="Abrir configurações"
+          title="Configurações"
+        >
+          <Cog size={19} strokeWidth={1.7} aria-hidden="true" />
+          <span>CONFIG</span>
+        </button>
+        <button
+          type="button"
+          className="main-menu__gift"
+          onClick={openSpecialEvents}
+          data-testid="menu-iona-gift"
+          aria-label="Eventos especiais"
+          title="Eventos especiais"
+        >
+          <Gift size={22} strokeWidth={1.8} aria-hidden="true" />
+          <span className="main-menu__gift-label">EVENTS</span>
+        </button>
+      </div>
       {showComingSoon ? (
         <div
           className="main-menu__feedback"
