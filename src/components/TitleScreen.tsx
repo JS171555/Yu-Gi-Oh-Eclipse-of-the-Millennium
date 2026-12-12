@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { gsap } from 'gsap';
 import { Cog, Gift } from '../ui/icons';
 
 const FEEDBACK_DURATION_MS = 1400;
@@ -20,6 +21,43 @@ export function TitleScreen({ onStart, onDeck, onOpenFreeDuel, onOpenSpecialEven
   const navigatingRef = useRef(false);
   const feedbackTimer = useRef<number | null>(null);
   const exitTimer = useRef<number | null>(null);
+  const menuRef = useRef<HTMLElement | null>(null);
+
+  useLayoutEffect(() => {
+    if (!entering || !menuRef.current) return;
+
+    const root = menuRef.current;
+    const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+      || document.documentElement.dataset.motion === 'reduced';
+    const animationContext = gsap.context(() => {
+      const brand = root.querySelector('.main-menu__brand');
+      const eyebrow = root.querySelector('.main-menu__eyebrow');
+      const logo = root.querySelector('.main-menu__brand img');
+      const caption = root.querySelector('.main-menu__caption');
+      const options = root.querySelectorAll('.main-menu__option');
+      const utilities = root.querySelector('.main-menu__utilities');
+
+      if (reducedMotion) {
+        gsap.set([root, brand, eyebrow, logo, caption, options, utilities], { clearProps: 'all', autoAlpha: 1 });
+        return;
+      }
+
+      gsap.set([root, brand, eyebrow, logo, caption, options, utilities], { autoAlpha: 0 });
+      gsap.set([brand, logo, options, utilities], { y: 0, scale: 1 });
+
+      const timeline = gsap.timeline({ defaults: { ease: 'power3.out' } });
+      timeline
+        .to(root, { autoAlpha: 1, duration: 0.22 })
+        .fromTo(brand, { autoAlpha: 0, y: 22 }, { autoAlpha: 1, y: 0, duration: 0.62 }, '<')
+        .fromTo(eyebrow, { autoAlpha: 0, y: -10 }, { autoAlpha: 1, y: 0, duration: 0.34 }, '-=0.42')
+        .fromTo(logo, { autoAlpha: 0, y: 14, scale: 0.94 }, { autoAlpha: 1, y: 0, scale: 1, duration: 0.58, ease: 'power2.out' }, '-=0.22')
+        .fromTo(caption, { autoAlpha: 0, y: 8 }, { autoAlpha: 1, y: 0, duration: 0.3 }, '-=0.22')
+        .fromTo(options, { autoAlpha: 0, y: 18 }, { autoAlpha: 1, y: 0, duration: 0.42, stagger: 0.075, ease: 'power2.out' }, '-=0.08')
+        .fromTo(utilities, { autoAlpha: 0, y: -10 }, { autoAlpha: 1, y: 0, duration: 0.36 }, '-=0.3');
+    }, root);
+
+    return () => animationContext.revert();
+  }, [entering]);
 
   useEffect(() => () => {
     if (feedbackTimer.current !== null) window.clearTimeout(feedbackTimer.current);
@@ -53,6 +91,7 @@ export function TitleScreen({ onStart, onDeck, onOpenFreeDuel, onOpenSpecialEven
 
   return (
     <main
+      ref={menuRef}
       className={`main-menu-screen${entering ? ' is-entering' : ''}${leavingTarget ? ` is-leaving is-${leavingTarget}-leaving` : ''}`}
       data-testid="main-menu"
       aria-label="Menu principal"

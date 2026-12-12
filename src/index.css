@@ -1946,8 +1946,6 @@ button:focus-visible {
   isolation: isolate;
 }
 .main-menu-screen::-webkit-scrollbar { display: none; }
-.main-menu-screen.is-entering { animation: main-menu-fade-in 480ms ease-out both; }
-.main-menu-screen.is-entering .main-menu__layout { animation: main-menu-settle 620ms cubic-bezier(.22, .61, .36, 1) both; }
 .main-menu__landscape,
 .main-menu__vignette { position: fixed; z-index: -1; inset: 0; pointer-events: none; }
 .main-menu__landscape {
@@ -2185,8 +2183,6 @@ button:focus-visible {
   78% { opacity: 1; transform: scale(1); }
   100% { opacity: 0; transform: scale(1.012); }
 }
-@keyframes main-menu-fade-in { from { opacity: 0; } to { opacity: 1; } }
-@keyframes main-menu-settle { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 @keyframes duel-entry-shroud { 0%, 10% { opacity: 1; } 30% { opacity: .9; } 56% { opacity: .56; } 78% { opacity: .2; } 100% { opacity: 0; } }
 @keyframes duel-entry-underlight { 0%, 18% { opacity: 0; } 42% { opacity: .92; } 70% { opacity: .42; } 100% { opacity: 0; } }
 @keyframes duel-entry-beam { 0%, 13% { opacity: 0; transform: translate(-50%, -50%) scaleX(0); } 25% { opacity: 1; transform: translate(-50%, -50%) scaleX(.18); } 42% { opacity: 1; transform: translate(-50%, -50%) scaleX(1); } 66% { opacity: .82; transform: translate(-50%, -50%) scaleX(1); } 100% { opacity: 0; transform: translate(-50%, -50%) scaleX(1.08); } }
