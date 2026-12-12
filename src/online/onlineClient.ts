@@ -33,7 +33,12 @@ function install(current: WebSocket): void {
     else if (pendingJoin) { send({ type: 'queue.join', protocol: ONLINE_PROTOCOL_VERSION, ...pendingJoin }); pendingJoin = null; }
   };
   current.onmessage = (event) => {
-    const message = JSON.parse(event.data) as ServerMessage;
+    let message: ServerMessage;
+    try {
+      message = JSON.parse(event.data) as ServerMessage;
+    } catch {
+      return;
+    }
     if (message.type === 'queue.waiting') { queueJoinActive = true; handlers?.onStatus('waiting', `Posição ${message.queuePosition}`); }
     else if (message.type === 'duel.found') { queueJoinActive = false; reconnectArgs = { roomId: message.roomId, resumeToken: message.resumeToken }; handlers?.onStatus('matched'); handlers?.onMatched(message.roomId, message.seat, message.resumeToken, message.opponentName, message.revision, message.state); }
     else if (message.type === 'duel.snapshot') handlers?.onSnapshot({ roomId: message.roomId, revision: message.revision, state: message.state, events: message.events });

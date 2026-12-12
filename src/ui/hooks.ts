@@ -38,7 +38,13 @@ export function useEventFx(releasedMagicEvent: MagicEvent | null = null): void {
     const magicEvent = lastEvents.find((event): event is MagicEvent => event.type === 'magic');
     if (magicEvent && magicEvent !== releasedMagicEvent) return;
     const { game, prevGame } = useGameStore.getState();
-    if (game) runEventFx(lastEvents, game, prevGame);
+    if (!game) return;
+    try {
+      runEventFx(lastEvents, game, prevGame);
+    } catch (error) {
+      // Efeitos e mensagens são só apresentação: uma falha aqui não pode desmontar o duelo.
+      console.error('[eventFx]', error);
+    }
   }, [lastEvents, releasedMagicEvent]);
 }
 

@@ -10,6 +10,7 @@ import { SimonIntro } from './components/SimonIntro';
 import { SpecialEventsScreen } from './components/SpecialEventsScreen';
 import { TitleScreen } from './components/TitleScreen';
 import { OnlinePvpScreen } from './components/OnlinePvpScreen';
+import { DuelErrorBoundary } from './components/DuelErrorBoundary';
 import { SettingsScreen } from './components/SettingsScreen';
 import { SIMON_POST_DUEL_DIALOGUES } from './data/simonIntro';
 import { ROYAL_GUARD_INTRO_DIALOGUES } from './data/royalGuardIntro';
@@ -37,6 +38,7 @@ export function App() {
   const onlineRematchAccepted = useGameStore((s) => s.onlineRematchAccepted);
   const onlineRematchAcceptedCount = useGameStore((s) => s.onlineRematchAcceptedCount);
   const acceptRematch = useGameStore((s) => s.acceptRematch);
+  const onlineRevision = useGameStore((s) => s.onlineRevision);
   const [openingStep, setOpeningStep] = useState<OpeningStep>('splash');
   const menuEnteredRef = useRef(false);
   const [simonUnlocked, setSimonUnlocked] = useState(() => hasDefeatedSimon());
@@ -259,6 +261,7 @@ export function App() {
     }
     return (
       <>
+        <DuelErrorBoundary resetKey={online ? onlineRevision : game} onReturn={online ? returnToOnline : returnToMenu}>
         <Arena
           onRestart={() => online ? acceptRematch() : startDuel(game.opponentId)}
           onMenu={online ? returnToOnline : returnToMenu}
@@ -280,6 +283,7 @@ export function App() {
           rematchAcceptedCount={onlineRematchAcceptedCount}
           onRematch={acceptRematch}
         />
+        </DuelErrorBoundary>
         {postDuelTransitionLayer}
         {ionaTransformationActive ? <IonaTransformation onComplete={finishIonaTransformation} /> : null}
       </>

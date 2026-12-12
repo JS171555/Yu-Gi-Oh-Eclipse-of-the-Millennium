@@ -8,7 +8,15 @@ import { TERRAIN_PT } from './labels';
 import { useUiStore } from './uiStore';
 import { areEffectsDisabled, shouldReduceMotion } from '../store/settingsStore';
 
-const name = (id: number) => db.getCard(id).name;
+// No PvP o servidor redige cartas viradas para baixo do oponente com cardId 0 (redactForSeat).
+// db.getCard(0) lança; um texto de log nunca pode derrubar a Arena (tela preta).
+const name = (id: number): string => {
+  try {
+    return db.getCard(id).name;
+  } catch {
+    return 'uma carta oculta';
+  }
+};
 
 function who(game: GameState, p: PlayerId): string {
   return p === 'player' ? 'Você' : game.players.opponent.name;
@@ -141,7 +149,7 @@ export function describeEvents(events: readonly GameEvent[], game: GameState, pr
         break;
       case 'equip': {
         const target = game.players[e.player].monsters[e.slot];
-        out.push(`${name(e.equipId)} equipou ${target ? name(target.cardId) : 'um monstro'}.`);
+        out.push(`${name(e.equipId)} equipou ${target ? (target.faceDown && e.player === 'opponent' ? 'um monstro oculto' : name(target.cardId)) : 'um monstro'}.`);
         break;
       }
       case 'magic':
