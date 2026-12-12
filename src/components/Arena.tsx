@@ -12,6 +12,7 @@ import { CardPreviewOverlay } from './CardPreviewOverlay';
 import { DuelistBar } from './DuelistBar';
 import { FieldSide } from './FieldSide';
 import { Hand } from './Hand';
+import { OnlineRecoveryPanel } from './OnlineRecoveryPanel';
 import { ResultOverlay } from './ResultOverlay';
 import { RaigekiLightningEffect } from './RaigekiLightningEffect';
 import { SwordsOfRevealingLightEffect } from './SwordsOfRevealingLightEffect';
@@ -181,6 +182,8 @@ export function Arena({ onRestart, onMenu, resultAutoContinueAfterMs, onResultAu
   const storedGame = useGameStore((s) => s.game);
   const prevGame = useGameStore((s) => s.prevGame);
   const lastEvents = useGameStore((s) => s.lastEvents);
+  const onlineStatus = useGameStore((s) => s.onlineStatus);
+  const onlineError = useGameStore((s) => s.error);
   const reward = useGameStore((s) => s.lastReward);
   const toast = useUiStore((s) => s.toast);
   const banner = useUiStore((s) => s.banner);
@@ -514,6 +517,7 @@ export function Arena({ onRestart, onMenu, resultAutoContinueAfterMs, onResultAu
           onRematch={onRematch}
         />
       ) : null}
+      {online && onlineStatus !== 'matched' ? <OnlineRecoveryPanel status={onlineStatus} message={onlineError} onReturn={onMenu} /> : null}
       <CardPreviewOverlay game={game} />
     </div>
   );

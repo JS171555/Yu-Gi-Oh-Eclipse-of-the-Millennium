@@ -101,12 +101,12 @@ export const useGameStore = create<GameStore>((set, get) => ({
     const deck = validateCollectionDeck(collection.deck, collection.owned).length === 0 ? collection.deck : db.starterDeck.cards;
     const playerId = globalThis.crypto?.randomUUID?.() ?? `${Date.now()}-${Math.random()}`;
     connect({
-      onStatus: (status) => useGameStore.setState({ onlineStatus: status }),
-      onMatched: (roomId, seat, _token, opponentName, revision, state) => useGameStore.setState({ game: state, prevGame: null, lastEvents: [], online: true, onlineRoomId: roomId, onlineSeat: seat, onlineRevision: revision, onlineOpponentName: opponentName, onlineStatus: 'matched', onlineRematchStatus: 'idle', onlineRematchAccepted: false, onlineRematchAcceptedCount: 0 }),
+      onStatus: (status, message) => useGameStore.setState({ onlineStatus: status, ...(message ? { error: message } : status === 'matched' ? { error: null } : {}) }),
+      onMatched: (roomId, seat, _token, opponentName, revision, state) => useGameStore.setState({ game: state, prevGame: null, lastEvents: [], online: true, onlineRoomId: roomId, onlineSeat: seat, onlineRevision: revision, onlineOpponentName: opponentName, onlineStatus: 'matched', error: null, onlineRematchStatus: 'idle', onlineRematchAccepted: false, onlineRematchAcceptedCount: 0 }),
       onSnapshot: (snapshot) => {
         if (snapshot.revision < get().onlineRevision) return;
         const rematchStarting = get().onlineRematchStatus === 'starting';
-        useGameStore.setState({ game: snapshot.state, prevGame: get().game, lastEvents: snapshot.events as GameEvent[], onlineRevision: snapshot.revision, online: true, ...(snapshot.state.winner || rematchStarting ? {} : { onlineRematchStatus: 'idle', onlineRematchAccepted: false, onlineRematchAcceptedCount: 0 }) });
+        useGameStore.setState({ game: snapshot.state, prevGame: get().game, lastEvents: snapshot.events as GameEvent[], onlineRevision: snapshot.revision, online: true, error: null, onlineStatus: 'matched', ...(snapshot.state.winner || rematchStarting ? {} : { onlineRematchStatus: 'idle', onlineRematchAccepted: false, onlineRematchAcceptedCount: 0 }) });
       },
       onRejected: (message) => useGameStore.setState({ error: message }),
       onPeer: (status) => {
@@ -114,7 +114,7 @@ export const useGameStore = create<GameStore>((set, get) => ({
           useGameStore.getState().leaveGame();
           return;
         }
-        useGameStore.setState({ onlineStatus: status === 'disconnected' ? 'opponent disconnected — reconnecting' : 'matched' });
+        useGameStore.setState({ onlineStatus: status === 'disconnected' ? 'disconnected' : 'matched', error: status === 'disconnected' ? 'O oponente perdeu a conexão. Aguardando a tentativa de retorno.' : null });
       },
       onRematch: (status, acceptedCount, acceptedByMe) => useGameStore.setState({ onlineRematchStatus: status, onlineRematchAccepted: acceptedByMe, onlineRematchAcceptedCount: acceptedCount }),
     });
@@ -129,7 +129,11 @@ export const useGameStore = create<GameStore>((set, get) => ({
         set({ error: 'Não é o seu turno' });
         return false;
       }
-      sendAction(globalThis.crypto?.randomUUID?.() ?? `${Date.now()}-${Math.random()}`, get().onlineRevision, action);
+      const sent = sendAction(globalThis.crypto?.randomUUID?.() ?? `${Date.now()}-${Math.random()}`, get().onlineRevision, action);
+      if (!sent) {
+        set({ error: 'Conexão indisponível. A jogada não foi enviada; aguarde a reconexão.', onlineStatus: 'disconnected' });
+        return false;
+      }
       return true;
     }
     if (!game || game.active !== 'player') {

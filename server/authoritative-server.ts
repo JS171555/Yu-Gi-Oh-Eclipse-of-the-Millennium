@@ -5,6 +5,7 @@ import { applyAction, createGame } from '../src/engine/gameEngine.ts';
 import { validateDeck } from '../src/engine/deckManager.ts';
 import type { GameAction, GameEvent, GameState } from '../src/types/game.ts';
 import { ONLINE_PROTOCOL_VERSION, parseClientMessage, redactForSeat, type ClientMessage, type ServerMessage } from '../src/online/protocol.ts';
+import { hasExpiredDisconnect, nextDisconnectDeadline } from '../src/online/disconnectGrace.ts';
 
 const PORT = Number(process.env.PVP_PORT ?? 8787);
 const GRACE_MS = 30_000;
@@ -41,6 +42,17 @@ function snapshot(room: Room, seat: Seat, events: GameEvent[] = []): ServerMessa
 }
 function broadcast(room: Room, messageFactory: (seat: Seat) => ServerMessage): void {
   for (const seat of ['player', 'opponent'] as Seat[]) send(room.players[seat].socket, messageFactory(seat));
+}
+function scheduleRoomExpiry(room: Room): void {
+  if (room.timer) clearTimeout(room.timer);
+  room.timer = undefined;
+  const deadline = nextDisconnectDeadline(room.disconnectedAt, GRACE_MS);
+  if (deadline === null) return;
+  room.timer = setTimeout(() => {
+    room.timer = undefined;
+    if (hasExpiredDisconnect(room.disconnectedAt, Date.now(), GRACE_MS)) rooms.delete(room.id);
+    else scheduleRoomExpiry(room);
+  }, Math.max(0, deadline - Date.now()));
 }
 function matchQueue(): void {
   while (queue.length >= 2) {
@@ -86,6 +98,7 @@ function resume(socket: WebSocket, roomId: string, token: string): void {
   participant.socket = socket;
   sockets.set(socket, { participant, room, seat });
   delete room.disconnectedAt[seat];
+  scheduleRoomExpiry(room);
   send(socket, { type: 'duel.peer', status: 'reconnected' });
   send(socket, snapshot(room, seat));
   broadcast(room, (otherSeat) => ({ type: 'duel.peer', status: otherSeat === seat ? 'reconnected' : 'reconnected' }));
@@ -150,6 +163,8 @@ function leaveSession(socket: WebSocket): void {
     if (participant.socket && participant.socket !== socket) sockets.delete(participant.socket);
     participant.socket = null;
   }
+  if (room.timer) clearTimeout(room.timer);
+  room.timer = undefined;
   rooms.delete(room.id);
   sockets.delete(socket);
 }
@@ -158,12 +173,11 @@ function disconnect(socket: WebSocket): void {
   sockets.delete(socket);
   if (!entry?.room || !entry.seat) return cancel(socket);
   const room = entry.room;
-  if (room.players[entry.seat].socket === socket) room.players[entry.seat].socket = null;
+  if (room.players[entry.seat].socket !== socket) return;
+  room.players[entry.seat].socket = null;
   room.disconnectedAt[entry.seat] = Date.now();
   broadcast(room, () => ({ type: 'duel.peer', status: 'disconnected', graceMs: GRACE_MS }));
-  room.timer ??= setTimeout(() => {
-    if (Object.keys(room.disconnectedAt).length > 0) rooms.delete(room.id);
-  }, GRACE_MS);
+  scheduleRoomExpiry(room);
 }
 export function createPvpServer() {
   const httpServer = createServer((_req, res) => { res.writeHead(200, { 'content-type': 'application/json' }); res.end(JSON.stringify({ ok: true, service: 'eclipse-pvp', protocol: ONLINE_PROTOCOL_VERSION, queue: queue.length, rooms: rooms.size })); });
