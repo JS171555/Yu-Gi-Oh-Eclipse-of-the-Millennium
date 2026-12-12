@@ -14,7 +14,18 @@ interface Props {
 }
 
 export function CardDetail({ cardId, game, monster, compact }: Props) {
-  const card = db.getCard(cardId);
+  const card = db.findCard(cardId);
+  if (!card) {
+    return (
+      <div className={`card-detail ${compact ? 'is-compact' : 'has-art'}`} data-testid="card-detail">
+        {compact ? null : <div className="card-detail-art"><CardView cardId={null} /></div>}
+        <div className="card-detail-copy">
+          <h3 className="card-detail-name">Carta oculta</h3>
+          <p className="card-detail-kind">{monster ? (monster.position === 'attack' ? 'Ataque' : 'Defesa') : 'Virada para baixo'}</p>
+        </div>
+      </div>
+    );
+  }
   const stats = monster ? effectiveStats(monster, game.terrain) : { atk: card.atk, def: card.def };
   const isMonster = card.kind === 'monster';
 
@@ -48,7 +59,7 @@ export function CardDetail({ cardId, game, monster, compact }: Props) {
       {monster ? (
         <p className="card-detail-state">
           {monster.faceDown ? 'Oculta' : monster.position === 'attack' ? 'Ataque' : 'Defesa'}
-          {monster.equipCardIds.length > 0 ? ` · Equip: ${monster.equipCardIds.map((id) => db.getCard(id).name).join(', ')}` : ''}
+          {monster.equipCardIds.length > 0 ? ` · Equip: ${monster.equipCardIds.map((id) => db.findCard(id)?.name ?? 'carta oculta').join(', ')}` : ''}
           {monster.curseLevels > 0 ? ` · −${monster.curseLevels * 500}` : ''}
         </p>
       ) : !isMonster && card.description ? (

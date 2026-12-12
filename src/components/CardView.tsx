@@ -30,14 +30,15 @@ function Art({ cardId, Icon, useLocalArt }: { cardId: number; Icon: ReturnType<t
 
 /** Carta de proporção tradicional que escala por container query (funciona em qualquer tamanho). */
 export const CardView = memo(function CardView({ cardId, faceDown = false, star, stats, useLocalArt = false, className = '' }: CardViewProps) {
-  if (cardId === null || faceDown) {
+  // Carta oculta do oponente no PvP chega com cardId 0: sempre mostra o verso, nunca consulta o catálogo.
+  const card = cardId === null || faceDown ? undefined : db.findCard(cardId);
+  if (!card) {
     return (
       <div className={`card-wrap ${className}`} aria-label="Carta virada para baixo">
         <div className="fm-card-back" />
       </div>
     );
   }
-  const card = db.getCard(cardId);
   const Icon = cardIcon(card);
   const isMonster = card.kind === 'monster';
   const atk = stats?.atk ?? card.atk;

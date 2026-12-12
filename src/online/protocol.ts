@@ -19,8 +19,9 @@ export type ActionMessage = {
   baseRevision: number;
   action: GameAction;
 };
+export type PingMessage = { type: 'ping'; t?: number };
 export type ResumeMessage = { type: 'session.resume'; roomId: string; resumeToken: string };
-export type ClientMessage = QueueMessage | CancelQueueMessage | LeaveSessionMessage | RematchMessage | ActionMessage | ResumeMessage;
+export type ClientMessage = QueueMessage | CancelQueueMessage | LeaveSessionMessage | RematchMessage | ActionMessage | ResumeMessage | PingMessage;
 
 export type ServerMessage =
   | { type: 'queue.waiting'; playerId: string; queuePosition: number }
@@ -31,6 +32,7 @@ export type ServerMessage =
   | { type: 'duel.peer'; status: 'left'; graceMs?: number }
   | { type: 'duel.rematch'; status: 'waiting' | 'starting'; acceptedCount: number; acceptedByMe: boolean }
   | { type: 'duel.result'; winner: 'player' | 'opponent'; reason: string; revision: number }
+  | { type: 'pong'; t?: number }
   | { type: 'error'; code: string; message: string };
 
 export function parseClientMessage(raw: string): ClientMessage | null {
@@ -39,6 +41,7 @@ export function parseClientMessage(raw: string): ClientMessage | null {
     if (!value || typeof value !== 'object' || Array.isArray(value)) return null;
     const message = value as Record<string, unknown>;
     if (typeof message.type !== 'string') return null;
+    if (message.type === 'ping') return typeof message.t === 'number' ? { type: 'ping', t: message.t } : { type: 'ping' };
     if (message.type === 'queue.cancel') return { type: 'queue.cancel' };
     if (message.type === 'session.leave') return { type: 'session.leave' };
     if (message.type === 'duel.rematch') return { type: 'duel.rematch' };

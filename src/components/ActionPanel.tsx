@@ -1,6 +1,12 @@
 import { useEffect } from 'react';
 import { db } from '../data';
 import { tryAction } from '../engine/gameEngine';
+import type { GameAction } from '../types/game';
+
+/** Prévia local nunca pode derrubar a Arena (no PvP o estado redigido tem cartas ocultas com id 0). */
+function safeTryAction(game: GameState, action: GameAction): ReturnType<typeof tryAction> {
+  try { return tryAction(game, action); } catch (cause) { return { ok: false, error: cause instanceof Error ? cause.message : 'Jogada indisponível' }; }
+}
 import { dispatchPlayer } from '../ui/actions';
 import { LayerArrowUpIcon } from '../ui/LayerArrowIcons';
 import { Sparkles, X } from '../ui/icons';
@@ -26,9 +32,9 @@ export function ActionPanel({ game, embedded = false, mobile = false }: { game: 
     && focusedSpell !== null
     && focusedSpell !== undefined
     && focusedSpell.faceDown
-    && ['magic', 'equip'].includes(db.getCard(focusedSpell.cardId).kind);
+    && ['magic', 'equip'].includes(db.findCard(focusedSpell.cardId)?.kind ?? '');
   const isSetEquip = canActivateSetSpell && focusedSpell !== null && focusedSpell !== undefined
-    && db.getCard(focusedSpell.cardId).kind === 'equip';
+    && db.findCard(focusedSpell.cardId)?.kind === 'equip';
   const selectionActive = !canActivateSetSpell && selection.some((i) => i < hand.length);
   const open = panelOpen && (selectionActive || focus !== null);
 
@@ -110,7 +116,7 @@ export function ActionPanel({ game, embedded = false, mobile = false }: { game: 
 
 function SetMagicActivation({ game, spellSlot }: { game: GameState; spellSlot: number }) {
   const action = { type: 'activateSet' as const, spellSlot };
-  const result = game.active === 'player' ? tryAction(game, action) : null;
+  const result = game.active === 'player' ? safeTryAction(game, action) : null;
   const reason = game.active !== 'player'
     ? 'Não é o seu turno'
     : result && !result.ok
@@ -147,7 +153,7 @@ function SetEquipActivation({ game, spellSlot }: { game: GameState; spellSlot: n
       ));
   const targetSlot = requestedTarget !== null && targetSlots.includes(requestedTarget) ? requestedTarget : null;
   const action = targetSlot === null ? null : { type: 'activateSet' as const, spellSlot, targetSlot };
-  const result = action && game.active === 'player' ? tryAction(game, action) : null;
+  const result = action && game.active === 'player' ? safeTryAction(game, action) : null;
   const message = game.active !== 'player'
     ? 'Não é o seu turno'
     : game.phase !== 'main'
@@ -155,7 +161,7 @@ function SetEquipActivation({ game, spellSlot }: { game: GameState; spellSlot: n
       : targetSlots.length === 0
         ? 'Não há monstro compatível para este equipamento.'
         : targetSlot === null
-          ? `Toque em um monstro compatível para equipar ${equipId === undefined ? 'esta carta' : db.getCard(equipId).name}.`
+          ? `Toque em um monstro compatível para equipar ${equipId === undefined ? 'esta carta' : db.findCard(equipId)?.name ?? 'esta carta'}.`
           : `Monstro ${targetSlot + 1} selecionado. Confirme no botão de equipar.`;
 
   return (

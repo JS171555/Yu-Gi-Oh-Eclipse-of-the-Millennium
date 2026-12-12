@@ -77,12 +77,12 @@ export function prepareEquipActivations(action: GameAction, game: GameState): nu
   if (action.type === 'play' && !action.faceDown) {
     for (const handIndex of action.handIndices) {
       const equipId = game.players.player.hand[handIndex];
-      if (equipId === undefined || db.getCard(equipId).kind !== 'equip') continue;
+      if (equipId === undefined || db.findCard(equipId)?.kind !== 'equip') continue;
       ids.push(remember('player', equipId, `[data-testid="hand-card-${handIndex}"]`));
     }
   } else if (action.type === 'activateSet') {
     const spell = game.players.player.spells[action.spellSlot];
-    if (spell && db.getCard(spell.cardId).kind === 'equip') {
+    if (spell && db.findCard(spell.cardId)?.kind === 'equip') {
       ids.push(remember('player', spell.cardId, `[data-testid="player-spell-${action.spellSlot}"]`));
     }
   }
@@ -182,7 +182,7 @@ export function getEquipRejectionAttempt(game: GameState, action: GameAction): E
     source = { kind: 'spell', slot: action.spellSlot };
   }
 
-  if (equipId === undefined || targetSlot === undefined || !source || db.getCard(equipId).kind !== 'equip') return null;
+  if (equipId === undefined || targetSlot === undefined || !source || db.findCard(equipId)?.kind !== 'equip') return null;
   const target = game.players[player].monsters[targetSlot];
   if (!target || db.canEquip(target.cardId, equipId)) return null;
   return { player, equipId, source, targetSlot };

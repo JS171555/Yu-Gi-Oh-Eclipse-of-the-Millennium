@@ -27,3 +27,13 @@ No projeto `forbidden-memories-duel`, a variável pública `VITE_PVP_WS_URL` dev
 O servidor mantém fila FIFO, pareamento, assentos `player`/`opponent`, token de retomada, reconexão, ações idempotentes, revanche e encerramento explícito. O deck ativo é enviado pelo cliente e validado pelo servidor. Cada ação inclui `actionId` e `baseRevision`; cada jogador recebe sua própria perspectiva, com a mão e o deck do oponente ocultos.
 
 A reconexão usa token de sala por até 30 segundos. Quando um socket é substituído, o anterior perde autoridade. Uma desconexão é comunicada ao oponente; `session.leave` encerra explicitamente a sala. Após o resultado, ambos precisam aceitar a revanche para reiniciar a mesma sala com os decks originais.
+
+## Robustez de conexão (dez/2026)
+
+- **Cartas ocultas**: o servidor envia cartas viradas do oponente com `cardId: 0`, e também zera o `cardId` dos eventos `draw` e `summon` virado do oponente. A interface usa `db.findCard(id)` (devolve `undefined` para 0/ids desconhecidos) em vez de `db.getCard`, e a prévia local de jogadas (`ActionPanel`) nunca lança.
+- **Heartbeat**: o servidor envia ping WebSocket a cada 15 s e encerra (`terminate`) quem não respondeu ao anterior, disparando a janela de reconexão. O cliente manda `{type:'ping'}` a cada 15 s (servidor responde `{type:'pong'}`) e derruba a conexão se nada chegar em 40 s.
+- **Reconexão no cliente**: um único socket por vez; eventos de sockets antigos são ignorados; uma única tentativa agendada por vez, com backoff 1 s → 15 s e até 15 tentativas (cobre o "acordar" do Render). Reconecta na hora ao voltar a aba ou a internet.
+- **Retomada**: `roomId` e `resumeToken` ficam no `sessionStorage` da aba (sobrevivem a F5, somem ao fechar a aba ou sair). Na retomada o servidor devolve o snapshot da revisão atual; snapshots com revisão menor são descartados no cliente.
+- **Servidor**: ao retomar, o socket antigo perde a autoridade e é fechado; janela de reconexão de 90 s (`PVP_GRACE_MS`); quando a janela expira o jogador que ficou recebe `duel.peer: left` e todos os recursos são liberados.
+- **Limite conhecido**: salas ficam em memória. Se o processo do Render reiniciar, a retomada recebe `ROOM_EXPIRED` e o jogador volta ao lobby com aviso — não há recuperação do duelo nesse caso.
+- `ping`/`pong` são aditivos; a versão do protocolo (`eclipse-pvp-v1`) não mudou.

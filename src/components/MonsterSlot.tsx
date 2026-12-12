@@ -44,7 +44,7 @@ export function MonsterSlot({ game, owner, slot }: Props) {
     if (isOwn) {
       if (game.active === 'player' && focus?.kind === 'spell' && focus.owner === 'player') {
         const spell = game.players.player.spells[focus.slot];
-        if (spell?.faceDown && db.getCard(spell.cardId).kind === 'equip') {
+        if (spell?.faceDown && db.findCard(spell.cardId)?.kind === 'equip') {
           if (db.canEquip(m.cardId, spell.cardId)) setEquipActivationTarget(slot);
           else {
             setEquipActivationTarget(null);
