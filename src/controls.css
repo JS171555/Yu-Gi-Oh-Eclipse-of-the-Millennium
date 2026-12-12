@@ -968,7 +968,7 @@ button:focus-visible {
   position: relative;
   display: flex;
   justify-content: center;
-  padding-top: 54px;
+  padding-top: 0;
 }
 .settings-back {
   position: fixed;
@@ -988,7 +988,7 @@ button:focus-visible {
   }
   .btn-menu-return > span { display: none; }
   .deck-editor__back.btn-menu-return { width: 42px; min-width: 42px; }
-  .settings-header { display: flex; padding-top: 52px; }
+  .settings-header { display: flex; padding-top: 0; }
   .settings-back { top: max(12px, env(safe-area-inset-top)); left: max(12px, env(safe-area-inset-left)); }
 
   /* Os controles continuam fixos; a tela não reserva uma faixa vazia acima do conteúdo. */

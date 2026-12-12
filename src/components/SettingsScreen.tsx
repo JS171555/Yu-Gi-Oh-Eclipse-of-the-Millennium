@@ -28,6 +28,8 @@ export function SettingsScreen({ onBack }: { onBack: () => void }) {
             <h1 id="settings-title">Configurações</h1>
           </div>
         </header>
+        <div className="settings-screen__rule" aria-hidden="true"><span /></div>
+        <p className="settings-screen__caption">PERSONALIZE SUA EXPERIÊNCIA</p>
 
         <section className="settings-card" aria-labelledby="performance-title">
           <div className="settings-card__title">
