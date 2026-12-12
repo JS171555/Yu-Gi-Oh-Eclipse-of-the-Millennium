@@ -57,6 +57,17 @@ export function isStandaloneApp(): boolean {
     return typeof window !== 'undefined' && typeof window.matchMedia === 'function' && window.matchMedia('(display-mode: standalone)').matches;
   } catch { return false; }
 }
+/** iPhone/iPad (inclui iPadOS, que se apresenta como Mac com toque). */
+export function isIOSDevice(): boolean {
+  try {
+    if (typeof navigator === 'undefined') return false;
+    const ua = navigator.userAgent ?? '';
+    if (/iPhone|iPad|iPod/.test(ua)) return true;
+    return /Macintosh/.test(ua) && (navigator.maxTouchPoints ?? 0) > 1;
+  } catch { return false; }
+}
+/** Onde o sistema pode descartar a aba/processo em segundo plano e recarregar a página sem o sessionStorage. */
+function persistAcrossLaunches(): boolean { return isStandaloneApp() || isIOSDevice(); }
 /**
  * Guarda a sessão nesta aba (sessionStorage): sobrevive a F5, não vaza para outras abas.
  * No app instalado, também no localStorage com validade curta, pois o iOS pode encerrar o app e apagar o sessionStorage.
@@ -69,7 +80,7 @@ function persistSession(args: ResumeArgs | null): void {
     else store?.removeItem(SESSION_KEY);
   } catch { /* armazenamento cheio ou bloqueado */ }
   try {
-    if (args && isStandaloneApp()) local?.setItem(SESSION_KEY, JSON.stringify({ ...args, savedAt: Date.now() }));
+    if (args && persistAcrossLaunches()) local?.setItem(SESSION_KEY, JSON.stringify({ ...args, savedAt: Date.now() }));
     else if (!args) local?.removeItem(SESSION_KEY);
   } catch { /* armazenamento cheio ou bloqueado */ }
 }
@@ -82,7 +93,7 @@ export function readStoredSession(): ResumeArgs | null {
   try {
     const own = parseSession(storage()?.getItem(SESSION_KEY));
     if (own) return { roomId: own.roomId, resumeToken: own.resumeToken };
-    if (!isStandaloneApp()) return null;
+    if (!persistAcrossLaunches()) return null;
     const saved = parseSession(localStore()?.getItem(SESSION_KEY));
     if (!saved || typeof saved.savedAt !== 'number' || Date.now() - saved.savedAt > STANDALONE_SESSION_TTL_MS) return null;
     return { roomId: saved.roomId, resumeToken: saved.resumeToken };
@@ -179,13 +190,12 @@ function sessionLost(message: string): void {
 function scheduleReconnect(): void {
   if (!reconnectArgs || !handlers) return;
   if (reconnectTimer !== null) return; // nunca empilha tentativas
-  if (attempts >= RECONNECT_MAX_ATTEMPTS) {
-    handlers.onStatus('error', 'Não foi possível reconectar ao servidor PvP. Verifique sua internet e tente novamente.');
-    return;
-  }
+  // Nunca desiste sozinho enquanto há uma sala: quem decide que ela acabou é o servidor (ROOM_EXPIRED).
+  // No iPhone a rede pode levar minutos para voltar (tela bloqueada, troca Wi-Fi/4G).
   const delay = reconnectDelay(attempts);
   attempts += 1;
-  handlers.onStatus('disconnected', `Conexão perdida. Tentando reconectar (${attempts}/${RECONNECT_MAX_ATTEMPTS})…`);
+  if (attempts > RECONNECT_MAX_ATTEMPTS) handlers.onStatus('disconnected', 'Sem resposta do servidor PvP. Verifique sua internet; continuamos tentando reconectar…');
+  else handlers.onStatus('disconnected', `Conexão perdida. Tentando reconectar (${attempts}/${RECONNECT_MAX_ATTEMPTS})…`);
   reconnectTimer = window.setTimeout(() => {
     reconnectTimer = null;
     if (handlers && reconnectArgs) openSocket();

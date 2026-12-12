@@ -12,6 +12,7 @@ import { CardPreviewOverlay } from './CardPreviewOverlay';
 import { DuelistBar } from './DuelistBar';
 import { FieldSide } from './FieldSide';
 import { Hand } from './Hand';
+import { OnlinePeerBanner } from './OnlinePeerBanner';
 import { OnlineRecoveryPanel } from './OnlineRecoveryPanel';
 import { ResultOverlay } from './ResultOverlay';
 import { RaigekiLightningEffect } from './RaigekiLightningEffect';
@@ -184,6 +185,8 @@ export function Arena({ onRestart, onMenu, resultAutoContinueAfterMs, onResultAu
   const lastEvents = useGameStore((s) => s.lastEvents);
   const onlineStatus = useGameStore((s) => s.onlineStatus);
   const onlineError = useGameStore((s) => s.error);
+  const onlinePeerStatus = useGameStore((s) => s.onlinePeerStatus);
+  const onlinePeerGraceUntil = useGameStore((s) => s.onlinePeerGraceUntil);
   const reward = useGameStore((s) => s.lastReward);
   const toast = useUiStore((s) => s.toast);
   const banner = useUiStore((s) => s.banner);
@@ -518,6 +521,7 @@ export function Arena({ onRestart, onMenu, resultAutoContinueAfterMs, onResultAu
         />
       ) : null}
       {online && onlineStatus !== 'matched' ? <OnlineRecoveryPanel status={onlineStatus} message={onlineError} onReturn={onMenu} /> : null}
+      {online && onlineStatus === 'matched' && onlinePeerStatus === 'disconnected' && !game?.winner ? <OnlinePeerBanner graceUntil={onlinePeerGraceUntil} /> : null}
       <CardPreviewOverlay game={game} />
     </div>
   );

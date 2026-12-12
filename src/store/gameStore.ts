@@ -8,7 +8,7 @@ import type { GameAction, GameEvent, GameState } from '../types/game';
 import { captureAttackVisual, playAttackVisual } from '../ui/attackFx';
 import { useUiStore } from '../ui/uiStore';
 import { randomSeed } from '../utils/random';
-import { connect, joinQueue, leaveSession, requestRematch, resumeStoredSession, sendAction, type OnlineClientHandlers } from '../online/onlineClient';
+import { connect, joinQueue, leaveSession, requestRematch, resumeStoredSession, sendAction, wake, type OnlineClientHandlers } from '../online/onlineClient';
 
 /** Primeiro duelista do jogo (Simon Muran, id 1 nos dados originais). */
 export const FIRST_OPPONENT_ID = 1;
@@ -34,6 +34,10 @@ export interface GameStore {
   onlineRematchStatus: 'idle' | 'waiting' | 'starting';
   onlineRematchAccepted: boolean;
   onlineRematchAcceptedCount: number;
+  /** Conexão do OPONENTE (a nossa fica em onlineStatus). Queda do oponente não bloqueia a nossa tela. */
+  onlinePeerStatus: 'connected' | 'disconnected';
+  /** Horário (ms) até quando o servidor segura a sala esperando o oponente voltar. */
+  onlinePeerGraceUntil: number | null;
 
   startGame: (seed?: number, playerDeck?: readonly number[], duelistId?: number) => void;
   startOnline: (displayName?: string) => void;
@@ -56,19 +60,22 @@ function onlineHandlers(): OnlineClientHandlers {
   const get = useGameStore.getState;
   return {
       onStatus: (status, message) => useGameStore.setState({ onlineStatus: status, ...(message ? { error: message } : status === 'matched' ? { error: null } : {}) }),
-      onMatched: (roomId, seat, _token, opponentName, revision, state) => useGameStore.setState({ game: state, prevGame: null, lastEvents: [], online: true, onlineRoomId: roomId, onlineSeat: seat, onlineRevision: revision, onlineOpponentName: opponentName, onlineStatus: 'matched', error: null, onlineRematchStatus: 'idle', onlineRematchAccepted: false, onlineRematchAcceptedCount: 0 }),
+      onMatched: (roomId, seat, _token, opponentName, revision, state) => useGameStore.setState({ game: state, prevGame: null, lastEvents: [], online: true, onlineRoomId: roomId, onlineSeat: seat, onlineRevision: revision, onlineOpponentName: opponentName, onlineStatus: 'matched', error: null, onlineRematchStatus: 'idle', onlineRematchAccepted: false, onlineRematchAcceptedCount: 0, onlinePeerStatus: 'connected', onlinePeerGraceUntil: null }),
       onSnapshot: (snapshot) => {
         if (snapshot.revision < get().onlineRevision) return;
         const rematchStarting = get().onlineRematchStatus === 'starting';
         useGameStore.setState({ game: snapshot.state, prevGame: get().game, lastEvents: snapshot.events as GameEvent[], onlineRevision: snapshot.revision, online: true, error: null, onlineStatus: 'matched', ...(snapshot.state.winner || rematchStarting ? {} : { onlineRematchStatus: 'idle', onlineRematchAccepted: false, onlineRematchAcceptedCount: 0 }) });
       },
       onRejected: (message) => useGameStore.setState({ error: message }),
-      onPeer: (status) => {
+      onPeer: (status, graceMs) => {
         if (status === 'left') {
           useGameStore.getState().leaveGame();
           return;
         }
-        useGameStore.setState({ onlineStatus: status === 'disconnected' ? 'disconnected' : 'matched', error: status === 'disconnected' ? 'O oponente perdeu a conexão. Aguardando a tentativa de retorno.' : null });
+        // A queda é do OPONENTE: a nossa conexão continua boa. Não mostramos o painel de "Conexão
+        // interrompida" (com saída para o lobby), só um aviso discreto enquanto o servidor segura a sala.
+        if (status === 'disconnected') useGameStore.setState({ onlinePeerStatus: 'disconnected', onlinePeerGraceUntil: Date.now() + (graceMs ?? 0) });
+        else useGameStore.setState({ onlinePeerStatus: 'connected', onlinePeerGraceUntil: null });
       },
       onSessionLost: (message) => {
         useGameStore.getState().leaveGame();
@@ -94,6 +101,8 @@ export const useGameStore = create<GameStore>((set, get) => ({
   onlineRematchStatus: 'idle',
   onlineRematchAccepted: false,
   onlineRematchAcceptedCount: 0,
+  onlinePeerStatus: 'connected',
+  onlinePeerGraceUntil: null,
 
   startGame: (seed = randomSeed(), playerDeck, duelistId = FIRST_OPPONENT_ID) => {
     const collection = useCollectionStore.getState();
@@ -116,6 +125,8 @@ export const useGameStore = create<GameStore>((set, get) => ({
       onlineRematchStatus: 'idle',
       onlineRematchAccepted: false,
       onlineRematchAcceptedCount: 0,
+      onlinePeerStatus: 'connected',
+      onlinePeerGraceUntil: null,
       game: state,
       prevGame: null,
       lastEvents: events,
@@ -151,6 +162,8 @@ export const useGameStore = create<GameStore>((set, get) => ({
       const sent = sendAction(globalThis.crypto?.randomUUID?.() ?? `${Date.now()}-${Math.random()}`, get().onlineRevision, action);
       if (!sent) {
         set({ error: 'Conexão indisponível. A jogada não foi enviada; aguarde a reconexão.', onlineStatus: 'disconnected' });
+        // No iPhone o socket costuma estar morto ao voltar do bloqueio: reconecta já, sem esperar o backoff.
+        wake();
         return false;
       }
       return true;
@@ -212,6 +225,8 @@ export const useGameStore = create<GameStore>((set, get) => ({
       onlineRematchStatus: 'idle',
       onlineRematchAccepted: false,
       onlineRematchAcceptedCount: 0,
+      onlinePeerStatus: 'connected',
+      onlinePeerGraceUntil: null,
     });
     useUiStore.getState().resetAll();
   },

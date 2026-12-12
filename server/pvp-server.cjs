@@ -5037,7 +5037,7 @@ function hasExpiredDisconnect(disconnectedAt, now, graceMs) {
 // server/authoritative-server.ts
 var PORT = Number(process.env.PVP_PORT ?? process.env.PORT ?? 8787);
 var HOST = process.env.PVP_HOST ?? "0.0.0.0";
-var GRACE_MS = Number(process.env.PVP_GRACE_MS ?? 18e4);
+var GRACE_MS = Number(process.env.PVP_GRACE_MS ?? 3e5);
 var HEARTBEAT_MS = Number(process.env.PVP_HEARTBEAT_MS ?? 15e3);
 var FINISHED_ROOM_TTL_MS = 10 * 6e4;
 var alive = /* @__PURE__ */ new WeakMap();

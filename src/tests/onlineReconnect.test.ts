@@ -74,15 +74,16 @@ describe('cliente PvP: reconexão robusta', () => {
     expect(h.onSnapshot).toHaveBeenCalledWith(expect.objectContaining({ revision: 4 }));
   });
 
-  it('desiste após o limite de tentativas e avisa o jogador', () => {
+  it('não desiste sozinho após o limite de tentativas: continua tentando e avisa o jogador', () => {
     const { h, ws } = matched();
     ws.drop();
-    for (let i = 0; i < RECONNECT_MAX_ATTEMPTS; i += 1) {
+    for (let i = 0; i < RECONNECT_MAX_ATTEMPTS + 3; i += 1) {
       vi.advanceTimersByTime(RECONNECT_MAX_MS);
       MockWebSocket.instances.at(-1)!.drop();
     }
-    expect(MockWebSocket.instances).toHaveLength(RECONNECT_MAX_ATTEMPTS + 1);
-    expect(h.onStatus).toHaveBeenLastCalledWith('error', expect.stringContaining('Não foi possível reconectar'));
+    expect(MockWebSocket.instances.length).toBeGreaterThan(RECONNECT_MAX_ATTEMPTS + 3);
+    expect(h.onStatus).toHaveBeenLastCalledWith('disconnected', expect.stringContaining('continuamos tentando'));
+    expect(h.onSessionLost).not.toHaveBeenCalled();
   });
 
   it('detecta conexão aberta porém muda e reconecta', () => {
