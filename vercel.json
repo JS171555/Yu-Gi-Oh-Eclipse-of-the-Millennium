@@ -1,7 +1,0 @@
-{
-  "functions": {
-    "api/server.ts": {
-      "maxDuration": 300
-    }
-  }
-}

@@ -69,6 +69,7 @@ describe('reconexão de partida PvP', () => {
 
     connect(handlers);
     const firstSocket = MockWebSocket.instances[0];
+    expect(firstSocket.url).toBe('wss://eclipse-pvp-server.onrender.com/ws');
     firstSocket.open();
     firstSocket.receive({
       type: 'duel.found',

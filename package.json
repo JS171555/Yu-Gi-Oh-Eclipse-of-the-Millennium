@@ -12,7 +12,7 @@
     "typecheck": "tsc --noEmit",
     "data:build": "node scripts/build-data.mjs",
     "pvp:server": "tsx server/authoritative-server.ts",
-    "pvp:server:standalone": "node api/pvp-server.cjs"
+    "pvp:server:standalone": "node server/pvp-server.cjs"
   },
   "dependencies": {
     "gsap": "^3.15.1",
