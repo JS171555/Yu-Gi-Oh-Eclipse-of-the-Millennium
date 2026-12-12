@@ -12,6 +12,7 @@ describe('recuperação visual da partida PvP', () => {
     }));
 
     expect(markup).toContain('data-testid="online-recovery-panel"');
+    expect(markup).not.toContain('fixed inset-0');
     expect(markup).toContain('Conexão interrompida');
     expect(markup).toContain('Tentando recuperar a partida.');
     expect(markup).toContain('Voltar ao lobby PvP');

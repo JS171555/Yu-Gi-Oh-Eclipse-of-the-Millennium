@@ -5017,6 +5017,16 @@ function redactForSeat(state, seat) {
   return swapped;
 }
 
+// src/online/disconnectGrace.ts
+function nextDisconnectDeadline(disconnectedAt, graceMs) {
+  const timestamps = Object.values(disconnectedAt).filter((value) => typeof value === "number");
+  if (timestamps.length === 0) return null;
+  return Math.min(...timestamps) + graceMs;
+}
+function hasExpiredDisconnect(disconnectedAt, now, graceMs) {
+  return Object.values(disconnectedAt).some((timestamp) => typeof timestamp === "number" && now - timestamp >= graceMs);
+}
+
 // server/authoritative-server.ts
 var PORT = Number(process.env.PVP_PORT ?? 8787);
 var GRACE_MS = 3e4;
@@ -5054,6 +5064,17 @@ function snapshot(room, seat, events = []) {
 }
 function broadcast(room, messageFactory) {
   for (const seat of ["player", "opponent"]) send(room.players[seat].socket, messageFactory(seat));
+}
+function scheduleRoomExpiry(room) {
+  if (room.timer) clearTimeout(room.timer);
+  room.timer = void 0;
+  const deadline = nextDisconnectDeadline(room.disconnectedAt, GRACE_MS);
+  if (deadline === null) return;
+  room.timer = setTimeout(() => {
+    room.timer = void 0;
+    if (hasExpiredDisconnect(room.disconnectedAt, Date.now(), GRACE_MS)) rooms.delete(room.id);
+    else scheduleRoomExpiry(room);
+  }, Math.max(0, deadline - Date.now()));
 }
 function matchQueue() {
   while (queue.length >= 2) {
@@ -5107,6 +5128,7 @@ function resume(socket, roomId, token) {
   participant.socket = socket;
   sockets.set(socket, { participant, room, seat });
   delete room.disconnectedAt[seat];
+  scheduleRoomExpiry(room);
   send(socket, { type: "duel.peer", status: "reconnected" });
   send(socket, snapshot(room, seat));
   broadcast(room, (otherSeat) => ({ type: "duel.peer", status: otherSeat === seat ? "reconnected" : "reconnected" }));
@@ -5169,6 +5191,8 @@ function leaveSession(socket) {
     if (participant.socket && participant.socket !== socket) sockets.delete(participant.socket);
     participant.socket = null;
   }
+  if (room.timer) clearTimeout(room.timer);
+  room.timer = void 0;
   rooms.delete(room.id);
   sockets.delete(socket);
 }
@@ -5177,12 +5201,11 @@ function disconnect(socket) {
   sockets.delete(socket);
   if (!entry?.room || !entry.seat) return cancel(socket);
   const room = entry.room;
-  if (room.players[entry.seat].socket === socket) room.players[entry.seat].socket = null;
+  if (room.players[entry.seat].socket !== socket) return;
+  room.players[entry.seat].socket = null;
   room.disconnectedAt[entry.seat] = Date.now();
   broadcast(room, () => ({ type: "duel.peer", status: "disconnected", graceMs: GRACE_MS }));
-  room.timer ??= setTimeout(() => {
-    if (Object.keys(room.disconnectedAt).length > 0) rooms.delete(room.id);
-  }, GRACE_MS);
+  scheduleRoomExpiry(room);
 }
 function createPvpServer() {
   const httpServer = (0, import_node_http.createServer)((_req, res) => {
