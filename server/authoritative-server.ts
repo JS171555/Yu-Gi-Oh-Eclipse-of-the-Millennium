@@ -7,7 +7,8 @@ import type { GameAction, GameEvent, GameState } from '../src/types/game.ts';
 import { ONLINE_PROTOCOL_VERSION, parseClientMessage, redactForSeat, type ClientMessage, type ServerMessage } from '../src/online/protocol.ts';
 import { hasExpiredDisconnect, nextDisconnectDeadline } from '../src/online/disconnectGrace.ts';
 
-const PORT = Number(process.env.PVP_PORT ?? 8787);
+const PORT = Number(process.env.PVP_PORT ?? process.env.PORT ?? 8787);
+const HOST = process.env.PVP_HOST ?? '0.0.0.0';
 const GRACE_MS = 30_000;
 const HEARTBEAT_MS = 10_000;
 
@@ -191,7 +192,7 @@ export function createPvpServer() {
   return httpServer;
 }
 
-if (process.env.VERCEL !== '1' && process.env.NODE_ENV !== 'production') {
+if (process.env.VERCEL !== '1' && (process.env.PVP_SERVER_MODE === 'standalone' || process.env.NODE_ENV !== 'production')) {
   const pvpServer = createPvpServer();
-  pvpServer.listen(PORT, '127.0.0.1', () => console.log(`Eclipse PvP listening on http://127.0.0.1:${PORT}`));
+  pvpServer.listen(PORT, HOST, () => console.log(`Eclipse PvP listening on http://${HOST}:${PORT}`));
 }

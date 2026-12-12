@@ -14,6 +14,12 @@ npx esbuild server/authoritative-server.ts --bundle --platform=node --format=cjs
 
 Localmente, use `npm run pvp:server` e `npm run dev`. O cliente local usa `ws://127.0.0.1:8787/ws`. Em produção, quando `VITE_PVP_WS_URL` não estiver definido, o cliente usa automaticamente `wss://<host>/api/server`.
 
+## Hospedagem em servidor WebSocket persistente
+
+Para usar um host Node.js persistente, configure o comando de início como `npm run pvp:server:standalone` e as variáveis `PVP_SERVER_MODE=standalone`, `PVP_HOST=0.0.0.0` e `PORT=<porta fornecida pelo host>`. Esse comando executa o bundle com Node, sem precisar de `tsx` no runtime. O servidor aceita `PORT` como fallback e escuta em todas as interfaces para que o proxy do provedor alcance o processo. O frontend deve ser compilado com `VITE_PVP_WS_URL=wss://<domínio-do-servidor>/ws`.
+
+No primeiro deploy, execute uma única réplica do servidor: fila, sockets e salas continuam em memória desse processo. Uma reinicialização encerra os duelos ativos; múltiplas réplicas precisam de datastore/pub-sub compartilhado antes de ativar escala horizontal. Não remova o endpoint Vercel `/api/server` até confirmar que o frontend publicado está usando o novo endereço WSS.
+
 ## Integração com o motor
 
 As ações `play`, `activateSet`, `setPosition`, `attack` e `endTurn` passam pelo mesmo `applyAction` e pelas mesmas regras, fusões, efeitos, armadilhas, condições de vitória e eventos visuais do modo NPC. Cada ação leva `actionId` e `baseRevision`; repetições são idempotentes e revisões antigas são recusadas. Cada cliente recebe sua própria perspectiva, com a mão e o deck ocultos do oponente. O modo NPC permanece local e continua usando a IA existente.

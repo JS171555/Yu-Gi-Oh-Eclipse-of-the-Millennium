@@ -5028,7 +5028,8 @@ function hasExpiredDisconnect(disconnectedAt, now, graceMs) {
 }
 
 // server/authoritative-server.ts
-var PORT = Number(process.env.PVP_PORT ?? 8787);
+var PORT = Number(process.env.PVP_PORT ?? process.env.PORT ?? 8787);
+var HOST = process.env.PVP_HOST ?? "0.0.0.0";
 var GRACE_MS = 3e4;
 var HEARTBEAT_MS = 1e4;
 var queue = [];
@@ -5234,9 +5235,9 @@ function createPvpServer() {
   }, HEARTBEAT_MS).unref();
   return httpServer;
 }
-if (process.env.VERCEL !== "1" && process.env.NODE_ENV !== "production") {
+if (process.env.VERCEL !== "1" && (process.env.PVP_SERVER_MODE === "standalone" || process.env.NODE_ENV !== "production")) {
   const pvpServer = createPvpServer();
-  pvpServer.listen(PORT, "127.0.0.1", () => console.log(`Eclipse PvP listening on http://127.0.0.1:${PORT}`));
+  pvpServer.listen(PORT, HOST, () => console.log(`Eclipse PvP listening on http://${HOST}:${PORT}`));
 }
 // Annotate the CommonJS export names for ESM import in node:
 0 && (module.exports = {
