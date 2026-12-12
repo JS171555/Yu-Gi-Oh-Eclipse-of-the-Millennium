@@ -65,6 +65,11 @@ export function App() {
     if (openingStep === 'menu') menuEnteredRef.current = true;
   }, [openingStep]);
 
+  // Recarregou a página no meio de um duelo PvP: retoma a sala salva nesta aba.
+  useEffect(() => {
+    if (useGameStore.getState().resumeOnline()) setOpeningStep('online');
+  }, []);
+
   useEffect(() => {
     if (online) return;
     if (!game?.winner) {

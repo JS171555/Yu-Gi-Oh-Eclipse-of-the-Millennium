@@ -3823,6 +3823,7 @@ var require_websocket_server = __commonJS({
 // server/authoritative-server.ts
 var authoritative_server_exports = {};
 __export(authoritative_server_exports, {
+  GRACE_MS: () => GRACE_MS,
   createPvpServer: () => createPvpServer
 });
 module.exports = __toCommonJS(authoritative_server_exports);
@@ -3886,6 +3887,11 @@ var db = {
     const c = cardById.get(id);
     if (!c) throw new Error(`Carta inexistente: ${id}`);
     return c;
+  },
+  /** Versão segura de getCard: devolve undefined para ids ocultos (0) ou desconhecidos. Use na interface. */
+  findCard(id) {
+    if (typeof id !== "number" || !Number.isInteger(id) || id <= 0) return void 0;
+    return cardById.get(id);
   },
   getDuelist(id) {
     const d = duelistById.get(id);
@@ -4978,6 +4984,7 @@ function parseClientMessage(raw) {
     if (!value || typeof value !== "object" || Array.isArray(value)) return null;
     const message = value;
     if (typeof message.type !== "string") return null;
+    if (message.type === "ping") return typeof message.t === "number" ? { type: "ping", t: message.t } : { type: "ping" };
     if (message.type === "queue.cancel") return { type: "queue.cancel" };
     if (message.type === "session.leave") return { type: "session.leave" };
     if (message.type === "duel.rematch") return { type: "duel.rematch" };
@@ -5030,13 +5037,20 @@ function hasExpiredDisconnect(disconnectedAt, now, graceMs) {
 // server/authoritative-server.ts
 var PORT = Number(process.env.PVP_PORT ?? process.env.PORT ?? 8787);
 var HOST = process.env.PVP_HOST ?? "0.0.0.0";
-var GRACE_MS = 3e4;
-var HEARTBEAT_MS = 1e4;
+var GRACE_MS = Number(process.env.PVP_GRACE_MS ?? 9e4);
+var HEARTBEAT_MS = 15e3;
+var FINISHED_ROOM_TTL_MS = 10 * 6e4;
+var alive = /* @__PURE__ */ new WeakMap();
 var queue = [];
 var rooms = /* @__PURE__ */ new Map();
 var sockets = /* @__PURE__ */ new Map();
 function send(socket, message) {
-  if (socket && socket.readyState === import_websocket.default.OPEN) socket.send(JSON.stringify(message));
+  if (!socket || socket.readyState !== import_websocket.default.OPEN) return;
+  try {
+    socket.send(JSON.stringify(message));
+  } catch (cause) {
+    console.error("[pvp] falha ao enviar", cause);
+  }
 }
 function error(socket, code, message) {
   send(socket, { type: "error", code, message });
@@ -5060,8 +5074,15 @@ function remapEvents(events, seat) {
     return event;
   });
 }
+function redactEvents(events) {
+  return events.map((event) => {
+    if (event.type === "draw" && event.player === "opponent") return { ...event, cardId: 0 };
+    if (event.type === "summon" && event.player === "opponent" && event.faceDown) return { ...event, cardId: 0 };
+    return event;
+  });
+}
 function snapshot(room, seat, events = []) {
-  return { type: "duel.snapshot", roomId: room.id, revision: room.revision, state: redactForSeat(room.state, seat), events: remapEvents(events, seat) };
+  return { type: "duel.snapshot", roomId: room.id, revision: room.revision, state: redactForSeat(room.state, seat), events: redactEvents(remapEvents(events, seat)) };
 }
 function broadcast(room, messageFactory) {
   for (const seat of ["player", "opponent"]) send(room.players[seat].socket, messageFactory(seat));
@@ -5073,9 +5094,23 @@ function scheduleRoomExpiry(room) {
   if (deadline === null) return;
   room.timer = setTimeout(() => {
     room.timer = void 0;
-    if (hasExpiredDisconnect(room.disconnectedAt, Date.now(), GRACE_MS)) rooms.delete(room.id);
+    if (hasExpiredDisconnect(room.disconnectedAt, Date.now(), GRACE_MS)) closeRoom(room);
     else scheduleRoomExpiry(room);
   }, Math.max(0, deadline - Date.now()));
+}
+function closeRoom(room, exceptSocket) {
+  if (room.closed) return;
+  room.closed = true;
+  if (room.timer) clearTimeout(room.timer);
+  room.timer = void 0;
+  for (const participant of Object.values(room.players)) {
+    if (participant.socket && participant.socket !== exceptSocket) {
+      send(participant.socket, { type: "duel.peer", status: "left" });
+      sockets.delete(participant.socket);
+    }
+    participant.socket = null;
+  }
+  rooms.delete(room.id);
 }
 function matchQueue() {
   while (queue.length >= 2) {
@@ -5126,13 +5161,24 @@ function resume(socket, roomId, token) {
   const seat = ["player", "opponent"].find((candidate) => room.players[candidate].resumeToken === token);
   if (!seat) return error(socket, "RESUME_DENIED", "Token de reconex\xE3o inv\xE1lido");
   const participant = room.players[seat];
+  const existing = sockets.get(socket);
+  if (existing && existing.participant !== participant) return error(socket, "ALREADY_QUEUED", "Esta conex\xE3o j\xE1 pertence a outra sess\xE3o");
+  const previous = participant.socket;
   participant.socket = socket;
   sockets.set(socket, { participant, room, seat });
+  if (previous && previous !== socket) {
+    sockets.delete(previous);
+    try {
+      previous.close(4e3, "replaced");
+    } catch {
+    }
+  }
   delete room.disconnectedAt[seat];
   scheduleRoomExpiry(room);
-  send(socket, { type: "duel.peer", status: "reconnected" });
   send(socket, snapshot(room, seat));
-  broadcast(room, (otherSeat) => ({ type: "duel.peer", status: otherSeat === seat ? "reconnected" : "reconnected" }));
+  const other = seat === "player" ? "opponent" : "player";
+  send(room.players[other].socket, { type: "duel.peer", status: "reconnected" });
+  if (room.disconnectedAt[other] !== void 0) send(socket, { type: "duel.peer", status: "disconnected", graceMs: Math.max(0, GRACE_MS - (Date.now() - room.disconnectedAt[other])) });
 }
 function action(socket, message) {
   const entry = sockets.get(socket);
@@ -5187,22 +5233,25 @@ function leaveSession(socket) {
   const entry = sockets.get(socket);
   if (!entry?.room || !entry.seat) return cancel(socket);
   const room = entry.room;
-  broadcast(room, () => ({ type: "duel.peer", status: "left" }));
-  for (const participant of Object.values(room.players)) {
-    if (participant.socket && participant.socket !== socket) sockets.delete(participant.socket);
-    participant.socket = null;
+  if (room.players[entry.seat].socket !== socket) {
+    sockets.delete(socket);
+    return;
   }
-  if (room.timer) clearTimeout(room.timer);
-  room.timer = void 0;
-  rooms.delete(room.id);
+  closeRoom(room, socket);
   sockets.delete(socket);
 }
 function disconnect(socket) {
   const entry = sockets.get(socket);
   sockets.delete(socket);
-  if (!entry?.room || !entry.seat) return cancel(socket);
+  if (!entry?.room || !entry.seat) {
+    if (entry) {
+      const index = queue.indexOf(entry.participant);
+      if (index >= 0) queue.splice(index, 1);
+    }
+    return;
+  }
   const room = entry.room;
-  if (room.players[entry.seat].socket !== socket) return;
+  if (room.closed || room.players[entry.seat].socket !== socket) return;
   room.players[entry.seat].socket = null;
   room.disconnectedAt[entry.seat] = Date.now();
   broadcast(room, () => ({ type: "duel.peer", status: "disconnected", graceMs: GRACE_MS }));
@@ -5215,31 +5264,66 @@ function createPvpServer() {
   });
   const wss = new import_websocket_server.default({ server: httpServer, maxPayload: 64 * 1024 });
   wss.on("connection", (socket) => {
+    alive.set(socket, true);
+    socket.on("pong", () => alive.set(socket, true));
     socket.on("message", (data) => {
-      const message = parseClientMessage(data.toString());
-      if (!message) return error(socket, "BAD_MESSAGE", "Mensagem inv\xE1lida");
-      if (message.type === "queue.join") join(socket, message);
-      else if (message.type === "queue.cancel") cancel(socket);
-      else if (message.type === "session.leave") leaveSession(socket);
-      else if (message.type === "session.resume") resume(socket, message.roomId, message.resumeToken);
-      else if (message.type === "duel.action") action(socket, message);
-      else if (message.type === "duel.rematch") rematch(socket);
+      alive.set(socket, true);
+      try {
+        handle(socket, data.toString());
+      } catch (cause) {
+        console.error("[pvp] erro ao tratar mensagem", cause);
+        error(socket, "SERVER_ERROR", "Erro interno ao processar a mensagem");
+      }
     });
     socket.on("close", () => disconnect(socket));
-    socket.on("error", () => disconnect(socket));
-  });
-  setInterval(() => {
-    wss.clients.forEach((socket) => {
-      if (socket.readyState === import_websocket.default.OPEN) socket.ping();
+    socket.on("error", (cause) => {
+      console.error("[pvp] erro de socket", cause);
+      disconnect(socket);
     });
-  }, HEARTBEAT_MS).unref();
+  });
+  const handle = (socket, raw) => {
+    const message = parseClientMessage(raw);
+    if (!message) return error(socket, "BAD_MESSAGE", "Mensagem inv\xE1lida");
+    if (message.type === "ping") return send(socket, { type: "pong", t: message.t });
+    if (message.type === "queue.join") join(socket, message);
+    else if (message.type === "queue.cancel") cancel(socket);
+    else if (message.type === "session.leave") leaveSession(socket);
+    else if (message.type === "session.resume") resume(socket, message.roomId, message.resumeToken);
+    else if (message.type === "duel.action") action(socket, message);
+    else if (message.type === "duel.rematch") rematch(socket);
+  };
+  const heartbeat = setInterval(() => {
+    wss.clients.forEach((socket) => {
+      if (alive.get(socket) === false) {
+        socket.terminate();
+        return;
+      }
+      alive.set(socket, false);
+      if (socket.readyState === import_websocket.default.OPEN) {
+        try {
+          socket.ping();
+        } catch {
+          socket.terminate();
+        }
+      }
+    });
+    const now = Date.now();
+    rooms.forEach((room) => {
+      const nobody = !room.players.player.socket && !room.players.opponent.socket;
+      const oldest = Math.min(...Object.values(room.disconnectedAt).filter((v) => typeof v === "number"));
+      if (nobody && room.state.winner && now - oldest > FINISHED_ROOM_TTL_MS) closeRoom(room);
+    });
+  }, HEARTBEAT_MS);
+  heartbeat.unref();
+  httpServer.on("close", () => clearInterval(heartbeat));
   return httpServer;
 }
-if (process.env.VERCEL !== "1" && (process.env.PVP_SERVER_MODE === "standalone" || process.env.NODE_ENV !== "production")) {
+if (process.env.VERCEL !== "1" && !process.env.VITEST && (process.env.PVP_SERVER_MODE === "standalone" || process.env.NODE_ENV !== "production")) {
   const pvpServer = createPvpServer();
   pvpServer.listen(PORT, HOST, () => console.log(`Eclipse PvP listening on http://${HOST}:${PORT}`));
 }
 // Annotate the CommonJS export names for ESM import in node:
 0 && (module.exports = {
+  GRACE_MS,
   createPvpServer
 });

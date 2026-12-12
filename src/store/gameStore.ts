@@ -8,7 +8,7 @@ import type { GameAction, GameEvent, GameState } from '../types/game';
 import { captureAttackVisual, playAttackVisual } from '../ui/attackFx';
 import { useUiStore } from '../ui/uiStore';
 import { randomSeed } from '../utils/random';
-import { connect, joinQueue, leaveSession, requestRematch, sendAction } from '../online/onlineClient';
+import { connect, joinQueue, leaveSession, requestRematch, resumeStoredSession, sendAction, type OnlineClientHandlers } from '../online/onlineClient';
 
 /** Primeiro duelista do jogo (Simon Muran, id 1 nos dados originais). */
 export const FIRST_OPPONENT_ID = 1;
@@ -37,6 +37,8 @@ export interface GameStore {
 
   startGame: (seed?: number, playerDeck?: readonly number[], duelistId?: number) => void;
   startOnline: (displayName?: string) => void;
+  /** Retoma a partida PvP desta aba após recarregar a página; false se não houver sessão salva. */
+  resumeOnline: () => boolean;
   /** Ação do jogador humano. Devolve false (e preenche `error`) se for inválida. */
   dispatch: (action: GameAction) => boolean;
   /** Executa UMA ação da IA (para animar passo a passo). */
@@ -47,6 +49,33 @@ export interface GameStore {
   leaveGame: () => void;
   acceptRematch: () => void;
   clearError: () => void;
+}
+
+/** Handlers do cliente PvP, compartilhados entre entrar na fila e retomar após recarregar a página. */
+function onlineHandlers(): OnlineClientHandlers {
+  const get = useGameStore.getState;
+  return {
+      onStatus: (status, message) => useGameStore.setState({ onlineStatus: status, ...(message ? { error: message } : status === 'matched' ? { error: null } : {}) }),
+      onMatched: (roomId, seat, _token, opponentName, revision, state) => useGameStore.setState({ game: state, prevGame: null, lastEvents: [], online: true, onlineRoomId: roomId, onlineSeat: seat, onlineRevision: revision, onlineOpponentName: opponentName, onlineStatus: 'matched', error: null, onlineRematchStatus: 'idle', onlineRematchAccepted: false, onlineRematchAcceptedCount: 0 }),
+      onSnapshot: (snapshot) => {
+        if (snapshot.revision < get().onlineRevision) return;
+        const rematchStarting = get().onlineRematchStatus === 'starting';
+        useGameStore.setState({ game: snapshot.state, prevGame: get().game, lastEvents: snapshot.events as GameEvent[], onlineRevision: snapshot.revision, online: true, error: null, onlineStatus: 'matched', ...(snapshot.state.winner || rematchStarting ? {} : { onlineRematchStatus: 'idle', onlineRematchAccepted: false, onlineRematchAcceptedCount: 0 }) });
+      },
+      onRejected: (message) => useGameStore.setState({ error: message }),
+      onPeer: (status) => {
+        if (status === 'left') {
+          useGameStore.getState().leaveGame();
+          return;
+        }
+        useGameStore.setState({ onlineStatus: status === 'disconnected' ? 'disconnected' : 'matched', error: status === 'disconnected' ? 'O oponente perdeu a conexão. Aguardando a tentativa de retorno.' : null });
+      },
+      onSessionLost: (message) => {
+        useGameStore.getState().leaveGame();
+        useGameStore.setState({ onlineStatus: 'error', error: message });
+      },
+      onRematch: (status, acceptedCount, acceptedByMe) => useGameStore.setState({ onlineRematchStatus: status, onlineRematchAccepted: acceptedByMe, onlineRematchAcceptedCount: acceptedCount }),
+    };
 }
 
 export const useGameStore = create<GameStore>((set, get) => ({
@@ -100,26 +129,16 @@ export const useGameStore = create<GameStore>((set, get) => ({
     const collection = useCollectionStore.getState();
     const deck = validateCollectionDeck(collection.deck, collection.owned).length === 0 ? collection.deck : db.starterDeck.cards;
     const playerId = globalThis.crypto?.randomUUID?.() ?? `${Date.now()}-${Math.random()}`;
-    connect({
-      onStatus: (status, message) => useGameStore.setState({ onlineStatus: status, ...(message ? { error: message } : status === 'matched' ? { error: null } : {}) }),
-      onMatched: (roomId, seat, _token, opponentName, revision, state) => useGameStore.setState({ game: state, prevGame: null, lastEvents: [], online: true, onlineRoomId: roomId, onlineSeat: seat, onlineRevision: revision, onlineOpponentName: opponentName, onlineStatus: 'matched', error: null, onlineRematchStatus: 'idle', onlineRematchAccepted: false, onlineRematchAcceptedCount: 0 }),
-      onSnapshot: (snapshot) => {
-        if (snapshot.revision < get().onlineRevision) return;
-        const rematchStarting = get().onlineRematchStatus === 'starting';
-        useGameStore.setState({ game: snapshot.state, prevGame: get().game, lastEvents: snapshot.events as GameEvent[], onlineRevision: snapshot.revision, online: true, error: null, onlineStatus: 'matched', ...(snapshot.state.winner || rematchStarting ? {} : { onlineRematchStatus: 'idle', onlineRematchAccepted: false, onlineRematchAcceptedCount: 0 }) });
-      },
-      onRejected: (message) => useGameStore.setState({ error: message }),
-      onPeer: (status) => {
-        if (status === 'left') {
-          useGameStore.getState().leaveGame();
-          return;
-        }
-        useGameStore.setState({ onlineStatus: status === 'disconnected' ? 'disconnected' : 'matched', error: status === 'disconnected' ? 'O oponente perdeu a conexão. Aguardando a tentativa de retorno.' : null });
-      },
-      onRematch: (status, acceptedCount, acceptedByMe) => useGameStore.setState({ onlineRematchStatus: status, onlineRematchAccepted: acceptedByMe, onlineRematchAcceptedCount: acceptedCount }),
-    });
+    connect(onlineHandlers());
     set({ online: true, onlineStatus: 'connecting', error: null, lastReward: null, rewardAwarded: false, onlineRematchStatus: 'idle', onlineRematchAccepted: false, onlineRematchAcceptedCount: 0 });
     joinQueue(playerId, displayName, deck);
+  },
+
+  resumeOnline: () => {
+    if (get().online) return false;
+    if (!resumeStoredSession(onlineHandlers())) return false;
+    set({ online: true, onlineStatus: 'connecting', error: null, lastReward: null, rewardAwarded: false });
+    return true;
   },
 
   dispatch: (action) => {

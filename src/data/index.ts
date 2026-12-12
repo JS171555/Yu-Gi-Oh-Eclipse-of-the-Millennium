@@ -40,6 +40,12 @@ export const db = {
     return c;
   },
 
+  /** Versão segura de getCard: devolve undefined para ids ocultos (0) ou desconhecidos. Use na interface. */
+  findCard(id: number | null | undefined): Card | undefined {
+    if (typeof id !== 'number' || !Number.isInteger(id) || id <= 0) return undefined;
+    return cardById.get(id);
+  },
+
   getDuelist(id: number): DuelistInfo {
     const d = duelistById.get(id);
     if (!d) throw new Error(`Duelista inexistente: ${id}`);

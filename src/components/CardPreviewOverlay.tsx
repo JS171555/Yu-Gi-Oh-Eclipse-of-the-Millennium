@@ -20,7 +20,7 @@ export function CardPreviewOverlay({ game }: { game: GameState }) {
   const cardId: number | undefined = fusionResultActive
     ? fusionPreviewCardId ?? undefined
     : cardIndex === null ? undefined : game.players.player.hand[cardIndex];
-  const card = cardId === undefined ? undefined : db.getCard(cardId);
+  const card = cardId === undefined ? undefined : db.findCard(cardId);
   const isMonster = card?.kind === 'monster';
   const faceDown = isMonster && (posChoice === 'attack-facedown' || posChoice === 'facedown');
   const overlayRef = useRef<HTMLDivElement>(null);

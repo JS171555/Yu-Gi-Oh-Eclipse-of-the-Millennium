@@ -21,7 +21,7 @@ export function SpellSlot({ game, owner, slot }: Props) {
   const hidden = spell.faceDown;
   // No PvP o servidor envia as cartas ocultas do oponente com cardId 0 (redactForSeat).
   // Só consulte o catálogo para cartas visíveis; db.getCard(0) lança e derruba a Arena (tela preta).
-  const card = hidden ? null : db.getCard(spell.cardId);
+  const card = hidden ? null : db.findCard(spell.cardId) ?? null;
   const selected = focus?.kind === 'spell' && focus.owner === owner && focus.slot === slot;
   return (
     <div className="slot slot-spell" data-testid={`${owner}-spell-${slot}`}>
@@ -33,7 +33,7 @@ export function SpellSlot({ game, owner, slot }: Props) {
         className={`absolute inset-0 grid place-items-center overflow-hidden rounded-md text-[9px] leading-tight ${selected ? 'is-selected' : ''} ${fxClass ?? ''}`}
         style={{ background: 'transparent', border: 0 }}
       >
-        {hidden ? <CardView cardId={null} /> : <CardView cardId={spell.cardId} useLocalArt />}
+        {hidden || !card ? <CardView cardId={null} /> : <CardView cardId={spell.cardId} useLocalArt />}
       </button>
     </div>
   );
