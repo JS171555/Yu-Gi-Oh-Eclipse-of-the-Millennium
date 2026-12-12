@@ -26,10 +26,12 @@ export function TitleScreen({ onStart, onDeck, onOpenFreeDuel, onOpenSpecialEven
   useLayoutEffect(() => {
     if (!entering || !menuRef.current) return;
 
-    const root = menuRef.current;
+      const root = menuRef.current;
     const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
       || document.documentElement.dataset.motion === 'reduced';
     const animationContext = gsap.context(() => {
+      const layout = root.querySelector('.main-menu__layout');
+      const panel = root.querySelector('.main-menu__panel');
       const brand = root.querySelector('.main-menu__brand');
       const eyebrow = root.querySelector('.main-menu__eyebrow');
       const logo = root.querySelector('.main-menu__brand img');
@@ -38,22 +40,33 @@ export function TitleScreen({ onStart, onDeck, onOpenFreeDuel, onOpenSpecialEven
       const utilities = root.querySelector('.main-menu__utilities');
 
       if (reducedMotion) {
-        gsap.set([root, brand, eyebrow, logo, caption, options, utilities], { clearProps: 'all', autoAlpha: 1 });
+        gsap.set([root, layout, panel, brand, eyebrow, logo, caption, options, utilities], { clearProps: 'all', autoAlpha: 1 });
         return;
       }
 
-      gsap.set([root, brand, eyebrow, logo, caption, options, utilities], { autoAlpha: 0 });
-      gsap.set([brand, logo, options, utilities], { y: 0, scale: 1 });
+      gsap.set([root, layout, panel, brand, eyebrow, logo, caption, options, utilities], { autoAlpha: 0 });
+      gsap.set([layout, panel, brand, logo, options, utilities], { x: 0, y: 0, scale: 1 });
 
       const timeline = gsap.timeline({ defaults: { ease: 'power3.out' } });
       timeline
         .to(root, { autoAlpha: 1, duration: 0.22 })
-        .fromTo(brand, { autoAlpha: 0, y: 22 }, { autoAlpha: 1, y: 0, duration: 0.62 }, '<')
+        .fromTo(layout, { autoAlpha: 0, y: 24 }, { autoAlpha: 1, y: 0, duration: 0.56 }, '<')
+        .fromTo(panel, { autoAlpha: 0, scale: 0.985 }, { autoAlpha: 1, scale: 1, duration: 0.48 }, '<0.06')
+        .fromTo(brand, { autoAlpha: 0, y: 18 }, { autoAlpha: 1, y: 0, duration: 0.52 }, '<0.04')
         .fromTo(eyebrow, { autoAlpha: 0, y: -10 }, { autoAlpha: 1, y: 0, duration: 0.34 }, '-=0.42')
         .fromTo(logo, { autoAlpha: 0, y: 14, scale: 0.94 }, { autoAlpha: 1, y: 0, scale: 1, duration: 0.58, ease: 'power2.out' }, '-=0.22')
         .fromTo(caption, { autoAlpha: 0, y: 8 }, { autoAlpha: 1, y: 0, duration: 0.3 }, '-=0.22')
-        .fromTo(options, { autoAlpha: 0, y: 18 }, { autoAlpha: 1, y: 0, duration: 0.42, stagger: 0.075, ease: 'power2.out' }, '-=0.08')
         .fromTo(utilities, { autoAlpha: 0, y: -10 }, { autoAlpha: 1, y: 0, duration: 0.36 }, '-=0.3');
+
+      options.forEach((option, index) => {
+        const fromX = index % 2 === 0 ? -96 : 96;
+        timeline.fromTo(
+          option,
+          { autoAlpha: 0, x: fromX, y: 8, scale: 0.985 },
+          { autoAlpha: 1, x: 0, y: 0, scale: 1, duration: 0.46, ease: 'power2.out' },
+          index === 0 ? '-=0.12' : '-=0.29',
+        );
+      });
     }, root);
 
     return () => animationContext.revert();
