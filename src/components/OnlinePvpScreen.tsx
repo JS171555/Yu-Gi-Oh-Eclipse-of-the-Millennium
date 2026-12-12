@@ -53,10 +53,10 @@ export function OnlinePvpScreen({ onBack, onOpenDeck }: { onBack: () => void; on
         </header>
 
         <section className="online-hero" aria-labelledby="online-title">
-          <h1 id="online-title">Modo Online</h1>
+          <h1 id="online-title">PvP Online</h1>
           <div className="online-beta-notice" role="note">
             <span className="online-beta-notice__dot" aria-hidden="true" />
-            <span>Modo Online em fase de testes</span>
+            <span>PvP Online em fase de testes</span>
           </div>
         </section>
 

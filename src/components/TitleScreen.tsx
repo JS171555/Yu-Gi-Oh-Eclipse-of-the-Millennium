@@ -91,7 +91,7 @@ export function TitleScreen({ onStart, onDeck, onOpenFreeDuel, onOpenSpecialEven
               <span className="main-menu__option-arrow" aria-hidden="true">↗</span>
             </button>
             <button type="button" className="main-menu__option is-online" onClick={() => onOpenOnline && navigate(onOpenOnline, 'online')} data-testid="menu-online-mode">
-              <span className="main-menu__option-copy"><strong>Online mode</strong><small>REAL DUELISTS</small></span>
+              <span className="main-menu__option-copy"><strong>PvP Online</strong><small>REAL DUELISTS</small></span>
               <span className="main-menu__option-arrow" aria-hidden="true">↗</span>
             </button>
           </nav>

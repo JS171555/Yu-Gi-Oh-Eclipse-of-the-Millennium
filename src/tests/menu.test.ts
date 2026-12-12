@@ -44,7 +44,7 @@ describe('fluxo do menu principal e abertura do duelo', () => {
     expect(demo).not.toContain('disabled=""');
     expect(markup).toContain('<strong>DEMO</strong>');
     expect(markup).not.toContain('COMEÇAR BATALHA');
-    expect(markup).toContain('Online mode');
+    expect(markup).toContain('PvP Online');
     expect(markup).toContain('aria-label="Seleção de modos de jogo"');
     expect(markup).toContain('class="main-menu__utilities"');
     expect(markup).toContain('aria-label="Utilidades do menu"');
@@ -90,7 +90,7 @@ describe('fluxo do menu principal e abertura do duelo', () => {
     vi.stubGlobal('localStorage', { getItem: vi.fn(() => 'Duelista'), setItem: vi.fn() });
     const markup = renderToStaticMarkup(createElement(OnlinePvpScreen, { onBack: vi.fn(), onOpenDeck: vi.fn() }));
 
-    expect(markup).toContain('Modo Online em fase de testes');
+    expect(markup).toContain('PvP Online em fase de testes');
     expect(markup).toContain('data-testid="online-pvp-screen"');
     expect(markup).toContain('Entrar na fila PvP');
     expect(markup).toContain('aria-label="Voltar ao menu"');
