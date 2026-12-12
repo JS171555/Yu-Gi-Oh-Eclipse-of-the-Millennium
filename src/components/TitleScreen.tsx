@@ -166,7 +166,7 @@ export function TitleScreen({ onStart, onDeck, onOpenFreeDuel, onOpenSpecialEven
           aria-label="Abrir configurações"
           title="Configurações"
         >
-          <Cog size={19} strokeWidth={1.7} aria-hidden="true" />
+          <Cog size={22} strokeWidth={1.7} aria-hidden="true" />
           <span>CONFIG</span>
         </button>
         <button
