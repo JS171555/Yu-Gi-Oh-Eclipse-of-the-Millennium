@@ -67,6 +67,14 @@ export function TitleScreen({ onStart, onDeck, onOpenFreeDuel, onOpenSpecialEven
           index === 0 ? '-=0.12' : '-=0.29',
         );
       });
+
+      timeline.to(logo, {
+        y: -5,
+        duration: 2.4,
+        repeat: -1,
+        yoyo: true,
+        ease: 'sine.inOut',
+      }, '+=0.08');
     }, root);
 
     return () => animationContext.revert();
