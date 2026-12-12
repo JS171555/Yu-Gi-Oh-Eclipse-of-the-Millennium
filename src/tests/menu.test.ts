@@ -49,6 +49,10 @@ describe('fluxo do menu principal e abertura do duelo', () => {
     expect(markup).toContain('class="main-menu__utilities"');
     expect(markup).toContain('aria-label="Utilidades do menu"');
     expect(markup).not.toContain('main-menu__option-icon');
+    expect(markup).not.toContain('main-menu__option-index');
+    for (const removedIndex of ['01', '02', '03', '04', '05']) {
+      expect(markup).not.toContain(`>${removedIndex}<`);
+    }
     expect(markup).not.toContain('EPISODE 01');
     expect(markup).not.toContain('ANCIENT DUELS');
     expect(markup).not.toContain('SELECT A MODE TO CONTINUE');

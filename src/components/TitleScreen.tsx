@@ -75,27 +75,22 @@ export function TitleScreen({ onStart, onDeck, onOpenFreeDuel, onOpenSpecialEven
           </header>
           <nav className="main-menu__options" aria-label="Modos de jogo">
             <button type="button" className="main-menu__option is-demo" onClick={() => navigate(onStart)} data-testid="menu-demo" data-action="start-battle">
-              <span className="main-menu__option-index">01</span>
               <span className="main-menu__option-copy"><strong>DEMO</strong><small>STORY DUEL</small></span>
               <span className="main-menu__option-arrow" aria-hidden="true">↗</span>
             </button>
             <button type="button" className="main-menu__option is-locked" aria-disabled="true" onClick={showComingSoonNotice} data-testid="menu-campaign">
-              <span className="main-menu__option-index">02</span>
               <span className="main-menu__option-copy"><strong>CAMPAIGN</strong><small>COMING SOON</small></span>
               <span className="main-menu__option-arrow" aria-hidden="true">—</span>
             </button>
             <button type="button" className="main-menu__option is-free-duel" onClick={() => navigate(onOpenFreeDuel, 'free-duel')} disabled={leavingTarget !== null} data-testid="menu-free-duel">
-              <span className="main-menu__option-index">03</span>
               <span className="main-menu__option-copy"><strong>FREE DUEL</strong><small>CUSTOM MATCH</small></span>
               <span className="main-menu__option-arrow" aria-hidden="true">↗</span>
             </button>
             <button type="button" className="main-menu__option is-deck" onClick={() => navigate(onDeck, 'deck')} disabled={leavingTarget !== null} data-testid="menu-deck">
-              <span className="main-menu__option-index">04</span>
               <span className="main-menu__option-copy"><strong>DECK</strong><small>CARD LABORATORY</small></span>
               <span className="main-menu__option-arrow" aria-hidden="true">↗</span>
             </button>
             <button type="button" className="main-menu__option is-online" onClick={() => onOpenOnline && navigate(onOpenOnline, 'online')} data-testid="menu-online-mode">
-              <span className="main-menu__option-index">05</span>
               <span className="main-menu__option-copy"><strong>Online mode</strong><small>REAL DUELISTS</small></span>
               <span className="main-menu__option-arrow" aria-hidden="true">↗</span>
             </button>
