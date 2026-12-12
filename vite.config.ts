@@ -5,6 +5,8 @@ import tailwindcss from '@tailwindcss/vite';
 import { VitePWA } from 'vite-plugin-pwa';
 
 export default defineConfig({
+  // Inclui iPhones com iOS 14/15 (Safari): sintaxe moderna é convertida no build.
+  build: { target: ['es2020', 'safari14', 'ios14', 'chrome87', 'edge88', 'firefox78'] },
   plugins: [
     react(),
     tailwindcss(),

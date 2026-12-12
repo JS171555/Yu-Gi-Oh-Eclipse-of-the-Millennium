@@ -14,6 +14,15 @@ export const RECONNECT_MAX_ATTEMPTS = 15;
 /** Ping de aplicação; sem nenhuma mensagem do servidor nesse prazo, a conexão é tida como morta. */
 export const CLIENT_PING_MS = 15_000;
 export const CLIENT_IDLE_TIMEOUT_MS = 40_000;
+/**
+ * Ao voltar do segundo plano (iOS/Safari congela a aba e pode matar o socket sem disparar `close`),
+ * o cliente manda um ping e espera no máximo este prazo por qualquer resposta antes de reconectar.
+ */
+export const WAKE_PROBE_MS = 4_000;
+/** Jogada enviada sem nenhuma resposta do servidor neste prazo indica socket "zumbi": reconecta e ressincroniza. */
+export const ACTION_ACK_TIMEOUT_MS = 6_000;
+/** No app instalado na tela inicial (iOS mata o processo), a sessão também fica no localStorage por este prazo. */
+export const STANDALONE_SESSION_TTL_MS = 10 * 60_000;
 const SESSION_KEY = 'eclipse-pvp-session';
 
 let socket: WebSocket | null = null;
@@ -26,6 +35,10 @@ let lastMessageAt = 0;
 let pendingJoin: { playerId: string; displayName: string; deck: number[] } | null = null;
 let queueJoinActive = false;
 let listenersInstalled = false;
+let probeTimer: ReturnType<typeof setTimeout> | null = null;
+let ackTimer: ReturnType<typeof setTimeout> | null = null;
+/** Conta mensagens recebidas; a sonda compara contagens (timestamps podem empatar no mesmo milissegundo). */
+let received = 0;
 
 export function reconnectDelay(attempt: number): number {
   return Math.min(RECONNECT_MAX_MS, RECONNECT_BASE_MS * 2 ** Math.max(0, attempt));
@@ -34,21 +47,45 @@ export function reconnectDelay(attempt: number): number {
 function storage(): Storage | null {
   try { return typeof sessionStorage === 'undefined' ? null : sessionStorage; } catch { return null; }
 }
-/** Guarda a sessão só nesta aba (sessionStorage): sobrevive a F5, não vaza para outras abas. */
+function localStore(): Storage | null {
+  try { return typeof localStorage === 'undefined' ? null : localStorage; } catch { return null; }
+}
+/** App aberto pelo ícone da tela inicial (uma janela só; no iOS o sistema encerra o processo em segundo plano). */
+export function isStandaloneApp(): boolean {
+  try {
+    if (typeof navigator !== 'undefined' && (navigator as Navigator & { standalone?: boolean }).standalone === true) return true;
+    return typeof window !== 'undefined' && typeof window.matchMedia === 'function' && window.matchMedia('(display-mode: standalone)').matches;
+  } catch { return false; }
+}
+/**
+ * Guarda a sessão nesta aba (sessionStorage): sobrevive a F5, não vaza para outras abas.
+ * No app instalado, também no localStorage com validade curta, pois o iOS pode encerrar o app e apagar o sessionStorage.
+ */
 function persistSession(args: ResumeArgs | null): void {
   const store = storage();
-  if (!store) return;
+  const local = localStore();
   try {
-    if (args) store.setItem(SESSION_KEY, JSON.stringify(args));
-    else store.removeItem(SESSION_KEY);
+    if (args) store?.setItem(SESSION_KEY, JSON.stringify(args));
+    else store?.removeItem(SESSION_KEY);
   } catch { /* armazenamento cheio ou bloqueado */ }
+  try {
+    if (args && isStandaloneApp()) local?.setItem(SESSION_KEY, JSON.stringify({ ...args, savedAt: Date.now() }));
+    else if (!args) local?.removeItem(SESSION_KEY);
+  } catch { /* armazenamento cheio ou bloqueado */ }
+}
+function parseSession(raw: string | null | undefined): (ResumeArgs & { savedAt?: number }) | null {
+  if (!raw) return null;
+  const value = JSON.parse(raw) as Partial<ResumeArgs & { savedAt: number }>;
+  return typeof value.roomId === 'string' && typeof value.resumeToken === 'string' ? { roomId: value.roomId, resumeToken: value.resumeToken, savedAt: value.savedAt } : null;
 }
 export function readStoredSession(): ResumeArgs | null {
   try {
-    const raw = storage()?.getItem(SESSION_KEY);
-    if (!raw) return null;
-    const value = JSON.parse(raw) as Partial<ResumeArgs>;
-    return typeof value.roomId === 'string' && typeof value.resumeToken === 'string' ? { roomId: value.roomId, resumeToken: value.resumeToken } : null;
+    const own = parseSession(storage()?.getItem(SESSION_KEY));
+    if (own) return { roomId: own.roomId, resumeToken: own.resumeToken };
+    if (!isStandaloneApp()) return null;
+    const saved = parseSession(localStore()?.getItem(SESSION_KEY));
+    if (!saved || typeof saved.savedAt !== 'number' || Date.now() - saved.savedAt > STANDALONE_SESSION_TTL_MS) return null;
+    return { roomId: saved.roomId, resumeToken: saved.resumeToken };
   } catch { return null; }
 }
 
@@ -73,6 +110,40 @@ function clearReconnectTimer(): void {
 function stopHeartbeat(): void {
   if (heartbeatTimer !== null) clearInterval(heartbeatTimer);
   heartbeatTimer = null;
+  clearProbe();
+  clearAck();
+}
+function clearProbe(): void {
+  if (probeTimer !== null) clearTimeout(probeTimer);
+  probeTimer = null;
+}
+function clearAck(): void {
+  if (ackTimer !== null) clearTimeout(ackTimer);
+  ackTimer = null;
+}
+/** Socket aparentemente aberto, mas sem resposta: descarta e retoma a sala na hora com um socket novo. */
+function replaceDeadSocket(current: WebSocket): void {
+  if (current !== socket) return;
+  dropSocket(current);
+  if (reconnectArgs && handlers) {
+    clearReconnectTimer();
+    attempts = Math.min(attempts, 1);
+    handlers.onStatus('disconnected', 'Conexão instável. Reconectando…');
+    openSocket();
+  } else if (queueJoinActive) {
+    queueJoinActive = false;
+    handlers?.onStatus('error', 'Conexão com o servidor PvP perdida. Entre na fila novamente.');
+  }
+}
+/** Confere se o socket atual ainda responde (usado ao voltar do segundo plano). */
+function probe(current: WebSocket): void {
+  if (probeTimer !== null) return;
+  const before = received;
+  if (!send({ type: 'ping', t: Date.now() })) return replaceDeadSocket(current);
+  probeTimer = setTimeout(() => {
+    probeTimer = null;
+    if (current === socket && received === before) replaceDeadSocket(current);
+  }, WAKE_PROBE_MS);
 }
 function startHeartbeat(current: WebSocket): void {
   stopHeartbeat();
@@ -80,9 +151,8 @@ function startHeartbeat(current: WebSocket): void {
   heartbeatTimer = setInterval(() => {
     if (current !== socket) return stopHeartbeat();
     if (Date.now() - lastMessageAt > CLIENT_IDLE_TIMEOUT_MS) {
-      // Aberta em aparência, mas muda: derruba e deixa o fluxo de reconexão agir.
-      dropSocket(current);
-      scheduleReconnect();
+      // Aberta em aparência, mas muda (ex.: aba congelada pelo iOS): troca o socket já.
+      replaceDeadSocket(current);
       return;
     }
     send({ type: 'ping', t: Date.now() });
@@ -160,6 +230,9 @@ function install(current: WebSocket): void {
   current.onmessage = (event) => {
     if (current !== socket) return;
     lastMessageAt = Date.now();
+    received += 1;
+    clearProbe();
+    clearAck();
     let message: ServerMessage;
     try {
       message = JSON.parse(event.data) as ServerMessage;
@@ -201,15 +274,27 @@ function openSocket(): void {
 function installGlobalListeners(): void {
   if (listenersInstalled || typeof window === 'undefined' || typeof window.addEventListener !== 'function') return;
   listenersInstalled = true;
-  const retryNow = () => {
-    if (!handlers || !reconnectArgs) return;
-    if (socket && socket.readyState <= WebSocket.OPEN) return;
-    clearReconnectTimer();
-    attempts = Math.min(attempts, 1);
-    openSocket();
-  };
-  window.addEventListener('online', retryNow);
-  if (typeof document !== 'undefined') document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') retryNow(); });
+  window.addEventListener('online', wake);
+  window.addEventListener('focus', wake);
+  // Safari/iOS: a página volta do cache de navegação (bfcache) com o socket já fechado, sem `close`.
+  window.addEventListener('pageshow', wake);
+  if (typeof document !== 'undefined') document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') wake(); });
+}
+/**
+ * A aba voltou ao primeiro plano ou a rede voltou. No iOS, os timers ficaram congelados e o socket
+ * pode estar morto sem ter disparado `close`: reconecta se fechado, senão confere com um ping curto.
+ */
+export function wake(): void {
+  if (!handlers) return;
+  if (socket && socket.readyState === WebSocket.OPEN) {
+    if (reconnectArgs || queueJoinActive) probe(socket);
+    return;
+  }
+  if (socket && socket.readyState === WebSocket.CONNECTING) return;
+  if (!reconnectArgs) return;
+  clearReconnectTimer();
+  attempts = Math.min(attempts, 1);
+  openSocket();
 }
 
 export function connect(nextHandlers: OnlineClientHandlers): void {
@@ -228,7 +313,18 @@ export function resumeStoredSession(nextHandlers: OnlineClientHandlers): boolean
 }
 export function joinQueue(playerId: string, displayName: string, deck: readonly number[]): void { if (queueJoinActive) return; reconnectArgs = null; persistSession(null); queueJoinActive = true; pendingJoin = { playerId, displayName, deck: [...deck] }; if (socket?.readyState === WebSocket.OPEN) { send({ type: 'queue.join', protocol: ONLINE_PROTOCOL_VERSION, ...pendingJoin }); pendingJoin = null; } }
 export function cancelQueue(): void { send({ type: 'queue.cancel' }); queueJoinActive = false; reconnectArgs = null; persistSession(null); pendingJoin = null; }
-export function sendAction(actionId: string, baseRevision: number, action: GameAction): boolean { return send({ type: 'duel.action', actionId, baseRevision, action }); }
+export function sendAction(actionId: string, baseRevision: number, action: GameAction): boolean {
+  const current = socket;
+  if (!current || !send({ type: 'duel.action', actionId, baseRevision, action })) return false;
+  // Toda jogada recebe resposta (snapshot ou rejeição). Sem resposta, o socket está "zumbi".
+  if (ackTimer === null) {
+    ackTimer = setTimeout(() => {
+      ackTimer = null;
+      replaceDeadSocket(current);
+    }, ACTION_ACK_TIMEOUT_MS);
+  }
+  return true;
+}
 export function requestRematch(): void { send({ type: 'duel.rematch' }); }
 export function leaveSession(): void {
   send({ type: 'session.leave' });

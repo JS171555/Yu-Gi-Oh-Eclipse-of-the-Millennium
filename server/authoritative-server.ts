@@ -9,8 +9,8 @@ import { hasExpiredDisconnect, nextDisconnectDeadline } from '../src/online/disc
 
 const PORT = Number(process.env.PVP_PORT ?? process.env.PORT ?? 8787);
 const HOST = process.env.PVP_HOST ?? '0.0.0.0';
-export const GRACE_MS = Number(process.env.PVP_GRACE_MS ?? 90_000);
-const HEARTBEAT_MS = 15_000;
+export const GRACE_MS = Number(process.env.PVP_GRACE_MS ?? 180_000);
+const HEARTBEAT_MS = Number(process.env.PVP_HEARTBEAT_MS ?? 15_000);
 /** Sala terminada (com vencedor) e sem ninguém conectado é descartada após este prazo. */
 const FINISHED_ROOM_TTL_MS = 10 * 60_000;
 
