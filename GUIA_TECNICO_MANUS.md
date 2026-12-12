@@ -314,6 +314,7 @@ npm test
 | Online: "conectando" eterno | Servidor fora do ar / URL errada / cold start do Render (plano gratuito leva ~30–60 s) | Console do navegador (WebSocket); confira `VITE_PVP_WS_URL`; acesse o serviço no Render. |
 | Online: ações rejeitadas (`duel.rejected`) | `baseRevision` desatualizado ou ação inválida | Cliente deve aplicar o snapshot mais recente; veja o `code` da rejeição. |
 | Online: comportamento diferente do local | Bundle `pvp-server.cjs` desatualizado | Regenere com esbuild ([seção 9](#9-online-pvp)) e redeploy no Render. |
+| Online: tela de um jogador fica preta e não volta | Componente chamou `db.getCard(0)` numa carta oculta do oponente (o servidor redige cartas viradas para baixo com `cardId: 0`); o erro desmonta o React | Nunca consulte o catálogo para cartas ocultas do oponente (ver `SpellSlot.tsx` e `onlineHiddenSpell.test.ts`). |
 | Online: oponente "some" e sala fecha | Passou da janela de 30 s | `online/disconnectGrace.ts`, `GRACE_MS` no servidor. |
 | Mudança de CSS não aparece | Regra sobrescrita por `controls.css` (carregado por último) ou especificidade | Inspecione no DevTools; ajuste no arquivo da camada correta. |
 | Usuário vê versão antiga após deploy | Service worker em cache | Recarregar duas vezes ou DevTools → Application → Service Workers → Unregister. |

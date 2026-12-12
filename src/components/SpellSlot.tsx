@@ -19,7 +19,9 @@ export function SpellSlot({ game, owner, slot }: Props) {
   const fxClass = useUiStore((s) => s.fx[`${owner}:spell:${slot}`]);
   if (!spell) return <div className="slot slot-spell is-empty" data-testid={`${owner}-spell-${slot}`} />;
   const hidden = spell.faceDown;
-  const card = db.getCard(spell.cardId);
+  // No PvP o servidor envia as cartas ocultas do oponente com cardId 0 (redactForSeat).
+  // Só consulte o catálogo para cartas visíveis; db.getCard(0) lança e derruba a Arena (tela preta).
+  const card = hidden ? null : db.getCard(spell.cardId);
   const selected = focus?.kind === 'spell' && focus.owner === owner && focus.slot === slot;
   return (
     <div className="slot slot-spell" data-testid={`${owner}-spell-${slot}`}>
@@ -27,7 +29,7 @@ export function SpellSlot({ game, owner, slot }: Props) {
         type="button"
         disabled={fusionPreviewPhase !== 'idle'}
         onClick={() => setFocus({ kind: 'spell', owner, slot })}
-        aria-label={hidden ? 'Carta virada para baixo' : card.name}
+        aria-label={hidden || !card ? 'Carta virada para baixo' : card.name}
         className={`absolute inset-0 grid place-items-center overflow-hidden rounded-md text-[9px] leading-tight ${selected ? 'is-selected' : ''} ${fxClass ?? ''}`}
         style={{ background: 'transparent', border: 0 }}
       >
