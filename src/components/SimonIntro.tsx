@@ -56,7 +56,7 @@ export function SimonIntro({
   }, []);
 
   useEffect(() => {
-    const delay = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    const delay = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false
       ? 0
       : cinematicEntry ? CINEMATIC_ENTRY_DURATION_MS : ENTRY_DURATION_MS;
     const timer = window.setTimeout(() => setEntered(true), delay);
@@ -66,7 +66,7 @@ export function SimonIntro({
   useEffect(() => {
     if (!entered || leaving || lineComplete) return;
 
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false) {
       setRevealedCharacters(dialogue.length);
       return;
     }

@@ -6,16 +6,28 @@ import type { GameEvent } from '../types/game';
 
 type MagicEvent = Extract<GameEvent, { type: 'magic' }>;
 
+export function subscribeToMediaQuery(query: string, onChange: (matches: boolean) => void): () => void {
+  if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return () => {};
+
+  const mediaQuery = window.matchMedia(query);
+  const notify = () => onChange(mediaQuery.matches);
+  notify();
+
+  if (typeof mediaQuery.addEventListener === 'function') {
+    mediaQuery.addEventListener('change', notify);
+    return () => mediaQuery.removeEventListener('change', notify);
+  }
+  if (typeof mediaQuery.addListener === 'function') {
+    mediaQuery.addListener(notify);
+    return () => mediaQuery.removeListener(notify);
+  }
+  return () => {};
+}
+
 export function useMediaQuery(query: string): boolean {
   const get = () => (typeof window !== 'undefined' && typeof window.matchMedia === 'function' ? window.matchMedia(query).matches : false);
   const [matches, setMatches] = useState(get);
-  useEffect(() => {
-    const mql = window.matchMedia(query);
-    const onChange = () => setMatches(mql.matches);
-    onChange();
-    mql.addEventListener('change', onChange);
-    return () => mql.removeEventListener('change', onChange);
-  }, [query]);
+  useEffect(() => subscribeToMediaQuery(query, setMatches), [query]);
   return matches;
 }
 

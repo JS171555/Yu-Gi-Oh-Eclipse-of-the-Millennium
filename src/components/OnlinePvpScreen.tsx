@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { useCollectionStore } from '../store/collectionStore';
 import { useGameStore } from '../store/gameStore';
 import { ArrowLeft } from '../ui/icons';
+import { readPvpPlayerName, savePvpPlayerName } from '../ui/pvpStorage';
 
 function statusCopy(status: string): { title: string; detail: string; tone: 'idle' | 'active' | 'warning' } {
   if (status === 'waiting') return { title: 'Procurando duelista', detail: 'Você será conectado automaticamente quando outro jogador entrar na fila.', tone: 'active' };
@@ -17,7 +18,7 @@ export function OnlinePvpScreen({ onBack, onOpenDeck }: { onBack: () => void; on
   const startOnline = useGameStore((s) => s.startOnline);
   const leaveGame = useGameStore((s) => s.leaveGame);
   const deck = useCollectionStore((s) => s.deck);
-  const [name, setName] = useState(() => localStorage.getItem('eclipse:pvp-name') ?? 'Duelista');
+  const [name, setName] = useState(readPvpPlayerName);
   const statusInfo = statusCopy(status);
   const deckLabel = useMemo(() => `${deck.length} / 40 cartas`, [deck.length]);
   const isBusy = status === 'waiting' || status === 'connecting' || status === 'matched' || status.includes('disconnected');
@@ -28,7 +29,7 @@ export function OnlinePvpScreen({ onBack, onOpenDeck }: { onBack: () => void; on
 
   function joinMatchmaking() {
     const safeName = name.trim() || 'Duelista';
-    localStorage.setItem('eclipse:pvp-name', safeName);
+    savePvpPlayerName(safeName);
     startOnline(safeName);
   }
 
