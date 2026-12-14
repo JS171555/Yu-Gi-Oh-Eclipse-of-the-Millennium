@@ -4466,3 +4466,16 @@ html[data-motion='reduced'] .main-menu-screen * { animation: none !important; tr
     background: rgba(25, 20, 14, .9);
   }
 }
+
+/* Alinhamento final dos títulos: centro geométrico de cada ecrã. */
+.deck-editor__header,
+.online-header,
+.settings-header { position: relative; }
+.screen-title {
+  position: absolute;
+  left: 50%;
+  max-width: calc(100% - 96px);
+  text-align: center;
+  transform: translateX(-50%);
+}
+.settings-heading { justify-content: center; text-align: center; }
