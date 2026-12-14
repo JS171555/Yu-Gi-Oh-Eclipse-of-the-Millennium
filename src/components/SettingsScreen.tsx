@@ -1,6 +1,6 @@
 import { Cog, RotateCcw, ArrowLeft, Check } from '../ui/icons';
 import { useSettingsStore, type EffectsMode } from '../store/settingsStore';
-import { AuthPanel } from './AuthPanel';
+import { isSupabaseConfigured, useAuthStore } from '../store/authStore';
 
 const EFFECT_OPTIONS: { value: EffectsMode; title: string; detail: string }[] = [
   { value: 'full', title: 'Completo', detail: 'Animações, efeitos e partículas.' },
@@ -14,6 +14,8 @@ export function SettingsScreen({ onBack }: { onBack: () => void }) {
   const setEffectsMode = useSettingsStore((state) => state.setEffectsMode);
   const setReducedMotion = useSettingsStore((state) => state.setReducedMotion);
   const resetSettings = useSettingsStore((state) => state.resetSettings);
+  const user = useAuthStore((state) => state.user);
+  const signInWithGoogle = useAuthStore((state) => state.signInWithGoogle);
 
   return (
     <main className="settings-screen" data-testid="settings-screen" aria-labelledby="settings-title">
@@ -32,7 +34,18 @@ export function SettingsScreen({ onBack }: { onBack: () => void }) {
         <div className="settings-screen__rule" aria-hidden="true"><span /></div>
         <p className="settings-screen__caption">PERSONALIZE SUA EXPERIÊNCIA</p>
 
-        <AuthPanel />
+        {!user ? (
+          <section className="settings-card settings-google-card" aria-labelledby="google-save-title" data-testid="guest-google-save">
+            <div className="settings-card__title">
+              <h2 id="google-save-title">Salvar seu progresso</h2>
+              <p>Convidado: vincule o Google para sincronizar suas cartas, deck e vitórias sem perder o save local.</p>
+            </div>
+            <button type="button" className="settings-google-button" onClick={() => void signInWithGoogle()} disabled={!isSupabaseConfigured}>
+              <span className="settings-google-button__mark">G</span>
+              <span><strong>Salvar dados com Google</strong><small>{isSupabaseConfigured ? 'Vincular e sincronizar agora' : 'Supabase indisponível neste ambiente'}</small></span>
+            </button>
+          </section>
+        ) : null}
 
         <section className="settings-card" aria-labelledby="performance-title">
           <div className="settings-card__title">

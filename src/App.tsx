@@ -12,6 +12,7 @@ import { TitleScreen } from './components/TitleScreen';
 import { OnlinePvpScreen } from './components/OnlinePvpScreen';
 import { DuelErrorBoundary } from './components/DuelErrorBoundary';
 import { SettingsScreen } from './components/SettingsScreen';
+import { AuthPanel } from './components/AuthPanel';
 import { SIMON_POST_DUEL_DIALOGUES } from './data/simonIntro';
 import { ROYAL_GUARD_INTRO_DIALOGUES } from './data/royalGuardIntro';
 import { IONA_INTRO_DIALOGUES, IONA_REDEMPTION_DIALOGUES } from './data/ionaIntro';
@@ -24,7 +25,7 @@ import { useUiStore } from './ui/uiStore';
 import { useAuthStore } from './store/authStore';
 
 type EntryPhase = 'idle' | 'duelists' | 'field' | 'scene' | 'lp';
-type OpeningStep = 'splash' | 'menu' | 'settings' | 'special-events' | 'deck' | 'free-duel' | 'online' | 'simon' | 'iona-intro' | 'simon-post-duel' | 'royal-guard-dialogue' | 'iona-post-duel';
+type OpeningStep = 'splash' | 'auth' | 'menu' | 'settings' | 'special-events' | 'deck' | 'free-duel' | 'online' | 'simon' | 'iona-intro' | 'simon-post-duel' | 'royal-guard-dialogue' | 'iona-post-duel';
 
 const SIMON_RESULT_HOLD_MS = 3_000;
 const POST_DUEL_TRANSITION_SWAP_MS = 900;
@@ -34,6 +35,7 @@ const IONA_RESULT_HOLD_MS = 3_000;
 /** Fluxo inicial e telas do menu; o Free Duel reutiliza o fluxo normal de duelo. */
 export function App() {
   const initAuth = useAuthStore((s) => s.init);
+  const authUser = useAuthStore((s) => s.user);
   const game = useGameStore((s) => s.game);
   const online = useGameStore((s) => s.online);
   const onlineRematchStatus = useGameStore((s) => s.onlineRematchStatus);
@@ -64,6 +66,10 @@ export function App() {
   const showIonaRedemptionDialogue = shouldShowIonaRedemptionDialogue(firstIonaVictory, game);
 
   useEffect(() => { initAuth(); }, [initAuth]);
+
+  useEffect(() => {
+    if (openingStep === 'auth' && authUser) setOpeningStep('menu');
+  }, [authUser, openingStep]);
 
   useEffect(() => {
     if (openingStep === 'menu') menuEnteredRef.current = true;
@@ -299,7 +305,23 @@ export function App() {
     );
   }
 
-  if (openingStep === 'splash') return <GameSplash onComplete={() => setOpeningStep('menu')} />;
+  if (openingStep === 'splash') return <GameSplash onComplete={() => setOpeningStep('auth')} />;
+  if (openingStep === 'auth') {
+    return (
+      <main className="auth-screen" data-testid="auth-screen" aria-labelledby="auth-screen-title">
+        <div className="auth-screen__backdrop" aria-hidden="true" />
+        <div className="auth-screen__shell">
+          <header className="auth-screen__brand">
+            <p>DUEL ACADEMY · 2000 BC</p>
+            <img src="/assets/menu/duel-title-logo.webp" alt="Yu-Gi-Oh Eclipse of the Millennium" />
+            <h1 id="auth-screen-title">ENTRE NAS SOMBRAS</h1>
+            <span>Salve sua jornada ou continue como convidado</span>
+          </header>
+          <AuthPanel onGuest={() => setOpeningStep('menu')} />
+        </div>
+      </main>
+    );
+  }
   if (openingStep === 'menu') {
     return <TitleScreen onStart={enterSimonIntro} onDeck={enterDeckEditor} onOpenFreeDuel={enterFreeDuel} onOpenSpecialEvents={enterSpecialEvents} onOpenOnline={enterOnline} onOpenSettings={enterSettings} entering={!menuEnteredRef.current} />;
   }

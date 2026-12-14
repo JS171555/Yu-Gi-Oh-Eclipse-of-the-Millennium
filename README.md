@@ -14,7 +14,7 @@ O projeto é construído como uma aplicação client-side: a partida, as regras 
 
 ## Contas e sincronização
 
-Em **Configurações → Conta e sincronização**, o jogador pode criar uma conta/entrar com e-mail, recuperar a senha ou continuar com Google. Ao entrar, o save local é mesclado com o save remoto, preservando cartas, vitórias e o deck já existente antes da vinculação. Sem login, o deck, coleção, vitórias e preferências continuam no `localStorage` como modo convidado.
+Antes do menu principal, o jogador pode criar uma conta/entrar com e-mail, recuperar a senha, continuar com Google ou escolher **Jogar como convidado**. Ao entrar ou vincular o Google, o save local é mesclado com o save remoto, preservando cartas, vitórias e o deck já existente. Nas Configurações, convidados têm apenas o botão **Salvar dados com Google**; sem vínculo, o deck, coleção, vitórias e preferências continuam no `localStorage`.
 
 O frontend usa somente a chave publicável do Supabase e a tabela `public.player_saves` aplica RLS com `auth.uid()`, de modo que cada usuário só lê e grava seu próprio save. Para desenvolvimento, copie `.env.example` para `.env.local` e preencha `VITE_SUPABASE_URL` e `VITE_SUPABASE_PUBLISHABLE_KEY`. Para ativar Google OAuth, habilite o provider Google no painel de Authentication e registre a URL do ambiente/deploy como redirect autorizado.
 
