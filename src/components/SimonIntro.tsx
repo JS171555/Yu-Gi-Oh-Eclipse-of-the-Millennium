@@ -83,11 +83,12 @@ export function SimonIntro({
   useEffect(() => {
     if (!leaving) return;
     const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
-    exitTimer.current = window.setTimeout(finishLeaving, reducedMotion ? 0 : EXIT_DURATION_MS);
+    const exitDuration = cinematicEntry ? CINEMATIC_ENTRY_DURATION_MS : EXIT_DURATION_MS;
+    exitTimer.current = window.setTimeout(finishLeaving, reducedMotion ? 0 : exitDuration);
     return () => {
       if (exitTimer.current !== null) window.clearTimeout(exitTimer.current);
     };
-  }, [leaving]);
+  }, [cinematicEntry, leaving]);
 
   function finishLeaving() {
     if (completionCalled.current) return;
