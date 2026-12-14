@@ -152,7 +152,6 @@ export function TitleScreen({ onStart, onDeck, onOpenFreeDuel, onOpenSpecialEven
                       <ChevronRight size={25} strokeWidth={1.4} aria-hidden="true" />
                     </button>
                   </div>
-                  <span className="main-menu__circular-hint" aria-hidden="true">USE AS SETAS PARA NAVEGAR</span>
                 </nav>
               )}
             </div>
