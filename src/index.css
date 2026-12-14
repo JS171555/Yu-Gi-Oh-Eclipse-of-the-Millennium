@@ -4258,3 +4258,41 @@ html[data-motion='reduced'] .main-menu-screen * { animation: none !important; tr
   .settings-logout:hover:not(:disabled),
   .settings-logout:active:not(:disabled) { transform: none; }
 }
+
+/* ---------- Limites do cabeçalho de Configurações ---------- */
+.settings-header {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  width: 100%;
+  min-width: 0;
+  margin-inline: auto;
+}
+.settings-heading {
+  grid-column: 2;
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+}
+.settings-heading h1 {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (max-width: 767px) {
+  .settings-header {
+    grid-template-columns: minmax(0, 1fr) auto;
+    row-gap: 10px;
+  }
+  .settings-heading {
+    grid-column: 1 / -1;
+    grid-row: 1;
+    justify-self: center;
+    max-width: 100%;
+  }
+  .settings-back {
+    grid-column: 1;
+    grid-row: 2;
+  }
+}
