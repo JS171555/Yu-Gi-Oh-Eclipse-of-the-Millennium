@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Cog, RotateCcw, ArrowLeft, Check, LogOut } from '../ui/icons';
+import { RotateCcw, ArrowLeft, Check, LogOut } from '../ui/icons';
 import { shouldReduceMotion, useSettingsStore, type EffectsMode } from '../store/settingsStore';
 import { isSupabaseConfigured, useAuthStore } from '../store/authStore';
 
@@ -41,15 +41,12 @@ export function SettingsScreen({ onBack, onLogout }: { onBack: () => void; onLog
             <span>Voltar ao menu</span>
           </button>
           <h1 id="settings-title" className="screen-title settings-heading">
-            <Cog size={20} strokeWidth={1.6} aria-hidden="true" />
             <span>Configurações</span>
           </h1>
         </header>
-        <div className="settings-screen__rule" aria-hidden="true"><span /></div>
-        <p className="settings-screen__caption">PERSONALIZE SUA EXPERIÊNCIA</p>
-
-        {!user ? (
-          <section className="settings-card settings-google-card" aria-labelledby="google-save-title" data-testid="guest-google-save">
+        <div className="settings-card-stack">
+          {!user ? (
+          <section className="settings-card settings-card--full settings-google-card" aria-labelledby="google-save-title" data-testid="guest-google-save">
             <div className="settings-card__title">
               <h2 id="google-save-title">Salvar seu progresso</h2>
               <p>Convidado: vincule o Google para sincronizar suas cartas, deck e vitórias sem perder o save local.</p>
@@ -59,9 +56,9 @@ export function SettingsScreen({ onBack, onLogout }: { onBack: () => void; onLog
               <span><strong>Salvar dados com Google</strong><small>{isSupabaseConfigured ? 'Vincular e sincronizar agora' : 'Supabase indisponível neste ambiente'}</small></span>
             </button>
           </section>
-        ) : null}
+          ) : null}
 
-        <section className="settings-card" aria-labelledby="performance-title">
+        <section className="settings-card settings-card--full" aria-labelledby="performance-title">
           <div className="settings-card__title">
             <h2 id="performance-title">Efeitos visuais</h2>
             <p>Aplicado ao jogo inteiro, incluindo o Online PvP.</p>
@@ -113,6 +110,7 @@ export function SettingsScreen({ onBack, onLogout }: { onBack: () => void; onLog
             </button>
           </section>
         ) : null}
+        </div>
 
         <footer className="settings-footer">
           <span>Salvo automaticamente neste dispositivo.</span>
