@@ -4296,3 +4296,48 @@ html[data-motion='reduced'] .main-menu-screen * { animation: none !important; tr
     grid-row: 2;
   }
 }
+
+/* ---------- Cabeçalho de Configurações: mesmo padrão das restantes telas ---------- */
+.settings-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  width: 100%;
+  min-width: 0;
+}
+.settings-heading {
+  display: inline-flex;
+  flex: 0 1 auto;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  min-width: 0;
+  max-width: calc(100% - 48px);
+  margin: 0;
+  overflow: visible;
+  white-space: nowrap;
+}
+.settings-heading span {
+  display: inline-block;
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: visible;
+  white-space: nowrap;
+}
+
+@media (max-width: 767px) {
+  .settings-header { gap: 10px; }
+  .settings-heading {
+    max-width: calc(100% - 48px);
+    font-size: clamp(20px, 7vw, 32px);
+    letter-spacing: .08em;
+  }
+}
+
+@media (max-width: 420px) {
+  .settings-heading {
+    max-width: calc(100% - 48px);
+    font-size: clamp(18px, 6.5vw, 26px);
+  }
+}

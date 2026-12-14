@@ -28,10 +28,10 @@ export function SettingsScreen({ onBack, onLogout }: { onBack: () => void; onLog
             <ArrowLeft size={17} strokeWidth={1.8} aria-hidden="true" />
             <span>Voltar ao menu</span>
           </button>
-          <div className="screen-title settings-heading">
+          <h1 id="settings-title" className="screen-title settings-heading">
             <Cog size={20} strokeWidth={1.6} aria-hidden="true" />
-            <h1 id="settings-title">Configurações</h1>
-          </div>
+            <span>Configurações</span>
+          </h1>
         </header>
         <div className="settings-screen__rule" aria-hidden="true"><span /></div>
         <p className="settings-screen__caption">PERSONALIZE SUA EXPERIÊNCIA</p>
