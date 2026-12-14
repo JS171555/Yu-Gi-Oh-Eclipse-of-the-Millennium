@@ -5,6 +5,7 @@ import { SIMON_DUEL_SCENERY } from './ArenaScenery';
 const ENTRY_DURATION_MS = 1_450;
 const CINEMATIC_ENTRY_DURATION_MS = 2_300;
 const EXIT_DURATION_MS = 1_050;
+const EXIT_SETTLE_MS = 140;
 const TYPEWRITER_STEP_MS = 24;
 const INTRO_DIALOGUE_LINES = SIMON_INTRO_DIALOGUES.map((text) => ({ speaker: 'SIMON MURAN' as const, text }));
 
@@ -96,7 +97,8 @@ export function SimonIntro({
 
   function handleFadeTransitionEnd(event: TransitionEvent<HTMLDivElement>) {
     if (!leaving || event.target !== event.currentTarget || event.propertyName !== 'opacity') return;
-    finishLeaving();
+    if (exitTimer.current !== null) window.clearTimeout(exitTimer.current);
+    exitTimer.current = window.setTimeout(finishLeaving, EXIT_SETTLE_MS);
   }
 
   function advance() {

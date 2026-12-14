@@ -1,8 +1,9 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type AnimationEvent } from 'react';
 import { ROYAL_GUARD_DUELIST_ID } from '../data';
 import { ArrowLeft, Swords } from '../ui/icons';
 
 const ROUTE_EXIT_MS = 260;
+const ROUTE_SETTLE_MS = 140;
 
 interface Props {
   simonUnlocked: boolean;
@@ -20,6 +21,7 @@ export function FreeDuelScreen({ simonUnlocked, simonDefeatCount, ionaUnlocked =
   const [leaving, setLeaving] = useState(false);
   const navigatingRef = useRef(false);
   const transitionTimer = useRef<number | null>(null);
+  const nextNavigation = useRef<(() => void) | null>(null);
 
   useEffect(() => () => {
     if (transitionTimer.current !== null) window.clearTimeout(transitionTimer.current);
@@ -33,8 +35,22 @@ export function FreeDuelScreen({ simonUnlocked, simonDefeatCount, ionaUnlocked =
       return;
     }
     setLeaving(true);
+    nextNavigation.current = next;
     const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
-    transitionTimer.current = window.setTimeout(next, reducedMotion ? 0 : ROUTE_EXIT_MS);
+    transitionTimer.current = window.setTimeout(finishNavigation, reducedMotion ? 0 : ROUTE_EXIT_MS + ROUTE_SETTLE_MS + 120);
+  }
+
+  function finishNavigation() {
+    const next = nextNavigation.current;
+    nextNavigation.current = null;
+    transitionTimer.current = null;
+    next?.();
+  }
+
+  function handleExitAnimationEnd(event: AnimationEvent<HTMLElement>) {
+    if (!leaving || event.target !== event.currentTarget || event.animationName !== 'route-screen-exit') return;
+    if (transitionTimer.current !== null) window.clearTimeout(transitionTimer.current);
+    transitionTimer.current = window.setTimeout(finishNavigation, ROUTE_SETTLE_MS);
   }
 
   const hasAvailableDuelists = ionaUnlocked || simonUnlocked || royalGuardUnlocked;
@@ -44,6 +60,7 @@ export function FreeDuelScreen({ simonUnlocked, simonDefeatCount, ionaUnlocked =
       className={`free-duel-screen${leaving ? ' is-leaving' : ''}`}
       data-testid="free-duel-screen"
       aria-label="Duelo livre"
+      onAnimationEnd={handleExitAnimationEnd}
     >
       <div className="free-duel-screen__landscape" aria-hidden="true" />
       <div className="free-duel-screen__vignette" aria-hidden="true" />
