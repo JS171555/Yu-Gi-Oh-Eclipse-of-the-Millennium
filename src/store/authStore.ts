@@ -24,6 +24,7 @@ interface AuthStore {
   error: string | null;
   message: string | null;
   syncState: SyncState;
+  dataRevision: number;
   init: () => void;
   setAuthView: (view: AuthView) => void;
   signIn: (email: string, password: string) => Promise<boolean>;
@@ -38,7 +39,8 @@ interface AuthStore {
 
 const LOCAL_PVP_NAME_KEY = 'eclipse:pvp-name';
 let unsubscribe: (() => void) | null = null;
-let syncing = false;
+let activeUserId: string | null = null;
+let syncGeneration = 0;
 
 function feedbackMessage(error: unknown): string {
   const message = error instanceof Error ? error.message : String(error);
@@ -53,8 +55,10 @@ function localPvpName(): string | null {
 }
 
 function persistPvpName(name: string | null): void {
-  if (!name) return;
-  try { window.localStorage.setItem(LOCAL_PVP_NAME_KEY, name); } catch { /* opcional */ }
+  try {
+    if (name) window.localStorage.setItem(LOCAL_PVP_NAME_KEY, name);
+    else window.localStorage.removeItem(LOCAL_PVP_NAME_KEY);
+  } catch { /* opcional */ }
 }
 
 export function isPasswordRecoveryUrl(url: string): boolean {
@@ -70,8 +74,18 @@ export function isPasswordRecoveryUrl(url: string): boolean {
 /** Remove o estado que não pode atravessar contas no mesmo navegador. */
 export function clearLocalPlayerData(): void {
   useCollectionStore.getState().replaceCollection(defaultCollection());
+  useSettingsStore.getState().resetSettings();
   clearProgress();
   try { window.localStorage.removeItem(LOCAL_PVP_NAME_KEY); } catch { /* opcional */ }
+}
+
+function emptyPayload(): SavePayload {
+  return {
+    collection: defaultCollection(),
+    progress: { simonDefeatCount: 0, ionaDefeatCount: 0, royalGuardDefeatCount: 0 },
+    settings: { effectsMode: 'full', reducedMotion: false },
+    pvp_name: null,
+  };
 }
 
 function localPayload(): SavePayload {
@@ -92,56 +106,41 @@ function remotePayload(row: RemotePlayerSave): SavePayload {
   };
 }
 
-function mergePayload(local: SavePayload, remote: SavePayload | null): SavePayload {
-  if (!remote) return local;
-  const owned: Record<number, number> = { ...remote.collection.owned };
-  for (const [id, count] of Object.entries(local.collection.owned)) {
-    const numericId = Number(id);
-    owned[numericId] = Math.max(Number(owned[numericId] ?? 0), Number(count));
-  }
-  const drops = [...new Set([...remote.collection.drops, ...local.collection.drops])];
-  const starter = defaultCollection().deck;
-  const localIsStarter = JSON.stringify(local.collection.deck) === JSON.stringify(starter);
-  const collection: CollectionSnapshot = {
-    owned,
-    drops,
-    deck: localIsStarter ? [...remote.collection.deck] : [...local.collection.deck],
-    draftDeck: localIsStarter ? [...remote.collection.draftDeck] : [...local.collection.draftDeck],
-  };
-  return {
-    collection,
-    progress: {
-      simonDefeatCount: Math.max(local.progress.simonDefeatCount, remote.progress.simonDefeatCount),
-      ionaDefeatCount: Math.max(local.progress.ionaDefeatCount, remote.progress.ionaDefeatCount),
-      royalGuardDefeatCount: Math.max(local.progress.royalGuardDefeatCount, remote.progress.royalGuardDefeatCount),
-    },
-    settings: local.settings,
-    pvp_name: local.pvp_name ?? remote.pvp_name,
-  };
-}
-
-async function syncUserData(userId: string): Promise<boolean> {
-  if (!supabase || syncing) return false;
-  syncing = true;
+async function syncUserData(userId: string, hydrate = false): Promise<boolean> {
+  if (!supabase || activeUserId !== userId) return false;
+  const generation = syncGeneration;
   useAuthStore.setState({ syncState: 'syncing', error: null });
   try {
     const { data, error } = await supabase.from('player_saves').select('user_id,collection,progress,settings,pvp_name,updated_at').eq('user_id', userId).maybeSingle();
     if (error) throw error;
-    const merged = mergePayload(localPayload(), data ? remotePayload(data as RemotePlayerSave) : null);
-    useCollectionStore.getState().replaceCollection(merged.collection);
-    useSettingsStore.getState().replaceSettings(merged.settings);
-    applyProgress(merged.progress);
-    persistPvpName(merged.pvp_name);
-    const { error: saveError } = await supabase.from('player_saves').upsert({ user_id: userId, ...merged }, { onConflict: 'user_id' });
+    if (generation !== syncGeneration || activeUserId !== userId || useAuthStore.getState().user?.id !== userId) return false;
+    // A login hidrata exclusivamente a conta autenticada. Nunca mistura o
+    // localStorage deixado pela conta anterior com o registo remoto novo.
+    const payload = hydrate ? (data ? remotePayload(data as RemotePlayerSave) : emptyPayload()) : localPayload();
+    if (hydrate) {
+      useCollectionStore.getState().replaceCollection(payload.collection);
+      useSettingsStore.getState().replaceSettings(payload.settings);
+      applyProgress(payload.progress);
+      persistPvpName(payload.pvp_name);
+      useAuthStore.setState({ dataRevision: useAuthStore.getState().dataRevision + 1 });
+    }
+    const { error: saveError } = await supabase.from('player_saves').upsert({ user_id: userId, ...payload }, { onConflict: 'user_id' });
     if (saveError) throw saveError;
+    if (generation !== syncGeneration || activeUserId !== userId) return false;
     useAuthStore.setState({ syncState: 'synced' });
     return true;
   } catch (error) {
-    useAuthStore.setState({ syncState: 'error', error: feedbackMessage(error) });
+    if (generation === syncGeneration && activeUserId === userId) useAuthStore.setState({ syncState: 'error', error: feedbackMessage(error) });
     return false;
-  } finally {
-    syncing = false;
   }
+}
+
+function beginUserSession(userId: string): void {
+  if (activeUserId === userId) return;
+  syncGeneration += 1;
+  activeUserId = userId;
+  clearLocalPlayerData();
+  useAuthStore.setState((state) => ({ syncState: 'idle', dataRevision: state.dataRevision + 1 }));
 }
 
 export const useAuthStore = create<AuthStore>((set, get) => ({
@@ -153,6 +152,7 @@ export const useAuthStore = create<AuthStore>((set, get) => ({
   error: null,
   message: null,
   syncState: 'idle',
+  dataRevision: 0,
 
   init: () => {
     if (get().initialized) return;
@@ -163,13 +163,28 @@ export const useAuthStore = create<AuthStore>((set, get) => ({
     if (!supabase) return;
     void supabase.auth.getSession().then(({ data }) => {
       set({ session: data.session, user: data.session?.user ?? null });
-      if (data.session?.user) void syncUserData(data.session.user.id);
+      if (data.session?.user) {
+        beginUserSession(data.session.user.id);
+        void syncUserData(data.session.user.id, true);
+      } else {
+        activeUserId = null;
+        clearLocalPlayerData();
+      }
     });
     unsubscribe?.();
     const { data } = supabase.auth.onAuthStateChange((event, session) => {
       set({ session, user: session?.user ?? null });
       if (event === 'PASSWORD_RECOVERY') set({ authView: 'update-password', error: null, message: null });
-      if (session?.user && event !== 'TOKEN_REFRESHED') void syncUserData(session.user.id);
+      if (session?.user && event !== 'TOKEN_REFRESHED') {
+        beginUserSession(session.user.id);
+        void syncUserData(session.user.id, true);
+      }
+      if (!session?.user && event === 'SIGNED_OUT') {
+        syncGeneration += 1;
+        activeUserId = null;
+        clearLocalPlayerData();
+        set((state) => ({ syncState: 'idle', dataRevision: state.dataRevision + 1 }));
+      }
     });
     unsubscribe = () => data.subscription.unsubscribe();
   },
@@ -221,13 +236,15 @@ export const useAuthStore = create<AuthStore>((set, get) => ({
     try {
       if (supabase) await supabase.auth.signOut();
     } finally {
+      syncGeneration += 1;
+      activeUserId = null;
       clearLocalPlayerData();
-      set({ user: null, session: null, syncState: 'idle', authView: 'login', message: 'Você saiu da conta. Os dados locais foram desvinculados.' });
+      set((state) => ({ user: null, session: null, syncState: 'idle', authView: 'login', dataRevision: state.dataRevision + 1, message: 'Você saiu da conta. Os dados locais foram desvinculados.' }));
     }
   },
   syncNow: async () => {
     const user = get().user;
-    return user ? syncUserData(user.id) : false;
+    return user ? syncUserData(user.id, false) : false;
   },
   clearFeedback: () => set({ error: null, message: null }),
 }));

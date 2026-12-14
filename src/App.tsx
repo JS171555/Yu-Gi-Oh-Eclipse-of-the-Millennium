@@ -37,6 +37,7 @@ export function App() {
   const initAuth = useAuthStore((s) => s.init);
   const authUser = useAuthStore((s) => s.user);
   const authView = useAuthStore((s) => s.authView);
+  const authDataRevision = useAuthStore((s) => s.dataRevision);
   const game = useGameStore((s) => s.game);
   const online = useGameStore((s) => s.online);
   const onlineRematchStatus = useGameStore((s) => s.onlineRematchStatus);
@@ -67,6 +68,18 @@ export function App() {
   const showIonaRedemptionDialogue = shouldShowIonaRedemptionDialogue(firstIonaVictory, game);
 
   useEffect(() => { initAuth(); }, [initAuth]);
+
+  // O progresso é mantido em localStorage por compatibilidade, não num store
+  // reativo. Releia-o quando a sessão muda ou quando a conta termina de ser
+  // hidratada, para que desbloqueios da conta anterior nunca permaneçam na UI.
+  useEffect(() => {
+    setSimonUnlocked(hasDefeatedSimon());
+    setSimonDefeatCount(getSimonDefeatCount());
+    setIonaUnlocked(hasDefeatedIona());
+    setIonaDefeatCount(getIonaDefeatCount());
+    setRoyalGuardUnlocked(hasDefeatedRoyalGuard());
+    setRoyalGuardDefeatCount(getRoyalGuardDefeatCount());
+  }, [authUser?.id, authDataRevision]);
 
   useEffect(() => {
     if (openingStep === 'auth' && authUser && authView !== 'update-password') setOpeningStep('menu');
