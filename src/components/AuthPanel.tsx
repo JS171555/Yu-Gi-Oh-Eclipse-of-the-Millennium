@@ -67,7 +67,10 @@ export function AuthPanel({ onGuest }: { onGuest?: () => void }) {
     <section className={`account-card${onGuest ? ' auth-panel--gate' : ''}`} data-testid="auth-panel" aria-labelledby="account-title">
       {!onGuest ? <div className="account-card__header"><Shield size={20} aria-hidden="true" /><div><h2 id="account-title">Conta e sincronização</h2><p>Jogue como convidado ou salve seu progresso na nuvem.</p></div></div> : null}
       {!isSupabaseConfigured ? <p className="account-card__notice">A autenticação será ativada quando as variáveis públicas do Supabase forem configuradas.</p> : null}
-      <div className="auth-panel__title-row"><button type="button" className="auth-back" onClick={() => setAuthView('login')} disabled={authView === 'login'} aria-label="Voltar para entrar"><ArrowLeft size={15} /></button><h3>{titles[authView]}</h3></div>
+      <div className={`auth-panel__title-row${authView === 'login' ? ' is-login' : ''}`}>
+        {authView !== 'login' ? <button type="button" className="auth-back" onClick={() => setAuthView('login')} aria-label="Voltar para entrar"><ArrowLeft size={15} /></button> : null}
+        <h3>{titles[authView]}</h3>
+      </div>
       {authView === 'login' || authView === 'signup' ? <button type="button" className="google-button" onClick={() => void signInWithGoogle()} disabled={loading || !isSupabaseConfigured}>Continuar com Google</button> : null}
       {authView === 'login' || authView === 'signup' ? <div className="auth-divider"><span>ou use seu e-mail</span></div> : null}
       <form className="auth-form" onSubmit={(event) => void submit(event)}>
