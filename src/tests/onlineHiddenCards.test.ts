@@ -8,12 +8,25 @@ import { CardView } from '../components/CardView';
 import { CardDetail } from '../components/CardDetail';
 import { MonsterSlot } from '../components/MonsterSlot';
 import { SpellSlot } from '../components/SpellSlot';
+import { MonsterActions } from '../components/MonsterActions';
+import { mon } from './helpers';
 
 function hiddenView() {
   const state = createGame({ seed: 3, playerDeck: db.starterDeck.cards, opponentDeck: db.starterDeck.cards, duelistId: 1 }).state;
   const monsterId = db.starterDeck.cards.find((id) => db.getCard(id).kind === 'monster') as number;
   state.players.opponent.monsters[0] = { cardId: monsterId, faceDown: true, position: 'defense', equipLevels: 0, curseLevels: 0, equipCardIds: [], hasAttacked: false } as never;
   state.players.opponent.spells[1] = { cardId: db.starterDeck.cards[0], faceDown: true } as never;
+  return redactForSeat(state, 'player');
+}
+
+function hiddenBattleView(position: 'attack' | 'defense') {
+  const state = createGame({ seed: 4, playerDeck: db.starterDeck.cards, opponentDeck: db.starterDeck.cards, duelistId: 1 }).state;
+  const monsters = db.cards.filter((card) => card.kind === 'monster').slice(0, 2);
+  state.players.player.monsters[0] = mon(monsters[0]!.id);
+  state.players.opponent.monsters[0] = mon(monsters[1]!.id, { faceDown: true, position });
+  state.active = 'player';
+  state.turn = 2;
+  state.phase = 'battle';
   return redactForSeat(state, 'player');
 }
 
@@ -40,5 +53,15 @@ describe('PvP: cartas ocultas nunca derrubam a Arena', () => {
     const view = hiddenView();
     expect(renderToStaticMarkup(createElement(MonsterSlot, { game: view, owner: 'opponent', slot: 0 }))).toContain('fm-card-back');
     expect(renderToStaticMarkup(createElement(SpellSlot, { game: view, owner: 'opponent', slot: 1 }))).toContain('fm-card-back');
+  });
+
+  it.each(['attack', 'defense'] as const)('renderiza as ações do jogador sem inspecionar um alvo oculto em %s', (position) => {
+    const view = hiddenBattleView(position);
+    expect(view.players.opponent.monsters[0]?.cardId).toBe(0);
+
+    const markup = renderToStaticMarkup(createElement(MonsterActions, { game: view, slot: 0, compact: true }));
+    const attackButton = markup.match(/<button\b[^>]*aria-label="Atacar"[^>]*>/)?.[0];
+    expect(attackButton).toBeDefined();
+    expect(attackButton).not.toContain('disabled');
   });
 });

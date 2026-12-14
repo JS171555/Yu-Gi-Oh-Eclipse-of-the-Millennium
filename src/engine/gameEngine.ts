@@ -650,14 +650,23 @@ function doSetPosition(state: GameState, who: PlayerId, a: Extract<GameAction, {
   events.push({ type: 'position', player: who, slot: a.slot, position: a.position, faceDown: m.faceDown });
 }
 
+/** Valida apenas se o jogador pode declarar um ataque, sem inspecionar seu alvo. */
+export function attackBlockReason(state: GameState, who: PlayerId, slot: number): string | null {
+  if (state.winner) return 'A partida já terminou';
+  if (state.turn === 1) return 'Não é possível atacar no primeiro turno da partida';
+  if (isAttackBlocked(state, who)) return 'Swords of Revealing Light impede seus ataques';
+  const attacker = state.players[who].monsters[slot];
+  if (!attacker) return 'Não há monstro atacante nesse espaço';
+  if (attacker.hasAttacked) return 'Esse monstro já atacou neste turno';
+  return null;
+}
+
 function doAttack(state: GameState, who: PlayerId, a: Extract<GameAction, { type: 'attack' }>, events: GameEvent[]): void {
-  if (state.winner) throw new RuleError('A partida já terminou');
-  if (state.turn === 1) throw new RuleError('Não é possível atacar no primeiro turno da partida');
-  if (isAttackBlocked(state, who)) throw new RuleError('Swords of Revealing Light impede seus ataques');
+  const blockReason = attackBlockReason(state, who, a.attackerSlot);
+  if (blockReason) throw new RuleError(blockReason);
   const foe = otherPlayer(who);
   const attacker = state.players[who].monsters[a.attackerSlot];
   if (!attacker) throw new RuleError('Não há monstro atacante nesse espaço');
-  if (attacker.hasAttacked) throw new RuleError('Esse monstro já atacou neste turno');
   const oppMonsters = state.players[foe].monsters;
   const hasTargets = oppMonsters.some((m) => m !== null);
 

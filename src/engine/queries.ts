@@ -1,5 +1,5 @@
 import { resolveBattle, type BattleOutcome } from './battleRules';
-import { tryAction } from './gameEngine';
+import { attackBlockReason as engineAttackBlockReason, tryAction } from './gameEngine';
 import type { GameState } from '../types/game';
 import { otherPlayer, type PlayerId } from '../types/player';
 
@@ -24,11 +24,8 @@ export function attackTargets(state: GameState, who: PlayerId): AttackTarget[] {
 export function attackBlockReason(state: GameState, who: PlayerId, slot: number): string | null {
   if (state.winner) return 'A partida terminou';
   if (state.active !== who) return 'Não é o seu turno';
-  const m = state.players[who].monsters[slot];
-  if (!m) return 'Não há monstro aqui';
-  const target = attackTargets(state, who)[0] as AttackTarget;
-  const r = tryAction(state, { type: 'attack', attackerSlot: slot, target });
-  return r.ok ? null : r.error;
+  if (!state.players[who].monsters[slot]) return 'Não há monstro aqui';
+  return engineAttackBlockReason(state, who, slot);
 }
 
 /** Por que não é possível mudar a posição do monstro (null = pode). */
