@@ -315,7 +315,7 @@ export function App() {
     // Mesma árvore nas duas etapas: o título não é remontado nem muda de lugar.
     return <TitleScreen
       authContent={openingStep === 'auth' ? <AuthPanel onGuest={() => setOpeningStep('menu')} /> : null}
-      onStart={enterSimonIntro} onDeck={enterDeckEditor} onOpenFreeDuel={enterFreeDuel} onOpenSpecialEvents={enterSpecialEvents} onOpenOnline={enterOnline} onOpenSettings={enterSettings}
+      onStart={enterSimonIntro} onDeck={enterDeckEditor} onOpenFreeDuel={enterFreeDuel} onOpenSpecialEvents={enterSpecialEvents} onOpenOnline={enterOnline} onOpenSettings={enterSettings} onLogout={logout}
       entering={!menuEnteredRef.current}
     />;
   }

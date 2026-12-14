@@ -13,16 +13,18 @@ const MENU_OPTIONS = [
   { id: 'deck', label: 'DECK', subtitle: 'CARD LABORATORY' },
   { id: 'settings', label: 'CONFIGURAÇÕES', subtitle: 'SYSTEM SETTINGS' },
   { id: 'special-events', label: 'EVENTOS ESPECIAIS', subtitle: 'ANCIENT MYSTERIES' },
+  { id: 'logout', label: 'SAIR', subtitle: 'ENCERRAR SESSÃO' },
 ] as const;
 
 /** Tela única de entrada: autenticação e menu principal compartilham cenário e título. */
-export function TitleScreen({ onStart, onDeck, onOpenFreeDuel, onOpenSpecialEvents, onOpenOnline, onOpenSettings, entering = false, authContent = null }: {
+export function TitleScreen({ onStart, onDeck, onOpenFreeDuel, onOpenSpecialEvents, onOpenOnline, onOpenSettings, onLogout, entering = false, authContent = null }: {
   onStart: () => void;
   onDeck: () => void;
   onOpenFreeDuel: () => void;
   onOpenSpecialEvents: () => void;
   onOpenOnline?: () => void;
   onOpenSettings?: () => void;
+  onLogout?: () => void;
   /** Entrada suave vinda da logo de abertura. */
   entering?: boolean;
   /** Quando presente, mostra a etapa de autenticação no lugar dos modos de jogo. */
@@ -98,6 +100,7 @@ export function TitleScreen({ onStart, onDeck, onOpenFreeDuel, onOpenSpecialEven
     if (option.id === 'online') return onOpenOnline ? navigate(onOpenOnline, 'online') : undefined;
     if (option.id === 'deck') return navigate(onDeck, 'deck');
     if (option.id === 'settings') return onOpenSettings ? navigate(onOpenSettings, 'settings') : undefined;
+    if (option.id === 'logout') return onLogout?.();
     return openSpecialEvents();
   }
 

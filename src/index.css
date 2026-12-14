@@ -3757,6 +3757,16 @@ button:focus-visible {
 .main-menu__orb-option.is-campaign strong,
 .main-menu__orb-option.is-campaign .main-menu__orb-mark { color: rgba(220, 210, 187, .72); }
 .main-menu__orb-option.is-settings strong { max-width: 78%; font-size: clamp(12px, 1.65vw, 19px); letter-spacing: .07em; line-height: 1.05; }
+.main-menu__orb-option.is-logout {
+  border-color: rgba(218, 104, 92, .82);
+  background: radial-gradient(circle at 48% 38%, rgba(122, 48, 43, .7), rgba(42, 17, 20, .97) 58%, rgba(12, 6, 10, .99));
+  box-shadow: inset 0 0 0 5px rgba(0, 0, 0, .28), inset 0 0 34px rgba(218, 104, 92, .14), 0 0 32px rgba(166, 55, 51, .28), 0 18px 34px rgba(0, 0, 0, .46);
+}
+.main-menu__orb-option.is-logout .main-menu__orb-mark,
+.main-menu__orb-option.is-logout strong,
+.main-menu__orb-option.is-logout .main-menu__orb-action { color: #ffb2a5; text-shadow: 0 0 15px rgba(244, 116, 101, .64); }
+.main-menu__orb-option.is-logout .main-menu__orb-kicker,
+.main-menu__orb-option.is-logout small { color: rgba(255, 190, 177, .72); }
 .main-menu__nav-arrow {
   position: absolute;
   top: 50%;
