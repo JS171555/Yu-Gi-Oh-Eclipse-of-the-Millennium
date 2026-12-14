@@ -4178,6 +4178,25 @@ html[data-motion='reduced'] .settings-screen { animation-duration: 180ms !import
 .auth-panel--gate :is(.google-button, .guest-button, .auth-submit):active:not(:disabled) { transform: translateY(0) scale(.985); }
 .settings-logout { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; }
 
+/* Login: mesma linguagem dourada do menu principal. */
+.main-menu-screen.is-auth .account-card { border-color: rgba(226, 201, 145, .42); background: linear-gradient(145deg, rgba(30, 25, 18, .97), rgba(8, 9, 13, .96)); box-shadow: inset 0 0 28px rgba(217, 178, 90, .08), 0 18px 42px rgba(0, 0, 0, .34); }
+.main-menu-screen.is-auth .account-card__header,
+.main-menu-screen.is-auth .auth-panel__title-row h3 { color: #f5d98f; }
+.main-menu-screen.is-auth .account-card__header h2 { color: #ffecb0; }
+.main-menu-screen.is-auth .account-card__header p,
+.main-menu-screen.is-auth .account-card__copy,
+.main-menu-screen.is-auth .account-card__notice { color: rgba(239, 213, 157, .72); }
+.main-menu-screen.is-auth .google-button { border-color: rgba(245, 217, 143, .58); color: #ffecb0; background: linear-gradient(105deg, rgba(91, 67, 28, .72), rgba(25, 22, 16, .94)); }
+.main-menu-screen.is-auth .google-button:hover:not(:disabled) { border-color: #fff0bd; background: linear-gradient(105deg, rgba(128, 91, 34, .78), rgba(35, 28, 17, .96)); }
+.main-menu-screen.is-auth .auth-panel--gate .guest-button { border-color: rgba(226, 201, 145, .46); color: #f5d98f; background: rgba(239, 207, 129, .07); }
+.main-menu-screen.is-auth .auth-panel--gate .guest-button:hover { border-color: #fff0bd; background: rgba(239, 207, 129, .14); }
+.main-menu-screen.is-auth .auth-form label { color: #efd59d; }
+.main-menu-screen.is-auth .auth-form input { border-color: rgba(226, 201, 145, .38); color: #ffefc0; background: rgba(10, 9, 7, .76); }
+.main-menu-screen.is-auth .auth-form input::placeholder { color: rgba(239, 213, 157, .42); }
+.main-menu-screen.is-auth .auth-form input:focus-visible { border-color: #f5d98f; box-shadow: 0 0 0 3px rgba(239, 207, 129, .14); }
+.main-menu-screen.is-auth .auth-links button { color: #e7c772; }
+.main-menu-screen.is-auth .auth-links button:hover { color: #fff0bd; }
+
 .main-menu-screen.is-entering .main-menu__brand { animation: entry-fade 700ms ease backwards; }
 .main-menu-screen.is-animated :is(.main-menu__option, .auth-panel--gate) { animation: entry-rise 420ms cubic-bezier(.2, .72, .24, 1) backwards; }
 .main-menu-screen.is-animated .main-menu__option:nth-child(odd) { animation-name: entry-from-left; }
