@@ -4385,3 +4385,15 @@ html[data-motion='reduced'] .main-menu-screen * { animation: none !important; tr
   background: transparent;
   box-shadow: none;
 }
+
+/* ---------- Hover unificado dos botões Voltar ao menu ---------- */
+.screen-return {
+  transition: border-color 180ms ease, background 180ms ease;
+}
+@media (hover: hover) {
+  .screen-return:hover:not(:disabled) {
+    border-color: rgba(245, 217, 143, .78);
+    color: #e9dfc8;
+    background: rgba(25, 20, 14, .9);
+  }
+}
