@@ -7,141 +7,78 @@ const IONA_DEFEAT_COUNT_KEY = 'eclipse-millennium:iona-defeat-count';
 const ROYAL_GUARD_DEFEATED_KEY = 'eclipse-millennium:royal-guard-defeated';
 const ROYAL_GUARD_DEFEAT_COUNT_KEY = 'eclipse-millennium:royal-guard-defeat-count';
 
+export interface ProgressSnapshot {
+  simonDefeatCount: number;
+  ionaDefeatCount: number;
+  royalGuardDefeatCount: number;
+}
+
 type ProgressStorage = Pick<Storage, 'getItem' | 'setItem'>;
 
 function browserStorage(): ProgressStorage | null {
-  try {
-    return typeof window !== 'undefined' ? window.localStorage : null;
-  } catch {
-    return null;
-  }
+  try { return typeof window !== 'undefined' ? window.localStorage : null; } catch { return null; }
 }
 
-export function hasDefeatedSimon(storage: ProgressStorage | null = browserStorage()): boolean {
+function readCount(key: string, legacyKey: string, storage: ProgressStorage | null): number {
   try {
-    return storage?.getItem(SIMON_DEFEATED_KEY) === 'true' || getSimonDefeatCount(storage) > 0;
-  } catch {
-    return false;
-  }
-}
-
-/** Reads old saves that only stored the unlock flag as one recorded win. */
-export function getSimonDefeatCount(storage: ProgressStorage | null = browserStorage()): number {
-  try {
-    const stored = storage?.getItem(SIMON_DEFEAT_COUNT_KEY);
+    const stored = storage?.getItem(key);
     if (stored !== null && stored !== undefined) {
       const count = Number(stored);
       return Number.isSafeInteger(count) && count >= 0 ? count : 0;
     }
-    return storage?.getItem(SIMON_DEFEATED_KEY) === 'true' ? 1 : 0;
-  } catch {
-    return 0;
-  }
+    return storage?.getItem(legacyKey) === 'true' ? 1 : 0;
+  } catch { return 0; }
 }
 
-export function markSimonDefeated(storage: ProgressStorage | null = browserStorage()): void {
+export function readProgress(storage: ProgressStorage | null = browserStorage()): ProgressSnapshot {
+  return {
+    simonDefeatCount: readCount(SIMON_DEFEAT_COUNT_KEY, SIMON_DEFEATED_KEY, storage),
+    ionaDefeatCount: readCount(IONA_DEFEAT_COUNT_KEY, IONA_DEFEATED_KEY, storage),
+    royalGuardDefeatCount: readCount(ROYAL_GUARD_DEFEAT_COUNT_KEY, ROYAL_GUARD_DEFEATED_KEY, storage),
+  };
+}
+
+export function applyProgress(progress: ProgressSnapshot, storage: ProgressStorage | null = browserStorage()): void {
   try {
-    storage?.setItem(SIMON_DEFEATED_KEY, 'true');
-  } catch {
-    // O desbloqueio continua disponível durante a sessão se o armazenamento estiver indisponível.
-  }
+    storage?.setItem(SIMON_DEFEAT_COUNT_KEY, String(progress.simonDefeatCount));
+    storage?.setItem(IONA_DEFEAT_COUNT_KEY, String(progress.ionaDefeatCount));
+    storage?.setItem(ROYAL_GUARD_DEFEAT_COUNT_KEY, String(progress.royalGuardDefeatCount));
+    storage?.setItem(SIMON_DEFEATED_KEY, String(progress.simonDefeatCount > 0));
+    storage?.setItem(IONA_DEFEATED_KEY, String(progress.ionaDefeatCount > 0));
+    storage?.setItem(ROYAL_GUARD_DEFEATED_KEY, String(progress.royalGuardDefeatCount > 0));
+  } catch { /* a sessão continua válida */ }
 }
 
-export function recordSimonVictory(
-  game: Pick<GameState, 'winner' | 'players'>,
-  simonName: string,
-  storage: ProgressStorage | null = browserStorage(),
-): boolean {
+export function hasDefeatedSimon(storage: ProgressStorage | null = browserStorage()): boolean { return getSimonDefeatCount(storage) > 0; }
+export function getSimonDefeatCount(storage: ProgressStorage | null = browserStorage()): number { return readCount(SIMON_DEFEAT_COUNT_KEY, SIMON_DEFEATED_KEY, storage); }
+export function markSimonDefeated(storage: ProgressStorage | null = browserStorage()): void { try { storage?.setItem(SIMON_DEFEATED_KEY, 'true'); } catch { /* sessão continua */ } }
+export function recordSimonVictory(game: Pick<GameState, 'winner' | 'players'>, simonName: string, storage: ProgressStorage | null = browserStorage()): boolean {
   if (game.winner !== 'player' || game.players.opponent.name !== simonName) return false;
   const nextCount = getSimonDefeatCount(storage) + 1;
   markSimonDefeated(storage);
-  try {
-    storage?.setItem(SIMON_DEFEAT_COUNT_KEY, String(nextCount));
-  } catch {
-    // A vitória ainda conta na sessão; a persistência local pode estar indisponível.
-  }
+  try { storage?.setItem(SIMON_DEFEAT_COUNT_KEY, String(nextCount)); } catch { /* sessão continua */ }
   return true;
 }
 
-export function hasDefeatedIona(storage: ProgressStorage | null = browserStorage()): boolean {
-  try {
-    return storage?.getItem(IONA_DEFEATED_KEY) === 'true' || getIonaDefeatCount(storage) > 0;
-  } catch {
-    return false;
-  }
-}
-
-/** Reads old saves that only stored Iona's unlock flag as one recorded win. */
-export function getIonaDefeatCount(storage: ProgressStorage | null = browserStorage()): number {
-  try {
-    const stored = storage?.getItem(IONA_DEFEAT_COUNT_KEY);
-    if (stored !== null && stored !== undefined) {
-      const count = Number(stored);
-      return Number.isSafeInteger(count) && count >= 0 ? count : 0;
-    }
-    return storage?.getItem(IONA_DEFEATED_KEY) === 'true' ? 1 : 0;
-  } catch {
-    return 0;
-  }
-}
-
-export function markIonaDefeated(storage: ProgressStorage | null = browserStorage()): void {
-  try {
-    storage?.setItem(IONA_DEFEATED_KEY, 'true');
-  } catch {
-    // O desbloqueio permanece disponível em memória durante a sessão.
-  }
-}
-
-export function recordIonaVictory(
-  game: Pick<GameState, 'winner' | 'players'>,
-  ionaName = 'Iona (Demônio)',
-  storage: ProgressStorage | null = browserStorage(),
-): boolean {
+export function hasDefeatedIona(storage: ProgressStorage | null = browserStorage()): boolean { return getIonaDefeatCount(storage) > 0; }
+export function getIonaDefeatCount(storage: ProgressStorage | null = browserStorage()): number { return readCount(IONA_DEFEAT_COUNT_KEY, IONA_DEFEATED_KEY, storage); }
+export function markIonaDefeated(storage: ProgressStorage | null = browserStorage()): void { try { storage?.setItem(IONA_DEFEATED_KEY, 'true'); } catch { /* sessão continua */ } }
+export function recordIonaVictory(game: Pick<GameState, 'winner' | 'players'>, ionaName = 'Iona (Demônio)', storage: ProgressStorage | null = browserStorage()): boolean {
   if (game.winner !== 'player' || game.players.opponent.name !== ionaName) return false;
   const nextCount = getIonaDefeatCount(storage) + 1;
   markIonaDefeated(storage);
-  try {
-    storage?.setItem(IONA_DEFEAT_COUNT_KEY, String(nextCount));
-  } catch {
-    // A vitória ainda conta na sessão; a persistência local pode estar indisponível.
-  }
+  try { storage?.setItem(IONA_DEFEAT_COUNT_KEY, String(nextCount)); } catch { /* sessão continua */ }
   return true;
 }
 
-export function hasDefeatedRoyalGuard(storage: ProgressStorage | null = browserStorage()): boolean {
-  try {
-    return storage?.getItem(ROYAL_GUARD_DEFEATED_KEY) === 'true' || getRoyalGuardDefeatCount(storage) > 0;
-  } catch {
-    return false;
-  }
-}
-
-export function getRoyalGuardDefeatCount(storage: ProgressStorage | null = browserStorage()): number {
-  try {
-    const stored = storage?.getItem(ROYAL_GUARD_DEFEAT_COUNT_KEY);
-    if (stored !== null && stored !== undefined) {
-      const count = Number(stored);
-      return Number.isSafeInteger(count) && count >= 0 ? count : 0;
-    }
-    return storage?.getItem(ROYAL_GUARD_DEFEATED_KEY) === 'true' ? 1 : 0;
-  } catch {
-    return 0;
-  }
-}
-
-export function recordRoyalGuardVictory(
-  game: Pick<GameState, 'winner' | 'players'>,
-  royalGuardName = 'Guarda Real',
-  storage: ProgressStorage | null = browserStorage(),
-): boolean {
+export function hasDefeatedRoyalGuard(storage: ProgressStorage | null = browserStorage()): boolean { return getRoyalGuardDefeatCount(storage) > 0; }
+export function getRoyalGuardDefeatCount(storage: ProgressStorage | null = browserStorage()): number { return readCount(ROYAL_GUARD_DEFEAT_COUNT_KEY, ROYAL_GUARD_DEFEATED_KEY, storage); }
+export function recordRoyalGuardVictory(game: Pick<GameState, 'winner' | 'players'>, royalGuardName = 'Guarda Real', storage: ProgressStorage | null = browserStorage()): boolean {
   if (game.winner !== 'player' || game.players.opponent.name !== royalGuardName) return false;
   const nextCount = getRoyalGuardDefeatCount(storage) + 1;
   try {
     storage?.setItem(ROYAL_GUARD_DEFEATED_KEY, 'true');
     storage?.setItem(ROYAL_GUARD_DEFEAT_COUNT_KEY, String(nextCount));
-  } catch {
-    // O desbloqueio continua disponível durante a sessão se o armazenamento estiver indisponível.
-  }
+  } catch { /* sessão continua */ }
   return true;
 }

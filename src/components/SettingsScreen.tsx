@@ -1,5 +1,6 @@
 import { Cog, RotateCcw, ArrowLeft, Check } from '../ui/icons';
 import { useSettingsStore, type EffectsMode } from '../store/settingsStore';
+import { AuthPanel } from './AuthPanel';
 
 const EFFECT_OPTIONS: { value: EffectsMode; title: string; detail: string }[] = [
   { value: 'full', title: 'Completo', detail: 'Animações, efeitos e partículas.' },
@@ -30,6 +31,8 @@ export function SettingsScreen({ onBack }: { onBack: () => void }) {
         </header>
         <div className="settings-screen__rule" aria-hidden="true"><span /></div>
         <p className="settings-screen__caption">PERSONALIZE SUA EXPERIÊNCIA</p>
+
+        <AuthPanel />
 
         <section className="settings-card" aria-labelledby="performance-title">
           <div className="settings-card__title">

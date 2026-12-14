@@ -2,7 +2,7 @@ import { create } from 'zustand';
 
 export type EffectsMode = 'full' | 'reduced' | 'off';
 
-interface SettingsSnapshot {
+export interface SettingsSnapshot {
   effectsMode: EffectsMode;
   reducedMotion: boolean;
 }
@@ -11,6 +11,7 @@ export interface SettingsStore extends SettingsSnapshot {
   setEffectsMode: (effectsMode: EffectsMode) => void;
   setReducedMotion: (reducedMotion: boolean) => void;
   resetSettings: () => void;
+  replaceSettings: (settings: SettingsSnapshot) => void;
 }
 
 const STORAGE_KEY = 'eclipse:settings';
@@ -49,6 +50,11 @@ function persist(settings: SettingsSnapshot): void {
 const initial = readSettings();
 applySettingsToDocument(initial);
 
+export function getSettingsSnapshot(): SettingsSnapshot {
+  const { effectsMode, reducedMotion } = useSettingsStore.getState();
+  return { effectsMode, reducedMotion };
+}
+
 export const useSettingsStore = create<SettingsStore>((set, get) => ({
   ...initial,
   setEffectsMode: (effectsMode) => {
@@ -67,6 +73,15 @@ export const useSettingsStore = create<SettingsStore>((set, get) => ({
     set(DEFAULTS);
     applySettingsToDocument(DEFAULTS);
     persist(DEFAULTS);
+  },
+  replaceSettings: (settings) => {
+    const next: SettingsSnapshot = {
+      effectsMode: settings.effectsMode === 'reduced' || settings.effectsMode === 'off' ? settings.effectsMode : 'full',
+      reducedMotion: settings.reducedMotion === true,
+    };
+    set(next);
+    applySettingsToDocument(next);
+    persist(next);
   },
 }));
 

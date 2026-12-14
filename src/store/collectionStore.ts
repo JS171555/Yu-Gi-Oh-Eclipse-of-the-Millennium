@@ -40,6 +40,7 @@ export interface CollectionStore extends CollectionSnapshot {
   saveDraft: (cardIds: readonly number[]) => string[];
   saveDeck: (cardIds: readonly number[]) => string[];
   restoreStarterDeck: () => void;
+  replaceCollection: (snapshot: CollectionSnapshot) => void;
 }
 
 /** Quantidade inicial: cada cópia do deck inicial é uma carta possuída. */
@@ -177,6 +178,11 @@ function persist(snapshot: CollectionSnapshot): void {
   }
 }
 
+export function getCollectionSnapshot(): CollectionSnapshot {
+  const { owned, drops, deck, draftDeck } = useCollectionStore.getState();
+  return { owned: { ...owned }, drops: [...drops], deck: [...deck], draftDeck: [...draftDeck] };
+}
+
 const initial = loadCollection();
 
 export const useCollectionStore = create<CollectionStore>((set, get) => ({
@@ -225,5 +231,14 @@ export const useCollectionStore = create<CollectionStore>((set, get) => ({
     const draftDeck = [...deck];
     set({ owned, deck, draftDeck });
     persist({ owned, drops: get().drops, deck, draftDeck });
+  },
+
+  replaceCollection: (snapshot) => {
+    const owned = sanitizeOwned(snapshot.owned);
+    const drops = sanitizeDrops(snapshot.drops, owned);
+    const deck = isDeckUsable(snapshot.deck, owned) ? [...snapshot.deck] : [...db.starterDeck.cards];
+    const draftDeck = isDeckUsable(snapshot.draftDeck, owned) ? [...snapshot.draftDeck] : [...deck];
+    set({ owned, drops, deck, draftDeck });
+    persist({ owned, drops, deck, draftDeck });
   },
 }));

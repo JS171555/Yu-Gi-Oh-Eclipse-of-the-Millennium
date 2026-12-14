@@ -20,6 +20,7 @@ export {
   Ghost,
   Hourglass,
   Layers,
+  LogOut,
   Leaf,
   Minus,
   Moon,

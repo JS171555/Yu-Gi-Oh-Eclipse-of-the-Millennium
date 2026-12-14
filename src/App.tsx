@@ -21,6 +21,7 @@ import { startNewDuel } from './ui/actions';
 import { getIonaDefeatCount, getRoyalGuardDefeatCount, getSimonDefeatCount, hasDefeatedIona, hasDefeatedRoyalGuard, hasDefeatedSimon, recordIonaVictory, recordRoyalGuardVictory, recordSimonVictory } from './ui/freeDuelProgress';
 import { getDuelReturnStep, shouldShowIonaRedemptionDialogue, shouldShowSimonPostDuelDialogue, type DuelOrigin } from './ui/storyFlow';
 import { useUiStore } from './ui/uiStore';
+import { useAuthStore } from './store/authStore';
 
 type EntryPhase = 'idle' | 'duelists' | 'field' | 'scene' | 'lp';
 type OpeningStep = 'splash' | 'menu' | 'settings' | 'special-events' | 'deck' | 'free-duel' | 'online' | 'simon' | 'iona-intro' | 'simon-post-duel' | 'royal-guard-dialogue' | 'iona-post-duel';
@@ -32,6 +33,7 @@ const IONA_RESULT_HOLD_MS = 3_000;
 
 /** Fluxo inicial e telas do menu; o Free Duel reutiliza o fluxo normal de duelo. */
 export function App() {
+  const initAuth = useAuthStore((s) => s.init);
   const game = useGameStore((s) => s.game);
   const online = useGameStore((s) => s.online);
   const onlineRematchStatus = useGameStore((s) => s.onlineRematchStatus);
@@ -60,6 +62,8 @@ export function App() {
   const [postDuelTransition, setPostDuelTransition] = useState(false);
   const showSimonPostDuelDialogue = shouldShowSimonPostDuelDialogue(duelOriginRef.current, game);
   const showIonaRedemptionDialogue = shouldShowIonaRedemptionDialogue(firstIonaVictory, game);
+
+  useEffect(() => { initAuth(); }, [initAuth]);
 
   useEffect(() => {
     if (openingStep === 'menu') menuEnteredRef.current = true;

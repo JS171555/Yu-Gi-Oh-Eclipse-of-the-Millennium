@@ -64,7 +64,7 @@ Fluxo de história disponível:
 4. Evento de Iona (id 40): introdução, duelo, transformação e diálogo de libertação.
 5. Registro local das vitórias e desbloqueio no Free Duel.
 
-Não implementado: campanha completa, contas de usuário e sincronização de progresso entre dispositivos.
+Contas e sincronização: `src/store/authStore.ts` coordena a sessão Supabase, o merge do save local/remoto e o modo convidado. `src/components/AuthPanel.tsx` mantém login, cadastro, Google, recuperação/alteração de senha e saída dentro de Configurações. A tabela `public.player_saves` usa RLS por `auth.uid()`; o cliente nunca recebe chave de serviço. Campanha completa continua não implementada.
 
 ---
 
