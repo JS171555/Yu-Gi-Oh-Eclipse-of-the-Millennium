@@ -1,6 +1,6 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Cog, RotateCcw, ArrowLeft, Check, LogOut } from '../ui/icons';
-import { useSettingsStore, type EffectsMode } from '../store/settingsStore';
+import { shouldReduceMotion, useSettingsStore, type EffectsMode } from '../store/settingsStore';
 import { isSupabaseConfigured, useAuthStore } from '../store/authStore';
 
 const EFFECT_OPTIONS: { value: EffectsMode; title: string; detail: string }[] = [
@@ -11,6 +11,8 @@ const EFFECT_OPTIONS: { value: EffectsMode; title: string; detail: string }[] = 
 
 export function SettingsScreen({ onBack, onLogout }: { onBack: () => void; onLogout?: () => Promise<void> | void }) {
   const [leaving, setLeaving] = useState(false);
+  const [exiting, setExiting] = useState(false);
+  const exitTimer = useRef<number | null>(null);
   const effectsMode = useSettingsStore((state) => state.effectsMode);
   const reducedMotion = useSettingsStore((state) => state.reducedMotion);
   const setEffectsMode = useSettingsStore((state) => state.setEffectsMode);
@@ -19,12 +21,22 @@ export function SettingsScreen({ onBack, onLogout }: { onBack: () => void; onLog
   const user = useAuthStore((state) => state.user);
   const signInWithGoogle = useAuthStore((state) => state.signInWithGoogle);
 
+  useEffect(() => () => {
+    if (exitTimer.current !== null) window.clearTimeout(exitTimer.current);
+  }, []);
+
+  function handleBack() {
+    if (exiting) return;
+    setExiting(true);
+    exitTimer.current = window.setTimeout(onBack, shouldReduceMotion() ? 0 : 260);
+  }
+
   return (
-    <main className="settings-screen" data-testid="settings-screen" aria-labelledby="settings-title">
+    <main className={`settings-screen${exiting ? ' is-leaving' : ''}`} data-testid="settings-screen" aria-labelledby="settings-title">
       <div className="settings-screen__backdrop" aria-hidden="true" />
       <div className="settings-shell">
         <header className="screen-header settings-header">
-          <button type="button" className="settings-back btn-ghost btn-menu-return screen-return" onClick={onBack} aria-label="Voltar ao menu">
+          <button type="button" className="settings-back btn-ghost btn-menu-return screen-return" onClick={handleBack} disabled={exiting} aria-label="Voltar ao menu">
             <ArrowLeft size={17} strokeWidth={1.8} aria-hidden="true" />
             <span>Voltar ao menu</span>
           </button>

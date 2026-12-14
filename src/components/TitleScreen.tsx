@@ -40,7 +40,7 @@ export function TitleScreen({ onStart, onDeck, onOpenFreeDuel, onOpenSpecialEven
   const [showComingSoon, setShowComingSoon] = useState(false);
   const [selectedOption, setSelectedOption] = useState(0);
   const [selectionDirection, setSelectionDirection] = useState<'next' | 'previous'>('next');
-  const [leavingTarget, setLeavingTarget] = useState<'deck' | 'free-duel' | 'online' | null>(null);
+  const [leavingTarget, setLeavingTarget] = useState<'deck' | 'free-duel' | 'online' | 'settings' | null>(null);
   const navigatingRef = useRef(false);
   const feedbackTimer = useRef<number | null>(null);
   const exitTimer = useRef<number | null>(null);
@@ -68,7 +68,7 @@ export function TitleScreen({ onStart, onDeck, onOpenFreeDuel, onOpenSpecialEven
     }, FEEDBACK_DURATION_MS);
   }
 
-  function navigate(action: () => void, target?: 'deck' | 'free-duel' | 'online') {
+  function navigate(action: () => void, target?: 'deck' | 'free-duel' | 'online' | 'settings') {
     if (navigatingRef.current) return;
     navigatingRef.current = true;
     if (!target) {
@@ -97,7 +97,7 @@ export function TitleScreen({ onStart, onDeck, onOpenFreeDuel, onOpenSpecialEven
     if (option.id === 'free-duel') return navigate(onOpenFreeDuel, 'free-duel');
     if (option.id === 'online') return onOpenOnline ? navigate(onOpenOnline, 'online') : undefined;
     if (option.id === 'deck') return navigate(onDeck, 'deck');
-    if (option.id === 'settings') return onOpenSettings?.();
+    if (option.id === 'settings') return onOpenSettings ? navigate(onOpenSettings, 'settings') : undefined;
     return openSpecialEvents();
   }
 

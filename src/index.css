@@ -3435,10 +3435,12 @@ button:focus-visible {
 }
 .main-menu-screen,
 .free-duel-screen,
-.deck-editor { animation: route-screen-enter 320ms cubic-bezier(.2, .72, .24, 1); }
+.deck-editor,
+.settings-screen { animation: route-screen-enter 320ms cubic-bezier(.2, .72, .24, 1); }
 .main-menu-screen.is-leaving,
 .free-duel-screen.is-leaving,
-.deck-editor.is-leaving {
+.deck-editor.is-leaving,
+.settings-screen.is-leaving {
   animation: route-screen-exit 260ms cubic-bezier(.4, 0, .8, .45) forwards;
   pointer-events: none;
 }
@@ -3448,7 +3450,9 @@ button:focus-visible {
   .free-duel-screen,
   .free-duel-screen.is-leaving,
   .deck-editor,
-  .deck-editor.is-leaving { animation-duration: 1ms !important; }
+  .deck-editor.is-leaving,
+  .settings-screen,
+  .settings-screen.is-leaving { animation-duration: 1ms !important; }
 }
 
 
