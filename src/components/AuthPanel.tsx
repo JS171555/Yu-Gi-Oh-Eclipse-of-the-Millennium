@@ -98,7 +98,7 @@ export function AuthPanel({ onGuest }: { onGuest?: () => void }) {
         {authView !== 'update-password' ? <label>E-mail<input type="email" value={email} onChange={(event) => setEmail(event.target.value)} placeholder="duelista@exemplo.com" autoComplete="email" required /></label> : null}
         {authView !== 'recovery' ? <label>{authView === 'update-password' ? 'Nova senha' : 'Senha'}<input type="password" value={password} onChange={(event) => setPassword(event.target.value)} placeholder="Mínimo de 6 caracteres" minLength={6} autoComplete={authView === 'login' ? 'current-password' : 'new-password'} required /></label> : null}
         {authView === 'signup' || authView === 'update-password' ? <label>Confirmar senha<input type="password" value={confirmation} onChange={(event) => setConfirmation(event.target.value)} placeholder="Repita a senha" minLength={6} required /></label> : null}
-        {authView === 'signup' && password && confirmation && password !== confirmation ? <small className="auth-validation">As senhas precisam ser iguais.</small> : null}
+        {(authView === 'signup' || authView === 'update-password') && password && confirmation && password !== confirmation ? <small className="auth-validation">As senhas precisam ser iguais.</small> : null}
         <button type="submit" className="btn-gold auth-submit" disabled={loading || !isSupabaseConfigured}>{loading ? 'Aguarde…' : authView === 'recovery' ? 'Enviar link de recuperação' : authView === 'update-password' ? 'Atualizar senha' : authView === 'signup' ? 'Criar conta' : 'Entrar'}</button>
       </form>
       </> : null}

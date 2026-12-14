@@ -36,6 +36,7 @@ const IONA_RESULT_HOLD_MS = 3_000;
 export function App() {
   const initAuth = useAuthStore((s) => s.init);
   const authUser = useAuthStore((s) => s.user);
+  const authView = useAuthStore((s) => s.authView);
   const game = useGameStore((s) => s.game);
   const online = useGameStore((s) => s.online);
   const onlineRematchStatus = useGameStore((s) => s.onlineRematchStatus);
@@ -68,8 +69,8 @@ export function App() {
   useEffect(() => { initAuth(); }, [initAuth]);
 
   useEffect(() => {
-    if (openingStep === 'auth' && authUser) setOpeningStep('menu');
-  }, [authUser, openingStep]);
+    if (openingStep === 'auth' && authUser && authView !== 'update-password') setOpeningStep('menu');
+  }, [authUser, authView, openingStep]);
 
   useEffect(() => {
     if (openingStep === 'auth' || openingStep === 'menu') menuEnteredRef.current = true;

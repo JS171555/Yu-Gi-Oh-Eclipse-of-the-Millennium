@@ -2,7 +2,7 @@ import { create } from 'zustand';
 import type { Session, User } from '@supabase/supabase-js';
 import { getCollectionSnapshot, defaultCollection, useCollectionStore, type CollectionSnapshot } from './collectionStore';
 import { getSettingsSnapshot, useSettingsStore, type SettingsSnapshot } from './settingsStore';
-import { applyProgress, readProgress, type ProgressSnapshot } from '../ui/freeDuelProgress';
+import { applyProgress, clearProgress, readProgress, type ProgressSnapshot } from '../ui/freeDuelProgress';
 import { supabase, isSupabaseConfigured, type RemotePlayerSave } from '../lib/supabase';
 
 export type AuthView = 'login' | 'signup' | 'recovery' | 'update-password';
@@ -55,6 +55,23 @@ function localPvpName(): string | null {
 function persistPvpName(name: string | null): void {
   if (!name) return;
   try { window.localStorage.setItem(LOCAL_PVP_NAME_KEY, name); } catch { /* opcional */ }
+}
+
+export function isPasswordRecoveryUrl(url: string): boolean {
+  try {
+    const parsed = new URL(url);
+    if (parsed.searchParams.get('reset') === '1') return true;
+    return new URLSearchParams(parsed.hash.replace(/^#/, '')).get('type') === 'recovery';
+  } catch {
+    return false;
+  }
+}
+
+/** Remove o estado que não pode atravessar contas no mesmo navegador. */
+export function clearLocalPlayerData(): void {
+  useCollectionStore.getState().replaceCollection(defaultCollection());
+  clearProgress();
+  try { window.localStorage.removeItem(LOCAL_PVP_NAME_KEY); } catch { /* opcional */ }
 }
 
 function localPayload(): SavePayload {
@@ -140,7 +157,7 @@ export const useAuthStore = create<AuthStore>((set, get) => ({
   init: () => {
     if (get().initialized) return;
     set({ initialized: true });
-    if (typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('reset') === '1') {
+    if (typeof window !== 'undefined' && isPasswordRecoveryUrl(window.location.href)) {
       set({ authView: 'update-password' });
     }
     if (!supabase) return;
@@ -151,6 +168,7 @@ export const useAuthStore = create<AuthStore>((set, get) => ({
     unsubscribe?.();
     const { data } = supabase.auth.onAuthStateChange((event, session) => {
       set({ session, user: session?.user ?? null });
+      if (event === 'PASSWORD_RECOVERY') set({ authView: 'update-password', error: null, message: null });
       if (session?.user && event !== 'TOKEN_REFRESHED') void syncUserData(session.user.id);
     });
     unsubscribe = () => data.subscription.unsubscribe();
@@ -196,12 +214,16 @@ export const useAuthStore = create<AuthStore>((set, get) => ({
     const { error } = await supabase.auth.updateUser({ password });
     set({ loading: false });
     if (error) { set({ error: feedbackMessage(error) }); return false; }
-    set({ message: 'Senha atualizada com segurança.' });
+    set({ authView: 'login', message: 'Senha atualizada com segurança.' });
     return true;
   },
   signOut: async () => {
-    if (supabase) await supabase.auth.signOut();
-    set({ user: null, session: null, syncState: 'idle', message: 'Você saiu da conta. O modo convidado continua disponível.' });
+    try {
+      if (supabase) await supabase.auth.signOut();
+    } finally {
+      clearLocalPlayerData();
+      set({ user: null, session: null, syncState: 'idle', authView: 'login', message: 'Você saiu da conta. Os dados locais foram desvinculados.' });
+    }
   },
   syncNow: async () => {
     const user = get().user;

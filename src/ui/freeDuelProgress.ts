@@ -14,8 +14,13 @@ export interface ProgressSnapshot {
 }
 
 type ProgressStorage = Pick<Storage, 'getItem' | 'setItem'>;
+type ClearProgressStorage = Pick<Storage, 'removeItem'>;
 
 function browserStorage(): ProgressStorage | null {
+  try { return typeof window !== 'undefined' ? window.localStorage : null; } catch { return null; }
+}
+
+function browserClearStorage(): ClearProgressStorage | null {
   try { return typeof window !== 'undefined' ? window.localStorage : null; } catch { return null; }
 }
 
@@ -46,6 +51,19 @@ export function applyProgress(progress: ProgressSnapshot, storage: ProgressStora
     storage?.setItem(SIMON_DEFEATED_KEY, String(progress.simonDefeatCount > 0));
     storage?.setItem(IONA_DEFEATED_KEY, String(progress.ionaDefeatCount > 0));
     storage?.setItem(ROYAL_GUARD_DEFEATED_KEY, String(progress.royalGuardDefeatCount > 0));
+  } catch { /* a sessão continua válida */ }
+}
+
+export function clearProgress(storage: ClearProgressStorage | null = browserClearStorage()): void {
+  try {
+    for (const key of [
+      SIMON_DEFEATED_KEY,
+      SIMON_DEFEAT_COUNT_KEY,
+      IONA_DEFEATED_KEY,
+      IONA_DEFEAT_COUNT_KEY,
+      ROYAL_GUARD_DEFEATED_KEY,
+      ROYAL_GUARD_DEFEAT_COUNT_KEY,
+    ]) storage?.removeItem(key);
   } catch { /* a sessão continua válida */ }
 }
 
