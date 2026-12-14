@@ -4065,3 +4065,119 @@ html[data-motion='reduced'] .settings-screen { animation-duration: 180ms !import
   .main-menu-screen *, .main-menu-screen .auth-panel__view > * { animation: none !important; transition: none !important; }
 }
 html[data-motion='reduced'] .main-menu-screen * { animation: none !important; transition: none !important; }
+
+
+/* ---------- Cabeçalhos de navegação consistentes ---------- */
+.screen-header {
+  display: flex;
+  box-sizing: border-box;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+.screen-return {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 9px;
+  min-height: 42px;
+  padding: 0 14px;
+  border: 1px solid rgba(226, 201, 145, .34);
+  border-radius: 3px;
+  color: #e9dfc8;
+  background: rgba(8, 8, 12, .68);
+  font: 700 10px/1 var(--font-display);
+  letter-spacing: .14em;
+  cursor: pointer;
+  transition: border-color 180ms ease, background 180ms ease, color 180ms ease;
+}
+.screen-return:disabled { cursor: wait; opacity: .62; }
+.screen-return:focus-visible { outline: 2px solid #f5d98f; outline-offset: 4px; }
+.screen-return:active:not(:disabled) { border-color: rgba(255, 231, 166, .95); }
+@media (hover: hover) {
+  .screen-return:hover:not(:disabled) {
+    border-color: rgba(245, 217, 143, .78);
+    color: #fff1c6;
+    background: rgba(25, 20, 14, .9);
+  }
+}
+.screen-title {
+  min-width: 0;
+  margin: 0;
+  color: #e7c772;
+  font: 900 clamp(26px, 4.4vw, 48px)/1 var(--font-display);
+  letter-spacing: .12em;
+  text-align: right;
+  text-shadow: 0 0 15px rgba(248, 224, 158, .26), 0 4px 12px rgba(0, 0, 0, .84);
+}
+
+.free-duel-screen__header {
+  position: absolute;
+  z-index: 2;
+  top: max(20px, env(safe-area-inset-top));
+  right: max(20px, env(safe-area-inset-right));
+  left: max(20px, env(safe-area-inset-left));
+}
+.free-duel-screen__back { position: static; }
+.free-duel-screen__content { padding-top: 94px; }
+
+.deck-editor__header {
+  grid-template-columns: none;
+  justify-content: space-between;
+}
+.deck-editor__back { display: inline-flex; min-height: 42px; padding: 0 14px; }
+.deck-editor__title { font-size: clamp(26px, 3vw, 36px); }
+
+.online-header { min-height: 42px; }
+.online-back { min-height: 42px; padding: 0 14px; }
+.online-back span { margin-right: 0; color: inherit; font-size: inherit; }
+.online-title { font-size: clamp(26px, 4vw, 44px); }
+.online-hero { padding-top: clamp(26px, 5vh, 48px); }
+
+.settings-header { justify-content: space-between; margin-bottom: 8px; }
+.settings-back { min-height: 42px; padding: 0 14px; }
+.settings-heading { justify-content: flex-end; text-align: right; }
+.settings-heading h1 { font-size: clamp(26px, 4.4vw, 48px); }
+
+.special-events-screen__header {
+  position: absolute;
+  z-index: 2;
+  top: max(18px, env(safe-area-inset-top));
+  right: max(20px, env(safe-area-inset-right));
+  left: max(20px, env(safe-area-inset-left));
+}
+.special-events-screen__back { position: static; }
+.special-events-screen__content { padding-top: 0; }
+
+@media (max-width: 767px) {
+  .screen-header { gap: 10px; }
+  .screen-return {
+    box-sizing: border-box;
+    width: 38px;
+    min-width: 38px;
+    height: 38px;
+    min-height: 38px;
+    justify-content: center;
+    padding: 0;
+  }
+  .screen-return span { display: none; }
+  .screen-title { font-size: clamp(20px, 7vw, 32px); letter-spacing: .08em; }
+  .free-duel-screen__header,
+  .special-events-screen__header { top: max(12px, env(safe-area-inset-top)); right: max(12px, env(safe-area-inset-right)); left: max(12px, env(safe-area-inset-left)); }
+  .free-duel-screen__content { padding-top: 72px; }
+  .deck-editor__header { padding-inline: 10px; }
+  .deck-editor__title { font-size: clamp(20px, 7vw, 28px); }
+  .online-screen { padding-top: max(12px, env(safe-area-inset-top)); padding-right: max(14px, env(safe-area-inset-right)); padding-left: max(14px, env(safe-area-inset-left)); }
+  .online-title { font-size: clamp(20px, 7vw, 32px); }
+  .online-hero { padding-top: 30px; }
+  .settings-header { display: flex; }
+  .settings-heading h1 { font-size: clamp(20px, 7vw, 32px); }
+  .special-events-screen { padding-top: max(76px, calc(env(safe-area-inset-top) + 66px)); }
+}
+
+@media (max-width: 420px) {
+  .screen-title { font-size: clamp(18px, 6.5vw, 26px); }
+  .deck-editor__title,
+  .online-title,
+  .settings-heading h1 { font-size: clamp(18px, 6.5vw, 26px); }
+}

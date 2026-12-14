@@ -47,14 +47,14 @@ export function OnlinePvpScreen({ onBack, onOpenDeck }: { onBack: () => void; on
       <div className="online-screen__backdrop" aria-hidden="true" />
       <div className="online-screen__grid" aria-hidden="true" />
       <div className="online-shell">
-        <header className="online-header">
-          <button type="button" className="online-back btn-menu-return" onClick={returnToMenu} aria-label="Voltar ao menu">
+        <header className="screen-header online-header">
+          <button type="button" className="online-back btn-menu-return screen-return" onClick={returnToMenu} aria-label="Voltar ao menu">
             <ArrowLeft size={18} aria-hidden="true" /> <span>Voltar ao menu</span>
           </button>
+          <h1 id="online-title" className="screen-title online-title">PvP ONLINE</h1>
         </header>
 
         <section className="online-hero" aria-labelledby="online-title">
-          <h1 id="online-title">PvP Online</h1>
           <div className="online-beta-notice" role="note">
             <span className="online-beta-notice__dot" aria-hidden="true" />
             <span>PvP Online em fase de testes</span>

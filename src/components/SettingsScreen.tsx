@@ -23,12 +23,12 @@ export function SettingsScreen({ onBack, onLogout }: { onBack: () => void; onLog
     <main className="settings-screen" data-testid="settings-screen" aria-labelledby="settings-title">
       <div className="settings-screen__backdrop" aria-hidden="true" />
       <div className="settings-shell">
-        <header className="settings-header">
-          <button type="button" className="settings-back btn-ghost btn-menu-return" onClick={onBack} aria-label="Voltar ao menu">
+        <header className="screen-header settings-header">
+          <button type="button" className="settings-back btn-ghost btn-menu-return screen-return" onClick={onBack} aria-label="Voltar ao menu">
             <ArrowLeft size={17} strokeWidth={1.8} aria-hidden="true" />
             <span>Voltar ao menu</span>
           </button>
-          <div className="settings-heading">
+          <div className="screen-title settings-heading">
             <Cog size={20} strokeWidth={1.6} aria-hidden="true" />
             <h1 id="settings-title">Configurações</h1>
           </div>

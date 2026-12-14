@@ -169,10 +169,10 @@ export function DeckEditor({ onBack }: { onBack: () => void }) {
       <div className="deck-editor__landscape" aria-hidden="true" />
       <div className="deck-editor__vignette" aria-hidden="true" />
 
-      <header className="deck-editor__header">
+      <header className="screen-header deck-editor__header">
         <button
           type="button"
-          className="deck-editor__back btn-ghost btn-menu-return"
+          className="deck-editor__back btn-ghost btn-menu-return screen-return"
           onClick={handleBack}
           disabled={leaving}
           aria-label="Voltar ao menu"
@@ -181,10 +181,7 @@ export function DeckEditor({ onBack }: { onBack: () => void }) {
           <ArrowLeft size={18} aria-hidden />
           <span>Voltar ao menu</span>
         </button>
-        <div className="deck-editor__heading">
-          <h1>DECK</h1>
-        </div>
-        <span className="deck-editor__header-spacer" aria-hidden="true" />
+        <h1 className="screen-title deck-editor__title">DECK</h1>
       </header>
 
       <div className="deck-editor__body">

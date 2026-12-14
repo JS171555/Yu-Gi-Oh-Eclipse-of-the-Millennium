@@ -47,21 +47,23 @@ export function FreeDuelScreen({ simonUnlocked, simonDefeatCount, ionaUnlocked =
     >
       <div className="free-duel-screen__landscape" aria-hidden="true" />
       <div className="free-duel-screen__vignette" aria-hidden="true" />
-      <button
-        type="button"
-        className="free-duel-screen__back btn-menu-return"
-        onClick={() => leaveTo(onBack, true)}
-        disabled={leaving}
-        aria-label="Voltar ao menu"
-        data-testid="free-duel-back"
-      >
-        <ArrowLeft size={18} aria-hidden="true" />
-        <span>Voltar ao menu</span>
-      </button>
+      <header className="screen-header free-duel-screen__header">
+        <button
+          type="button"
+          className="free-duel-screen__back btn-menu-return screen-return"
+          onClick={() => leaveTo(onBack, true)}
+          disabled={leaving}
+          aria-label="Voltar ao menu"
+          data-testid="free-duel-back"
+        >
+          <ArrowLeft size={18} aria-hidden="true" />
+          <span>Voltar ao menu</span>
+        </button>
+        <h1 id="free-duel-title" className="screen-title">FREE DUEL</h1>
+      </header>
 
       <section className="free-duel-screen__content" aria-labelledby="free-duel-title">
         <p className="free-duel-screen__eyebrow">MODO DE JOGO</p>
-        <h1 id="free-duel-title">FREE DUEL</h1>
         <div className="free-duel-screen__rule" aria-hidden="true"><span /></div>
         <p className="free-duel-screen__caption">DUELISTAS DISPONÍVEIS</p>
 
