@@ -72,7 +72,7 @@ export function App() {
   }, [authUser, openingStep]);
 
   useEffect(() => {
-    if (openingStep === 'menu') menuEnteredRef.current = true;
+    if (openingStep === 'auth' || openingStep === 'menu') menuEnteredRef.current = true;
   }, [openingStep]);
 
   // Recarregou a página no meio de um duelo PvP: retoma a sala salva nesta aba.
@@ -170,6 +170,10 @@ export function App() {
   }, []);
   const enterSettings = useCallback(() => {
     setOpeningStep('settings');
+  }, []);
+  const logout = useCallback(async () => {
+    await useAuthStore.getState().signOut();
+    setOpeningStep('auth');
   }, []);
   const backToMenu = useCallback(() => {
     duelOriginRef.current = null;
@@ -305,30 +309,16 @@ export function App() {
     );
   }
 
-  if (openingStep === 'splash') return <GameSplash onComplete={() => setOpeningStep('auth')} />;
-  if (openingStep === 'auth') {
-    return (
-      <main className="auth-screen" data-testid="auth-screen" aria-labelledby="auth-screen-title">
-        <div className="auth-screen__backdrop" aria-hidden="true" />
-        <div className="auth-screen__shell">
-          <section className="auth-screen__panel" aria-label="Entrada do jogo">
-            <header className="auth-screen__brand">
-              <p className="main-menu__eyebrow">DUEL ACADEMY · 2000 BC</p>
-              <h1 id="auth-screen-title">
-                <img src="/assets/menu/duel-title-logo.webp" alt="Yu-Gi-Oh Eclipse of the Millennium" />
-              </h1>
-              <p className="main-menu__caption">ENTER THE SHADOWS · WRITE YOUR LEGEND</p>
-            </header>
-            <AuthPanel onGuest={() => setOpeningStep('menu')} />
-          </section>
-        </div>
-      </main>
-    );
+  if (openingStep === 'splash') return <GameSplash onComplete={() => setOpeningStep(useAuthStore.getState().user ? 'menu' : 'auth')} />;
+  if (openingStep === 'auth' || openingStep === 'menu') {
+    // Mesma árvore nas duas etapas: o título não é remontado nem muda de lugar.
+    return <TitleScreen
+      authContent={openingStep === 'auth' ? <AuthPanel onGuest={() => setOpeningStep('menu')} /> : null}
+      onStart={enterSimonIntro} onDeck={enterDeckEditor} onOpenFreeDuel={enterFreeDuel} onOpenSpecialEvents={enterSpecialEvents} onOpenOnline={enterOnline} onOpenSettings={enterSettings}
+      entering={!menuEnteredRef.current}
+    />;
   }
-  if (openingStep === 'menu') {
-    return <TitleScreen onStart={enterSimonIntro} onDeck={enterDeckEditor} onOpenFreeDuel={enterFreeDuel} onOpenSpecialEvents={enterSpecialEvents} onOpenOnline={enterOnline} onOpenSettings={enterSettings} entering={!menuEnteredRef.current} />;
-  }
-  if (openingStep === 'settings') return <SettingsScreen onBack={backToMenu} />;
+  if (openingStep === 'settings') return <SettingsScreen onBack={backToMenu} onLogout={logout} />;
   if (openingStep === 'special-events') return <SpecialEventsScreen ionaUnlocked={ionaUnlocked} ionaDefeatCount={ionaDefeatCount} onBack={backToMenu} onStartEvent={enterIonaIntro} />;
   if (openingStep === 'deck') return <DeckEditor onBack={backToMenu} />;
   if (openingStep === 'free-duel') {

@@ -1,4 +1,5 @@
-import { Cog, RotateCcw, ArrowLeft, Check } from '../ui/icons';
+import { useState } from 'react';
+import { Cog, RotateCcw, ArrowLeft, Check, LogOut } from '../ui/icons';
 import { useSettingsStore, type EffectsMode } from '../store/settingsStore';
 import { isSupabaseConfigured, useAuthStore } from '../store/authStore';
 
@@ -8,7 +9,8 @@ const EFFECT_OPTIONS: { value: EffectsMode; title: string; detail: string }[] = 
   { value: 'off', title: 'Desativado', detail: 'Somente animações.' },
 ];
 
-export function SettingsScreen({ onBack }: { onBack: () => void }) {
+export function SettingsScreen({ onBack, onLogout }: { onBack: () => void; onLogout?: () => Promise<void> | void }) {
+  const [leaving, setLeaving] = useState(false);
   const effectsMode = useSettingsStore((state) => state.effectsMode);
   const reducedMotion = useSettingsStore((state) => state.reducedMotion);
   const setEffectsMode = useSettingsStore((state) => state.setEffectsMode);
@@ -87,6 +89,18 @@ export function SettingsScreen({ onBack }: { onBack: () => void }) {
             <span><strong>{reducedMotion ? 'Ativado' : 'Desativado'}</strong><small>Reduz deslocamentos e transições.</small></span>
           </button>
         </section>
+
+        {onLogout ? (
+          <section className="settings-card" aria-labelledby="session-title">
+            <div className="settings-card__title">
+              <h2 id="session-title">Sessão</h2>
+              <p>{user ? `Conectado como ${user.email}.` : 'Você está jogando como convidado. Seu progresso continua neste dispositivo.'}</p>
+            </div>
+            <button type="button" className="btn-ghost account-action is-danger settings-logout" data-testid="settings-logout" disabled={leaving} onClick={() => { setLeaving(true); void onLogout(); }}>
+              <LogOut size={15} aria-hidden="true" /> {leaving ? 'Encerrando…' : 'Encerrar sessão'}
+            </button>
+          </section>
+        ) : null}
 
         <footer className="settings-footer">
           <span>Salvo automaticamente neste dispositivo.</span>
