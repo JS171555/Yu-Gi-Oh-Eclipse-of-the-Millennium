@@ -4373,3 +4373,15 @@ html[data-motion='reduced'] .main-menu-screen * { animation: none !important; tr
 @media (max-width: 767px) {
   .settings-header { padding-top: 8px; }
 }
+
+/* ---------- Cabeçalhos sem barra de fundo ---------- */
+.settings-header {
+  background: transparent;
+  box-shadow: none;
+  border: 0;
+}
+.deck-editor__header {
+  border-bottom: 0;
+  background: transparent;
+  box-shadow: none;
+}
