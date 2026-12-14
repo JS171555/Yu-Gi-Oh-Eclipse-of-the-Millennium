@@ -65,7 +65,7 @@ export function AuthPanel({ onGuest }: { onGuest?: () => void }) {
 
   return (
     <section className={`account-card${onGuest ? ' auth-panel--gate' : ''}`} data-testid="auth-panel" aria-labelledby="account-title">
-      <div className="account-card__header"><Shield size={20} aria-hidden="true" /><div><h2 id="account-title">Conta e sincronização</h2><p>Jogue como convidado ou salve seu progresso na nuvem.</p></div></div>
+      {!onGuest ? <div className="account-card__header"><Shield size={20} aria-hidden="true" /><div><h2 id="account-title">Conta e sincronização</h2><p>Jogue como convidado ou salve seu progresso na nuvem.</p></div></div> : null}
       {!isSupabaseConfigured ? <p className="account-card__notice">A autenticação será ativada quando as variáveis públicas do Supabase forem configuradas.</p> : null}
       <div className="auth-panel__title-row"><button type="button" className="auth-back" onClick={() => setAuthView('login')} disabled={authView === 'login'} aria-label="Voltar para entrar"><ArrowLeft size={15} /></button><h3>{titles[authView]}</h3></div>
       {authView === 'login' || authView === 'signup' ? <button type="button" className="google-button" onClick={() => void signInWithGoogle()} disabled={loading || !isSupabaseConfigured}>Continuar com Google</button> : null}
@@ -84,8 +84,7 @@ export function AuthPanel({ onGuest }: { onGuest?: () => void }) {
         {authView === 'signup' ? <button type="button" onClick={() => setAuthView('login')}>Já tenho uma conta</button> : null}
         {authView === 'recovery' ? <button type="button" onClick={() => setAuthView('login')}>Voltar para entrar</button> : null}
       </div>
-      <p className="account-card__guest"><strong>Modo convidado preservado.</strong> Seu progresso local continua disponível mesmo sem cadastro.</p>
-      {onGuest ? <button type="button" className="guest-button" onClick={onGuest}>Jogar como convidado <span>Continuar sem conta</span></button> : null}
+      {onGuest ? <button type="button" className="guest-button" onClick={onGuest}>Jogar como convidado</button> : null}
     </section>
   );
 }

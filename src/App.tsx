@@ -311,13 +311,16 @@ export function App() {
       <main className="auth-screen" data-testid="auth-screen" aria-labelledby="auth-screen-title">
         <div className="auth-screen__backdrop" aria-hidden="true" />
         <div className="auth-screen__shell">
-          <header className="auth-screen__brand">
-            <p>DUEL ACADEMY · 2000 BC</p>
-            <img src="/assets/menu/duel-title-logo.webp" alt="Yu-Gi-Oh Eclipse of the Millennium" />
-            <h1 id="auth-screen-title">ENTRE NAS SOMBRAS</h1>
-            <span>Salve sua jornada ou continue como convidado</span>
-          </header>
-          <AuthPanel onGuest={() => setOpeningStep('menu')} />
+          <section className="auth-screen__panel" aria-label="Entrada do jogo">
+            <header className="auth-screen__brand">
+              <p className="main-menu__eyebrow">DUEL ACADEMY · 2000 BC</p>
+              <h1 id="auth-screen-title">
+                <img src="/assets/menu/duel-title-logo.webp" alt="Yu-Gi-Oh Eclipse of the Millennium" />
+              </h1>
+              <p className="main-menu__caption">ENTER THE SHADOWS · WRITE YOUR LEGEND</p>
+            </header>
+            <AuthPanel onGuest={() => setOpeningStep('menu')} />
+          </section>
         </div>
       </main>
     );
