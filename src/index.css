@@ -4181,6 +4181,7 @@ html[data-motion='reduced'] .settings-screen { animation-duration: 180ms !import
 .auth-choice-list { display: grid; gap: 10px; }
 .auth-choice-list .email-button,
 .auth-choice-list .guest-button { margin-top: 0; }
+.auth-choice-list .auth-choice-divider { margin: 4px 0 2px; text-transform: lowercase; }
 .auth-panel__entering { text-align: center; color: #f2d98e; font: 700 11px/1.4 var(--font-display); letter-spacing: .16em; }
 .auth-panel--gate :is(.google-button, .guest-button, .auth-submit) { transition: transform 160ms ease, border-color 160ms ease, background 160ms ease, box-shadow 160ms ease; }
 .auth-panel--gate :is(.google-button, .guest-button, .auth-submit):hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(0, 0, 0, .34), 0 0 14px rgba(239, 207, 129, .14); }

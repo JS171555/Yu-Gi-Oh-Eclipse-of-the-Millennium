@@ -87,12 +87,13 @@ export function AuthPanel({ onGuest }: { onGuest?: () => void }) {
         {showEmail && (gate || authView !== 'login') ? <button type="button" className="auth-back" onClick={gate ? goBack : () => setAuthView('login')} aria-label="Voltar"><ArrowLeft size={15} /></button> : null}
         <h3 id={gate ? 'account-title' : undefined}>{view === 'choices' ? 'Como deseja entrar?' : titles[authView]}</h3>
       </div>
-      {!gate && (authView === 'login' || authView === 'signup') ? <button type="button" className="google-button" onClick={() => void signInWithGoogle()} disabled={loading || !isSupabaseConfigured}><img src="/icons/google.webp" alt="" aria-hidden="true" />Entrar com o google</button> : null}
+      {!gate && (authView === 'login' || authView === 'signup') ? <button type="button" className="google-button" onClick={() => void signInWithGoogle()} disabled={loading || !isSupabaseConfigured}><img src="/icons/google.webp" alt="" aria-hidden="true" />Entrar com o Google</button> : null}
       {view === 'choices' ? <>
         <div className="auth-choice-list">
           <button type="button" className="google-button email-button" onClick={() => setEmailOpen(true)}>Entrar com e-mail</button>
-          <button type="button" className="google-button" onClick={() => void signInWithGoogle()} disabled={loading || !isSupabaseConfigured}><img src="/icons/google.webp" alt="" aria-hidden="true" />Entrar com o google</button>
           <button type="button" className="guest-button" onClick={onGuest}>Jogar como convidado</button>
+          <div className="auth-divider auth-choice-divider" aria-hidden="true"><span>ou</span></div>
+          <button type="button" className="google-button" onClick={() => void signInWithGoogle()} disabled={loading || !isSupabaseConfigured}><img src="/icons/google.webp" alt="" aria-hidden="true" />Entrar com o Google</button>
         </div>
       </> : null}
       {!gate && (authView === 'login' || authView === 'signup') ? <div className="auth-divider"><span>ou use seu e-mail</span></div> : null}
