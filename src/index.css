@@ -4181,3 +4181,80 @@ html[data-motion='reduced'] .main-menu-screen * { animation: none !important; tr
   .online-title,
   .settings-heading h1 { font-size: clamp(18px, 6.5vw, 26px); }
 }
+
+/* ---------- Sessão nas configurações ---------- */
+.settings-session-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 22px;
+  padding: 18px 20px;
+  border-color: rgba(217, 178, 90, .28);
+  background:
+    linear-gradient(135deg, rgba(24, 25, 37, .96), rgba(9, 10, 17, .96)),
+    radial-gradient(circle at 100% 0%, rgba(217, 178, 90, .08), transparent 44%);
+  box-shadow: inset 0 1px rgba(255, 255, 255, .045), inset 0 0 24px rgba(217, 178, 90, .025), 0 12px 30px rgba(0, 0, 0, .28);
+}
+.settings-session-card .settings-card__title { gap: 7px; min-width: 0; }
+.settings-session-card h2 {
+  color: #e8c978;
+  font-size: 11px;
+  letter-spacing: .2em;
+  text-transform: uppercase;
+}
+.settings-session-card p {
+  overflow: hidden;
+  color: rgba(241, 230, 202, .68);
+  font-size: 11px;
+  line-height: 1.45;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.settings-logout {
+  display: inline-flex;
+  min-width: 154px;
+  min-height: 40px;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  box-sizing: border-box;
+  padding: 0 15px;
+  border: 1px solid rgba(205, 126, 107, .42);
+  border-radius: 3px;
+  color: #e2b4a7;
+  background: rgba(94, 38, 43, .16);
+  box-shadow: inset 0 1px rgba(255, 220, 202, .035);
+  font: 700 9px/1 var(--font-display);
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: color 160ms ease, border-color 160ms ease, background 160ms ease, box-shadow 160ms ease, transform 160ms ease;
+}
+.settings-logout:focus-visible { outline: 2px solid rgba(245, 217, 143, .9); outline-offset: 3px; }
+.settings-logout:active:not(:disabled) { transform: translateY(1px); background: rgba(112, 43, 48, .32); }
+.settings-logout:disabled { cursor: wait; opacity: .58; }
+.settings-logout svg { flex: 0 0 auto; }
+@media (hover: hover) {
+  .settings-logout:hover:not(:disabled) {
+    border-color: rgba(230, 151, 128, .76);
+    color: #ffe1d2;
+    background: rgba(112, 43, 48, .3);
+    box-shadow: inset 0 1px rgba(255, 220, 202, .07), 0 0 16px rgba(150, 58, 61, .14);
+    transform: translateY(-1px);
+  }
+}
+@media (max-width: 620px) {
+  .settings-session-card {
+    grid-template-columns: 1fr;
+    gap: 15px;
+    padding: 16px 14px;
+  }
+  .settings-session-card p { white-space: normal; }
+  .settings-logout { width: 100%; min-height: 42px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .settings-logout { transition: none; }
+  .settings-logout:hover:not(:disabled),
+  .settings-logout:active:not(:disabled) { transform: none; }
+}

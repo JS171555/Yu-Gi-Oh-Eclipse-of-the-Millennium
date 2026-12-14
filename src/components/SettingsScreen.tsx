@@ -91,12 +91,12 @@ export function SettingsScreen({ onBack, onLogout }: { onBack: () => void; onLog
         </section>
 
         {onLogout ? (
-          <section className="settings-card" aria-labelledby="session-title">
+          <section className="settings-card settings-session-card" aria-labelledby="session-title">
             <div className="settings-card__title">
               <h2 id="session-title">Sessão</h2>
               <p>{user ? `Conectado como ${user.email}.` : 'Você está jogando como convidado. Seu progresso continua neste dispositivo.'}</p>
             </div>
-            <button type="button" className="btn-ghost account-action is-danger settings-logout" data-testid="settings-logout" disabled={leaving} onClick={() => { setLeaving(true); void onLogout(); }}>
+            <button type="button" className="btn-ghost account-action is-danger settings-logout" data-testid="settings-logout" aria-busy={leaving} disabled={leaving} onClick={() => { setLeaving(true); void onLogout(); }}>
               <LogOut size={15} aria-hidden="true" /> {leaving ? 'Encerrando…' : 'Encerrar sessão'}
             </button>
           </section>
