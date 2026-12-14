@@ -4341,3 +4341,35 @@ html[data-motion='reduced'] .main-menu-screen * { animation: none !important; tr
     font-size: clamp(18px, 6.5vw, 26px);
   }
 }
+
+/* ---------- Configurações: rolagem completa e cabeçalho sempre visível ---------- */
+.settings-screen {
+  display: block;
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+.settings-shell {
+  min-height: 100%;
+  max-height: none;
+  justify-content: flex-start;
+  overflow: visible;
+}
+.settings-header {
+  position: sticky;
+  z-index: 3;
+  top: 0;
+  padding: 10px 0 14px;
+  background: linear-gradient(180deg, rgba(9, 10, 16, .98) 0%, rgba(9, 10, 16, .9) 78%, transparent 100%);
+}
+.settings-heading {
+  max-width: none;
+  overflow: visible;
+}
+.settings-heading span {
+  max-width: none;
+  overflow: visible;
+}
+
+@media (max-width: 767px) {
+  .settings-header { padding-top: 8px; }
+}
