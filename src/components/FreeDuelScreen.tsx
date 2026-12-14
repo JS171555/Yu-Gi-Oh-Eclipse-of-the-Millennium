@@ -71,7 +71,7 @@ export function FreeDuelScreen({ simonUnlocked, simonDefeatCount, ionaUnlocked =
           {ionaUnlocked && <button
             type="button"
             className="free-duelist-card"
-            onClick={() => leaveTo(() => onSelectDuelist(40))}
+            onClick={() => leaveTo(() => onSelectDuelist(40), true)}
             data-testid="free-duel-iona"
             aria-label={`Iniciar duelo contra Iona, Demônio. Derrotada ${ionaDefeatCount} ${ionaDefeatCount === 1 ? 'vez' : 'vezes'}`}
           >
@@ -96,7 +96,7 @@ export function FreeDuelScreen({ simonUnlocked, simonDefeatCount, ionaUnlocked =
             <button
               type="button"
               className="free-duelist-card"
-              onClick={() => leaveTo(() => onSelectDuelist(1))}
+              onClick={() => leaveTo(() => onSelectDuelist(1), true)}
               data-testid="free-duel-simon"
               aria-label={`Iniciar duelo contra Simon Muran. Derrotado ${simonDefeatCount} ${simonDefeatCount === 1 ? 'vez' : 'vezes'}`}
             >
@@ -122,7 +122,7 @@ export function FreeDuelScreen({ simonUnlocked, simonDefeatCount, ionaUnlocked =
             <button
               type="button"
               className="free-duelist-card"
-              onClick={() => leaveTo(() => onSelectDuelist(ROYAL_GUARD_DUELIST_ID))}
+              onClick={() => leaveTo(() => onSelectDuelist(ROYAL_GUARD_DUELIST_ID), true)}
               data-testid="free-duel-royal-guard"
               aria-label={`Iniciar duelo contra o Guarda Real. Derrotado ${royalGuardDefeatCount} ${royalGuardDefeatCount === 1 ? 'vez' : 'vezes'}`}
             >

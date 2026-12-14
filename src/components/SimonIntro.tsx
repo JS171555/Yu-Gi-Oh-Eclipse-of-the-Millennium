@@ -1,10 +1,10 @@
-import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
+import { useEffect, useRef, useState, type KeyboardEvent, type TransitionEvent } from 'react';
 import { SIMON_INTRO_DIALOGUES, type DialogueLine } from '../data/simonIntro';
 import { SIMON_DUEL_SCENERY } from './ArenaScenery';
 
 const ENTRY_DURATION_MS = 1_450;
 const CINEMATIC_ENTRY_DURATION_MS = 2_300;
-const EXIT_DURATION_MS = 950;
+const EXIT_DURATION_MS = 1_050;
 const TYPEWRITER_STEP_MS = 24;
 const INTRO_DIALOGUE_LINES = SIMON_INTRO_DIALOGUES.map((text) => ({ speaker: 'SIMON MURAN' as const, text }));
 
@@ -41,6 +41,8 @@ export function SimonIntro({
   const [revealedCharacters, setRevealedCharacters] = useState(0);
   const [leaving, setLeaving] = useState(false);
   const completionCallback = useRef(onComplete);
+  const completionCalled = useRef(false);
+  const exitTimer = useRef<number | null>(null);
   const currentDialogue = dialogues[lineIndex];
   const dialogue = currentDialogue.text;
   const isLastLine = lineIndex === dialogues.length - 1;
@@ -79,9 +81,23 @@ export function SimonIntro({
 
   useEffect(() => {
     if (!leaving) return;
-    const timer = window.setTimeout(() => completionCallback.current(), EXIT_DURATION_MS);
-    return () => window.clearTimeout(timer);
+    const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+    exitTimer.current = window.setTimeout(finishLeaving, reducedMotion ? 0 : EXIT_DURATION_MS);
+    return () => {
+      if (exitTimer.current !== null) window.clearTimeout(exitTimer.current);
+    };
   }, [leaving]);
+
+  function finishLeaving() {
+    if (completionCalled.current) return;
+    completionCalled.current = true;
+    completionCallback.current();
+  }
+
+  function handleFadeTransitionEnd(event: TransitionEvent<HTMLDivElement>) {
+    if (!leaving || event.target !== event.currentTarget || event.propertyName !== 'opacity') return;
+    finishLeaving();
+  }
 
   function advance() {
     if (!entered || leaving) return;
@@ -186,7 +202,7 @@ export function SimonIntro({
         {entered ? `${currentDialogue.speaker}, fala ${lineIndex + 1} de ${dialogues.length}: ${dialogue}` : `${sceneLabel} em andamento.`}
       </span>
 
-      <div className="simon-intro__fade" aria-hidden="true" />
+      <div className="simon-intro__fade" aria-hidden="true" onTransitionEnd={handleFadeTransitionEnd} />
     </main>
   );
 }
