@@ -8,6 +8,8 @@ export {
   Bug,
   Check,
   ChevronDown,
+  ChevronLeft,
+  ChevronRight,
   ChevronUp,
   Cog,
   Crown,

@@ -1,10 +1,19 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { shouldReduceMotion } from '../store/settingsStore';
-import { Cog, Gift } from '../ui/icons';
+import { ChevronLeft, ChevronRight } from '../ui/icons';
 
 const FEEDBACK_DURATION_MS = 1400;
 const ROUTE_EXIT_MS = 260;
 const STAGE_EXIT_MS = 240;
+const MENU_OPTIONS = [
+  { id: 'demo', label: 'DEMO', subtitle: 'STORY DUEL' },
+  { id: 'campaign', label: 'CAMPAIGN', subtitle: 'COMING SOON' },
+  { id: 'free-duel', label: 'FREE DUEL', subtitle: 'CUSTOM MATCH' },
+  { id: 'online', label: 'PvP ONLINE', subtitle: 'REAL DUELISTS' },
+  { id: 'deck', label: 'DECK', subtitle: 'CARD LABORATORY' },
+  { id: 'settings', label: 'CONFIGURAÇÕES', subtitle: 'SYSTEM SETTINGS' },
+  { id: 'special-events', label: 'EVENTOS ESPECIAIS', subtitle: 'ANCIENT MYSTERIES' },
+] as const;
 
 /** Tela única de entrada: autenticação e menu principal compartilham cenário e título. */
 export function TitleScreen({ onStart, onDeck, onOpenFreeDuel, onOpenSpecialEvents, onOpenOnline, onOpenSettings, entering = false, authContent = null }: {
@@ -29,6 +38,8 @@ export function TitleScreen({ onStart, onDeck, onOpenFreeDuel, onOpenSpecialEven
   const stageLeaving = stage !== shownStage;
   const isAuth = shownStage === 'auth';
   const [showComingSoon, setShowComingSoon] = useState(false);
+  const [selectedOption, setSelectedOption] = useState(0);
+  const [selectionDirection, setSelectionDirection] = useState<'next' | 'previous'>('next');
   const [leavingTarget, setLeavingTarget] = useState<'deck' | 'free-duel' | 'online' | null>(null);
   const navigatingRef = useRef(false);
   const feedbackTimer = useRef<number | null>(null);
@@ -73,6 +84,23 @@ export function TitleScreen({ onStart, onDeck, onOpenFreeDuel, onOpenSpecialEven
     navigate(onOpenSpecialEvents);
   }
 
+  function changeOption(direction: 'next' | 'previous') {
+    if (navigatingRef.current) return;
+    setSelectionDirection(direction);
+    setSelectedOption((current) => (current + (direction === 'next' ? 1 : MENU_OPTIONS.length - 1)) % MENU_OPTIONS.length);
+  }
+
+  function activateSelectedOption() {
+    const option = MENU_OPTIONS[selectedOption];
+    if (option.id === 'demo') return navigate(onStart);
+    if (option.id === 'campaign') return showComingSoonNotice();
+    if (option.id === 'free-duel') return navigate(onOpenFreeDuel, 'free-duel');
+    if (option.id === 'online') return onOpenOnline ? navigate(onOpenOnline, 'online') : undefined;
+    if (option.id === 'deck') return navigate(onDeck, 'deck');
+    if (option.id === 'settings') return onOpenSettings?.();
+    return openSpecialEvents();
+  }
+
   return (
     <main
       className={`main-menu-screen${isEntering ? ' is-entering' : ''}${isAuth ? ' is-auth' : ''}${isEntering || isAuth || swappedRef.current ? ' is-animated' : ''}${leavingTarget ? ` is-leaving is-${leavingTarget}-leaving` : ''}`}
@@ -98,59 +126,39 @@ export function TitleScreen({ onStart, onDeck, onOpenFreeDuel, onOpenSpecialEven
           <div className={`main-menu__stage${stageLeaving ? ' is-stage-leaving' : ''}`} inert={stageLeaving}>
             <div className="main-menu__stage-content" key={shownStage}>
               {isAuth ? lastAuthRef.current : (
-                <nav className="main-menu__options" aria-label="Modos de jogo">
-                  <button type="button" className="main-menu__option is-demo" onClick={() => navigate(onStart)} data-testid="menu-demo" data-action="start-battle">
-                    <span className="main-menu__option-copy"><strong>DEMO</strong><small>STORY DUEL</small></span>
-                    <span className="main-menu__option-arrow" aria-hidden="true">↗</span>
-                  </button>
-                  <button type="button" className="main-menu__option is-locked" aria-disabled="true" onClick={showComingSoonNotice} data-testid="menu-campaign">
-                    <span className="main-menu__option-copy"><strong>CAMPAIGN</strong><small>COMING SOON</small></span>
-                    <span className="main-menu__option-arrow" aria-hidden="true">—</span>
-                  </button>
-                  <button type="button" className="main-menu__option is-free-duel" onClick={() => navigate(onOpenFreeDuel, 'free-duel')} disabled={leavingTarget !== null} data-testid="menu-free-duel">
-                    <span className="main-menu__option-copy"><strong>FREE DUEL</strong><small>CUSTOM MATCH</small></span>
-                    <span className="main-menu__option-arrow" aria-hidden="true">↗</span>
-                  </button>
-                  <button type="button" className="main-menu__option is-deck" onClick={() => navigate(onDeck, 'deck')} disabled={leavingTarget !== null} data-testid="menu-deck">
-                    <span className="main-menu__option-copy"><strong>DECK</strong><small>CARD LABORATORY</small></span>
-                    <span className="main-menu__option-arrow" aria-hidden="true">↗</span>
-                  </button>
-                  <button type="button" className="main-menu__option is-online" onClick={() => onOpenOnline && navigate(onOpenOnline, 'online')} data-testid="menu-online-mode">
-                    <span className="main-menu__option-copy"><strong>PvP Online</strong><small>REAL DUELISTS</small></span>
-                    <span className="main-menu__option-arrow" aria-hidden="true">↗</span>
-                  </button>
+                <nav className={`main-menu__circular-nav is-${selectionDirection}`} aria-label="Navegação principal" data-menu-order={MENU_OPTIONS.map(({ id }) => id).join(',')}>
+                  <div className="main-menu__orb-wrap">
+                    <span className="main-menu__orb-halo" aria-hidden="true" />
+                    <button type="button" className="main-menu__nav-arrow main-menu__nav-arrow--previous" onClick={() => changeOption('previous')} aria-label="Opção anterior" data-testid="menu-previous">
+                      <ChevronLeft size={25} strokeWidth={1.4} aria-hidden="true" />
+                    </button>
+                    <button
+                      type="button"
+                      key={MENU_OPTIONS[selectedOption].id}
+                      className={`main-menu__orb-option is-${MENU_OPTIONS[selectedOption].id}`}
+                      onClick={activateSelectedOption}
+                      disabled={leavingTarget !== null}
+                      data-testid={`menu-${MENU_OPTIONS[selectedOption].id}`}
+                      data-action={MENU_OPTIONS[selectedOption].id === 'demo' ? 'start-battle' : undefined}
+                      aria-label={`Selecionar ${MENU_OPTIONS[selectedOption].label}`}
+                    >
+                      <span className="main-menu__orb-mark" aria-hidden="true">✦</span>
+                      <span className="main-menu__orb-kicker">OPÇÃO {String(selectedOption + 1).padStart(2, '0')} / {String(MENU_OPTIONS.length).padStart(2, '0')}</span>
+                      <strong>{MENU_OPTIONS[selectedOption].label}</strong>
+                      <small>{MENU_OPTIONS[selectedOption].subtitle}</small>
+                      <span className="main-menu__orb-action">ENTRAR <i aria-hidden="true">›</i></span>
+                    </button>
+                    <button type="button" className="main-menu__nav-arrow main-menu__nav-arrow--next" onClick={() => changeOption('next')} aria-label="Próxima opção" data-testid="menu-next">
+                      <ChevronRight size={25} strokeWidth={1.4} aria-hidden="true" />
+                    </button>
+                  </div>
+                  <span className="main-menu__circular-hint" aria-hidden="true">USE AS SETAS PARA NAVEGAR</span>
                 </nav>
               )}
             </div>
           </div>
         </section>
       </div>
-      {isAuth ? null : (
-        <div className="main-menu__utilities" aria-label="Utilidades do menu">
-          <button
-            type="button"
-            className="main-menu__settings"
-            onClick={() => onOpenSettings?.()}
-            data-testid="menu-settings"
-            aria-label="Abrir configurações"
-            title="Configurações"
-          >
-            <Cog size={22} strokeWidth={1.7} aria-hidden="true" />
-            <span>CONFIG</span>
-          </button>
-          <button
-            type="button"
-            className="main-menu__gift"
-            onClick={openSpecialEvents}
-            data-testid="menu-iona-gift"
-            aria-label="Eventos especiais"
-            title="Eventos especiais"
-          >
-            <Gift size={22} strokeWidth={1.8} aria-hidden="true" />
-            <span className="main-menu__gift-label">EVENTS</span>
-          </button>
-        </div>
-      )}
       {showComingSoon ? (
         <div
           className="main-menu__feedback"

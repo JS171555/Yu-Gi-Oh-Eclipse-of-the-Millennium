@@ -11,55 +11,25 @@ import type { GameState } from '../types/game';
 const menuProps = () => ({ onStart: vi.fn(), onDeck: vi.fn(), onOpenFreeDuel: vi.fn(), onOpenSpecialEvents: vi.fn(), onOpenOnline: vi.fn() });
 
 describe('fluxo do menu principal e abertura do duelo', () => {
-  it('exibe a marca do projeto, cinco modos, Free Duel, Deck e o acesso a Eventos Especiais', () => {
+  it('exibe a marca e a navegação circular com as sete opções na ordem correta', () => {
     const markup = renderToStaticMarkup(createElement(TitleScreen, menuProps()));
     const buttons = [...markup.matchAll(/<button\b[^>]*>/g)].map(([button]) => button);
 
-    expect(buttons).toHaveLength(7);
-    expect(buttons[0]).toContain('data-testid="menu-demo"');
+    expect(buttons).toHaveLength(3);
+    expect(buttons[0]).toContain('data-testid="menu-previous"');
+    expect(buttons[1]).toContain('data-testid="menu-demo"');
+    expect(buttons[2]).toContain('data-testid="menu-next"');
     expect(markup).toContain('src="/assets/menu/duel-title-logo.webp"');
     expect(markup).toContain('alt="Yu-Gi-Oh Eclipse of the Millennium"');
-    for (const mode of ['campaign']) {
-      const button = buttons.find((item) => item.includes(`data-testid="menu-${mode}"`));
-      expect(button).toBeDefined();
-      expect(button).toContain('aria-disabled="true"');
-      expect(button).not.toContain('disabled=""');
-    }
-    const online = buttons.find((item) => item.includes('data-testid="menu-online-mode"'));
-    expect(online).toBeDefined();
-    expect(online).not.toContain('aria-disabled="true"');
-    const freeDuel = buttons.find((item) => item.includes('data-testid="menu-free-duel"'));
-    expect(freeDuel).toBeDefined();
-    expect(freeDuel).not.toContain('aria-disabled="true"');
-    expect(freeDuel).not.toContain('disabled=""');
-    expect(freeDuel).toContain('is-free-duel');
-    const deck = buttons.find((item) => item.includes('data-testid="menu-deck"'));
-    expect(deck).toBeDefined();
-    expect(deck).not.toContain('aria-disabled="true"');
-    expect(deck).not.toContain('disabled=""');
-    expect(deck).toContain('is-deck');
-    expect(markup).not.toContain('MONTAR DECK');
-    const demo = buttons.find((item) => item.includes('data-testid="menu-demo"'));
-    expect(demo).toBeDefined();
-    expect(demo).not.toContain('disabled=""');
+    expect(markup).toContain('data-menu-order="demo,campaign,free-duel,online,deck,settings,special-events"');
+    expect(markup).toContain('aria-label="Navegação principal"');
     expect(markup).toContain('<strong>DEMO</strong>');
+    expect(markup).toContain('data-action="start-battle"');
+    expect(markup).not.toContain('main-menu__option');
+    expect(markup).not.toContain('main-menu__utilities');
     expect(markup).not.toContain('COMEÇAR BATALHA');
-    expect(markup).toContain('PvP Online');
     expect(markup).toContain('aria-label="Seleção de modos de jogo"');
-    expect(markup).toContain('class="main-menu__utilities"');
-    expect(markup).toContain('aria-label="Utilidades do menu"');
-    expect(markup).not.toContain('main-menu__option-icon');
-    expect(markup).not.toContain('main-menu__option-index');
-    for (const removedIndex of ['01', '02', '03', '04', '05']) {
-      expect(markup).not.toContain(`>${removedIndex}<`);
-    }
-    expect(markup).not.toContain('EPISODE 01');
-    expect(markup).not.toContain('ANCIENT DUELS');
     expect(markup).not.toContain('SELECT A MODE TO CONTINUE');
-    expect(buttons.map((button) => button.match(/data-testid="menu-([a-z-]+)"/)?.[1]).filter((id) => id && id !== 'iona-gift'))
-      .toEqual(['demo', 'campaign', 'free-duel', 'deck', 'online-mode', 'settings']);
-    expect(buttons.find((button) => button.includes('data-testid="menu-iona-gift"'))).toContain('aria-label="Eventos especiais"');
-    expect(buttons.find((button) => button.includes('data-testid="menu-settings"'))).toContain('aria-label="Abrir configurações"');
     for (const removedContent of ['Yi-Gi-Oh Project', 'Forbidden Memories — Duel Experience', 'FM Duel', 'FORBIDDEN', 'MEMORIES', 'PRIMEIRO OPONENTE', 'Simon Muran', 'Konami', 'MODO DE JOGO']) {
       expect(markup).not.toContain(removedContent);
     }
@@ -80,10 +50,10 @@ describe('fluxo do menu principal e abertura do duelo', () => {
     expect(returning).not.toContain('is-entering');
   });
 
-  it('mantém o acesso a Eventos Especiais no menu após a vitória sobre Iona', () => {
+  it('mantém Eventos Especiais na navegação circular após a vitória sobre Iona', () => {
     const markup = renderToStaticMarkup(createElement(TitleScreen, menuProps()));
-    expect(markup).toContain('data-testid="menu-iona-gift"');
-    expect(markup).toContain('title="Eventos especiais"');
+    expect(markup).toContain('special-events');
+    expect(markup).toContain('data-menu-order="demo,campaign,free-duel,online,deck,settings,special-events"');
   });
 
   it('renderiza o acesso ao PvP com aviso de testes, fila e retorno ao menu', () => {
