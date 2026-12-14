@@ -4168,6 +4168,9 @@ html[data-motion='reduced'] .settings-screen { animation-duration: 180ms !import
 .main-menu__stage-content { width: 100%; margin: auto 0; }
 .main-menu__stage.is-stage-leaving { opacity: 0; transform: translateY(-10px); }
 .auth-panel__view { display: flex; flex-direction: column; }
+.auth-choice-list { display: grid; gap: 10px; }
+.auth-choice-list .email-button,
+.auth-choice-list .guest-button { margin-top: 0; }
 .email-button, .auth-panel--gate .guest-button { margin-top: 12px; }
 .auth-panel__entering { text-align: center; color: #f2d98e; font: 700 11px/1.4 var(--font-display); letter-spacing: .16em; }
 .auth-panel--gate :is(.google-button, .guest-button, .auth-submit) { transition: transform 160ms ease, border-color 160ms ease, background 160ms ease, box-shadow 160ms ease; }
