@@ -60,7 +60,7 @@ export function SpecialEventsScreen({ ionaUnlocked, ionaDefeatCount, onBack, onS
   };
 
   return (
-    <main className="special-events-screen" data-testid="special-events-screen" aria-label="Eventos especiais">
+    <main className="special-events-screen" data-testid="special-events-screen" aria-label="EXTRA">
       <div className="special-events-screen__landscape" aria-hidden="true" />
       <div className="special-events-screen__veil" aria-hidden="true" />
       <header className="screen-header special-events-screen__header">
@@ -68,7 +68,7 @@ export function SpecialEventsScreen({ ionaUnlocked, ionaDefeatCount, onBack, onS
           <ArrowLeft size={18} aria-hidden="true" />
           <span>Voltar ao menu</span>
         </button>
-        <h1 id="special-events-title" className="screen-title">EVENTOS ESPECIAIS</h1>
+        <h1 id="special-events-title" className="screen-title">EXTRA</h1>
       </header>
 
       <div className="special-events-screen__content" aria-labelledby="special-events-title">

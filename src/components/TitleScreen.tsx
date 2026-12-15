@@ -9,10 +9,10 @@ const MENU_OPTIONS = [
   { id: 'demo', label: 'DEMO', subtitle: 'STORY DUEL', icon: Moon },
   { id: 'campaign', label: 'CAMPAIGN', subtitle: 'COMING SOON', icon: Eclipse },
   { id: 'free-duel', label: 'FREE DUEL', subtitle: 'CUSTOM MATCH', icon: Swords },
-  { id: 'online', label: 'PvP ONLINE', subtitle: 'REAL DUELISTS', icon: Globe },
+  { id: 'online', label: 'PVP ONLINE', subtitle: 'REAL DUELISTS', icon: Globe },
   { id: 'deck', label: 'DECK', subtitle: 'CARD LABORATORY', icon: WalletCards },
   { id: 'settings', label: 'CONFIGURAÇÕES', subtitle: 'SYSTEM SETTINGS', icon: Settings },
-  { id: 'special-events', label: 'EVENTOS ESPECIAIS', subtitle: 'ANCIENT MYSTERIES', icon: Gift },
+  { id: 'special-events', label: 'EXTRA', subtitle: 'ANCIENT MYSTERIES', icon: Gift },
   { id: 'logout', label: 'SAIR', subtitle: 'ENCERRAR SESSÃO', icon: SquareArrowOutUpRight },
 ] as const;
 

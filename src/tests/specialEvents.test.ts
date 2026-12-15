@@ -16,7 +16,7 @@ describe('tela de Eventos Especiais', () => {
     const markup = renderToStaticMarkup(createElement(SpecialEventsScreen, eventProps()));
 
     expect(markup).toContain('data-testid="special-events-screen"');
-    expect(markup).toContain('EVENTOS ESPECIAIS');
+    expect(markup).toContain('EXTRA');
     expect(markup).toContain('A Maldição');
     expect(markup).toContain('de Atlântida');
     expect(markup).toContain('Nas ruínas submersas da antiga Atlântida, uma alma permanece aprisionada pela escuridão.');
