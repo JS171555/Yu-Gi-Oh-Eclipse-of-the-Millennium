@@ -3798,7 +3798,7 @@ button:focus-visible {
 .main-menu__orb-option:focus-visible { outline: 2px solid #f5d98f; outline-offset: 5px; }
 .main-menu__orb-option:active:not(:disabled) { filter: brightness(.94); }
 .main-menu__orb-option:disabled { cursor: wait; opacity: .7; }
-.main-menu__orb-mark { position: absolute; z-index: 0; top: 50%; left: 50%; width: clamp(104px, 12vw, 150px); height: clamp(104px, 12vw, 150px); color: rgba(244, 216, 137, .22); stroke-width: 1.1; opacity: .82; pointer-events: none; transform: translate(-50%, -50%); filter: drop-shadow(0 0 18px rgba(245, 217, 143, .22)); }
+.main-menu__orb-mark { position: absolute; z-index: 0; top: 50%; left: 50%; width: clamp(132px, 15vw, 180px); height: clamp(132px, 15vw, 180px); color: rgba(244, 216, 137, .15); stroke-width: 1; opacity: .72; pointer-events: none; transform: translate(-50%, -50%); filter: drop-shadow(0 0 18px rgba(245, 217, 143, .12)); }
 .main-menu__orb-kicker { color: rgba(239, 213, 157, .68); font: 700 7px/1 var(--font-display); letter-spacing: .2em; }
 .main-menu__orb-option > .main-menu__orb-kicker,
 .main-menu__orb-option > strong,
@@ -3883,7 +3883,7 @@ button:focus-visible {
   .main-menu__circular-nav { min-height: 254px; }
   .main-menu__orb-wrap { width: min(68vw, 250px); }
   .main-menu__orb-option { width: calc(100% - 34px); padding: 18px; }
-  .main-menu__orb-mark { width: 88px; height: 88px; opacity: .72; }
+  .main-menu__orb-mark { width: 108px; height: 108px; opacity: .58; }
 }
 @media (max-width: 900px) and (max-height: 560px) and (orientation: landscape) {
   .main-menu__circular-nav { min-height: 260px; }
