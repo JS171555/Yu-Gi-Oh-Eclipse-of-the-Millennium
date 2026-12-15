@@ -1,19 +1,19 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { shouldReduceMotion } from '../store/settingsStore';
-import { ChevronLeft, ChevronRight } from '../ui/icons';
+import { ChevronLeft, ChevronRight, Eclipse, Globe, Gift, Moon, Settings, Swords, SquareArrowOutUpRight, WalletCards } from '../ui/icons';
 
 const FEEDBACK_DURATION_MS = 1400;
 const ROUTE_EXIT_MS = 260;
 const STAGE_EXIT_MS = 240;
 const MENU_OPTIONS = [
-  { id: 'demo', label: 'DEMO', subtitle: 'STORY DUEL' },
-  { id: 'campaign', label: 'CAMPAIGN', subtitle: 'COMING SOON' },
-  { id: 'free-duel', label: 'FREE DUEL', subtitle: 'CUSTOM MATCH' },
-  { id: 'online', label: 'PvP ONLINE', subtitle: 'REAL DUELISTS' },
-  { id: 'deck', label: 'DECK', subtitle: 'CARD LABORATORY' },
-  { id: 'settings', label: 'CONFIGURAÇÕES', subtitle: 'SYSTEM SETTINGS' },
-  { id: 'special-events', label: 'EVENTOS ESPECIAIS', subtitle: 'ANCIENT MYSTERIES' },
-  { id: 'logout', label: 'SAIR', subtitle: 'ENCERRAR SESSÃO' },
+  { id: 'demo', label: 'DEMO', subtitle: 'STORY DUEL', icon: Moon },
+  { id: 'campaign', label: 'CAMPAIGN', subtitle: 'COMING SOON', icon: Eclipse },
+  { id: 'free-duel', label: 'FREE DUEL', subtitle: 'CUSTOM MATCH', icon: Swords },
+  { id: 'online', label: 'PvP ONLINE', subtitle: 'REAL DUELISTS', icon: Globe },
+  { id: 'deck', label: 'DECK', subtitle: 'CARD LABORATORY', icon: WalletCards },
+  { id: 'settings', label: 'CONFIGURAÇÕES', subtitle: 'SYSTEM SETTINGS', icon: Settings },
+  { id: 'special-events', label: 'EVENTOS ESPECIAIS', subtitle: 'ANCIENT MYSTERIES', icon: Gift },
+  { id: 'logout', label: 'SAIR', subtitle: 'ENCERRAR SESSÃO', icon: SquareArrowOutUpRight },
 ] as const;
 
 /** Tela única de entrada: autenticação e menu principal compartilham cenário e título. */
@@ -104,6 +104,8 @@ export function TitleScreen({ onStart, onDeck, onOpenFreeDuel, onOpenSpecialEven
     return openSpecialEvents();
   }
 
+  const SelectedIcon = MENU_OPTIONS[selectedOption].icon;
+
   return (
     <main
       className={`main-menu-screen${isEntering ? ' is-entering' : ''}${isAuth ? ' is-auth' : ''}${isEntering || isAuth || swappedRef.current ? ' is-animated' : ''}${leavingTarget ? ` is-leaving is-${leavingTarget}-leaving` : ''}`}
@@ -145,11 +147,10 @@ export function TitleScreen({ onStart, onDeck, onOpenFreeDuel, onOpenSpecialEven
                       data-action={MENU_OPTIONS[selectedOption].id === 'demo' ? 'start-battle' : undefined}
                       aria-label={`Selecionar ${MENU_OPTIONS[selectedOption].label}`}
                     >
-                      <span className="main-menu__orb-mark" aria-hidden="true">✦</span>
+                      <SelectedIcon className="main-menu__orb-mark" size={72} strokeWidth={1.35} aria-hidden="true" />
                       <span className="main-menu__orb-kicker">OPÇÃO {String(selectedOption + 1).padStart(2, '0')} / {String(MENU_OPTIONS.length).padStart(2, '0')}</span>
                       <strong>{MENU_OPTIONS[selectedOption].label}</strong>
                       <small>{MENU_OPTIONS[selectedOption].subtitle}</small>
-                      <span className="main-menu__orb-action">ENTRAR <i aria-hidden="true">›</i></span>
                     </button>
                     <button type="button" className="main-menu__nav-arrow main-menu__nav-arrow--next" onClick={() => changeOption('next')} aria-label="Próxima opção" data-testid="menu-next">
                       <ChevronRight size={25} strokeWidth={1.4} aria-hidden="true" />
