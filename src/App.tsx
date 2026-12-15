@@ -13,19 +13,20 @@ import { OnlinePvpScreen } from './components/OnlinePvpScreen';
 import { DuelErrorBoundary } from './components/DuelErrorBoundary';
 import { SettingsScreen } from './components/SettingsScreen';
 import { AuthPanel } from './components/AuthPanel';
+import { MillenniumWelcomeScreen } from './components/MillenniumWelcomeScreen';
 import { SIMON_POST_DUEL_DIALOGUES } from './data/simonIntro';
 import { ROYAL_GUARD_INTRO_DIALOGUES } from './data/royalGuardIntro';
 import { IONA_INTRO_DIALOGUES, IONA_REDEMPTION_DIALOGUES } from './data/ionaIntro';
 import { IONA_DUELIST_ID, ROYAL_GUARD_DUELIST_ID } from './data';
 import { FIRST_OPPONENT_ID, useGameStore } from './store/gameStore';
 import { startNewDuel } from './ui/actions';
-import { getIonaDefeatCount, getRoyalGuardDefeatCount, getSimonDefeatCount, hasDefeatedIona, hasDefeatedRoyalGuard, hasDefeatedSimon, recordIonaVictory, recordRoyalGuardVictory, recordSimonVictory } from './ui/freeDuelProgress';
+import { getIonaDefeatCount, getRoyalGuardDefeatCount, getSimonDefeatCount, hasCompletedMillenniumWelcome, hasDefeatedIona, hasDefeatedRoyalGuard, hasDefeatedSimon, markMillenniumWelcomeComplete, recordIonaVictory, recordRoyalGuardVictory, recordSimonVictory } from './ui/freeDuelProgress';
 import { getDuelReturnStep, shouldShowIonaRedemptionDialogue, shouldShowSimonPostDuelDialogue, type DuelOrigin } from './ui/storyFlow';
 import { useUiStore } from './ui/uiStore';
 import { useAuthStore } from './store/authStore';
 
 type EntryPhase = 'idle' | 'duelists' | 'field' | 'scene' | 'lp';
-type OpeningStep = 'splash' | 'auth' | 'menu' | 'settings' | 'special-events' | 'deck' | 'free-duel' | 'online' | 'simon' | 'iona-intro' | 'simon-post-duel' | 'royal-guard-dialogue' | 'iona-post-duel';
+type OpeningStep = 'splash' | 'auth' | 'welcome' | 'menu' | 'settings' | 'special-events' | 'deck' | 'free-duel' | 'online' | 'simon' | 'iona-intro' | 'simon-post-duel' | 'royal-guard-dialogue' | 'iona-post-duel';
 
 const SIMON_RESULT_HOLD_MS = 3_000;
 const POST_DUEL_TRANSITION_SWAP_MS = 900;
@@ -37,6 +38,7 @@ export function App() {
   const initAuth = useAuthStore((s) => s.init);
   const authUser = useAuthStore((s) => s.user);
   const authView = useAuthStore((s) => s.authView);
+  const authSyncState = useAuthStore((s) => s.syncState);
   const authDataRevision = useAuthStore((s) => s.dataRevision);
   const game = useGameStore((s) => s.game);
   const online = useGameStore((s) => s.online);
@@ -46,6 +48,7 @@ export function App() {
   const acceptRematch = useGameStore((s) => s.acceptRematch);
   const onlineRevision = useGameStore((s) => s.onlineRevision);
   const [openingStep, setOpeningStep] = useState<OpeningStep>('splash');
+  const [playerEntryRequested, setPlayerEntryRequested] = useState(false);
   const menuEnteredRef = useRef(false);
   const [simonUnlocked, setSimonUnlocked] = useState(() => hasDefeatedSimon());
   const [simonDefeatCount, setSimonDefeatCount] = useState(() => getSimonDefeatCount());
@@ -69,6 +72,20 @@ export function App() {
 
   useEffect(() => { initAuth(); }, [initAuth]);
 
+  const requestPlayerEntry = useCallback(() => setPlayerEntryRequested(true), []);
+
+  useEffect(() => {
+    if (openingStep === 'auth' && authUser && authView !== 'update-password') requestPlayerEntry();
+  }, [openingStep, authUser, authView, requestPlayerEntry]);
+
+  useEffect(() => {
+    if (!playerEntryRequested || authView === 'update-password') return;
+    // Aguarda a hidratação da conta antes de consultar o marcador remoto.
+    if (authUser && authSyncState === 'syncing') return;
+    setOpeningStep(hasCompletedMillenniumWelcome(authUser?.id) ? 'menu' : 'welcome');
+    setPlayerEntryRequested(false);
+  }, [playerEntryRequested, authUser?.id, authSyncState, authView]);
+
   // O progresso é mantido em localStorage por compatibilidade, não num store
   // reativo. Releia-o quando a sessão muda ou quando a conta termina de ser
   // hidratada, para que desbloqueios da conta anterior nunca permaneçam na UI.
@@ -80,10 +97,6 @@ export function App() {
     setRoyalGuardUnlocked(hasDefeatedRoyalGuard());
     setRoyalGuardDefeatCount(getRoyalGuardDefeatCount());
   }, [authUser?.id, authDataRevision]);
-
-  useEffect(() => {
-    if (openingStep === 'auth' && authUser && authView !== 'update-password') setOpeningStep('menu');
-  }, [authUser, authView, openingStep]);
 
   useEffect(() => {
     if (openingStep === 'auth' || openingStep === 'menu') menuEnteredRef.current = true;
@@ -192,6 +205,11 @@ export function App() {
   const backToMenu = useCallback(() => {
     duelOriginRef.current = null;
     setOpeningStep('menu');
+  }, []);
+  const completeWelcome = useCallback(() => {
+    const userId = useAuthStore.getState().user?.id;
+    markMillenniumWelcomeComplete(userId);
+    if (userId) void useAuthStore.getState().syncNow();
   }, []);
   const returnToMenu = useCallback(() => {
     const currentGame = useGameStore.getState().game;
@@ -323,11 +341,16 @@ export function App() {
     );
   }
 
-  if (openingStep === 'splash') return <GameSplash onComplete={() => setOpeningStep(useAuthStore.getState().user ? 'menu' : 'auth')} />;
+  if (openingStep === 'splash') return <GameSplash onComplete={() => {
+    const auth = useAuthStore.getState();
+    if (auth.user && auth.authView !== 'update-password') requestPlayerEntry();
+    else setOpeningStep('auth');
+  }} />;
+  if (openingStep === 'welcome') return <MillenniumWelcomeScreen onComplete={completeWelcome} onViewDeck={enterDeckEditor} onBack={backToMenu} />;
   if (openingStep === 'auth' || openingStep === 'menu') {
     // Mesma árvore nas duas etapas: o título não é remontado nem muda de lugar.
     return <TitleScreen
-      authContent={openingStep === 'auth' ? <AuthPanel onGuest={() => setOpeningStep('menu')} /> : null}
+      authContent={openingStep === 'auth' ? <AuthPanel onGuest={requestPlayerEntry} /> : null}
       onStart={enterSimonIntro} onDeck={enterDeckEditor} onOpenFreeDuel={enterFreeDuel} onOpenSpecialEvents={enterSpecialEvents} onOpenOnline={enterOnline} onOpenSettings={enterSettings} onLogout={logout}
       entering={!menuEnteredRef.current}
     />;

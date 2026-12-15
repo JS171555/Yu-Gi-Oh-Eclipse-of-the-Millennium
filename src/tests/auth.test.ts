@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { clearLocalPlayerData, isPasswordRecoveryUrl, useAuthStore } from '../store/authStore';
 import { getCollectionSnapshot } from '../store/collectionStore';
-import { readProgress } from '../ui/freeDuelProgress';
+import { clearProgress, hasCompletedMillenniumWelcome, markMillenniumWelcomeComplete, readProgress } from '../ui/freeDuelProgress';
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -36,7 +36,7 @@ describe('autenticação e isolamento de conta', () => {
     clearLocalPlayerData();
 
     expect(values.get('eclipse:pvp-name')).toBeUndefined();
-    expect(readProgress(localStorage)).toEqual({ simonDefeatCount: 0, ionaDefeatCount: 0, royalGuardDefeatCount: 0 });
+    expect(readProgress(localStorage)).toEqual({ simonDefeatCount: 0, ionaDefeatCount: 0, royalGuardDefeatCount: 0, millenniumChestComplete: false });
     expect(getCollectionSnapshot().drops).toEqual([]);
     expect(getCollectionSnapshot().deck.length).toBe(40);
   });
@@ -45,5 +45,28 @@ describe('autenticação e isolamento de conta', () => {
     useAuthStore.setState({ authView: 'update-password' });
 
     expect(useAuthStore.getState().authView).toBe('update-password');
+  });
+
+  it('persiste a apresentação uma única vez por identidade, sem limpar as marcas no logout', () => {
+    const values = new Map<string, string>();
+    const storage = {
+      getItem: (key: string) => values.get(key) ?? null,
+      setItem: (key: string, value: string) => values.set(key, value),
+      removeItem: (key: string) => values.delete(key),
+    };
+
+    expect(hasCompletedMillenniumWelcome('google-user', storage)).toBe(false);
+    expect(hasCompletedMillenniumWelcome('email-user', storage)).toBe(false);
+    markMillenniumWelcomeComplete('google-user', storage);
+    markMillenniumWelcomeComplete(undefined, storage);
+
+    expect(hasCompletedMillenniumWelcome('google-user', storage)).toBe(true);
+    expect(hasCompletedMillenniumWelcome('email-user', storage)).toBe(false);
+    expect(hasCompletedMillenniumWelcome(undefined, storage)).toBe(true);
+    expect(readProgress(storage, 'google-user').millenniumChestComplete).toBe(true);
+
+    clearProgress(storage);
+    expect(hasCompletedMillenniumWelcome('google-user', storage)).toBe(true);
+    expect(hasCompletedMillenniumWelcome(undefined, storage)).toBe(true);
   });
 });

@@ -6,11 +6,14 @@ const IONA_DEFEATED_KEY = 'eclipse-millennium:iona-defeated';
 const IONA_DEFEAT_COUNT_KEY = 'eclipse-millennium:iona-defeat-count';
 const ROYAL_GUARD_DEFEATED_KEY = 'eclipse-millennium:royal-guard-defeated';
 const ROYAL_GUARD_DEFEAT_COUNT_KEY = 'eclipse-millennium:royal-guard-defeat-count';
+const GUEST_WELCOME_COMPLETE_KEY = 'eclipse-millennium:millennium-chest-complete';
+const USER_WELCOME_COMPLETE_KEY_PREFIX = `${GUEST_WELCOME_COMPLETE_KEY}:user:`;
 
 export interface ProgressSnapshot {
   simonDefeatCount: number;
   ionaDefeatCount: number;
   royalGuardDefeatCount: number;
+  millenniumChestComplete: boolean;
 }
 
 type ProgressStorage = Pick<Storage, 'getItem' | 'setItem'>;
@@ -35,15 +38,28 @@ function readCount(key: string, legacyKey: string, storage: ProgressStorage | nu
   } catch { return 0; }
 }
 
-export function readProgress(storage: ProgressStorage | null = browserStorage()): ProgressSnapshot {
+function welcomeCompleteKey(userId?: string): string {
+  return userId ? `${USER_WELCOME_COMPLETE_KEY_PREFIX}${encodeURIComponent(userId)}` : GUEST_WELCOME_COMPLETE_KEY;
+}
+
+export function hasCompletedMillenniumWelcome(userId?: string, storage: ProgressStorage | null = browserStorage()): boolean {
+  try { return storage?.getItem(welcomeCompleteKey(userId)) === 'true'; } catch { return false; }
+}
+
+export function markMillenniumWelcomeComplete(userId?: string, storage: ProgressStorage | null = browserStorage()): void {
+  try { storage?.setItem(welcomeCompleteKey(userId), 'true'); } catch { /* a sessão continua válida */ }
+}
+
+export function readProgress(storage: ProgressStorage | null = browserStorage(), userId?: string): ProgressSnapshot {
   return {
     simonDefeatCount: readCount(SIMON_DEFEAT_COUNT_KEY, SIMON_DEFEATED_KEY, storage),
     ionaDefeatCount: readCount(IONA_DEFEAT_COUNT_KEY, IONA_DEFEATED_KEY, storage),
     royalGuardDefeatCount: readCount(ROYAL_GUARD_DEFEAT_COUNT_KEY, ROYAL_GUARD_DEFEATED_KEY, storage),
+    millenniumChestComplete: hasCompletedMillenniumWelcome(userId, storage),
   };
 }
 
-export function applyProgress(progress: ProgressSnapshot, storage: ProgressStorage | null = browserStorage()): void {
+export function applyProgress(progress: ProgressSnapshot, storage: ProgressStorage | null = browserStorage(), userId?: string): void {
   try {
     storage?.setItem(SIMON_DEFEAT_COUNT_KEY, String(progress.simonDefeatCount));
     storage?.setItem(IONA_DEFEAT_COUNT_KEY, String(progress.ionaDefeatCount));
@@ -52,6 +68,9 @@ export function applyProgress(progress: ProgressSnapshot, storage: ProgressStora
     storage?.setItem(IONA_DEFEATED_KEY, String(progress.ionaDefeatCount > 0));
     storage?.setItem(ROYAL_GUARD_DEFEATED_KEY, String(progress.royalGuardDefeatCount > 0));
   } catch { /* a sessão continua válida */ }
+  if (progress.millenniumChestComplete || hasCompletedMillenniumWelcome(userId, storage)) {
+    markMillenniumWelcomeComplete(userId, storage);
+  }
 }
 
 export function clearProgress(storage: ClearProgressStorage | null = browserClearStorage()): void {

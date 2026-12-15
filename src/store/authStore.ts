@@ -2,7 +2,7 @@ import { create } from 'zustand';
 import type { Session, User } from '@supabase/supabase-js';
 import { getCollectionSnapshot, defaultCollection, useCollectionStore, type CollectionSnapshot } from './collectionStore';
 import { getSettingsSnapshot, useSettingsStore, type SettingsSnapshot } from './settingsStore';
-import { applyProgress, clearProgress, readProgress, type ProgressSnapshot } from '../ui/freeDuelProgress';
+import { applyProgress, clearProgress, hasCompletedMillenniumWelcome, readProgress, type ProgressSnapshot } from '../ui/freeDuelProgress';
 import { supabase, isSupabaseConfigured, type RemotePlayerSave } from '../lib/supabase';
 
 export type AuthView = 'login' | 'signup' | 'recovery' | 'update-password';
@@ -79,28 +79,43 @@ export function clearLocalPlayerData(): void {
   try { window.localStorage.removeItem(LOCAL_PVP_NAME_KEY); } catch { /* opcional */ }
 }
 
-function emptyPayload(): SavePayload {
+function emptyPayload(userId: string): SavePayload {
   return {
     collection: defaultCollection(),
-    progress: { simonDefeatCount: 0, ionaDefeatCount: 0, royalGuardDefeatCount: 0 },
+    progress: {
+      simonDefeatCount: 0,
+      ionaDefeatCount: 0,
+      royalGuardDefeatCount: 0,
+      millenniumChestComplete: hasCompletedMillenniumWelcome(userId),
+    },
     settings: { effectsMode: 'full', reducedMotion: false },
     pvp_name: null,
   };
 }
 
-function localPayload(): SavePayload {
+function localPayload(userId: string): SavePayload {
   return {
     collection: getCollectionSnapshot(),
-    progress: readProgress(),
+    progress: readProgress(undefined, userId),
     settings: getSettingsSnapshot(),
     pvp_name: localPvpName(),
   };
 }
 
-function remotePayload(row: RemotePlayerSave): SavePayload {
+function safeProgressCount(value: unknown): number {
+  return typeof value === 'number' && Number.isSafeInteger(value) && value >= 0 ? value : 0;
+}
+
+function remotePayload(row: RemotePlayerSave, userId: string): SavePayload {
+  const progress = row.progress && typeof row.progress === 'object' ? row.progress : {};
   return {
     collection: row.collection as unknown as CollectionSnapshot,
-    progress: row.progress as unknown as ProgressSnapshot,
+    progress: {
+      simonDefeatCount: safeProgressCount(progress.simonDefeatCount),
+      ionaDefeatCount: safeProgressCount(progress.ionaDefeatCount),
+      royalGuardDefeatCount: safeProgressCount(progress.royalGuardDefeatCount),
+      millenniumChestComplete: progress.millenniumChestComplete === true || hasCompletedMillenniumWelcome(userId),
+    },
     settings: row.settings as unknown as SettingsSnapshot,
     pvp_name: row.pvp_name,
   };
@@ -116,11 +131,11 @@ async function syncUserData(userId: string, hydrate = false): Promise<boolean> {
     if (generation !== syncGeneration || activeUserId !== userId || useAuthStore.getState().user?.id !== userId) return false;
     // A login hidrata exclusivamente a conta autenticada. Nunca mistura o
     // localStorage deixado pela conta anterior com o registo remoto novo.
-    const payload = hydrate ? (data ? remotePayload(data as RemotePlayerSave) : emptyPayload()) : localPayload();
+    const payload = hydrate ? (data ? remotePayload(data as RemotePlayerSave, userId) : emptyPayload(userId)) : localPayload(userId);
     if (hydrate) {
       useCollectionStore.getState().replaceCollection(payload.collection);
       useSettingsStore.getState().replaceSettings(payload.settings);
-      applyProgress(payload.progress);
+      applyProgress(payload.progress, undefined, userId);
       persistPvpName(payload.pvp_name);
       useAuthStore.setState({ dataRevision: useAuthStore.getState().dataRevision + 1 });
     }
