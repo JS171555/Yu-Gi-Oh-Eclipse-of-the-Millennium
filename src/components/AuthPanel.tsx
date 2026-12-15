@@ -1,5 +1,5 @@
 import { FormEvent, useEffect, useState } from 'react';
-import { ArrowLeft, Check, LogOut, RefreshCw, Shield, X } from '../ui/icons';
+import { ArrowLeft, Check, LogOut, Mail, RefreshCw, Shield, UserRound, X } from '../ui/icons';
 import { isSupabaseConfigured, useAuthStore, type AuthView } from '../store/authStore';
 
 const titles: Record<AuthView, string> = {
@@ -90,8 +90,8 @@ export function AuthPanel({ onGuest }: { onGuest?: () => void }) {
       {!gate && (authView === 'login' || authView === 'signup') ? <button type="button" className="google-button" onClick={() => void signInWithGoogle()} disabled={loading || !isSupabaseConfigured}><img src="/icons/google.webp" alt="" aria-hidden="true" />Entrar com o Google</button> : null}
       {view === 'choices' ? <>
         <div className="auth-choice-list">
-          <button type="button" className="google-button email-button" onClick={() => setEmailOpen(true)}>Entrar com e-mail</button>
-          <button type="button" className="guest-button" onClick={onGuest}>Jogar como convidado</button>
+          <button type="button" className="google-button email-button" onClick={() => setEmailOpen(true)}><Mail className="auth-choice-icon" size={17} strokeWidth={1.8} aria-hidden="true" />Entrar com e-mail</button>
+          <button type="button" className="guest-button" onClick={onGuest}><UserRound className="auth-choice-icon" size={17} strokeWidth={1.8} aria-hidden="true" />Jogar como convidado</button>
           <div className="auth-divider auth-choice-divider" aria-hidden="true"><span>ou</span></div>
           <button type="button" className="google-button" onClick={() => void signInWithGoogle()} disabled={loading || !isSupabaseConfigured}><img src="/icons/google.webp" alt="" aria-hidden="true" />Entrar com o Google</button>
         </div>
