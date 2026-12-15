@@ -4,6 +4,7 @@ import { createRoot } from 'react-dom/client';
 import './index.css';
 import './duel-field.css';
 import './controls.css';
+import './online-pvp-adjustments.css';
 import { App } from './App';
 
 const container = document.getElementById('root');

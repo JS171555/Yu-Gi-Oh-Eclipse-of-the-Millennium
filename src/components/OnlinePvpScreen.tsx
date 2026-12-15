@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useCollectionStore } from '../store/collectionStore';
 import { useGameStore } from '../store/gameStore';
-import { ArrowLeft } from '../ui/icons';
+import { ArrowLeft, Globe, Search, Sparkles } from '../ui/icons';
 import { readPvpPlayerName, savePvpPlayerName } from '../ui/pvpStorage';
 
 function statusCopy(status: string): { title: string; detail: string; tone: 'idle' | 'active' | 'warning' } {
@@ -22,6 +22,7 @@ export function OnlinePvpScreen({ onBack, onOpenDeck }: { onBack: () => void; on
   const statusInfo = statusCopy(status);
   const deckLabel = useMemo(() => `${deck.length} / 40 cartas`, [deck.length]);
   const isBusy = status === 'waiting' || status === 'connecting' || status === 'matched' || status.includes('disconnected');
+  const isSearching = status === 'waiting';
 
   useEffect(() => () => {
     if (!useGameStore.getState().game) leaveGame();
@@ -42,6 +43,25 @@ export function OnlinePvpScreen({ onBack, onOpenDeck }: { onBack: () => void; on
     onBack();
   }
 
+  if (isSearching) {
+    return (
+      <main className="online-screen online-screen--searching" data-testid="online-pvp-screen">
+        <div className="online-screen__backdrop" aria-hidden="true" />
+        <div className="online-screen__grid" aria-hidden="true" />
+        <section className="online-search-state" aria-live="polite" aria-label="Procurando adversário">
+          <div className="online-search-state__icon search-sparkles" role="img" aria-label="search-sparkles">
+            <Search size={88} strokeWidth={1.25} aria-hidden="true" />
+            <Sparkles className="online-search-state__sparkles" size={32} strokeWidth={1.4} aria-hidden="true" />
+          </div>
+          <p className="online-search-state__eyebrow">PVP ONLINE</p>
+          <h1>Procurando adversário</h1>
+          <p className="online-search-state__detail">A aguardar um duelista disponível.</p>
+          <button type="button" className="online-search-state__cancel" onClick={cancelMatchmaking}>Cancelar</button>
+        </section>
+      </main>
+    );
+  }
+
   return (
     <main className="online-screen" data-testid="online-pvp-screen">
       <div className="online-screen__backdrop" aria-hidden="true" />
@@ -51,7 +71,7 @@ export function OnlinePvpScreen({ onBack, onOpenDeck }: { onBack: () => void; on
           <button type="button" className="online-back btn-menu-return screen-return" onClick={returnToMenu} aria-label="Voltar ao menu">
             <ArrowLeft size={18} aria-hidden="true" /> <span>Voltar ao menu</span>
           </button>
-          <h1 id="online-title" className="screen-title online-title">PvP ONLINE</h1>
+          <h1 id="online-title" className="screen-title online-title">PVP ONLINE</h1>
         </header>
 
         <section className="online-hero" aria-labelledby="online-title">
@@ -77,7 +97,6 @@ export function OnlinePvpScreen({ onBack, onOpenDeck }: { onBack: () => void; on
               <h2>Deck ativo</h2>
             </div>
             <div className="online-deck-status">
-              <span className="online-deck-status__seal" aria-hidden="true">✦</span>
               <div><strong>Deck do laboratório</strong><small>{deckLabel} · usado exatamente como salvo</small></div>
               <span className="online-deck-status__ok">OK</span>
             </div>
@@ -86,13 +105,13 @@ export function OnlinePvpScreen({ onBack, onOpenDeck }: { onBack: () => void; on
         </section>
 
         <section className={`online-queue online-queue--${statusInfo.tone}`} role="status" aria-live="polite">
-          <span className="online-queue__signal" aria-hidden="true" />
+          <Globe className="online-queue__globe" size={18} strokeWidth={1.6} aria-hidden="true" />
           <div className="online-queue__copy"><strong>{statusInfo.title}</strong><small>{statusInfo.detail}</small></div>
         </section>
 
         <div className="online-actions">
           <button type="button" className={`online-primary${isBusy ? ' online-primary--cancel' : ''}`} onClick={isBusy ? cancelMatchmaking : joinMatchmaking}>
-            <span>{isBusy ? 'Cancelar' : 'Entrar na fila PvP'}</span><b aria-hidden="true">{isBusy ? '×' : '↗'}</b>
+            <span data-action-label={!isBusy ? 'Entrar na fila PvP' : undefined}>{isBusy ? 'Cancelar' : 'Entrar'}</span>
           </button>
         </div>
 
