@@ -521,7 +521,7 @@ export function Arena({ onRestart, onMenu, resultAutoContinueAfterMs, onResultAu
         />
       ) : null}
       {online && onlineStatus !== 'matched' ? <OnlineRecoveryPanel status={onlineStatus} message={onlineError} onReturn={onMenu} /> : null}
-      {online && onlineStatus === 'matched' && onlinePeerStatus === 'disconnected' && !game?.winner ? <OnlinePeerBanner graceUntil={onlinePeerGraceUntil} /> : null}
+      {online && onlineStatus === 'matched' && onlinePeerStatus === 'disconnected' && !game?.winner ? <OnlinePeerBanner graceUntil={onlinePeerGraceUntil} onLeave={onMenu} /> : null}
       <CardPreviewOverlay game={game} />
     </div>
   );
