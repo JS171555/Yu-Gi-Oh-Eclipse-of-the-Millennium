@@ -3798,7 +3798,7 @@ button:focus-visible {
 .main-menu__orb-option:focus-visible { outline: 2px solid #f5d98f; outline-offset: 5px; }
 .main-menu__orb-option:active:not(:disabled) { filter: brightness(.94); }
 .main-menu__orb-option:disabled { cursor: wait; opacity: .7; }
-.main-menu__orb-mark { position: absolute; z-index: 0; top: 50%; left: 50%; width: clamp(132px, 15vw, 180px); height: clamp(132px, 15vw, 180px); color: rgba(244, 216, 137, .15); stroke-width: 1; opacity: .72; pointer-events: none; transform: translate(-50%, -50%); filter: drop-shadow(0 0 18px rgba(245, 217, 143, .12)); }
+.main-menu__orb-mark { position: absolute; z-index: 0; top: 50%; left: 50%; width: clamp(132px, 15vw, 180px); height: clamp(132px, 15vw, 180px); color: rgba(244, 216, 137, .09); stroke-width: 1; opacity: .62; pointer-events: none; transform: translate(-50%, -50%); filter: none; }
 .main-menu__orb-kicker { color: rgba(239, 213, 157, .68); font: 700 7px/1 var(--font-display); letter-spacing: .2em; }
 .main-menu__orb-option > .main-menu__orb-kicker,
 .main-menu__orb-option > strong,
@@ -3810,7 +3810,7 @@ button:focus-visible {
   background: radial-gradient(circle at 48% 38%, rgba(53, 78, 137, .72), rgba(16, 24, 48, .97) 58%, rgba(5, 9, 21, .99));
   box-shadow: inset 0 0 0 5px rgba(0, 0, 0, .28), inset 0 0 34px rgba(101, 139, 216, .16), 0 0 32px rgba(79, 112, 190, .28), 0 18px 34px rgba(0, 0, 0, .46);
 }
-.main-menu__orb-option.is-online .main-menu__orb-mark { color: rgba(185, 208, 255, .74); filter: drop-shadow(0 0 15px rgba(120, 164, 242, .5)); }
+.main-menu__orb-option.is-online .main-menu__orb-mark { color: rgba(244, 216, 137, .09); filter: none; }
 .main-menu__orb-option.is-online .main-menu__orb-kicker,
 .main-menu__orb-option.is-online small { color: rgba(175, 199, 244, .72); }
 .main-menu__orb-option.is-campaign {
@@ -3821,15 +3821,14 @@ button:focus-visible {
   filter: saturate(.58);
   opacity: .62;
 }
-.main-menu__orb-option.is-campaign strong,
-.main-menu__orb-option.is-campaign .main-menu__orb-mark { color: rgba(220, 210, 187, .72); }
+.main-menu__orb-option.is-campaign strong { color: rgba(220, 210, 187, .72); }
 .main-menu__orb-option.is-settings strong { max-width: 78%; font-size: clamp(12px, 1.65vw, 19px); letter-spacing: .07em; line-height: 1.05; }
 .main-menu__orb-option.is-logout {
   border-color: rgba(218, 104, 92, .82);
   background: radial-gradient(circle at 48% 38%, rgba(122, 48, 43, .7), rgba(42, 17, 20, .97) 58%, rgba(12, 6, 10, .99));
   box-shadow: inset 0 0 0 5px rgba(0, 0, 0, .28), inset 0 0 34px rgba(218, 104, 92, .14), 0 0 32px rgba(166, 55, 51, .28), 0 18px 34px rgba(0, 0, 0, .46);
 }
-.main-menu__orb-option.is-logout .main-menu__orb-mark,
+.main-menu__orb-option.is-logout .main-menu__orb-mark { color: rgba(244, 216, 137, .09); filter: none; }
 .main-menu__orb-option.is-logout strong { color: #ffb2a5; filter: drop-shadow(0 0 15px rgba(244, 116, 101, .5)); }
 .main-menu__orb-option.is-logout .main-menu__orb-kicker,
 .main-menu__orb-option.is-logout small { color: rgba(255, 190, 177, .72); }
