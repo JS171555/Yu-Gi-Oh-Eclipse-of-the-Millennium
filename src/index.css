@@ -4088,7 +4088,7 @@ button:focus-visible {
 .settings-choice > span:last-child { display: grid; min-width: 0; gap: 5px; }
 .settings-choice strong, .settings-toggle strong { color: #f1e4c2; font: 700 11px/1.2 var(--font-display); letter-spacing: .08em; }
 .settings-choice small, .settings-toggle small { color: rgba(230, 207, 151, .62); font: 400 10px/1.4 var(--font-body); }
-.settings-toggle { display: flex; width: 100%; box-sizing: border-box; align-items: center; gap: 13px; margin: 0; padding: 12px 22px; border: 1px solid rgba(226, 201, 145, .3); border-radius: 3px; color: inherit; background: linear-gradient(105deg, rgba(26, 24, 22, .94), rgba(8, 9, 14, .94)); text-align: left; }
+.settings-toggle { display: flex; width: 100%; box-sizing: border-box; align-items: center; gap: 13px; margin: 14px 0 0; padding: 12px 22px; border: 1px solid rgba(226, 201, 145, .3); border-radius: 3px; color: inherit; background: linear-gradient(105deg, rgba(26, 24, 22, .94), rgba(8, 9, 14, .94)); text-align: left; }
 .settings-toggle > span:last-child { display: grid; gap: 5px; }
 .settings-toggle__track { position: relative; display: block; width: 42px; height: 23px; flex: 0 0 auto; border: 1px solid rgba(226, 201, 145, .48); border-radius: 99px; background: rgba(8, 8, 14, .8); transition: border-color 160ms ease, background 160ms ease; }
 .settings-toggle__track > span { position: absolute; top: 3px; left: 3px; width: 15px; height: 15px; border-radius: 50%; background: #8f879c; transition: transform 160ms ease, background 160ms ease; }
@@ -4195,7 +4195,7 @@ html[data-motion='reduced'] .settings-screen { animation-duration: 180ms !import
 .auth-panel--gate .guest-button:hover { border-color: rgba(245, 217, 143, .72); background: rgba(239, 207, 129, .09); }
 
 .settings-google-card { margin-top: 0; }
-.settings-google-button { display: flex; align-items: center; gap: 14px; width: 100%; padding: 12px 14px; border: 1px solid rgba(239, 207, 129, .48); color: #f2d98e; background: linear-gradient(110deg, rgba(76, 65, 44, .64), rgba(29, 27, 25, .64)); text-align: left; cursor: pointer; }
+.settings-google-button { display: flex; align-items: center; gap: 14px; width: 100%; margin-top: 14px; padding: 12px 14px; border: 1px solid rgba(239, 207, 129, .48); color: #f2d98e; background: linear-gradient(110deg, rgba(76, 65, 44, .64), rgba(29, 27, 25, .64)); text-align: left; cursor: pointer; }
 .settings-google-button:hover:not(:disabled) { border-color: rgba(239, 207, 129, .82); background: rgba(239, 207, 129, .12); }
 .settings-google-button:disabled { opacity: .55; cursor: not-allowed; }
 .settings-google-button__icon { width: 20px; height: 20px; flex: 0 0 20px; object-fit: contain; }
