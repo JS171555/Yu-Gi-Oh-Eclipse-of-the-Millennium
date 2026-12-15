@@ -41,7 +41,7 @@ export function SettingsScreen({ onBack, onLogout }: { onBack: () => void; onLog
             <span>Voltar ao menu</span>
           </button>
           <h1 id="settings-title" className="screen-title settings-heading">
-            <span>Configurações</span>
+            <span>CONFIGURAÇÕES</span>
           </h1>
         </header>
         <div className="settings-card-stack">
@@ -52,7 +52,7 @@ export function SettingsScreen({ onBack, onLogout }: { onBack: () => void; onLog
               <p>Convidado: vincule o Google para sincronizar suas cartas, deck e vitórias sem perder o save local.</p>
             </div>
             <button type="button" className="settings-google-button" onClick={() => void signInWithGoogle()} disabled={!isSupabaseConfigured}>
-              <span className="settings-google-button__mark">G</span>
+              <img className="settings-google-button__icon" src="/icons/google.webp" alt="" aria-hidden="true" />
               <span><strong>Salvar dados com Google</strong><small>{isSupabaseConfigured ? 'Vincular e sincronizar agora' : 'Supabase indisponível neste ambiente'}</small></span>
             </button>
           </section>
