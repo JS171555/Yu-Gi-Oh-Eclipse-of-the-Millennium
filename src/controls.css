@@ -489,15 +489,9 @@ button:focus-visible {
     gap: 4px;
   }
 
-  /* Todos os controlos do duelo usam a altura do botão "Girar carta" (40px). */
-  .mobile-info-area [data-testid="monster-actions"] button,
-  .mobile-info-area .play-actions button,
-  .mobile-info-area [data-testid="placement-picker"] button,
-  .mobile-info-area .play-builder > button,
-  .mobile-info-area .play-invoke-row > button,
-  .mobile-bottom-dock .end-turn-button,
-  .mobile-bottom-dock .direct-attack-button,
-  .mobile-field-stack .cancel-attack-button {
+  /* Apenas Invocar/Unir (e as respectivas confirmações) igualam o Girar carta. */
+  .mobile-info-area .play-builder > button[aria-label],
+  .mobile-info-area .play-invoke-row > button[aria-label] {
     box-sizing: border-box;
     height: 40px;
     min-height: 40px;
