@@ -5,6 +5,7 @@ import { DeckEditor } from './components/DeckEditor';
 import { DuelEntry } from './components/DuelEntry';
 import { FreeDuelScreen } from './components/FreeDuelScreen';
 import { GameSplash } from './components/GameSplash';
+import { BootIntroScreen, type BootIntroVariant } from './components/BootIntroScreen';
 import { IonaTransformation } from './components/IonaTransformation';
 import { SimonIntro } from './components/SimonIntro';
 import { SpecialEventsScreen } from './components/SpecialEventsScreen';
@@ -26,7 +27,7 @@ import { useUiStore } from './ui/uiStore';
 import { useAuthStore } from './store/authStore';
 
 type EntryPhase = 'idle' | 'duelists' | 'field' | 'scene' | 'lp';
-type OpeningStep = 'splash' | 'auth' | 'welcome' | 'menu' | 'settings' | 'special-events' | 'deck' | 'free-duel' | 'online' | 'simon' | 'iona-intro' | 'simon-post-duel' | 'royal-guard-dialogue' | 'iona-post-duel';
+type OpeningStep = 'splash' | 'intro-video' | 'auth' | 'welcome' | 'menu' | 'settings' | 'special-events' | 'deck' | 'free-duel' | 'online' | 'simon' | 'iona-intro' | 'simon-post-duel' | 'royal-guard-dialogue' | 'iona-post-duel';
 
 const SIMON_RESULT_HOLD_MS = 3_000;
 const POST_DUEL_TRANSITION_SWAP_MS = 900;
@@ -48,6 +49,7 @@ export function App() {
   const acceptRematch = useGameStore((s) => s.acceptRematch);
   const onlineRevision = useGameStore((s) => s.onlineRevision);
   const [openingStep, setOpeningStep] = useState<OpeningStep>('splash');
+  const [introVariant, setIntroVariant] = useState<BootIntroVariant>('desktop');
   const [playerEntryRequested, setPlayerEntryRequested] = useState(false);
   const menuEnteredRef = useRef(false);
   const [simonUnlocked, setSimonUnlocked] = useState(() => hasDefeatedSimon());
@@ -342,6 +344,11 @@ export function App() {
   }
 
   if (openingStep === 'splash') return <GameSplash onComplete={() => {
+    const isMobile = window.matchMedia('(max-width: 767px), (pointer: coarse)').matches;
+    setIntroVariant(isMobile ? 'mobile' : 'desktop');
+    setOpeningStep('intro-video');
+  }} />;
+  if (openingStep === 'intro-video') return <BootIntroScreen variant={introVariant} onComplete={() => {
     const auth = useAuthStore.getState();
     if (auth.user && auth.authView !== 'update-password') requestPlayerEntry();
     else setOpeningStep('auth');

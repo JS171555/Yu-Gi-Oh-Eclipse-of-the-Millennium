@@ -1924,6 +1924,58 @@ button:focus-visible {
   filter: drop-shadow(0 0 16px rgba(153, 0, 20, .34));
   animation: game-splash-logo-reveal 5000ms ease-in-out both;
 }
+.boot-intro-screen {
+  position: fixed;
+  z-index: 120;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background: #000;
+  opacity: 0;
+  animation: boot-intro-enter 560ms ease-out forwards;
+}
+.boot-intro-screen.is-leaving {
+  pointer-events: none;
+  animation: boot-intro-exit 420ms ease-in forwards;
+}
+.boot-intro-screen.is-reduced-motion,
+.boot-intro-screen.is-leaving.is-reduced-motion { animation-duration: 1ms; }
+.boot-intro-screen__video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  background: #000;
+}
+.boot-intro-screen__controls {
+  position: absolute;
+  right: max(18px, env(safe-area-inset-right));
+  bottom: max(18px, env(safe-area-inset-bottom));
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.boot-intro-screen__control {
+  min-height: 40px;
+  padding: 8px 13px;
+  border: 1px solid rgba(245, 217, 143, .58);
+  border-radius: 3px;
+  color: #f7e5b5;
+  background: rgba(7, 8, 12, .64);
+  box-shadow: 0 3px 14px rgba(0, 0, 0, .48);
+  font: 700 10px/1.2 var(--font-display);
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.boot-intro-screen__control:focus-visible {
+  outline: 2px solid #ffe6a0;
+  outline-offset: 3px;
+}
+@keyframes boot-intro-enter { from { opacity: 0; } to { opacity: 1; } }
+@keyframes boot-intro-exit { from { opacity: 1; } to { opacity: 0; } }
 /* ---------- Menu principal ---------- */
 .main-menu-screen {
   position: fixed;
@@ -2412,6 +2464,8 @@ button:focus-visible {
 
 @media (prefers-reduced-motion: reduce) {
   .game-splash__logo { animation: none; opacity: 1; }
+  .boot-intro-screen,
+  .boot-intro-screen.is-leaving { animation-duration: 1ms; }
   .main-menu-screen.is-entering,
   .main-menu-screen.is-entering .main-menu__layout { animation: none; }
   .simon-intro__character.is-visible,
