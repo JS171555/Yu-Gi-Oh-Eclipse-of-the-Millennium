@@ -493,6 +493,8 @@ button:focus-visible {
   .mobile-info-area [data-testid="monster-actions"] button,
   .mobile-info-area .play-actions button,
   .mobile-info-area [data-testid="placement-picker"] button,
+  .mobile-info-area .play-builder > button,
+  .mobile-info-area .play-invoke-row > button,
   .mobile-bottom-dock .end-turn-button,
   .mobile-bottom-dock .direct-attack-button,
   .mobile-field-stack .cancel-attack-button {
