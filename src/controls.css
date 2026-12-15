@@ -488,6 +488,19 @@ button:focus-visible {
   .play-actions button {
     gap: 4px;
   }
+
+  /* Todos os controlos do duelo usam a altura do botão "Girar carta" (40px). */
+  .mobile-info-area [data-testid="monster-actions"] button,
+  .mobile-info-area .play-actions button,
+  .mobile-info-area [data-testid="placement-picker"] button,
+  .mobile-bottom-dock .end-turn-button,
+  .mobile-bottom-dock .direct-attack-button,
+  .mobile-field-stack .cancel-attack-button {
+    box-sizing: border-box;
+    height: 40px;
+    min-height: 40px;
+    padding-block: 0;
+  }
 }
 
 /* Paisagem baixa: mantém a prévia de invocação inteira dentro da lateral. */
