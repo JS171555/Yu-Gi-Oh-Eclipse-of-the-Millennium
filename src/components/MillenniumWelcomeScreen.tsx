@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
-import { db } from '../data';
 import { shouldReduceMotion } from '../store/settingsStore';
 import { MillenniumChestAnimation, type ChestAnimationState } from '../ui/millennium-chest-animation.js';
 
@@ -56,16 +55,10 @@ export function MillenniumWelcomeScreen({ onComplete, onViewDeck, onBack }: {
     }
   }
 
-  const hint = animationState === 'loading'
-    ? 'Preparando sua jornada…'
-    : animationState === 'idle'
-      ? 'Toque na Caixa do Milênio para revelar seu deck'
-      : completed
-        ? `Deck inicial revelado · ${db.starterDeck.cards.length} cartas`
-        : 'A energia do milênio está despertando…';
+  const showTapHint = animationState === 'idle' && !completed;
 
   return (
-    <main className="main-menu-screen millennium-welcome" data-testid="millennium-welcome" aria-label="Boas-vindas ao jogo">
+    <main className="main-menu-screen millennium-welcome" data-testid="millennium-welcome" aria-label="CAIXA DO MILENIO">
       <div className="main-menu__landscape" aria-hidden="true" />
       <div className="main-menu__vignette" aria-hidden="true" />
       <canvas
@@ -74,36 +67,29 @@ export function MillenniumWelcomeScreen({ onComplete, onViewDeck, onBack }: {
         data-testid="millennium-chest-canvas"
         role="button"
         tabIndex={loadError ? -1 : 0}
-        aria-label="Caixa do Milênio. Toque ou pressione Enter para abri-la e revelar o deck inicial."
+        aria-label="CAIXA DO MILENIO"
         aria-disabled={animationState !== 'idle'}
         onKeyDown={handleCanvasKeyDown}
       />
       <div className="millennium-welcome__overlay">
         <header className="millennium-welcome__heading">
-          <p className="millennium-welcome__eyebrow">SEU PRIMEIRO PRESENTE</p>
-          <h1>O seu caminho começa aqui</h1>
-          <p className="millennium-welcome__subheading">A Caixa do Milênio guarda seu deck inicial.</p>
+          <h1>CAIXA DO MILENIO</h1>
+          <p className="millennium-welcome__subheading">SEU CAMINHO COMEÇA AQUI</p>
         </header>
 
-        {loadError ? (
-          <p className="millennium-welcome__error" role="alert">
-            Não foi possível carregar a animação. Recarregue a página para tentar novamente.
-          </p>
-        ) : (
-          <p className={`millennium-welcome__hint${completed ? ' is-complete' : ''}`} role="status" aria-live="polite">
-            {hint}
-          </p>
-        )}
+        {showTapHint ? (
+          <p className="millennium-welcome__hint" role="status" aria-live="polite">TOQUE NA CAIXA</p>
+        ) : null}
 
         {completed ? (
           <footer className="millennium-welcome__actions" data-testid="millennium-welcome-actions">
-            <p>Seu deck está pronto para duelar.</p>
+            <p>SEU DECK ESTÁ PRONTO PARA DUELAR.</p>
             <div className="millennium-welcome__buttons">
               <button type="button" className="btn-gold" data-testid="millennium-view-deck" onClick={onViewDeck}>
-                Ver deck
+                VER DECK
               </button>
               <button type="button" className="btn-ghost" data-testid="millennium-back-menu" onClick={onBack}>
-                Voltar
+                VOLTAR
               </button>
             </div>
           </footer>

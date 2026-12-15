@@ -4,17 +4,20 @@ import { describe, expect, it, vi } from 'vitest';
 import { MillenniumWelcomeScreen } from '../components/MillenniumWelcomeScreen';
 
 describe('boas-vindas da Caixa do Milênio', () => {
-  it('mantém as ações finais ocultas até a animação revelar o deck', () => {
+  it('mantém os textos excedentes e as ações finais fora da tela enquanto a animação carrega', () => {
     const markup = renderToStaticMarkup(createElement(MillenniumWelcomeScreen, {
       onComplete: vi.fn(),
       onViewDeck: vi.fn(),
       onBack: vi.fn(),
     }));
 
-    expect(markup).toContain('data-testid="millennium-welcome"');
-    expect(markup).toContain('class="main-menu__landscape"');
-    expect(markup).toContain('data-testid="millennium-chest-canvas"');
-    expect(markup).toContain('aria-label="Caixa do Milênio. Toque ou pressione Enter para abri-la e revelar o deck inicial."');
+    expect(markup).toContain('<h1>CAIXA DO MILENIO</h1>');
+    expect(markup).toContain('SEU CAMINHO COMEÇA AQUI');
+    expect(markup).not.toContain('TOQUE NA CAIXA');
+    expect(markup).not.toContain('Preparando sua jornada');
+    expect(markup).not.toContain('A energia do milênio está despertando');
+    expect(markup).not.toContain('guarda seu deck inicial');
+    expect(markup).not.toContain('SEU DECK ESTÁ PRONTO PARA DUELAR.');
     expect(markup).not.toContain('data-testid="millennium-welcome-actions"');
     expect(markup).not.toContain('data-testid="millennium-view-deck"');
     expect(markup).not.toContain('data-testid="millennium-back-menu"');
