@@ -22,9 +22,9 @@ export function MillenniumWelcomeScreen({ onComplete, onViewDeck, onBack }: {
 
     const reducedMotion = shouldReduceMotion();
     const animation = new MillenniumChestAnimation(canvas, {
-      closedSrc: `${CHEST_ASSETS}/caixa_fechada.png`,
-      openSrc: `${CHEST_ASSETS}/caixa_aberta.png`,
-      deckSrc: `${CHEST_ASSETS}/deck.png`,
+      closedSrc: `${CHEST_ASSETS}/caixa_fechada.webp`,
+      openSrc: `${CHEST_ASSETS}/caixa_aberta.webp`,
+      deckSrc: `${CHEST_ASSETS}/deck.webp`,
       shakeDuration: reducedMotion ? 0.45 : 2,
       riseDuration: reducedMotion ? 0.55 : 1.5,
       screenFlash: reducedMotion ? 0.12 : 0.35,

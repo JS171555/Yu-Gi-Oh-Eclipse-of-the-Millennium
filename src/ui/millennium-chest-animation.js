@@ -15,9 +15,9 @@
  * Uso:
  *   import { MillenniumChestAnimation } from './millennium-chest-animation.js';
  *   const anim = new MillenniumChestAnimation(canvas, {
- *     closedSrc: 'assets/caixa_fechada.png',
- *     openSrc:   'assets/caixa_aberta.png',
- *     deckSrc:   'assets/deck.png',
+ *     closedSrc: 'assets/caixa_fechada.webp',
+ *     openSrc:   'assets/caixa_aberta.webp',
+ *     deckSrc:   'assets/deck.webp',
  *     onComplete: () => console.log('deck revelado'),
  *   });
  */
@@ -36,9 +36,9 @@ const easeOutBack = (t, s = 1.2) => {
 };
 
 const DEFAULTS = {
-  closedSrc: 'assets/caixa_fechada.png',
-  openSrc: 'assets/caixa_aberta.png',
-  deckSrc: 'assets/deck.png',
+  closedSrc: 'assets/caixa_fechada.webp',
+  openSrc: 'assets/caixa_aberta.webp',
+  deckSrc: 'assets/deck.webp',
   crossOrigin: null,
 
   // Layout (frações do canvas)

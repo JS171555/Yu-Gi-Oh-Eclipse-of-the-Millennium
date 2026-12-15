@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import { db } from '../data';
 import { validateDeck } from '../engine/deckManager';
+import { isSupported } from '../engine/cardEffects';
 import { dropTableCardIds } from '../engine/drops';
 
 /**
@@ -38,6 +39,8 @@ export interface CollectionStore extends CollectionSnapshot {
   addDrop: (cardId: number, duelistId?: number) => AddDropResult;
   /** Salva um rascunho válido e o promove a deck; recusa decks incompletos. */
   saveDraft: (cardIds: readonly number[]) => string[];
+  /** Persiste cada alteração do editor; só promove o rascunho quando fica completo. */
+  saveDraftChanges: (cardIds: readonly number[]) => string[];
   saveDeck: (cardIds: readonly number[]) => string[];
   restoreStarterDeck: () => void;
   replaceCollection: (snapshot: CollectionSnapshot) => void;
@@ -85,6 +88,24 @@ export function validateCollectionDeck(
 
 export function isDeckUsable(cardIds: readonly number[], owned: Readonly<Record<number, number>>): boolean {
   return validateCollectionDeck(cardIds, owned).length === 0;
+}
+
+/** Validação do rascunho: permite menos de 40 cartas, mas não dados impossíveis. */
+export function validateCollectionDraft(cardIds: readonly number[], owned: Readonly<Record<number, number>>): string[] {
+  const errors: string[] = [];
+  const counts = new Map<number, number>();
+  for (const id of cardIds) {
+    let card: ReturnType<typeof db.getCard>;
+    try { card = db.getCard(id); } catch { errors.push(`Carta ${id} inválida`); continue; }
+    counts.set(id, (counts.get(id) ?? 0) + 1);
+    if (!isSupported(card)) errors.push(`${card.name}: carta não suportada pelo motor`);
+  }
+  for (const [id, copies] of counts) {
+    const card = db.getCard(id);
+    if (copies > 3) errors.push(`${card.name}: ${copies} cópias (máx. 3)`);
+    if (copies > (owned[id] ?? 0)) errors.push(`${card.name}: ${copies} no deck, mas você possui ${owned[id] ?? 0}`);
+  }
+  return errors;
 }
 
 function sanitizeOwned(raw: unknown): Record<number, number> {
@@ -162,7 +183,7 @@ export function loadCollection(): CollectionSnapshot {
       owned,
       drops,
       deck: activeDeck,
-      draftDeck: isDeckUsable(draftDeck, owned) ? draftDeck : [...activeDeck],
+      draftDeck: validateCollectionDraft(draftDeck, owned).length === 0 ? draftDeck : [...activeDeck],
     };
   } catch {
     return fallback;
@@ -212,6 +233,17 @@ export const useCollectionStore = create<CollectionStore>((set, get) => ({
     return [];
   },
 
+  saveDraftChanges: (cardIds) => {
+    const owned = get().owned;
+    const errors = validateCollectionDraft(cardIds, owned);
+    if (errors.length > 0) return errors;
+    const draftDeck = [...cardIds];
+    const deck = isDeckUsable(draftDeck, owned) ? draftDeck : get().deck;
+    set({ draftDeck, deck });
+    persist({ owned, drops: get().drops, deck, draftDeck });
+    return [];
+  },
+
   saveDeck: (cardIds) => {
     const owned = get().owned;
     const errors = validateCollectionDeck(cardIds, owned);
@@ -237,7 +269,7 @@ export const useCollectionStore = create<CollectionStore>((set, get) => ({
     const owned = sanitizeOwned(snapshot.owned);
     const drops = sanitizeDrops(snapshot.drops, owned);
     const deck = isDeckUsable(snapshot.deck, owned) ? [...snapshot.deck] : [...db.starterDeck.cards];
-    const draftDeck = isDeckUsable(snapshot.draftDeck, owned) ? [...snapshot.draftDeck] : [...deck];
+    const draftDeck = validateCollectionDraft(snapshot.draftDeck, owned).length === 0 ? [...snapshot.draftDeck] : [...deck];
     set({ owned, drops, deck, draftDeck });
     persist({ owned, drops, deck, draftDeck });
   },

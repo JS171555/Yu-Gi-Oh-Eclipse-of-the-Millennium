@@ -102,7 +102,7 @@ describe('coleção e deck', () => {
     expect(useCollectionStore.getState().deck).toEqual(custom);
   });
 
-  it('preserva todas as cópias de drops duplicados ao recarregar', () => {
+  it('preserva todas as cópias de drops duplicados e um rascunho vazio ao recarregar', () => {
     const storage = new Map<string, string>();
     storage.set(COLLECTION_STORAGE_KEY, JSON.stringify({
       version: 1,
@@ -120,7 +120,7 @@ describe('coleção e deck', () => {
       const snapshot = loadCollection();
       expect(snapshot.owned[2]).toBe(2);
       expect(snapshot.drops).toEqual([2, 2]);
-      expect(snapshot.draftDeck).toEqual(db.starterDeck.cards);
+      expect(snapshot.draftDeck).toEqual([]);
     } finally {
       if (originalWindow === undefined) {
         delete (globalThis as { window?: unknown }).window;
@@ -130,7 +130,7 @@ describe('coleção e deck', () => {
     }
   });
 
-  it('descarta rascunhos incompletos deixados por versões anteriores', () => {
+  it('preserva rascunhos incompletos para continuar a edição após recarregar', () => {
     const storage = new Map<string, string>();
     storage.set(COLLECTION_STORAGE_KEY, JSON.stringify({
       version: 1,
@@ -147,7 +147,7 @@ describe('coleção e deck', () => {
     try {
       const snapshot = loadCollection();
       expect(snapshot.deck).toEqual(db.starterDeck.cards);
-      expect(snapshot.draftDeck).toEqual(db.starterDeck.cards);
+      expect(snapshot.draftDeck).toEqual(db.starterDeck.cards.slice(0, 39));
     } finally {
       if (originalWindow === undefined) {
         delete (globalThis as { window?: unknown }).window;

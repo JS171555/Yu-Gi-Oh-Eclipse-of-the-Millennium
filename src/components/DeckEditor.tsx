@@ -47,6 +47,7 @@ export function DeckEditor({ onBack }: { onBack: () => void }) {
   const drops = useCollectionStore((s) => s.drops);
   const draftDeck = useCollectionStore((s) => s.draftDeck);
   const saveDraft = useCollectionStore((s) => s.saveDraft);
+  const saveDraftChanges = useCollectionStore((s) => s.saveDraftChanges);
   const restoreStarterDeck = useCollectionStore((s) => s.restoreStarterDeck);
   const [draft, setDraft] = useState<number[]>(() => [...draftDeck]);
   const [tab, setTab] = useState<CollectionTab>('drops');
@@ -98,10 +99,10 @@ export function DeckEditor({ onBack }: { onBack: () => void }) {
     }, NOTICE_MS);
   }
 
-  /** Atualiza a tela; o rascunho só é persistido quando fica válido. */
+  /** Atualiza a tela e persiste imediatamente, mesmo enquanto o deck está incompleto. */
   function updateDraft(next: number[]) {
     setDraft(next);
-    saveDraft(next);
+    saveDraftChanges(next);
   }
 
   function addCard(card: Card) {

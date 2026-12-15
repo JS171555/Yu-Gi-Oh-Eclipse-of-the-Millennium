@@ -41,6 +41,8 @@ const LOCAL_PVP_NAME_KEY = 'eclipse:pvp-name';
 let unsubscribe: (() => void) | null = null;
 let activeUserId: string | null = null;
 let syncGeneration = 0;
+let autoSyncTimer: number | null = null;
+let autoSyncBlocked = false;
 
 function feedbackMessage(error: unknown): string {
   const message = error instanceof Error ? error.message : String(error);
@@ -124,6 +126,7 @@ function remotePayload(row: RemotePlayerSave, userId: string): SavePayload {
 async function syncUserData(userId: string, hydrate = false): Promise<boolean> {
   if (!supabase || activeUserId !== userId) return false;
   const generation = syncGeneration;
+  if (hydrate) autoSyncBlocked = true;
   useAuthStore.setState({ syncState: 'syncing', error: null });
   try {
     const { data, error } = await supabase.from('player_saves').select('user_id,collection,progress,settings,pvp_name,updated_at').eq('user_id', userId).maybeSingle();
@@ -147,6 +150,8 @@ async function syncUserData(userId: string, hydrate = false): Promise<boolean> {
   } catch (error) {
     if (generation === syncGeneration && activeUserId === userId) useAuthStore.setState({ syncState: 'error', error: feedbackMessage(error) });
     return false;
+  } finally {
+    if (hydrate) autoSyncBlocked = false;
   }
 }
 
@@ -154,6 +159,7 @@ function beginUserSession(userId: string): void {
   if (activeUserId === userId) return;
   syncGeneration += 1;
   activeUserId = userId;
+  autoSyncBlocked = true;
   clearLocalPlayerData();
   useAuthStore.setState((state) => ({ syncState: 'idle', dataRevision: state.dataRevision + 1 }));
 }
@@ -249,10 +255,18 @@ export const useAuthStore = create<AuthStore>((set, get) => ({
   },
   signOut: async () => {
     try {
+      // Não abandona a conta enquanto o último clique no editor ainda está
+      // apenas na fila do autosave.
+      if (get().user) await get().syncNow();
       if (supabase) await supabase.auth.signOut();
     } finally {
+      if (autoSyncTimer !== null) {
+        window.clearTimeout(autoSyncTimer);
+        autoSyncTimer = null;
+      }
       syncGeneration += 1;
       activeUserId = null;
+      autoSyncBlocked = false;
       clearLocalPlayerData();
       set((state) => ({ user: null, session: null, syncState: 'idle', authView: 'login', dataRevision: state.dataRevision + 1, message: 'Você saiu da conta. Os dados locais foram desvinculados.' }));
     }
@@ -265,3 +279,21 @@ export const useAuthStore = create<AuthStore>((set, get) => ({
 }));
 
 export { isSupabaseConfigured };
+
+/**
+ * Qualquer alteração local da coleção/deck é enviada para a conta autenticada.
+ * O pequeno debounce agrupa cliques rápidos no editor e evita várias gravações
+ * concorrentes no Supabase. Convidados continuam apenas no localStorage.
+ */
+function scheduleAutoSync(): void {
+  if (!activeUserId || !supabase || autoSyncBlocked) return;
+  if (autoSyncTimer !== null) window.clearTimeout(autoSyncTimer);
+  autoSyncTimer = window.setTimeout(() => {
+    autoSyncTimer = null;
+    const userId = activeUserId;
+    if (userId) void syncUserData(userId);
+  }, 250);
+}
+
+useCollectionStore.subscribe(scheduleAutoSync);
+useSettingsStore.subscribe(scheduleAutoSync);

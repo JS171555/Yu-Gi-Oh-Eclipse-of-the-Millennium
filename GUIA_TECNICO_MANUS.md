@@ -275,7 +275,7 @@ O servidor PvP chama `createGame()` e `applyAction()` com os mesmos contratos. N
 
 ### Deck e coleção
 
-`collectionStore.ts` mantém `owned`, `drops`, `deck` e `draftDeck`. O editor exige exatamente 40 cartas, máximo de 3 cópias, propriedade suficiente e cartas suportadas. Um rascunho incompleto não substitui o último deck válido salvo.
+`collectionStore.ts` mantém `owned`, `drops`, `deck` e `draftDeck`. O editor exige exatamente 40 cartas, máximo de 3 cópias, propriedade suficiente e cartas suportadas para iniciar um duelo. Cada alteração é gravada imediatamente: um `draftDeck` incompleto é preservado para continuar a edição após recarregar, enquanto `deck` continua a apontar para o último deck completo válido.
 
 A coleção começa com `data-source/app/starter-deck.json`. O início de uma partida usa o deck salvo quando ele é válido e cai para o starter deck quando não é.
 
@@ -300,7 +300,7 @@ VITE_SUPABASE_PUBLISHABLE_KEY
 
 Se as duas variáveis existirem, cria um cliente Supabase com `persistSession`, `autoRefreshToken` e `detectSessionInUrl`. O frontend nunca deve receber uma service key.
 
-`authStore.ts` usa `public.player_saves` com os campos `user_id`, `collection`, `progress`, `settings`, `pvp_name` e `updated_at`. O projeto pressupõe RLS por `auth.uid()` para que cada conta leia e grave apenas a própria linha.
+`authStore.ts` usa `public.player_saves` com os campos `user_id`, `collection`, `progress`, `settings`, `pvp_name` e `updated_at`. O projeto pressupõe RLS por `auth.uid()` para que cada conta leia e grave apenas a própria linha. Alterações da coleção, do deck ou do rascunho são sincronizadas automaticamente com debounce de 250 ms; o logout aguarda o último autosave.
 
 Ao autenticar, `syncUserData()` lê o save remoto, faz merge com o local e grava o resultado. O merge:
 
