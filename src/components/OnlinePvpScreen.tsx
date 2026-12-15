@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useCollectionStore } from '../store/collectionStore';
 import { useGameStore } from '../store/gameStore';
+import { useAuthStore } from '../store/authStore';
 import { ArrowLeft, Globe, Search, Sparkles } from '../ui/icons';
 import { readPvpPlayerName, savePvpPlayerName } from '../ui/pvpStorage';
 
@@ -17,6 +18,8 @@ export function OnlinePvpScreen({ onBack, onOpenDeck }: { onBack: () => void; on
   const status = useGameStore((s) => s.onlineStatus);
   const startOnline = useGameStore((s) => s.startOnline);
   const leaveGame = useGameStore((s) => s.leaveGame);
+  const dataRevision = useAuthStore((s) => s.dataRevision);
+  const syncNow = useAuthStore((s) => s.syncNow);
   const deck = useCollectionStore((s) => s.deck);
   const [name, setName] = useState(readPvpPlayerName);
   const statusInfo = statusCopy(status);
@@ -28,9 +31,21 @@ export function OnlinePvpScreen({ onBack, onOpenDeck }: { onBack: () => void; on
     if (!useGameStore.getState().game) leaveGame();
   }, [leaveGame]);
 
-  function joinMatchmaking() {
+  // A conta pode terminar a hidratação depois de a tela já estar montada.
+  useEffect(() => {
+    setName(readPvpPlayerName());
+  }, [dataRevision]);
+
+  function persistName(): string {
     const safeName = name.trim() || 'Duelista';
+    setName(safeName);
     savePvpPlayerName(safeName);
+    void syncNow();
+    return safeName;
+  }
+
+  function joinMatchmaking() {
+    const safeName = persistName();
     startOnline(safeName);
   }
 
@@ -88,7 +103,7 @@ export function OnlinePvpScreen({ onBack, onOpenDeck }: { onBack: () => void; on
             </div>
             <label className="online-field" htmlFor="online-name">
               <span>Nome exibido na arena</span>
-              <input id="online-name" value={name} maxLength={24} onChange={(event) => setName(event.target.value)} placeholder="Duelista" />
+              <input id="online-name" value={name} maxLength={24} onChange={(event) => setName(event.target.value)} onBlur={persistName} placeholder="Duelista" />
             </label>
           </article>
 
