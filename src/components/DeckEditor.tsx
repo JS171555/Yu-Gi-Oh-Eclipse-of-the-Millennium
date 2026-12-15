@@ -233,7 +233,6 @@ export function DeckEditor({ onBack }: { onBack: () => void }) {
                 {tab === 'drops' ? (
                   <>
                     <strong>Nenhuma carta dropada ainda.</strong>
-                    <span>Vença Simon Muran para conquistar cartas da tabela oficial.</span>
                   </>
                 ) : (
                   <>

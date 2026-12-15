@@ -165,7 +165,6 @@ export function FreeDuelScreen({ simonUnlocked, simonDefeatCount, ionaUnlocked =
             <div className="free-duel-screen__empty" data-testid="free-duel-empty-state">
               <span className="free-duel-screen__empty-mark" aria-hidden="true">◇</span>
               <p>NENHUM DUELISTA LIBERADO</p>
-              <small>Enfrente Iona pelo presente no menu principal para desbloqueá-la aqui.</small>
             </div>
           )}
         </div>
