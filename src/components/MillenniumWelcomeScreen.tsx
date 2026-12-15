@@ -21,12 +21,10 @@ export function MillenniumWelcomeScreen({ onComplete, onViewDeck, onBack }: {
     if (!canvas) return;
 
     const reducedMotion = shouldReduceMotion();
-    const isDesktop = window.matchMedia('(min-width: 601px)').matches;
     const animation = new MillenniumChestAnimation(canvas, {
       closedSrc: `${CHEST_ASSETS}/caixa_fechada.png`,
       openSrc: `${CHEST_ASSETS}/caixa_aberta.png`,
       deckSrc: `${CHEST_ASSETS}/deck.png`,
-      ...(isDesktop ? { chestWidthRatio: 0.38, groundY: 0.65 } : {}),
       shakeDuration: reducedMotion ? 0.45 : 2,
       riseDuration: reducedMotion ? 0.55 : 1.5,
       screenFlash: reducedMotion ? 0.12 : 0.35,
