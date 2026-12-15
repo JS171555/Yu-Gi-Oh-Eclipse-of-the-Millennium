@@ -117,20 +117,25 @@ export function App() {
       return;
     }
     if (victoryRecordedForCurrentGame.current) return;
+    let progressRecorded = false;
     if (recordSimonVictory(game, 'Simon Muran')) {
       setSimonUnlocked(true);
       setSimonDefeatCount((count) => Math.max(count + 1, getSimonDefeatCount()));
+      progressRecorded = true;
     }
     const wasIonaFirstVictory = ionaDefeatCount === 0;
     if (recordIonaVictory(game)) {
       setIonaUnlocked(true);
       setIonaDefeatCount((count) => Math.max(count + 1, getIonaDefeatCount()));
       setFirstIonaVictory(wasIonaFirstVictory);
+      progressRecorded = true;
     }
     if (recordRoyalGuardVictory(game)) {
       setRoyalGuardUnlocked(true);
       setRoyalGuardDefeatCount((count) => Math.max(count + 1, getRoyalGuardDefeatCount()));
+      progressRecorded = true;
     }
+    if (progressRecorded) void useAuthStore.getState().syncNow();
     victoryRecordedForCurrentGame.current = true;
   }, [game, online]);
 
