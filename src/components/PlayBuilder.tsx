@@ -225,6 +225,7 @@ export function PlayBuilder({ game }: { game: GameState }) {
     : shouldAnimateInvocation
       ? invocationPreviewActive ? 'Confirmar invocação' : 'Pré-visualizar invocação'
       : verb === 'Invocar' || verb === 'Fundir e invocar' ? verb : undefined;
+  const isInvokeOrFusionAction = verb !== 'Equipar';
 
   return (
     <div className="play-builder" data-testid="play-builder">
@@ -266,7 +267,7 @@ export function PlayBuilder({ game }: { game: GameState }) {
         aria-label={buttonLabel}
         title={buttonLabel}
         data-testid={shouldAnimateInvocation || (fusionPreviewEligible && fusionPreviewPhase === 'result') ? 'invoke-card-action' : undefined}
-        className={`btn-gold ${showPlacementPicker ? 'play-invoke-primary' : 'w-full'} py-2 text-sm inline-flex items-center justify-center gap-2`}
+        className={`btn-gold ${showPlacementPicker ? 'play-invoke-primary' : 'w-full'} ${isInvokeOrFusionAction ? 'play-invoke-or-fusion-action' : ''} py-2 text-sm inline-flex items-center justify-center gap-2`}
         onClick={() => {
           const action: GameAction = { type: 'play', handIndices: sel, fieldSlot: fieldTarget ?? undefined, placement };
           if (fusionPreviewEligible) {

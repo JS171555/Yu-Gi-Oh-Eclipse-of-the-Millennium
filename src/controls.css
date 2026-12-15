@@ -489,13 +489,11 @@ button:focus-visible {
     gap: 4px;
   }
 
-  /* Apenas Invocar/Unir (e as respectivas confirmações) igualam o Girar carta. */
-  .mobile-info-area .play-builder > button[aria-label],
-  .mobile-info-area .play-invoke-row > button[aria-label] {
+  /* Invocar e Unir usam a mesma altura do Girar carta apenas no mobile. */
+  .mobile-info-area .play-invoke-or-fusion-action {
     box-sizing: border-box;
     height: 40px;
     min-height: 40px;
-    padding-block: 0;
   }
 }
 
