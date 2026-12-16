@@ -13,6 +13,7 @@ export interface ChainMonster {
   equipLevels: number;
   equipCardIds: number[];
   curseLevels: number;
+  isFusionResult?: boolean;
 }
 
 export interface ChainResult {
@@ -57,14 +58,14 @@ export function resolveChain(
   let trailing: number | null = null;
   let trailingSources: number[] = [];
 
-  const fresh = (id: number): ChainMonster => ({ cardId: id, equipLevels: 0, equipCardIds: [], curseLevels: 0 });
+  const fresh = (id: number): ChainMonster => ({ cardId: id, equipLevels: 0, equipCardIds: [], curseLevels: 0, isFusionResult: false });
   const discardSources = (ids: readonly number[], sources: readonly number[]) => {
     discarded.push(...ids);
     discardedInputIndices.push(...sources);
   };
   const setFusionResult = (id: number, sources: readonly number[]): void => {
     if (isMonster(id)) {
-      monster = fresh(id);
+      monster = { ...fresh(id), isFusionResult: true };
       monsterSources = [...sources];
       trailing = null;
       trailingSources = [];

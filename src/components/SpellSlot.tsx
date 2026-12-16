@@ -33,7 +33,7 @@ export function SpellSlot({ game, owner, slot }: Props) {
         className={`absolute inset-0 grid place-items-center overflow-hidden rounded-md text-[9px] leading-tight ${selected ? 'is-selected' : ''} ${fxClass ?? ''}`}
         style={{ background: 'transparent', border: 0 }}
       >
-        {hidden || !card ? <CardView cardId={null} /> : <CardView cardId={spell.cardId} useLocalArt showIcons={false} />}
+        {hidden || !card ? <CardView cardId={null} /> : <CardView cardId={spell.cardId} useLocalArt showIcons={false} isFusionResult={spell.isFusionResult} />}
       </button>
     </div>
   );

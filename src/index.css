@@ -309,6 +309,21 @@ button:focus-visible {
 .fm-card.kind-equip { --frame: #28664c; --paper: #1d3025; }
 .fm-card.kind-ritual { --frame: #31547c; --paper: #202b3b; }
 .fm-card.kind-trap { --frame: #854557; --paper: #38202a; }
+.fm-card.texture-normal { --frame: #bd852b; --paper: #936313; background-image: url('/card-textures/normal.png'); }
+.fm-card.texture-fusion { --frame: #7045bf; --paper: #482773; background-image: url('/card-textures/fusion.png'); }
+.fm-card.texture-equip { --frame: #0da8a1; --paper: #086b68; background-image: url('/card-textures/equip.png'); }
+.fm-card.texture-trap { --frame: #c5268a; --paper: #741653; background-image: url('/card-textures/trap.png'); }
+.fm-card.texture-normal,
+.fm-card.texture-fusion,
+.fm-card.texture-equip,
+.fm-card.texture-trap {
+  background-size: 100% 100%;
+  background-position: center;
+  background-repeat: no-repeat;
+  background-origin: border-box;
+  background-color: var(--paper);
+  border-color: transparent;
+}
 .fm-card.kind-monster .fm-card-art,
 .fm-card.kind-magic .fm-card-art,
 .fm-card.kind-equip .fm-card-art {

@@ -10,6 +10,8 @@ export const SPELL_SLOTS = 5;
 export interface MonsterInstance {
   uid: number;
   cardId: number;
+  /** A instância foi realmente criada como resultado de uma fusão. */
+  isFusionResult?: boolean;
   /** Monstros virados para baixo estão sempre em defesa. */
   faceDown: boolean;
   position: Position;
@@ -27,6 +29,8 @@ export interface MonsterInstance {
 export interface SpellSlot {
   uid: number;
   cardId: number;
+  /** Mantém a origem de fusão de uma carta não-monstro baixada no campo. */
+  isFusionResult?: boolean;
   faceDown: boolean;
   /** Turnos restantes (cartas duradouras, ex.: Swords of Revealing Light). */
   turnsLeft: number | null;

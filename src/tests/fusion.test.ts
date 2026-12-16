@@ -142,12 +142,16 @@ describe('fusão', () => {
     const r = applyAction(s, { type: 'play', handIndices: [0, 1] });
     const m = r.state.players.player.monsters[0]!;
     expect(m.cardId).toBe(darkElf);
+    expect(m.isFusionResult).toBe(true);
     expect(r.state.players.player.hand).toEqual([4, 5, 6]);
     expect(r.state.players.player.graveyard).toEqual([elf, leg]);
     expect(r.state.hasPlayed).toBe(true);
     expect(r.events.some((e) => e.type === 'fusion')).toBe(true);
     // original imutável
     expect(s.players.player.monsters[0]).toBeNull();
+    const direct = setup(baseGame(), 'player', { hand: [darkElf, 4, 5, 6, 7] });
+    const directResult = applyAction(direct, { type: 'play', handIndices: [0] });
+    expect(directResult.state.players.player.monsters[0]).toMatchObject({ cardId: darkElf, isFusionResult: false });
   });
 
   it('tentativa incompatível descarta a anterior e invoca a última carta normalmente', () => {

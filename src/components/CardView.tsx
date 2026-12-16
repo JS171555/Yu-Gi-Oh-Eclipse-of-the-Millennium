@@ -15,6 +15,8 @@ export interface CardViewProps {
   useLocalArt?: boolean;
   /** Exibe os ícones da carta; desative nas cartas compactas de mão, campo e editor. */
   showIcons?: boolean;
+  /** Aplica a textura Fusion apenas quando esta instância foi obtida por fusão. */
+  isFusionResult?: boolean;
   className?: string;
 }
 
@@ -35,7 +37,7 @@ function CardIcon({ src, className }: { src: string; className: string }) {
 }
 
 /** Carta de proporção tradicional que escala por container query (funciona em qualquer tamanho). */
-export const CardView = memo(function CardView({ cardId, faceDown = false, star, stats, useLocalArt = false, showIcons = true, className = '' }: CardViewProps) {
+export const CardView = memo(function CardView({ cardId, faceDown = false, star, stats, useLocalArt = false, showIcons = true, isFusionResult = false, className = '' }: CardViewProps) {
   // Carta oculta do oponente no PvP chega com cardId 0: sempre mostra o verso, nunca consulta o catálogo.
   const card = cardId === null || faceDown ? undefined : db.findCard(cardId);
   if (!card) {
@@ -48,13 +50,14 @@ export const CardView = memo(function CardView({ cardId, faceDown = false, star,
   const Icon = cardIcon(card);
   const isMonster = card.kind === 'monster';
   const typeIcon = cardMonsterTypeIconPath(card);
+  const texture = isFusionResult ? 'fusion' : card.kind === 'monster' ? 'normal' : card.kind === 'equip' ? 'equip' : card.kind === 'trap' ? 'trap' : null;
   const visibleStar = showIcons ? star : undefined;
   const atk = stats?.atk ?? card.atk;
   const def = stats?.def ?? card.def;
   const tone = (now: number, base: number) => (now > base ? 'up' : now < base ? 'down' : '');
   return (
     <div className={`card-wrap ${className}`} aria-label={card.name}>
-      <div className={`fm-card kind-${card.kind} ${attrClass(card)}`}>
+      <div className={`fm-card kind-${card.kind} ${attrClass(card)} ${texture ? `texture-${texture}` : ''}`} data-texture={texture ?? undefined}>
         <div className={`fm-card-name ${visibleStar ? 'fm-card-name--has-star' : ''}`}>{card.name}</div>
         <div className="fm-card-art">
           <Art cardId={card.id} Icon={Icon} useLocalArt={useLocalArt} showIcons={showIcons} />

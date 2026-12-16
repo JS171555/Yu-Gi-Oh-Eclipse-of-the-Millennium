@@ -38,7 +38,7 @@ export function CardDetail({ cardId, game, monster, compact }: Props) {
     <div className={`card-detail ${compact ? 'is-compact' : 'has-art'}`} data-testid="card-detail">
       {compact ? null : (
         <div className="card-detail-art">
-          <CardView cardId={cardId} stats={isMonster ? stats : undefined} star={monster?.star} />
+          <CardView cardId={cardId} stats={isMonster ? stats : undefined} star={monster?.star} isFusionResult={monster?.isFusionResult} />
         </div>
       )}
       <div className="card-detail-copy">

@@ -124,7 +124,7 @@ function chainStart(state: GameState, who: PlayerId, fieldSlot: number | undefin
   if (fieldSlot === undefined) return undefined;
   const m = state.players[who].monsters[fieldSlot];
   if (!m) return 'invalid';
-  return { cardId: m.cardId, equipLevels: m.equipLevels, equipCardIds: [...m.equipCardIds], curseLevels: m.curseLevels };
+  return { cardId: m.cardId, equipLevels: m.equipLevels, equipCardIds: [...m.equipCardIds], curseLevels: m.curseLevels, isFusionResult: m.isFusionResult };
 }
 
 /**
@@ -224,6 +224,7 @@ function newMonster(state: GameState, cm: ChainMonster, pl: Required<Pick<Placem
     equipLevels: cm.equipLevels,
     equipCardIds: [...cm.equipCardIds],
     curseLevels: cm.curseLevels,
+    isFusionResult: cm.isFusionResult ?? false,
     hasAttacked: false,
   };
 }
@@ -394,10 +395,11 @@ function resolveMagic(state: GameState, who: PlayerId, cardId: number, effect: M
   }
 }
 
-function canonicalSpellSlot(state: GameState, cardId: number, faceDown: boolean): SpellSlot {
+function canonicalSpellSlot(state: GameState, cardId: number, faceDown: boolean, isFusionResult = false): SpellSlot {
   return {
     uid: state.nextUid++,
     cardId,
+    ...(isFusionResult ? { isFusionResult: true } : {}),
     faceDown,
     turnsLeft: cardId === SWORDS_CARD_ID && !faceDown ? SWORDS_TURNS : null,
   };
@@ -449,7 +451,7 @@ function playEquipOnField(state: GameState, who: PlayerId, equipId: number, slot
 // Ações
 // ---------------------------------------------------------------------------
 
-function doPlay(state: GameState, who: PlayerId, a: Extract<GameAction, { type: 'play' }>, events: GameEvent[]): void {
+function doPlay(state: GameState, who: PlayerId, a: Extract<GameAction, { type: 'play' }>, events: GameEvent[], isFusionResult = false): void {
   assertCanPlay(state);
   const p = state.players[who];
   const hand = p.hand;
@@ -474,7 +476,7 @@ function doPlay(state: GameState, who: PlayerId, a: Extract<GameAction, { type: 
     }
     if (faceDown) {
       removeFromHand();
-      p.spells[slotIdx] = canonicalSpellSlot(state, first.id, true);
+      p.spells[slotIdx] = canonicalSpellSlot(state, first.id, true, isFusionResult);
       state.stats[who].faceDownPlays += 1;
       events.push({ type: 'set-spell', player: who, slot: slotIdx });
     } else if (first.kind === 'ritual') {
@@ -486,7 +488,7 @@ function doPlay(state: GameState, who: PlayerId, a: Extract<GameAction, { type: 
       const effect = MAGIC_EFFECTS[first.id] as MagicEffect;
       removeFromHand();
       state.stats[who].pureMagics += 1;
-      if (first.id === SWORDS_CARD_ID) p.spells[slotIdx] = canonicalSpellSlot(state, first.id, false);
+      if (first.id === SWORDS_CARD_ID) p.spells[slotIdx] = canonicalSpellSlot(state, first.id, false, isFusionResult);
       else p.graveyard.push(first.id);
       resolveMagic(state, who, first.id, effect, events);
     }
@@ -553,7 +555,7 @@ function doPlay(state: GameState, who: PlayerId, a: Extract<GameAction, { type: 
       type: 'play',
       handIndices: [generatedIndex],
       ...(resultCard.kind === 'equip' || resultCard.kind === 'ritual' ? { faceDown: true } : {}),
-    }, events);
+    }, events, true);
     return;
   }
   const cm: ChainMonster = chain.monster;

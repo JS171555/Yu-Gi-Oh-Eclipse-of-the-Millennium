@@ -11,12 +11,19 @@ describe('visual das cartas Magic e Equip', () => {
   it('renderiza as classes e os rótulos específicos de cada tipo', () => {
     const magic = db.cards.find((card) => card.kind === 'magic');
     const equip = db.cards.find((card) => card.kind === 'equip');
+    const trap = db.cards.find((card) => card.kind === 'trap');
+    const monster = db.cards.find((card) => card.kind === 'monster');
 
     expect(magic).toBeDefined();
     expect(equip).toBeDefined();
+    expect(trap).toBeDefined();
+    expect(monster).toBeDefined();
 
     const magicMarkup = renderToStaticMarkup(createElement(CardView, { cardId: magic!.id }));
     const equipMarkup = renderToStaticMarkup(createElement(CardView, { cardId: equip!.id }));
+    const trapMarkup = renderToStaticMarkup(createElement(CardView, { cardId: trap!.id }));
+    const normalMarkup = renderToStaticMarkup(createElement(CardView, { cardId: monster!.id }));
+    const fusionMarkup = renderToStaticMarkup(createElement(CardView, { cardId: monster!.id, isFusionResult: true }));
 
     expect(magicMarkup).toContain('fm-card kind-magic');
     expect(magicMarkup).toContain('MAGIC');
@@ -24,6 +31,13 @@ describe('visual das cartas Magic e Equip', () => {
     expect(equipMarkup).toContain('fm-card kind-equip');
     expect(equipMarkup).toContain('EQUIP');
     expect(equipMarkup).toContain('/card-icons/st-types/st_equip.png');
+    expect(equipMarkup).toContain('data-texture="equip"');
+    expect(trapMarkup).toContain('data-texture="trap"');
+    expect(normalMarkup).toContain('data-texture="normal"');
+    expect(fusionMarkup).toContain('data-texture="fusion"');
+    for (const texture of ['normal', 'fusion', 'equip', 'trap']) {
+      expect(existsSync(resolve(process.cwd(), `public/card-textures/${texture}.png`))).toBe(true);
+    }
     expect(magicMarkup).not.toContain('card-template');
     expect(equipMarkup).not.toContain('card-template');
   });
