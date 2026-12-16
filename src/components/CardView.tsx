@@ -13,6 +13,8 @@ export interface CardViewProps {
   stats?: { atk: number; def: number };
   /** Usa a arte local em public/cards para esta instância da carta. */
   useLocalArt?: boolean;
+  /** Aplica a moldura violeta apenas à carta-monstro mostrada como resultado de fusão. */
+  isFusionResult?: boolean;
   /** Exibe os ícones da carta; desative nas cartas compactas de mão, campo e editor. */
   showIcons?: boolean;
   className?: string;
@@ -35,7 +37,7 @@ function CardIcon({ src, className }: { src: string; className: string }) {
 }
 
 /** Carta de proporção tradicional que escala por container query (funciona em qualquer tamanho). */
-export const CardView = memo(function CardView({ cardId, faceDown = false, star, stats, useLocalArt = false, showIcons = true, className = '' }: CardViewProps) {
+export const CardView = memo(function CardView({ cardId, faceDown = false, star, stats, useLocalArt = false, isFusionResult = false, showIcons = true, className = '' }: CardViewProps) {
   // Carta oculta do oponente no PvP chega com cardId 0: sempre mostra o verso, nunca consulta o catálogo.
   const card = cardId === null || faceDown ? undefined : db.findCard(cardId);
   if (!card) {
@@ -54,7 +56,7 @@ export const CardView = memo(function CardView({ cardId, faceDown = false, star,
   const tone = (now: number, base: number) => (now > base ? 'up' : now < base ? 'down' : '');
   return (
     <div className={`card-wrap ${className}`} aria-label={card.name}>
-      <div className={`fm-card kind-${card.kind} ${attrClass(card)}`}>
+      <div className={`fm-card kind-${card.kind}${isMonster && isFusionResult ? ' is-fusion-result' : ''} ${attrClass(card)}`}>
         <div className={`fm-card-name ${visibleStar ? 'fm-card-name--has-star' : ''}`}>{card.name}</div>
         <div className="fm-card-art">
           <Art cardId={card.id} Icon={Icon} useLocalArt={useLocalArt} showIcons={showIcons} />
@@ -72,14 +74,14 @@ export const CardView = memo(function CardView({ cardId, faceDown = false, star,
           ) : <span />}
         </div>
         {isMonster ? (
-          <div className="fm-card-stats">
+          <div className="fm-card-stats" aria-label={`ATK ${atk}, DEF ${def}`}>
             <span className={`fm-card-stat ${tone(atk, card.atk)}`}>{showIcons ? <CardIcon src={CARD_STAT_ICON_PATHS.atk} className="fm-card-stat-icon" /> : null}{atk}</span>
-            /
+            <span className="fm-card-stat-divider" aria-hidden="true">/</span>
             <span className={`fm-card-stat ${tone(def, card.def)}`}>{showIcons ? <CardIcon src={CARD_STAT_ICON_PATHS.def} className="fm-card-stat-icon" /> : null}{def}</span>
           </div>
-        ) : card.kind === 'magic' || card.kind === 'equip' ? (
+        ) : card.kind === 'magic' || card.kind === 'equip' || card.kind === 'ritual' ? (
           <div className="fm-card-stats fm-card-stats--label">
-            {card.kind === 'magic' ? 'MAGIC' : 'EQUIP'}
+            {card.kind === 'magic' ? 'MAGIC' : card.kind === 'equip' ? 'EQUIP' : 'RITUAL'}
           </div>
         ) : null}
         {visibleStar ? <span className="fm-card-star" title={STAR_INFO[visibleStar].pt}>{STAR_INFO[visibleStar].glyph}</span> : null}
