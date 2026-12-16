@@ -4907,3 +4907,132 @@ html[data-motion='reduced'] .main-menu-screen * { animation: none !important; tr
 html[data-motion='reduced'] .millennium-welcome { animation-duration: 1ms; }
 html[data-motion='reduced'] .millennium-welcome__hint { animation: none; }
 html[data-motion='reduced'] .millennium-welcome__actions { animation-duration: 1ms; }
+
+
+/* ---------- Templates oficiais personalizados das cartas ---------- */
+.fm-card { isolation: isolate; }
+.fm-card-template {
+  position: absolute;
+  z-index: 4;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+  pointer-events: none;
+}
+.fm-card-art {
+  position: absolute;
+  z-index: 2;
+  inset: 8% 8% 25%;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.fm-card-art img { width: 100%; height: 100%; object-fit: contain; }
+.fm-card-art svg { width: 38%; height: auto; }
+.fm-card-name {
+  position: absolute;
+  z-index: 5;
+  left: 13%;
+  bottom: 10.5%;
+  display: grid;
+  width: 36%;
+  min-height: 8%;
+  align-items: center;
+  justify-items: center;
+  padding: 1cqw 1.5cqw;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: #3b2209;
+  font-size: 7.2cqw;
+  line-height: 1.05;
+  text-align: center;
+  text-shadow: 0 0.2cqw 0.35cqw rgba(255, 245, 194, .5);
+  box-shadow: none;
+}
+.fm-card-name span { display: -webkit-box; max-width: 100%; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+.fm-card.kind-fusion .fm-card-name { color: #241044; }
+.fm-card.kind-magic .fm-card-name,
+.fm-card.kind-equip .fm-card-name,
+.fm-card.kind-ritual .fm-card-name,
+.fm-card.kind-trap .fm-card-name {
+  left: 14%;
+  bottom: 12%;
+  width: 72%;
+  min-height: 9%;
+  font-size: 8cqw;
+}
+.fm-card.kind-trap .fm-card-name { bottom: 13%; }
+.fm-card-badge {
+  position: absolute;
+  z-index: 6;
+  top: 3.5%;
+  right: 4.5%;
+  width: 10cqw;
+  height: 10cqw;
+  object-fit: contain;
+  pointer-events: none;
+}
+.fm-card:not(.kind-monster) .fm-card-badge {
+  top: auto;
+  right: 15%;
+  bottom: 13%;
+  width: 8cqw;
+  height: 8cqw;
+}
+.fm-card.kind-trap .fm-card-badge { bottom: 14%; }
+.fm-card-meta {
+  position: absolute;
+  z-index: 6;
+  right: 13%;
+  bottom: 20%;
+  left: 13%;
+  justify-content: space-between;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: rgba(59, 34, 9, .86);
+  font-size: 5.2cqw;
+  text-shadow: 0 0.15cqw 0.25cqw rgba(255, 245, 194, .45);
+}
+.fm-card-meta__type { display: inline-flex; align-items: center; gap: 1cqw; }
+.fm-card-meta__type img { width: 5cqw; height: 5cqw; object-fit: contain; }
+.fm-card:not(.kind-monster) .fm-card-meta,
+.fm-card:not(.kind-monster) .fm-card-stats--label { display: none; }
+.fm-card-stats {
+  position: absolute;
+  z-index: 6;
+  right: 13%;
+  bottom: 10.5%;
+  display: flex;
+  width: 36%;
+  min-height: 8%;
+  align-items: center;
+  justify-content: center;
+  gap: 1cqw;
+  padding: 1cqw;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: #3b2209;
+  font-size: 6.8cqw;
+  text-shadow: 0 0.2cqw 0.35cqw rgba(255, 245, 194, .5);
+  box-shadow: none;
+}
+.fm-card-stats > span { display: inline-flex; align-items: center; gap: .6cqw; }
+.fm-card-stats img { width: 4.6cqw; height: 4.6cqw; object-fit: contain; }
+.fm-card.kind-fusion .fm-card-meta,
+.fm-card.kind-fusion .fm-card-stats { color: #241044; }
+.fm-card-star { z-index: 7; top: 3.5cqw; left: 4.5cqw; right: auto; }
+
+@media (max-width: 900px) {
+  .fm-card-name { font-size: 7.8cqw; }
+  .fm-card.kind-magic .fm-card-name,
+  .fm-card.kind-equip .fm-card-name,
+  .fm-card.kind-ritual .fm-card-name,
+  .fm-card.kind-trap .fm-card-name { font-size: 8.6cqw; }
+}

@@ -81,3 +81,31 @@ export function cardIcon(card: Card): Icon {
 export function attrClass(card: Card): string {
   return card.attribute ? `attr-${card.attribute}` : 'attr-Dark';
 }
+
+const ASSET_ROOT = '/card-icons';
+
+function slug(value: string): string {
+  return value.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '');
+}
+
+export function cardTemplatePath(card: Card, fusion = false): string {
+  if (fusion) return '/card-templates/fusion.png';
+  if (card.kind === 'monster') return '/card-templates/normal-monster.png';
+  if (card.kind === 'trap') return '/card-templates/trap.png';
+  return '/card-templates/spell.png';
+}
+
+export function cardBadgeIconPath(card: Card): string | null {
+  if (card.kind === 'monster') {
+    return card.attribute ? `${ASSET_ROOT}/attributes/att_${slug(card.attribute)}.png` : null;
+  }
+  if (card.kind === 'trap') return `${ASSET_ROOT}/attributes/att_trap.png`;
+  if (card.kind === 'equip') return `${ASSET_ROOT}/st-types/st_equip.png`;
+  if (card.kind === 'ritual') return `${ASSET_ROOT}/st-types/st_ritual.png`;
+  return `${ASSET_ROOT}/attributes/att_spell.png`;
+}
+
+export function cardMonsterTypeIconPath(card: Card): string | null {
+  if (card.kind !== 'monster' || !card.type) return null;
+  return `${ASSET_ROOT}/monster-types/type_${slug(card.type)}.png`;
+}

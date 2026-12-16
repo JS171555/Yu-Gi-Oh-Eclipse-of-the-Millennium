@@ -19,6 +19,7 @@ const cardById = new Map<number, Card>(cards.map((c) => [c.id, c]));
 const fusionMap = new Map<number, number>(
   (fusionsJson as unknown as [number, number, number][]).map(([a, b, r]) => [a * 1024 + b, r]),
 );
+const fusionCardIds = new Set<number>((fusionsJson as unknown as [number, number, number][]).map(([, , result]) => result));
 const equipSets = new Map<number, Set<number>>(
   Object.entries(equipTargets).map(([id, targets]) => [Number(id), new Set(targets)]),
 );
@@ -75,6 +76,10 @@ export const db = {
   /** Resultado de fundir a com b nesta ordem (sem tentar a ordem inversa). */
   fusionExact(a: number, b: number): number | null {
     return fusionMap.get(a * 1024 + b) ?? null;
+  },
+
+  isFusionCard(id: number): boolean {
+    return fusionCardIds.has(id);
   },
 
   /** `monsterId` aceita o equip `equipId`? */
