@@ -2,7 +2,7 @@ import { db } from '../data';
 import { effectiveStats } from '../engine/fieldEngine';
 import type { MonsterInstance } from '../types/field';
 import type { GameState } from '../types/game';
-import { KIND_PT, STAR_INFO } from '../ui/labels';
+import { CARD_STAT_ICON_PATHS, KIND_PT, STAR_INFO, cardBadgeIconPath, cardMonsterTypeIconPath } from '../ui/labels';
 import { CardView } from './CardView';
 
 interface Props {
@@ -28,6 +28,11 @@ export function CardDetail({ cardId, game, monster, compact }: Props) {
   }
   const stats = monster ? effectiveStats(monster, game.terrain) : { atk: card.atk, def: card.def };
   const isMonster = card.kind === 'monster';
+  const typeIcon = cardMonsterTypeIconPath(card);
+
+  const infoIcon = (src: string, className = 'card-detail-icon') => (
+    <img className={className} src={src} alt="" aria-hidden="true" draggable={false} onError={(event) => { event.currentTarget.hidden = true; }} />
+  );
 
   return (
     <div className={`card-detail ${compact ? 'is-compact' : 'has-art'}`} data-testid="card-detail">
@@ -39,13 +44,22 @@ export function CardDetail({ cardId, game, monster, compact }: Props) {
       <div className="card-detail-copy">
         <h3 className="card-detail-name">{card.name}</h3>
         <p className="card-detail-kind">
-          {KIND_PT[card.kind]}
-          {isMonster ? ` · ${card.type} · ${card.attribute}` : ''}
+          <span className="card-detail-kind-item">{infoIcon(cardBadgeIconPath(card))}{KIND_PT[card.kind]}</span>
+          {isMonster ? (
+            <>
+              <span className="card-detail-kind-separator">·</span>
+              <span className="card-detail-kind-item">{typeIcon ? infoIcon(typeIcon) : null}{card.type}</span>
+              <span className="card-detail-kind-separator">·</span>
+              <span className="card-detail-kind-item">{card.attribute ?? 'Dark'}</span>
+            </>
+          ) : null}
         </p>
       </div>
       {isMonster ? (
         <p className="card-detail-stats">
-          ATK <b>{stats.atk}</b> <span>/</span> DEF <b>{stats.def}</b>
+          <span className="card-detail-stat-item">{infoIcon(CARD_STAT_ICON_PATHS.atk, 'card-detail-icon card-detail-stat-icon')} ATK <b>{stats.atk}</b></span>
+          <span>/</span>
+          <span className="card-detail-stat-item">{infoIcon(CARD_STAT_ICON_PATHS.def, 'card-detail-icon card-detail-stat-icon')} DEF <b>{stats.def}</b></span>
           {monster && (stats.atk !== card.atk || stats.def !== card.def) ? (
             <small>base {card.atk}/{card.def}</small>
           ) : null}

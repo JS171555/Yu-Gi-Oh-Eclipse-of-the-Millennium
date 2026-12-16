@@ -49,6 +49,21 @@ describe('PvP: cartas ocultas nunca derrubam a Arena', () => {
     expect(html).toContain('Carta oculta');
   });
 
+  it('CardDetail usa os ícones correspondentes sem substituir o modelo da carta', () => {
+    const view = createGame({ seed: 8, playerDeck: db.starterDeck.cards, opponentDeck: db.starterDeck.cards, duelistId: 1 }).state;
+    const monster = db.cards.find((card) => card.kind === 'monster')!;
+    const magic = db.cards.find((card) => card.kind === 'magic')!;
+    const monsterHtml = renderToStaticMarkup(createElement(CardDetail, { cardId: monster.id, game: view, monster: mon(monster.id), compact: true }));
+    const magicHtml = renderToStaticMarkup(createElement(CardDetail, { cardId: magic.id, game: view, compact: true }));
+
+    expect(monsterHtml).toContain('/card-icons/monster-types/type_');
+    expect(monsterHtml).toContain('/card-icons/stats/stat_atk.png');
+    expect(monsterHtml).toContain('/card-icons/stats/stat_def.png');
+    expect(magicHtml).toContain('/card-icons/attributes/att_spell.png');
+    expect(monsterHtml).not.toContain('card-template');
+    expect(magicHtml).not.toContain('card-template');
+  });
+
   it('MonsterSlot e SpellSlot do oponente oculto renderizam o verso', () => {
     const view = hiddenView();
     expect(renderToStaticMarkup(createElement(MonsterSlot, { game: view, owner: 'opponent', slot: 0 }))).toContain('fm-card-back');
