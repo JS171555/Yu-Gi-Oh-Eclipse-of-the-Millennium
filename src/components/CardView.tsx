@@ -13,19 +13,21 @@ export interface CardViewProps {
   stats?: { atk: number; def: number };
   /** Usa a arte local em public/cards para esta instância da carta. */
   useLocalArt?: boolean;
+  /** Exibe os ícones da carta; desative nas cartas compactas de mão, campo e editor. */
+  showIcons?: boolean;
   className?: string;
 }
 
 const ART_BASE: string | undefined = import.meta.env?.VITE_CARD_ART_BASE;
 
-function Art({ cardId, Icon, useLocalArt }: { cardId: number; Icon: ReturnType<typeof cardIcon>; useLocalArt: boolean }) {
+function Art({ cardId, Icon, useLocalArt, showIcons }: { cardId: number; Icon: ReturnType<typeof cardIcon>; useLocalArt: boolean; showIcons: boolean }) {
   const [failed, setFailed] = useState(false);
   const localArt = `/cards/${cardId}.jpg`;
   const artSrc = useLocalArt || !ART_BASE ? localArt : `${ART_BASE}/${cardId}.jpg`;
   if (artSrc && !failed) {
     return <img src={artSrc} alt="" loading="lazy" decoding="async" draggable={false} onError={() => setFailed(true)} />;
   }
-  return <Icon aria-hidden strokeWidth={1.6} />;
+  return showIcons ? <Icon aria-hidden strokeWidth={1.6} /> : null;
 }
 
 function CardIcon({ src, className }: { src: string; className: string }) {
@@ -33,7 +35,7 @@ function CardIcon({ src, className }: { src: string; className: string }) {
 }
 
 /** Carta de proporção tradicional que escala por container query (funciona em qualquer tamanho). */
-export const CardView = memo(function CardView({ cardId, faceDown = false, star, stats, useLocalArt = false, className = '' }: CardViewProps) {
+export const CardView = memo(function CardView({ cardId, faceDown = false, star, stats, useLocalArt = false, showIcons = true, className = '' }: CardViewProps) {
   // Carta oculta do oponente no PvP chega com cardId 0: sempre mostra o verso, nunca consulta o catálogo.
   const card = cardId === null || faceDown ? undefined : db.findCard(cardId);
   if (!card) {
@@ -46,40 +48,41 @@ export const CardView = memo(function CardView({ cardId, faceDown = false, star,
   const Icon = cardIcon(card);
   const isMonster = card.kind === 'monster';
   const typeIcon = cardMonsterTypeIconPath(card);
+  const visibleStar = showIcons ? star : undefined;
   const atk = stats?.atk ?? card.atk;
   const def = stats?.def ?? card.def;
   const tone = (now: number, base: number) => (now > base ? 'up' : now < base ? 'down' : '');
   return (
     <div className={`card-wrap ${className}`} aria-label={card.name}>
       <div className={`fm-card kind-${card.kind} ${attrClass(card)}`}>
-        <div className={`fm-card-name ${star ? 'fm-card-name--has-star' : ''}`}>{card.name}</div>
+        <div className={`fm-card-name ${visibleStar ? 'fm-card-name--has-star' : ''}`}>{card.name}</div>
         <div className="fm-card-art">
-          <Art cardId={card.id} Icon={Icon} useLocalArt={useLocalArt} />
+          <Art cardId={card.id} Icon={Icon} useLocalArt={useLocalArt} showIcons={showIcons} />
         </div>
         <div className="fm-card-meta">
           <span className="fm-card-meta-item">
-            <CardIcon src={cardBadgeIconPath(card)} className="fm-card-badge-icon" />
+            {showIcons ? <CardIcon src={cardBadgeIconPath(card)} className="fm-card-badge-icon" /> : null}
             {isMonster ? `★${card.level}` : card.kind === 'magic' ? 'MAGIA' : card.kind === 'equip' ? 'EQUIP' : card.kind === 'ritual' ? 'RITUAL' : 'TRAP'}
           </span>
           {isMonster ? (
             <span className="fm-card-meta-item">
-              {typeIcon ? <CardIcon src={typeIcon} className="fm-card-type-icon" /> : null}
+              {showIcons && typeIcon ? <CardIcon src={typeIcon} className="fm-card-type-icon" /> : null}
               {card.type}
             </span>
           ) : <span />}
         </div>
         {isMonster ? (
           <div className="fm-card-stats">
-            <span className={`fm-card-stat ${tone(atk, card.atk)}`}><CardIcon src={CARD_STAT_ICON_PATHS.atk} className="fm-card-stat-icon" />{atk}</span>
+            <span className={`fm-card-stat ${tone(atk, card.atk)}`}>{showIcons ? <CardIcon src={CARD_STAT_ICON_PATHS.atk} className="fm-card-stat-icon" /> : null}{atk}</span>
             /
-            <span className={`fm-card-stat ${tone(def, card.def)}`}><CardIcon src={CARD_STAT_ICON_PATHS.def} className="fm-card-stat-icon" />{def}</span>
+            <span className={`fm-card-stat ${tone(def, card.def)}`}>{showIcons ? <CardIcon src={CARD_STAT_ICON_PATHS.def} className="fm-card-stat-icon" /> : null}{def}</span>
           </div>
         ) : card.kind === 'magic' || card.kind === 'equip' ? (
           <div className="fm-card-stats fm-card-stats--label">
             {card.kind === 'magic' ? 'MAGIC' : 'EQUIP'}
           </div>
         ) : null}
-        {star ? <span className="fm-card-star" title={STAR_INFO[star].pt}>{STAR_INFO[star].glyph}</span> : null}
+        {visibleStar ? <span className="fm-card-star" title={STAR_INFO[visibleStar].pt}>{STAR_INFO[visibleStar].glyph}</span> : null}
       </div>
     </div>
   );

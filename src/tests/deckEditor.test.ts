@@ -175,6 +175,8 @@ describe('editor de deck', () => {
     expect(markup).not.toContain('data-testid="deck-search"');
     expect(markup).not.toContain('Buscar carta');
     expect(markup).not.toMatch(/ordenar|organizar/i);
+    expect(markup).not.toContain('/card-icons/');
+    expect(markup).not.toContain('fm-card-star');
     expect(markup).toContain('data-testid="deck-sort"');
     expect(markup.indexOf('data-testid="deck-collection"')).toBeLessThan(markup.indexOf('data-testid="deck-list"'));
     expect([...markup.matchAll(/data-testid="deck-remove-/g)]).toHaveLength(40);

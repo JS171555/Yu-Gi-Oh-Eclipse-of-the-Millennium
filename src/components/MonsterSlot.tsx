@@ -83,7 +83,7 @@ export function MonsterSlot({ game, owner, slot }: Props) {
           aria-label={hiddenFoe ? 'Monstro oculto do oponente' : `Monstro ${slot + 1}`}
           className={`absolute inset-0 ${m.position === 'defense' ? 'is-defense' : ''} ${focused ? 'is-selected' : ''} ${m.hasAttacked && isOwn ? 'opacity-80' : ''} ${fxClass ?? ''}`}
         >
-          <CardView cardId={m.cardId} faceDown={m.faceDown} star={m.faceDown ? undefined : m.star} stats={stats} />
+          <CardView cardId={m.cardId} faceDown={m.faceDown} star={m.faceDown ? undefined : m.star} stats={stats} showIcons={false} />
           {m.equipLevels !== 0 || m.curseLevels !== 0 ? (
             <span className="absolute -right-1 -top-1 z-10 rounded-full bg-lapis px-1 text-[10px] font-bold text-gold ring-1 ring-gold">
               {m.equipLevels - m.curseLevels > 0 ? '+' : ''}
@@ -94,7 +94,7 @@ export function MonsterSlot({ game, owner, slot }: Props) {
       ) : null}
       {myGhosts.map((g) => (
         <div key={g.id} className="fx-ghost absolute inset-0 z-10" style={{ animationDelay: '0.3s' }}>
-          <CardView cardId={g.cardId} />
+          <CardView cardId={g.cardId} showIcons={false} />
         </div>
       ))}
       {badge ? (

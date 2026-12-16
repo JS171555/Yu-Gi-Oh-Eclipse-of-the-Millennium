@@ -87,7 +87,7 @@ export function Hand({ game }: { game: GameState }) {
               data-testid={`hand-card-${i}`}
               onClick={() => (myTurn ? toggleHand(i) : setFocus({ kind: 'hand', index: i }))}
             >
-              <CardView cardId={id} />
+              <CardView cardId={id} showIcons={false} />
             </button>
           </div>
         );

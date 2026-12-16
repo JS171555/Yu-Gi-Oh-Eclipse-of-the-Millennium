@@ -259,7 +259,7 @@ export function DeckEditor({ onBack }: { onBack: () => void }) {
                   title={supported ? undefined : 'Efeito ainda não implementado nesta demo'}
                 >
                   <span className="deck-collection-row__art">
-                    <CardView cardId={card.id} />
+                    <CardView cardId={card.id} showIcons={false} />
                   </span>
                   <span className="deck-collection-row__copy">
                     <strong>{card.name}</strong>
@@ -349,7 +349,7 @@ export function DeckEditor({ onBack }: { onBack: () => void }) {
                   data-testid={`deck-remove-${card.id}`}
                   title={`Remover ${card.name}`}
                 >
-                  <CardView cardId={card.id} />
+                  <CardView cardId={card.id} showIcons={false} />
                   <span className="deck-tile__remove" aria-hidden><X size={12} /></span>
                 </button>
             ))}

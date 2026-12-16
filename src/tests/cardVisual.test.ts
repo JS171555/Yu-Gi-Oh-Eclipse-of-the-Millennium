@@ -41,4 +41,20 @@ describe('visual das cartas Magic e Equip', () => {
     expect(iconPathExists(CARD_STAT_ICON_PATHS.atk)).toBe(true);
     expect(iconPathExists(CARD_STAT_ICON_PATHS.def)).toBe(true);
   });
+
+  it('mantém ícones nas prévias por padrão e permite ocultá-los em cartas compactas', () => {
+    const monster = db.cards.find((card) => card.kind === 'monster');
+    expect(monster).toBeDefined();
+
+    const previewMarkup = renderToStaticMarkup(createElement(CardView, { cardId: monster!.id, star: 'Sun' }));
+    const compactMarkup = renderToStaticMarkup(createElement(CardView, { cardId: monster!.id, star: 'Sun', showIcons: false }));
+
+    expect(previewMarkup).toContain(cardMonsterTypeIconPath(monster!));
+    expect(previewMarkup).toContain(CARD_STAT_ICON_PATHS.atk);
+    expect(previewMarkup).toContain('fm-card-star');
+    expect(compactMarkup).not.toContain('/card-icons/');
+    expect(compactMarkup).not.toContain('fm-card-star');
+    expect(compactMarkup).toContain(String(monster!.atk));
+    expect(compactMarkup).toContain(String(monster!.def));
+  });
 });
