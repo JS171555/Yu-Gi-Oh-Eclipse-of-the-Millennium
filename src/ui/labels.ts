@@ -81,3 +81,28 @@ export function cardIcon(card: Card): Icon {
 export function attrClass(card: Card): string {
   return card.attribute ? `attr-${card.attribute}` : 'attr-Dark';
 }
+
+function iconSlug(value: string): string {
+  return value.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '');
+}
+
+/** Ícone pequeno para a faixa de metadados da carta atual. */
+export function cardBadgeIconPath(card: Card): string {
+  if (card.kind === 'monster') {
+    return `/card-icons/attributes/att_${iconSlug(card.attribute ?? 'Dark')}.png`;
+  }
+  if (card.kind === 'magic') return '/card-icons/attributes/att_spell.png';
+  if (card.kind === 'trap') return '/card-icons/attributes/att_trap.png';
+  return `/card-icons/st-types/st_${iconSlug(card.kind)}.png`;
+}
+
+/** Ícone de tipo de monstro; cartas de magia/armadilha não exibem este campo. */
+export function cardMonsterTypeIconPath(card: Card): string | undefined {
+  if (card.kind !== 'monster') return undefined;
+  return `/card-icons/monster-types/type_${iconSlug(card.type)}.png`;
+}
+
+export const CARD_STAT_ICON_PATHS = {
+  atk: '/card-icons/stats/stat_atk.png',
+  def: '/card-icons/stats/stat_def.png',
+} as const;

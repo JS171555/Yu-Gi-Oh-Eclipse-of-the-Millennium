@@ -1,7 +1,7 @@
 import { memo, useState } from 'react';
 import { db } from '../data';
 import type { GuardianStarName } from '../types/card';
-import { STAR_INFO, attrClass, cardIcon } from '../ui/labels';
+import { CARD_STAT_ICON_PATHS, STAR_INFO, attrClass, cardBadgeIconPath, cardIcon, cardMonsterTypeIconPath } from '../ui/labels';
 
 export interface CardViewProps {
   /** null = carta de verso (oculta). */
@@ -28,6 +28,10 @@ function Art({ cardId, Icon, useLocalArt }: { cardId: number; Icon: ReturnType<t
   return <Icon aria-hidden strokeWidth={1.6} />;
 }
 
+function CardIcon({ src, className }: { src: string; className: string }) {
+  return <img className={className} src={src} alt="" aria-hidden="true" draggable={false} onError={(event) => { event.currentTarget.hidden = true; }} />;
+}
+
 /** Carta de proporção tradicional que escala por container query (funciona em qualquer tamanho). */
 export const CardView = memo(function CardView({ cardId, faceDown = false, star, stats, useLocalArt = false, className = '' }: CardViewProps) {
   // Carta oculta do oponente no PvP chega com cardId 0: sempre mostra o verso, nunca consulta o catálogo.
@@ -41,6 +45,7 @@ export const CardView = memo(function CardView({ cardId, faceDown = false, star,
   }
   const Icon = cardIcon(card);
   const isMonster = card.kind === 'monster';
+  const typeIcon = cardMonsterTypeIconPath(card);
   const atk = stats?.atk ?? card.atk;
   const def = stats?.def ?? card.def;
   const tone = (now: number, base: number) => (now > base ? 'up' : now < base ? 'down' : '');
@@ -52,12 +57,22 @@ export const CardView = memo(function CardView({ cardId, faceDown = false, star,
           <Art cardId={card.id} Icon={Icon} useLocalArt={useLocalArt} />
         </div>
         <div className="fm-card-meta">
-          <span>{isMonster ? `★${card.level}` : card.kind === 'magic' ? 'MAGIA' : card.kind === 'equip' ? 'EQUIP' : card.kind === 'ritual' ? 'RITUAL' : 'TRAP'}</span>
-          <span>{isMonster ? card.type : ''}</span>
+          <span className="fm-card-meta-item">
+            <CardIcon src={cardBadgeIconPath(card)} className="fm-card-badge-icon" />
+            {isMonster ? `★${card.level}` : card.kind === 'magic' ? 'MAGIA' : card.kind === 'equip' ? 'EQUIP' : card.kind === 'ritual' ? 'RITUAL' : 'TRAP'}
+          </span>
+          {isMonster ? (
+            <span className="fm-card-meta-item">
+              {typeIcon ? <CardIcon src={typeIcon} className="fm-card-type-icon" /> : null}
+              {card.type}
+            </span>
+          ) : <span />}
         </div>
         {isMonster ? (
           <div className="fm-card-stats">
-            <span className={tone(atk, card.atk)}>{atk}</span>/<span className={tone(def, card.def)}>{def}</span>
+            <span className={`fm-card-stat ${tone(atk, card.atk)}`}><CardIcon src={CARD_STAT_ICON_PATHS.atk} className="fm-card-stat-icon" />{atk}</span>
+            /
+            <span className={`fm-card-stat ${tone(def, card.def)}`}><CardIcon src={CARD_STAT_ICON_PATHS.def} className="fm-card-stat-icon" />{def}</span>
           </div>
         ) : card.kind === 'magic' || card.kind === 'equip' ? (
           <div className="fm-card-stats fm-card-stats--label">

@@ -1,8 +1,11 @@
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
+import { existsSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { CardView } from '../components/CardView';
 import { db } from '../data';
+import { CARD_STAT_ICON_PATHS, cardBadgeIconPath, cardMonsterTypeIconPath } from '../ui/labels';
 
 describe('visual das cartas Magic e Equip', () => {
   it('renderiza as classes e os rótulos específicos de cada tipo', () => {
@@ -17,7 +20,25 @@ describe('visual das cartas Magic e Equip', () => {
 
     expect(magicMarkup).toContain('fm-card kind-magic');
     expect(magicMarkup).toContain('MAGIC');
+    expect(magicMarkup).toContain('/card-icons/attributes/att_spell.png');
     expect(equipMarkup).toContain('fm-card kind-equip');
     expect(equipMarkup).toContain('EQUIP');
+    expect(equipMarkup).toContain('/card-icons/st-types/st_equip.png');
+    expect(magicMarkup).not.toContain('card-template');
+    expect(equipMarkup).not.toContain('card-template');
+  });
+
+  it('mantém todos os tipos de carta com ícones existentes e sem templates alternativos', () => {
+    const iconPathExists = (path: string) => existsSync(resolve(process.cwd(), 'public', path.replace(/^\//, '')));
+
+    for (const card of db.cards) {
+      expect(iconPathExists(cardBadgeIconPath(card))).toBe(true);
+      if (card.kind === 'monster') expect(iconPathExists(cardMonsterTypeIconPath(card)!)).toBe(true);
+      const markup = renderToStaticMarkup(createElement(CardView, { cardId: card.id }));
+      expect(markup).not.toContain('card-template');
+    }
+
+    expect(iconPathExists(CARD_STAT_ICON_PATHS.atk)).toBe(true);
+    expect(iconPathExists(CARD_STAT_ICON_PATHS.def)).toBe(true);
   });
 });
