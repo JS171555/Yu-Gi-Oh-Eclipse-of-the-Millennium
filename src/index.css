@@ -407,11 +407,17 @@ button:focus-visible {
 .fm-card-stats {
   position: relative;
   z-index: 1;
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: nowrap;
   font-family: var(--font-display);
   font-weight: 800;
   font-size: 9cqw;
   text-align: right;
   line-height: 1;
+  white-space: nowrap;
   color: #f0e2c1;
   background: var(--paper, #38291b);
   border: 0.55cqw solid color-mix(in srgb, var(--frame, #98732f) 42%, #160f0a);
@@ -421,8 +427,10 @@ button:focus-visible {
 }
 .fm-card-stat {
   display: inline-flex;
+  flex: 0 0 auto;
   align-items: center;
   gap: 1cqw;
+  white-space: nowrap;
 }
 .fm-card-stat-icon {
   width: 7.8cqw;
@@ -599,7 +607,8 @@ button:focus-visible {
 .card-detail-kind-separator { color: rgba(236, 220, 174, 0.42); }
 .card-detail-icon { flex: 0 0 auto; width: 16px; height: 16px; object-fit: contain; filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.7)); }
 .card-detail-stat-icon { width: 15px; height: 15px; }
-.card-detail-stats { display: flex; grid-area: stats; align-items: center; gap: 5px; margin: 0; font: 700 clamp(13px, 1.7dvh, 15px) / 1.2 var(--font-display); white-space: nowrap; }
+.card-detail-stats { display: flex; grid-area: stats; min-width: 0; align-items: center; gap: 5px; margin: 0; font: 700 clamp(13px, 1.7dvh, 15px) / 1.2 var(--font-display); white-space: nowrap; }
+.card-detail-stat-item { flex: 0 0 auto; white-space: nowrap; }
 .card-detail-stats > span { color: rgba(236, 220, 174, 0.55); }
 .card-detail-stats small { margin-left: 4px; color: rgba(236, 220, 174, 0.62); font: 10px/1 var(--font-body); }
 .card-detail-star { grid-area: star; color: var(--color-gold); font-size: 12px; white-space: nowrap; }
