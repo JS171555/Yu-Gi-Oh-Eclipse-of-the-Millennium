@@ -279,12 +279,14 @@ button:focus-visible {
   gap: 2.1cqw;
   padding: 5cqw;
   border-radius: 5.8cqw;
-  border: 1.6cqw solid color-mix(in srgb, var(--frame, #aab6bf) 70%, #14191c);
-  background: linear-gradient(145deg, #9ba9b1 0%, #657179 34%, #3d474d 68%, #242b2f 100%);
+  border: 1.6cqw solid color-mix(in srgb, var(--frame, #98732f) 70%, #120c08);
+  background:
+    repeating-linear-gradient(135deg, rgba(238, 207, 145, 0.025) 0 0.45cqw, transparent 0.45cqw 3.2cqw),
+    linear-gradient(145deg, color-mix(in srgb, var(--paper, #38291b) 78%, #120d09), var(--paper, #38291b) 55%, color-mix(in srgb, var(--paper, #38291b) 78%, #080605));
   color: #e9dcc0;
   box-shadow:
-    inset 0 0 0 0.65cqw rgba(233, 241, 245, 0.3),
-    inset 0 0 0 1.45cqw color-mix(in srgb, var(--frame, #aab6bf) 62%, #101619),
+    inset 0 0 0 0.65cqw rgba(235, 203, 139, 0.22),
+    inset 0 0 0 1.45cqw color-mix(in srgb, var(--frame, #98732f) 62%, #100a07),
     inset 0 1.2cqw 2cqw rgba(0, 0, 0, 0.42),
     0 1.5cqw 4cqw rgba(0, 0, 0, 0.78);
   overflow: hidden;
@@ -295,57 +297,18 @@ button:focus-visible {
   position: absolute;
   inset: 2.25cqw;
   z-index: 8;
-  border: 0.55cqw solid color-mix(in srgb, var(--frame, #aab6bf) 46%, #dce4e8);
+  border: 0.55cqw solid color-mix(in srgb, var(--frame, #98732f) 38%, #c5a568);
   border-radius: 3.8cqw;
   box-shadow: inset 0 0 0 0.35cqw rgba(0, 0, 0, 0.58);
   content: '';
   pointer-events: none;
 }
-.fm-card::after {
-  position: absolute;
-  z-index: 0;
-  inset-inline: 0;
-  bottom: 0;
-  height: 31%;
-  background-image: var(--panel-texture);
-  background-position: center bottom;
-  background-repeat: no-repeat;
-  background-size: 100% auto;
-  content: '';
-  pointer-events: none;
-}
-.fm-card.kind-monster {
-  --frame: #aab6bf;
-  --paper: #e4d245;
-  --panel-ink: #35270d;
-  --panel-edge: #92501d;
-  --panel-texture: url('/card-templates/monster.png');
-}
-/* Magias, equipamentos e rituais usam o painel verde-turquesa do template Spell. */
+.fm-card.kind-monster { --frame: #98732f; --paper: #38291a; }
+/* No Forbidden Memories, Equip é uma categoria de Magic: ambas mantêm a moldura verde; o rótulo identifica o subtipo. */
 .fm-card.kind-magic,
-.fm-card.kind-equip,
-.fm-card.kind-ritual {
-  --frame: #aab6bf;
-  --paper: #4acfc4;
-  --panel-ink: #083d39;
-  --panel-edge: #8f5525;
-  --panel-texture: url('/card-templates/spell.png');
-}
-.fm-card.kind-trap {
-  --frame: #aab6bf;
-  --paper: #c07ada;
-  --panel-ink: #43164f;
-  --panel-edge: #8d4c22;
-  --panel-texture: url('/card-templates/trap.png');
-}
-.fm-card.kind-trap .fm-card-meta { justify-content: center; }
-.fm-card.kind-trap .fm-card-meta > span:last-child { display: none; }
-.fm-card.is-fusion-result {
-  --paper: #9d52e9;
-  --panel-ink: #35134f;
-  --panel-edge: #8d4c22;
-  --panel-texture: url('/card-templates/fusion.png');
-}
+.fm-card.kind-equip { --frame: #28664c; --paper: #1d3025; }
+.fm-card.kind-ritual { --frame: #31547c; --paper: #202b3b; }
+.fm-card.kind-trap { --frame: #854557; --paper: #38202a; }
 .fm-card.kind-monster .fm-card-art,
 .fm-card.kind-magic .fm-card-art,
 .fm-card.kind-equip .fm-card-art {
@@ -385,7 +348,7 @@ button:focus-visible {
   color: rgba(255, 255, 255, 0.92);
   background:
     radial-gradient(circle at 50% 35%, var(--art-a, #6b5a8a), var(--art-b, #241a38) 80%);
-  box-shadow: inset 0 0 0 0.55cqw rgba(230, 238, 242, 0.24), 0 0 0 0.35cqw rgba(5, 4, 3, 0.78), 0 0.9cqw 1.8cqw rgba(0, 0, 0, 0.5);
+  box-shadow: inset 0 0 0 0.55cqw rgba(235, 203, 139, 0.18), 0 0 0 0.35cqw rgba(5, 4, 3, 0.78), 0 0.9cqw 1.8cqw rgba(0, 0, 0, 0.5);
   overflow: hidden;
   position: relative;
   isolation: isolate;
@@ -394,7 +357,7 @@ button:focus-visible {
   position: absolute;
   inset: 0.8cqw;
   z-index: 2;
-  border: 0.45cqw solid rgba(230, 238, 242, 0.24);
+  border: 0.45cqw solid rgba(235, 210, 160, 0.18);
   border-radius: 1.3cqw;
   box-shadow: inset 0 0 1.2cqw rgba(0, 0, 0, 0.5);
   content: '';
@@ -416,9 +379,9 @@ button:focus-visible {
   align-items: center;
   gap: 2cqw;
   padding: 0.9cqw 1.6cqw 0.75cqw;
-  border-bottom: 0.45cqw solid color-mix(in srgb, var(--panel-edge, #98732f) 46%, transparent);
-  background: linear-gradient(90deg, transparent, rgba(255, 255, 235, 0.12) 18%, rgba(255, 255, 235, 0.12) 82%, transparent);
-  color: var(--panel-ink, #cdbd9a);
+  border-bottom: 0.45cqw solid color-mix(in srgb, var(--frame, #98732f) 42%, #100b08);
+  background: linear-gradient(90deg, transparent, rgba(0, 0, 0, 0.26) 18%, rgba(0, 0, 0, 0.26) 82%, transparent);
+  color: #cdbd9a;
   font-size: 7.2cqw;
   font-weight: 700;
   line-height: 1;
@@ -444,36 +407,30 @@ button:focus-visible {
 .fm-card-stats {
   position: relative;
   z-index: 1;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  display: flex;
   flex: 0 0 auto;
   align-items: center;
-  justify-content: center;
-  gap: 1cqw;
+  justify-content: flex-end;
+  flex-wrap: nowrap;
   font-family: var(--font-display);
   font-weight: 800;
-  font-size: 8cqw;
+  font-size: 9cqw;
   text-align: right;
   line-height: 1;
   white-space: nowrap;
-  color: var(--panel-ink, #f0e2c1);
-  background: transparent;
-  border: 0;
-  border-radius: 0;
-  padding: 1.5cqw 14cqw;
+  color: #f0e2c1;
+  background: var(--paper, #38291b);
+  border: 0.55cqw solid color-mix(in srgb, var(--frame, #98732f) 42%, #160f0a);
+  border-radius: 1.5cqw;
+  padding: 1.5cqw 2.5cqw;
   box-shadow: none;
 }
 .fm-card-stat {
   display: inline-flex;
   flex: 0 0 auto;
   align-items: center;
-  justify-content: center;
   gap: 1cqw;
   white-space: nowrap;
-}
-.fm-card-stat-divider {
-  color: color-mix(in srgb, var(--panel-ink, #35270d) 68%, transparent);
-  font-size: 7cqw;
 }
 .fm-card-stat-icon {
   width: 7.8cqw;
@@ -481,12 +438,11 @@ button:focus-visible {
   object-fit: contain;
   filter: drop-shadow(0 0.25cqw 0.45cqw rgba(0, 0, 0, 0.68));
 }
-.fm-card-stats .up { color: #145b2c; }
-.fm-card-stats .down { color: #912a25; }
-.fm-card-stats--label { display: flex; justify-content: center; text-align: center; letter-spacing: 0.14em; }
+.fm-card-stats .up { color: #92c89c; }
+.fm-card-stats .down { color: #e08a84; }
+.fm-card-stats--label { text-align: center; letter-spacing: 0.14em; }
 .fm-card.kind-magic .fm-card-stats--label,
-.fm-card.kind-equip .fm-card-stats--label,
-.fm-card.kind-ritual .fm-card-stats--label { color: var(--panel-ink); }
+.fm-card.kind-equip .fm-card-stats--label { color: #a4cbaa; }
 .fm-card-star {
   position: absolute;
   z-index: 9;

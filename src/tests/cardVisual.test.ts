@@ -42,31 +42,6 @@ describe('visual das cartas Magic e Equip', () => {
     expect(iconPathExists(CARD_STAT_ICON_PATHS.def)).toBe(true);
   });
 
-  it('usa os templates oficiais de textura e reserva o violeta para o resultado de fusão', () => {
-    const templateExists = (name: string) => existsSync(resolve(process.cwd(), 'public', 'card-templates', `${name}.png`));
-    for (const template of ['monster', 'spell', 'trap', 'fusion']) {
-      expect(templateExists(template)).toBe(true);
-    }
-
-    const ritual = db.cards.find((card) => card.kind === 'ritual');
-    const trap = db.cards.find((card) => card.kind === 'trap');
-    const monster = db.cards.find((card) => card.kind === 'monster');
-    expect(ritual).toBeDefined();
-    expect(trap).toBeDefined();
-    expect(monster).toBeDefined();
-
-    const ritualMarkup = renderToStaticMarkup(createElement(CardView, { cardId: ritual!.id }));
-    const trapMarkup = renderToStaticMarkup(createElement(CardView, { cardId: trap!.id }));
-    const monsterMarkup = renderToStaticMarkup(createElement(CardView, { cardId: monster!.id }));
-    const fusionMarkup = renderToStaticMarkup(createElement(CardView, { cardId: monster!.id, isFusionResult: true }));
-
-    expect(ritualMarkup).toContain('fm-card kind-ritual');
-    expect(ritualMarkup).toContain('RITUAL');
-    expect(trapMarkup).toContain('fm-card kind-trap');
-    expect(monsterMarkup).not.toContain('is-fusion-result');
-    expect(fusionMarkup).toContain('is-fusion-result');
-  });
-
   it('mantém ícones nas prévias por padrão e permite ocultá-los em cartas compactas', () => {
     const monster = db.cards.find((card) => card.kind === 'monster');
     expect(monster).toBeDefined();
