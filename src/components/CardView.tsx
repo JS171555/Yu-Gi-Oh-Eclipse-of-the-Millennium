@@ -50,7 +50,17 @@ export const CardView = memo(function CardView({ cardId, faceDown = false, star,
   const Icon = cardIcon(card);
   const isMonster = card.kind === 'monster';
   const typeIcon = cardMonsterTypeIconPath(card);
-  const texture = isFusionResult ? 'fusion' : card.kind === 'monster' ? 'normal' : card.kind === 'equip' ? 'equip' : card.kind === 'trap' ? 'trap' : null;
+  const texture = isFusionResult
+    ? 'fusion'
+    : card.kind === 'monster'
+      ? 'normal'
+      : card.kind === 'magic' || card.kind === 'ritual'
+        ? 'spell'
+        : card.kind === 'equip'
+          ? 'equip'
+          : card.kind === 'trap'
+            ? 'trap'
+            : null;
   const visibleStar = showIcons ? star : undefined;
   const atk = stats?.atk ?? card.atk;
   const def = stats?.def ?? card.def;

@@ -312,10 +312,12 @@ button:focus-visible {
 .fm-card.texture-normal { --frame: #bd852b; --paper: #936313; background-image: url('/card-textures/normal.png'); }
 .fm-card.texture-fusion { --frame: #7045bf; --paper: #482773; background-image: url('/card-textures/fusion.png'); }
 .fm-card.texture-equip { --frame: #0da8a1; --paper: #086b68; background-image: url('/card-textures/equip.png'); }
+.fm-card.texture-spell { --frame: #0da8a1; --paper: #086b68; background-image: url('/card-textures/spell.png'); }
 .fm-card.texture-trap { --frame: #c5268a; --paper: #741653; background-image: url('/card-textures/trap.png'); }
 .fm-card.texture-normal,
 .fm-card.texture-fusion,
 .fm-card.texture-equip,
+.fm-card.texture-spell,
 .fm-card.texture-trap {
   background-size: 100% 100%;
   background-position: center;
