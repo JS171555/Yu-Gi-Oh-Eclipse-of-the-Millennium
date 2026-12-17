@@ -283,7 +283,7 @@ button:focus-visible {
   background:
     repeating-linear-gradient(135deg, rgba(238, 207, 145, 0.025) 0 0.45cqw, transparent 0.45cqw 3.2cqw),
     linear-gradient(145deg, color-mix(in srgb, var(--paper, #38291b) 78%, #120d09), var(--paper, #38291b) 55%, color-mix(in srgb, var(--paper, #38291b) 78%, #080605));
-  color: #e9dcc0;
+  color: #000;
   box-shadow:
     inset 0 0 0 0.65cqw rgba(235, 203, 139, 0.22),
     inset 0 0 0 1.45cqw color-mix(in srgb, var(--frame, #98732f) 62%, #100a07),
@@ -345,7 +345,7 @@ button:focus-visible {
   border: 0.55cqw solid transparent;
   border-radius: 1.5cqw;
   background: transparent;
-  color: #f1e5c8;
+  color: #000;
   text-shadow: 0 0.35cqw 0.7cqw rgba(0, 0, 0, 0.92);
   box-shadow: none;
   display: -webkit-box;
@@ -398,7 +398,7 @@ button:focus-visible {
   padding: 0.9cqw 1.6cqw 0.75cqw;
   border-bottom: 0.45cqw solid color-mix(in srgb, var(--frame, #98732f) 42%, #100b08);
   background: linear-gradient(90deg, transparent, rgba(0, 0, 0, 0.26) 18%, rgba(0, 0, 0, 0.26) 82%, transparent);
-  color: #cdbd9a;
+  color: #000;
   font-size: 7.2cqw;
   font-weight: 700;
   line-height: 1;
@@ -435,7 +435,7 @@ button:focus-visible {
   text-align: right;
   line-height: 1;
   white-space: nowrap;
-  color: #f0e2c1;
+  color: #000;
   background: transparent;
   border: 0.55cqw solid transparent;
   border-radius: 1.5cqw;
@@ -455,11 +455,11 @@ button:focus-visible {
   object-fit: contain;
   filter: drop-shadow(0 0.25cqw 0.45cqw rgba(0, 0, 0, 0.68));
 }
-.fm-card-stats .up { color: #92c89c; }
-.fm-card-stats .down { color: #e08a84; }
+.fm-card-stats .up { color: #000; }
+.fm-card-stats .down { color: #000; }
 .fm-card-stats--label { text-align: center; letter-spacing: 0.14em; }
 .fm-card.kind-magic .fm-card-stats--label,
-.fm-card.kind-equip .fm-card-stats--label { color: #a4cbaa; }
+.fm-card.kind-equip .fm-card-stats--label { color: #000; }
 .fm-card-star {
   position: absolute;
   z-index: 9;
@@ -475,7 +475,7 @@ button:focus-visible {
   box-shadow: 0 0 0 0.45cqw rgba(64, 43, 17, 0.7), 0 0.55cqw 1.4cqw rgba(0, 0, 0, 0.42);
   font-size: 7.1cqw;
   line-height: 1;
-  color: #fff1c2;
+  color: #000;
   text-shadow: 0 0.3cqw 0.7cqw rgba(0, 0, 0, 0.85);
 }
 .fm-card-back {
