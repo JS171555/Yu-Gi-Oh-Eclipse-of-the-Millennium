@@ -41,7 +41,11 @@ export function RaigekiLightningEffect({ targetOwner, onComplete }: Props) {
       const rect = targetRow.getBoundingClientRect();
       const gap = Math.min(window.innerWidth * 0.014, 8);
       const slotWidth = (rect.width - gap * (SLOT_COUNT - 1)) / SLOT_COUNT;
-      const scale = (slotWidth + gap) / DESIGN_TARGET_SPACING;
+      const targetSlots = Array.from(targetRow.children).filter(
+        (child): child is HTMLElement => child instanceof HTMLElement && child.classList.contains('slot'),
+      );
+      const mobileScale = (slotWidth + gap) / DESIGN_TARGET_SPACING;
+      const scale = window.innerWidth < 768 ? mobileScale : 1;
       if (scale > 0) {
         const board = targetRow.closest<HTMLElement>('.duel-board-surface');
         lightning = new RaigekiLightning(canvasRef.current, {
@@ -49,8 +53,10 @@ export function RaigekiLightningEffect({ targetOwner, onComplete }: Props) {
           height: window.innerHeight / scale,
           scale,
           targets: slotOrder.map((slot) => ({
-            x: (rect.left + (slot - 1) * (slotWidth + gap) + slotWidth / 2) / scale,
-            y: (rect.top + rect.height / 2) / scale,
+            x: ((targetSlots[slot - 1]?.getBoundingClientRect().left ?? (rect.left + (slot - 1) * (slotWidth + gap)))
+              + (targetSlots[slot - 1]?.getBoundingClientRect().width ?? slotWidth) / 2) / scale,
+            y: ((targetSlots[slot - 1]?.getBoundingClientRect().top ?? rect.top)
+              + (targetSlots[slot - 1]?.getBoundingClientRect().height ?? rect.height) / 2) / scale,
           })),
           onStrike: () => board?.animate?.(
             [
