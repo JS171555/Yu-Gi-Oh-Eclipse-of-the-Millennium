@@ -337,6 +337,19 @@ export class RaigekiLightning {
       const fade = Math.max(0, 1 - elapsed / this.options.duration);
       const alpha = (elapsed < 300 ? 1 : 1 - (elapsed - 300) / (this.options.duration - 300))
         * (elapsed < 320 ? strike.pulse : 1);
+      context.globalCompositeOperation = 'lighter';
+      const originColumn = context.createLinearGradient(
+        strike.t.x - 170,
+        0,
+        strike.t.x + 170,
+        0,
+      );
+      const columnAlpha = 0.26 * fade * progress;
+      originColumn.addColorStop(0, 'rgba(40,80,255,0)');
+      originColumn.addColorStop(0.38, `rgba(70,110,255,${columnAlpha * 0.8})`);
+      originColumn.addColorStop(0.5, `rgba(255,170,70,${columnAlpha})`);
+      originColumn.addColorStop(0.62, `rgba(70,110,255,${columnAlpha * 0.8})`);
+      originColumn.addColorStop(1, 'rgba(40,80,255,0)');
       const originGlow = context.createRadialGradient(
         strike.t.x,
         this.options.startY,
@@ -371,6 +384,7 @@ export class RaigekiLightning {
       context.fillStyle = gradient;
       context.beginPath();
       context.arc(glow.x, glow.y, radius, 0, 7);
+      context.fill();
       context.fill();
     }
 
