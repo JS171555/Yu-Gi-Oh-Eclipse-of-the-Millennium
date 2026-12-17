@@ -118,7 +118,7 @@ export class RaigekiLightning {
       start=cornerB;
     }
     seg(start,vertices[vertices.length-1]);
-    return { pts, w: .95, from: b };
+    return { pts, w: .95, from: endIndex };
   }
 
   private build(s: Strike) {
