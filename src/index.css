@@ -4990,3 +4990,66 @@ html[data-motion='reduced'] .main-menu-screen * { animation: none !important; tr
 html[data-motion='reduced'] .millennium-welcome { animation-duration: 1ms; }
 html[data-motion='reduced'] .millennium-welcome__hint { animation: none; }
 html[data-motion='reduced'] .millennium-welcome__actions { animation-duration: 1ms; }
+
+
+/* ---------- Contraste universal das cartas e prévias ---------- */
+/* Mantém o conteúdo artístico original, mas padroniza todo texto como branco. */
+.fm-card,
+.fm-card :where(*) {
+  color: #fff !important;
+  -webkit-text-fill-color: #fff;
+  text-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.98),
+    0 2px 5px rgba(0, 0, 0, 0.92),
+    0 0 9px rgba(0, 0, 0, 0.78);
+}
+
+/* Faixas escuras semitransparentes garantem contraste mesmo sobre texturas claras. */
+.fm-card .fm-card-name {
+  background: linear-gradient(180deg, rgba(5, 5, 12, 0.88), rgba(5, 5, 12, 0.68)) !important;
+  border-color: rgba(255, 255, 255, 0.2);
+  border-radius: 1.5cqw;
+}
+
+.fm-card .fm-card-meta {
+  color: #fff !important;
+  background: linear-gradient(90deg, rgba(3, 3, 9, 0.78), rgba(3, 3, 9, 0.9) 18%, rgba(3, 3, 9, 0.9) 82%, rgba(3, 3, 9, 0.78)) !important;
+  border-bottom-color: rgba(255, 255, 255, 0.28);
+}
+
+.fm-card .fm-card-stats {
+  color: #fff !important;
+  background: linear-gradient(180deg, rgba(3, 3, 9, 0.9), rgba(3, 3, 9, 0.76)) !important;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 1.5cqw;
+}
+
+.fm-card .fm-card-stats .up,
+.fm-card .fm-card-stats .down,
+.fm-card.kind-magic .fm-card-stats--label,
+.fm-card.kind-equip .fm-card-stats--label {
+  color: #fff !important;
+}
+
+.fm-card .fm-card-star {
+  color: #fff !important;
+  text-shadow: 0 1px 3px #000, 0 0 8px rgba(0, 0, 0, 0.95);
+}
+
+/* A prévia ampliada recebe o mesmo tratamento, inclusive em telas estreitas. */
+.card-preview-overlay .fm-card .fm-card-name,
+.card-preview-overlay .fm-card .fm-card-meta,
+.card-preview-overlay .fm-card .fm-card-stats {
+  -webkit-backdrop-filter: brightness(0.72);
+  backdrop-filter: brightness(0.72);
+}
+
+@media (max-width: 767px) {
+  .fm-card .fm-card-name,
+  .fm-card .fm-card-meta,
+  .fm-card .fm-card-stats {
+    text-shadow:
+      0 1px 2px rgba(0, 0, 0, 1),
+      0 2px 5px rgba(0, 0, 0, 0.98);
+  }
+}
