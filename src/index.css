@@ -4992,8 +4992,8 @@ html[data-motion='reduced'] .millennium-welcome__hint { animation: none; }
 html[data-motion='reduced'] .millennium-welcome__actions { animation-duration: 1ms; }
 
 
-/* ---------- Contraste universal das cartas e prévias ---------- */
-/* Mantém o conteúdo artístico original, mas padroniza todo texto como branco. */
+/* ---------- Contraste uniforme de cartas, miniaturas e prévias ---------- */
+/* Aplicado à estrutura compartilhada por todas as texturas e tamanhos de carta. */
 .fm-card,
 .fm-card :where(*) {
   color: #fff !important;
@@ -5004,22 +5004,22 @@ html[data-motion='reduced'] .millennium-welcome__actions { animation-duration: 1
     0 0 9px rgba(0, 0, 0, 0.78);
 }
 
-/* Faixas escuras semitransparentes garantem contraste mesmo sobre texturas claras. */
+/* Mesma paleta translúcida em cartas normais, Fusion, Magic, Equip, Trap e Ritual. */
 .fm-card .fm-card-name {
-  background: linear-gradient(180deg, rgba(18, 18, 28, 0.52), rgba(18, 18, 28, 0.34)) !important;
+  background: linear-gradient(180deg, rgba(32, 32, 44, 0.42), rgba(32, 32, 44, 0.26)) !important;
   border-color: rgba(255, 255, 255, 0.2);
   border-radius: 1.5cqw;
 }
 
 .fm-card .fm-card-meta {
   color: #fff !important;
-  background: linear-gradient(90deg, rgba(12, 12, 20, 0.46), rgba(12, 12, 20, 0.58) 18%, rgba(12, 12, 20, 0.58) 82%, rgba(12, 12, 20, 0.46)) !important;
+  background: linear-gradient(90deg, rgba(24, 24, 36, 0.34), rgba(24, 24, 36, 0.46) 18%, rgba(24, 24, 36, 0.46) 82%, rgba(24, 24, 36, 0.34)) !important;
   border-bottom-color: rgba(255, 255, 255, 0.28);
 }
 
 .fm-card .fm-card-stats {
   color: #fff !important;
-  background: linear-gradient(180deg, rgba(12, 12, 20, 0.58), rgba(12, 12, 20, 0.42)) !important;
+  background: linear-gradient(180deg, rgba(24, 24, 36, 0.44), rgba(24, 24, 36, 0.30)) !important;
   border: 1px solid rgba(255, 255, 255, 0.2);
   border-radius: 1.5cqw;
 }
@@ -5036,12 +5036,16 @@ html[data-motion='reduced'] .millennium-welcome__actions { animation-duration: 1
   text-shadow: 0 1px 3px #000, 0 0 8px rgba(0, 0, 0, 0.95);
 }
 
-/* A prévia ampliada recebe o mesmo tratamento, inclusive em telas estreitas. */
+/* Prévias ampliadas, modais e cartas compactas herdam exatamente o mesmo fundo.
+   Não aplicar brightness/backdrop-filter que volte a escurecer a prévia. */
 .card-preview-overlay .fm-card .fm-card-name,
 .card-preview-overlay .fm-card .fm-card-meta,
-.card-preview-overlay .fm-card .fm-card-stats {
-  -webkit-backdrop-filter: brightness(0.72);
-  backdrop-filter: brightness(0.72);
+.card-preview-overlay .fm-card .fm-card-stats,
+.card-modal-backdrop .fm-card .fm-card-name,
+.card-modal-backdrop .fm-card .fm-card-meta,
+.card-modal-backdrop .fm-card .fm-card-stats {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
 }
 
 @media (max-width: 767px) {
