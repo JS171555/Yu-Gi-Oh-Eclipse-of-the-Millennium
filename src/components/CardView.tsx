@@ -86,7 +86,7 @@ export const CardView = memo(function CardView({ cardId, faceDown = false, star,
         {!(hideMagicMetadata && card.kind === 'magic') ? (
           <div className="fm-card-meta">
             <span className="fm-card-meta-item">
-              {showIcons ? <CardIcon src={cardBadgeIconPath(card)} className="fm-card-badge-icon" /> : null}
+              {showIcons && !(card.kind === 'magic' && magicMetadataLabel) ? <CardIcon src={cardBadgeIconPath(card)} className="fm-card-badge-icon" /> : null}
               {isMonster ? `★${card.level}` : card.kind === 'magic' ? (magicMetadataLabel ?? 'MAGIA') : card.kind === 'equip' ? 'EQUIP' : card.kind === 'ritual' ? 'RITUAL' : 'TRAP'}
             </span>
             <span className="fm-card-meta-item">
