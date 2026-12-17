@@ -15,6 +15,7 @@ interface Props {
 }
 
 const SLOT_COUNT = 5;
+const DESIGN_HEIGHT = 1001;
 const TOTAL_DURATION_MS = STRIKE_DELAY_MS + STRIKE_INTERVAL_MS * (SLOT_COUNT - 1) + STRIKE_DURATION_MS + 300;
 const RIGHT_TO_LEFT_SLOTS = [5, 4, 3, 2, 1] as const;
 const LEFT_TO_RIGHT_SLOTS = [1, 2, 3, 4, 5] as const;
@@ -49,9 +50,14 @@ export function RaigekiLightningEffect({ targetOwner, onComplete }: Props) {
       const scale = (slotWidth + gap) / DESIGN_TARGET_SPACING;
       if (scale > 0) {
         const board = targetRow.closest<HTMLElement>('.duel-board-surface');
+        // O HTML de referência tem proporção 720x1001. A altura física não
+        // pode ser esticada para 100% do viewport, ou o raio fica achatado.
+        canvasRef.current.style.height = `${DESIGN_HEIGHT * scale}px`;
         lightning = new RaigekiLightning(canvasRef.current, {
           width: window.innerWidth / scale,
-          height: window.innerHeight / scale,
+          // A animação original usa 720x1001. Não reduzir a altura ao viewport:
+          // a área extra mantém o raio vertical e permite overflow no topo.
+          height: DESIGN_HEIGHT,
           scale,
           targets: slotOrder.map((slot) => ({
             x: ((targetSlots[slot - 1]?.getBoundingClientRect().left ?? (rect.left + (slot - 1) * (slotWidth + gap)))
@@ -77,6 +83,7 @@ export function RaigekiLightningEffect({ targetOwner, onComplete }: Props) {
     return () => {
       window.clearTimeout(timeout);
       lightning?.stop();
+      if (canvasRef.current) canvasRef.current.style.height = '';
     };
   }, [targetOwner, slotOrder]);
 
