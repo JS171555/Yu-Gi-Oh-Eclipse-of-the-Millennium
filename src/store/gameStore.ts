@@ -18,12 +18,33 @@ let pendingOnlineAction: GameAction | null = null;
  * entrega o snapshot sem isFusionResult, mas entrega os eventos da jogada.
  * Não altera regras nem cria fusões: apenas reconcilia a aparência confirmada.
  */
-function restoreFusionResultFlags(state: GameState, events: GameEvent[]): GameState {
+function restoreFusionResultFlags(state: GameState, events: GameEvent[], previous: GameState | null): GameState {
   const fusionEvents = events.filter((event): event is Extract<GameEvent, { type: 'fusion' }> => event.type === 'fusion');
-  if (fusionEvents.length === 0) return state;
+  const hasPreviousFusion = previous?.players.player.monsters.some((monster, slot) => {
+    const current = state.players.player.monsters[slot];
+    return Boolean(monster?.isFusionResult && current && monster.uid === current.uid && monster.cardId === current.cardId);
+  }) || previous?.players.opponent.monsters.some((monster, slot) => {
+    const current = state.players.opponent.monsters[slot];
+    return Boolean(monster?.isFusionResult && current && monster.uid === current.uid && monster.cardId === current.cardId);
+  });
+  if (fusionEvents.length === 0 && !hasPreviousFusion) return state;
 
   let players = state.players;
   let changed = false;
+  for (const player of ['player', 'opponent'] as const) {
+    for (let slot = 0; slot < state.players[player].monsters.length; slot += 1) {
+      const monster = state.players[player].monsters[slot];
+      const oldMonster = previous?.players[player].monsters[slot];
+      if (!monster || monster.isFusionResult || !oldMonster?.isFusionResult) continue;
+      if (monster.uid !== oldMonster.uid || monster.cardId !== oldMonster.cardId) continue;
+      if (!changed) {
+        players = { ...state.players };
+        changed = true;
+      }
+      players[player] = { ...players[player], monsters: [...players[player].monsters] };
+      players[player].monsters[slot] = { ...monster, isFusionResult: true };
+    }
+  }
   for (const fusion of fusionEvents) {
     const summon = events.find((event): event is Extract<GameEvent, { type: 'summon' }> =>
       event.type === 'summon'
@@ -106,7 +127,7 @@ function onlineHandlers(): OnlineClientHandlers {
         if (snapshot.revision < get().onlineRevision) return;
         const rematchStarting = get().onlineRematchStatus === 'starting';
         const events = snapshot.events as GameEvent[];
-        const state = restoreFusionResultFlags(snapshot.state, events);
+        const state = restoreFusionResultFlags(snapshot.state, events, get().game);
         useGameStore.setState({ game: state, prevGame: get().game, lastEvents: events, onlineRevision: snapshot.revision, online: true, error: null, onlineStatus: 'matched', ...(state.winner || rematchStarting ? {} : { onlineRematchStatus: 'idle', onlineRematchAccepted: false, onlineRematchAcceptedCount: 0 }) });
       },
       onRejected: (message) => {
