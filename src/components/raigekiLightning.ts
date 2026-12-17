@@ -45,7 +45,7 @@ export class RaigekiLightning {
   private raf = 0;
 
   constructor(canvas: HTMLCanvasElement, o: RaigekiOptions) {
-    this.o = { startY: -300, interval: STRIKE_INTERVAL_MS, growTime: 80, duration: STRIKE_DURATION_MS, flash: .75, dim: .35, ...o };
+    this.o = { startY: -300, interval: STRIKE_INTERVAL_MS, growTime: 80, duration: STRIKE_DURATION_MS, flash: .24, dim: .10, ...o };
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     const k = dpr * o.scale;
     this.blur = k;
@@ -229,7 +229,7 @@ export class RaigekiLightning {
     for(const r of this.rings){const k=(now-r.t0)/480,rad=14+160*k;c.strokeStyle=`rgba(255,150,40,${1-k})`;c.lineWidth=2+6*(1-k);c.beginPath();c.ellipse(r.x,r.y+14,rad,rad*.32,0,0,7);c.stroke();}
     this.parts=this.parts.filter(p=>now-p.t0<p.life);c.lineCap='round';
     for(const p of this.parts){const k=(now-p.t0)/p.life;p.vy+=950*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;c.strokeStyle=`rgba(255,190,70,${1-k})`;c.lineWidth=2.6*(1-k)+.6;c.beginPath();c.moveTo(p.x,p.y);c.lineTo(p.x-p.vx*.035,p.y-p.vy*.035);c.stroke();}
-    if(this.flashA>0){c.fillStyle=`rgba(255,250,205,${this.flashA})`;c.fillRect(0,0,W,H);this.flashA=Math.max(0,this.flashA-dt*2.4);}
+    if(this.flashA>0){c.fillStyle=`rgba(255,250,205,${this.flashA})`;c.fillRect(0,0,W,H);this.flashA=Math.max(0,this.flashA-dt*6);}
     c.globalCompositeOperation='source-over';
     if(now>end+300&&!this.parts.length&&!this.glows.length&&!this.rings.length&&this.flashA<=0){c.clearRect(0,0,W,H);return;}
     this.raf=requestAnimationFrame(n=>this.frame(n));
