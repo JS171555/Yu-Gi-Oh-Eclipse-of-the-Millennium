@@ -18,7 +18,6 @@ interface Strike {
 interface Particle { x: number; y: number; vx: number; vy: number; t0: number; life: number }
 interface Ring { x: number; y: number; t0: number }
 interface Glow extends Ring { rot: number }
-interface Layer { canvas: HTMLCanvasElement; ctx: Ctx; owner: Strike | null; gen: number; prog: number; x: number; y: number; w: number; h: number }
 
 const BOLT_MARGIN = 70;
 export interface RaigekiOptions {
@@ -35,7 +34,8 @@ export class RaigekiLightning {
   private blur: number;
   private ctx: Ctx;
   private canvas: HTMLCanvasElement;
-  private layers: Layer[] = [];
+  private off: HTMLCanvasElement;
+  private oc: Ctx;
   private strikes: Strike[] = [];
   private parts: Particle[] = [];
   private rings: Ring[] = [];
@@ -54,11 +54,18 @@ export class RaigekiLightning {
     this.ctx = canvas.getContext('2d')!;
     this.ctx.setTransform(k, 0, 0, k, 0, 0);
     this.canvas = canvas;
+    // Mesmo buffer offscreen do HTML de referência: renderiza o raio completo
+    // em resolução física e compõe sobre o campo com o mesmo blend "lighter".
+    this.off = document.createElement('canvas');
+    this.off.width = canvas.width;
+    this.off.height = canvas.height;
+    this.oc = this.off.getContext('2d')!;
+    this.oc.setTransform(k, 0, 0, k, 0, 0);
   }
 
   private reset() {
     this.strikes = []; this.parts = []; this.rings = []; this.glows = [];
-    this.flashA = 0; this.layers = [];
+    this.flashA = 0;
   }
   stop() {
     cancelAnimationFrame(this.raf);
@@ -134,34 +141,29 @@ export class RaigekiLightning {
     else if(layer===1){c.strokeStyle='#ffb52e';c.lineWidth=wb;this.path(c,b.pts);}
     else{c.strokeStyle='#fff4d2';c.lineWidth=Math.max(1.2,wb*.42);this.path(c,b.pts);}
   }
-  private layerFor(s: Strike): Layer {
-    const i=s.i%2; let layer=this.layers[i];
-    if(!layer){const canvas=document.createElement('canvas');layer=this.layers[i]={canvas,ctx:canvas.getContext('2d')!,owner:null,gen:0,prog:0,x:0,y:0,w:0,h:0};}
-    return layer;
-  }
-  private renderBolt(layer: Layer,s: Strike,prog: number) {
-    layer.owner=s;layer.gen=s.gen;layer.prog=prog;
-    const main=s.main!,k=this.blur;let x0=Infinity,y0=Infinity,x1=-Infinity,y1=-Infinity;
-    for(const P of [main,...s.br.map(b=>b.pts)])for(const [x,y] of P){x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y);}
-    layer.x=Math.max(0,Math.floor((x0-BOLT_MARGIN)*k));layer.y=Math.max(0,Math.floor((y0-BOLT_MARGIN)*k));
-    layer.w=Math.max(0,Math.min(this.canvas.width,Math.ceil((x1+BOLT_MARGIN)*k))-layer.x);
-    layer.h=Math.max(0,Math.min(this.canvas.height,Math.ceil((y1+BOLT_MARGIN)*k))-layer.y);
-    if(layer.canvas.width<layer.w)layer.canvas.width=layer.w;if(layer.canvas.height<layer.h)layer.canvas.height=layer.h;
-    const c=layer.ctx;c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,layer.canvas.width,layer.canvas.height);c.setTransform(k,0,0,k,-layer.x,-layer.y);
-    c.lineCap='round';c.lineJoin='round';c.shadowColor='#ff5a00';
-    const n=main.length-1,end=prog*n,M=this.sub(main,end);
-    c.shadowBlur=40*this.blur;c.strokeStyle='rgba(205,35,20,.75)';c.lineWidth=28;this.path(c,M);c.shadowBlur=0;
-    for(const b of s.br)this.drawFork(c,b,end,0);
-    c.shadowColor='#ff8a00';c.shadowBlur=18*this.blur;c.strokeStyle='rgba(255,140,25,.95)';c.lineWidth=19;this.path(c,M);c.shadowBlur=0;
-    this.taper(c,M,n,18,8.5,'#ffd23f');for(const b of s.br)this.drawFork(c,b,end,1);
-    this.taper(c,M,n,11,4.5,'#fff6dc');for(const b of s.br)this.drawFork(c,b,end,2);
-  }
   private drawBolt(s: Strike,prog: number,alpha: number) {
-    const layer=this.layerFor(s);
-    if(layer.owner!==s||layer.gen!==s.gen||layer.prog!==prog)this.renderBolt(layer,s,prog);
-    if(alpha<=0||!layer.w||!layer.h)return;
-    const c=this.ctx;c.save();c.setTransform(1,0,0,1,0,0);c.globalCompositeOperation='lighter';c.globalAlpha=alpha;
-    c.drawImage(layer.canvas,0,0,layer.w,layer.h,layer.x,layer.y,layer.w,layer.h);c.restore();
+    // Renderização fiel ao HTML fornecido: buffer offscreen em tamanho integral,
+    // três camadas de brilho e ramificações conectadas ao raio principal.
+    const c=this.oc,W=this.o.width,H=this.o.height;
+    c.clearRect(0,0,W,H);
+    c.lineCap='round';c.lineJoin='round';c.shadowColor='#ff5a00';
+    const n=s.main!.length-1,end=prog*n,M=this.sub(s.main!,end);
+    c.shadowBlur=40*this.blur;c.strokeStyle='rgba(205,35,20,.75)';c.lineWidth=28;this.path(c,M);
+    c.shadowBlur=0;
+    for(const b of s.br)this.drawFork(c,b,end,0);
+    c.shadowColor='#ff8a00';c.shadowBlur=18*this.blur;c.strokeStyle='rgba(255,140,25,.95)';c.lineWidth=19;this.path(c,M);
+    c.shadowBlur=0;
+    this.taper(c,M,n,18,8.5,'#ffd23f');
+    for(const b of s.br)this.drawFork(c,b,end,1);
+    this.taper(c,M,n,11,4.5,'#fff6dc');
+    for(const b of s.br)this.drawFork(c,b,end,2);
+    const g=this.ctx;
+    g.save();
+    g.setTransform(1,0,0,1,0,0);
+    g.globalCompositeOperation='lighter';
+    g.globalAlpha=alpha;
+    g.drawImage(this.off,0,0,W,H);
+    g.restore();
   }
   private impact(s: Strike,now: number) {
     const {x,y}=s.t;this.glows.push({x,y,t0:now,rot:Math.random()*6});this.rings.push({x,y,t0:now});
