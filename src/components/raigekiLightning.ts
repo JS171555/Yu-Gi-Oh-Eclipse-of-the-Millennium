@@ -19,7 +19,6 @@ interface Particle { x: number; y: number; vx: number; vy: number; t0: number; l
 interface Ring { x: number; y: number; t0: number }
 interface Glow extends Ring { rot: number }
 
-const BOLT_MARGIN = 70;
 export interface RaigekiOptions {
   width: number; height: number; scale: number; targets: Target[];
   onStrike?: (index: number) => void;
