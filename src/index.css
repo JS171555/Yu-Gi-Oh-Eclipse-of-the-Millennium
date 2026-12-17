@@ -291,7 +291,6 @@ button:focus-visible {
     0 1.5cqw 4cqw rgba(0, 0, 0, 0.78);
   overflow: hidden;
   text-align: left;
-  -webkit-text-stroke: 0.48cqw #000;
   user-select: none;
 }
 .fm-card::before {
@@ -347,6 +346,7 @@ button:focus-visible {
   border-radius: 1.5cqw;
   background: transparent;
   color: #f1e5c8;
+  text-shadow: 0 0.35cqw 0.7cqw rgba(0, 0, 0, 0.92);
   box-shadow: none;
   display: -webkit-box;
   -webkit-line-clamp: 2;
