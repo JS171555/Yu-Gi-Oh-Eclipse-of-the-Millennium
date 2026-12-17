@@ -110,7 +110,7 @@ function MagicActivationCinematic({
       </div>
       {activation.cardId !== null ? (
         <div className="terrain-spell-card">
-          <CardView cardId={activation.cardId} hideMagicMetadata className="terrain-spell-card-view" />
+          <CardView cardId={activation.cardId} magicMetadataLabel="MAGIC" className="terrain-spell-card-view" />
         </div>
       ) : null}
     </div>
