@@ -79,6 +79,24 @@ describe('visual das cartas Magic e Equip', () => {
     expect(compactMarkup).toContain(String(monster!.def));
   });
 
+  it('mostra apenas o ícone central na prévia animada de Magic', () => {
+    const magic = db.cards.find((card) => card.kind === 'magic');
+    const equip = db.cards.find((card) => card.kind === 'equip');
+    expect(magic).toBeDefined();
+    expect(equip).toBeDefined();
+
+    const previewMarkup = renderToStaticMarkup(createElement(CardView, { cardId: magic!.id, hideMagicMetadata: true }));
+    const equipMarkup = renderToStaticMarkup(createElement(CardView, { cardId: equip!.id, hideMagicMetadata: true }));
+    const spellIconCount = (previewMarkup.match(/src="\/card-icons\/attributes\/att_spell\.png"/g) ?? []).length;
+
+    expect(previewMarkup).not.toContain('MAGIA');
+    expect(previewMarkup).not.toContain('fm-card-meta');
+    expect(previewMarkup).toContain('fm-card-stats--attribute');
+    expect(spellIconCount).toBe(1);
+    expect(equipMarkup).toContain('fm-card-meta');
+    expect(equipMarkup).toContain('EQUIP');
+  });
+
   it('mantém ícones de atributo no rodapé das cartas compactas e os amplia na prévia animada', () => {
     const attributes = db.cards.filter((card) => card.kind === 'magic' || card.kind === 'equip' || card.kind === 'trap');
     for (const card of attributes) {
