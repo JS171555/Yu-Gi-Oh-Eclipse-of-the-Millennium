@@ -17,7 +17,7 @@ interface Props {
 const SLOT_COUNT = 5;
 const DESIGN_HEIGHT = 1001;
 const TOTAL_DURATION_MS = STRIKE_DELAY_MS + STRIKE_INTERVAL_MS * (SLOT_COUNT - 1) + STRIKE_DURATION_MS + 300;
-const RIGHT_TO_LEFT_SLOTS = [5, 4, 3, 2, 1] as const;
+const RIGHT_TO_LEFT_SLOTS = [1, 2, 3, 4, 5] as const;
 const LEFT_TO_RIGHT_SLOTS = [1, 2, 3, 4, 5] as const;
 
 /** Um raio por zona de monstro, um de cada vez. */
