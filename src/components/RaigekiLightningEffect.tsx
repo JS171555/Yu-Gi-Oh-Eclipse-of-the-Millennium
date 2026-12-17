@@ -16,6 +16,7 @@ interface Props {
 
 const SLOT_COUNT = 5;
 const DESIGN_HEIGHT = 1001;
+const DESKTOP_LIGHTNING_SCALE = 0.75;
 const TOTAL_DURATION_MS = STRIKE_DELAY_MS + STRIKE_INTERVAL_MS * (SLOT_COUNT - 1) + STRIKE_DURATION_MS + 300;
 const RIGHT_TO_LEFT_SLOTS = [1, 2, 3, 4, 5] as const;
 const LEFT_TO_RIGHT_SLOTS = [1, 2, 3, 4, 5] as const;
@@ -47,7 +48,10 @@ export function RaigekiLightningEffect({ targetOwner, onComplete }: Props) {
       );
       // A mesma escala uniforme preserva a proporção original do raio no desktop;
       // o startY negativo permite que a queda ultrapasse o topo do viewport.
-      const scale = (slotWidth + gap) / DESIGN_TARGET_SPACING;
+      const baseScale = (slotWidth + gap) / DESIGN_TARGET_SPACING;
+      const scale = baseScale * (
+        window.matchMedia?.('(min-width: 768px)').matches ? DESKTOP_LIGHTNING_SCALE : 1
+      );
       if (scale > 0) {
         const board = targetRow.closest<HTMLElement>('.duel-board-surface');
         // O HTML de referência tem proporção 720x1001. A altura física não
