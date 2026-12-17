@@ -43,7 +43,7 @@ export class RaigekiLightning {
   private raf = 0;
 
   constructor(canvas: HTMLCanvasElement, o: RaigekiOptions) {
-    this.o = { startY: -300, interval: STRIKE_INTERVAL_MS, growTime: 80, duration: STRIKE_DURATION_MS, flash: .75, dim: .35, ...o };
+    this.o = { startY: -300, interval: STRIKE_INTERVAL_MS, growTime: 80, duration: STRIKE_DURATION_MS, flash: .24, dim: .10, ...o };
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     const k = dpr * o.scale;
     this.blur = k;
@@ -186,6 +186,10 @@ export class RaigekiLightning {
       else if(prog>=1&&now-s.gen>55){this.build(s);s.gen=now;s.pulse=t<320&&Math.random()<.35?this.R(.35,.6):1;}
       if(!s.hit&&prog>=1){s.hit=true;this.impact(s,now);}
       const fade=Math.max(0,1-t/o.duration),x=s.t.x;
+      c.globalCompositeOperation='lighter';
+      const gx=c.createLinearGradient(x-170,0,x+170,0),ca=.26*fade*prog;
+      gx.addColorStop(0,'rgba(40,80,255,0)');gx.addColorStop(.38,`rgba(70,110,255,${ca*.8})`);gx.addColorStop(.5,`rgba(255,170,70,${ca})`);gx.addColorStop(.62,`rgba(70,110,255,${ca*.8})`);gx.addColorStop(1,'rgba(40,80,255,0)');
+      c.fillStyle=gx;c.fillRect(x-170,0,340,H);
       const og=c.createRadialGradient(x,o.startY,0,x,o.startY,110);og.addColorStop(0,'rgba(255,245,220,.9)');og.addColorStop(1,'rgba(255,110,20,0)');
       c.fillStyle=og;c.globalAlpha=fade;c.beginPath();c.arc(x,o.startY,110,0,7);c.fill();c.globalAlpha=1;c.globalCompositeOperation='source-over';
       const fs=300,a=(t<fs?1:1-(t-fs)/(o.duration-fs))*(t<320?s.pulse:1);this.drawBolt(s,prog,Math.max(0,a));
@@ -195,13 +199,13 @@ export class RaigekiLightning {
     for(const g of this.glows){const k=(now-g.t0)/520,r=80+190*k,a=Math.pow(1-k,.7),gr=c.createRadialGradient(g.x,g.y,0,g.x,g.y,r);
       gr.addColorStop(0,`rgba(255,255,245,${a})`);gr.addColorStop(.3,`rgba(255,215,100,${a*.85})`);gr.addColorStop(.6,`rgba(255,110,20,${a*.5})`);gr.addColorStop(1,'rgba(220,40,0,0)');
       c.fillStyle=gr;c.beginPath();c.arc(g.x,g.y,r,0,7);c.fill();c.strokeStyle=`rgba(255,220,120,${a})`;c.lineCap='round';
-      const L=200*(1-Math.pow(1-k,3));for(let i=0;i<0;i++){const ang=g.rot+i*Math.PI/5+(i%2?.12:0),len=L*(i%2?.6:1);c.lineWidth=7*a+1.5;c.beginPath();c.moveTo(g.x,g.y);c.lineTo(g.x+Math.cos(ang)*len,g.y+Math.sin(ang)*len*.75);c.stroke();}
+      const L=200*(1-Math.pow(1-k,3));for(let i=0;i<10;i++){const ang=g.rot+i*Math.PI/5+(i%2?.12:0),len=L*(i%2?.6:1);c.lineWidth=7*a+1.5;c.beginPath();c.moveTo(g.x,g.y);c.lineTo(g.x+Math.cos(ang)*len,g.y+Math.sin(ang)*len*.75);c.stroke();}
     }
     this.rings=this.rings.filter(r=>now-r.t0<480);
     for(const r of this.rings){const k=(now-r.t0)/480,rad=14+160*k;c.strokeStyle=`rgba(255,150,40,${1-k})`;c.lineWidth=2+6*(1-k);c.beginPath();c.ellipse(r.x,r.y+14,rad,rad*.32,0,0,7);c.stroke();}
     this.parts=this.parts.filter(p=>now-p.t0<p.life);c.lineCap='round';
     for(const p of this.parts){const k=(now-p.t0)/p.life;p.vy+=950*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;c.strokeStyle=`rgba(255,190,70,${1-k})`;c.lineWidth=2.6*(1-k)+.6;c.beginPath();c.moveTo(p.x,p.y);c.lineTo(p.x-p.vx*.035,p.y-p.vy*.035);c.stroke();}
-    if(this.flashA>0){c.fillStyle=`rgba(255,250,205,${this.flashA})`;c.fillRect(0,0,W,H);this.flashA=Math.max(0,this.flashA-dt*2.4);}
+    if(this.flashA>0){c.fillStyle=`rgba(255,250,205,${this.flashA})`;c.fillRect(0,0,W,H);this.flashA=Math.max(0,this.flashA-dt*6);}
     c.globalCompositeOperation='source-over';
     if(now>end+300&&!this.parts.length&&!this.glows.length&&!this.rings.length&&this.flashA<=0){c.clearRect(0,0,W,H);return;}
     this.raf=requestAnimationFrame(n=>this.frame(n));
