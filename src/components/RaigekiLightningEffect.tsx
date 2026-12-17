@@ -54,14 +54,15 @@ export function RaigekiLightningEffect({ targetOwner, onComplete }: Props) {
       );
       if (scale > 0) {
         const board = targetRow.closest<HTMLElement>('.duel-board-surface');
-        // O HTML de referência tem proporção 720x1001. A altura física não
-        // pode ser esticada para 100% do viewport, ou o raio fica achatado.
-        canvasRef.current.style.height = `${DESIGN_HEIGHT * scale}px`;
+        // Mantém o design original, mas amplia a área de composição quando
+        // a tela é mais alta, para o escurecimento nunca terminar antes do
+        // fundo do viewport (mobile, desktop ou fullscreen).
+        const physicalCanvasHeight = Math.max(window.innerHeight, DESIGN_HEIGHT * scale);
+        const logicalCanvasHeight = physicalCanvasHeight / scale;
+        canvasRef.current.style.height = `${physicalCanvasHeight}px`;
         lightning = new RaigekiLightning(canvasRef.current, {
           width: window.innerWidth / scale,
-          // A animação original usa 720x1001. Não reduzir a altura ao viewport:
-          // a área extra mantém o raio vertical e permite overflow no topo.
-          height: DESIGN_HEIGHT,
+          height: logicalCanvasHeight,
           scale,
           targets: slotOrder.map((slot) => ({
             x: ((targetSlots[slot - 1]?.getBoundingClientRect().left ?? (rect.left + (slot - 1) * (slotWidth + gap)))
