@@ -17,7 +17,7 @@ export interface CardViewProps {
   showIcons?: boolean;
   /** Exibe ou oculta apenas os ícones ATK/DEF, preservando os demais ícones da carta. */
   showStatIcons?: boolean;
-  /** Escreve ATK e DEF ao lado dos valores (visível apenas no desktop). */
+  /** Escreve ATK e DEF ao lado dos valores. */
   showStatLabels?: boolean;
   /** Oculta o badge e o texto superior de cartas Magic em prévias animadas. */
   hideMagicMetadata?: boolean;
