@@ -124,7 +124,7 @@ export function CardPreviewOverlay({ game }: { game: GameState }) {
     >
       <div className={`card-preview-flipper ${faceDown ? 'is-face-down' : ''}`}>
         <div className="card-preview-face card-preview-front">
-          <CardView cardId={cardId} hideMagicMetadata isFusionResult={fusionResultTextureActive} />
+          <CardView cardId={cardId} showStatLabels hideMagicMetadata isFusionResult={fusionResultTextureActive} />
         </div>
         <div className="card-preview-face card-preview-back">
           <CardView cardId={null} faceDown />

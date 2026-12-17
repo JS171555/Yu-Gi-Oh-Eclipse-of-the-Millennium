@@ -17,6 +17,8 @@ export interface CardViewProps {
   showIcons?: boolean;
   /** Exibe ou oculta apenas os ícones ATK/DEF, preservando os demais ícones da carta. */
   showStatIcons?: boolean;
+  /** Escreve ATK e DEF ao lado dos valores (visível apenas no desktop). */
+  showStatLabels?: boolean;
   /** Oculta o badge e o texto superior de cartas Magic em prévias animadas. */
   hideMagicMetadata?: boolean;
   /** Aplica a textura Fusion apenas quando esta instância foi obtida por fusão. */
@@ -41,7 +43,7 @@ function CardIcon({ src, className }: { src: string; className: string }) {
 }
 
 /** Carta de proporção tradicional que escala por container query (funciona em qualquer tamanho). */
-export const CardView = memo(function CardView({ cardId, faceDown = false, star, stats, useLocalArt = false, showIcons = true, showStatIcons = true, hideMagicMetadata = false, isFusionResult = false, className = '' }: CardViewProps) {
+export const CardView = memo(function CardView({ cardId, faceDown = false, star, stats, useLocalArt = false, showIcons = true, showStatIcons = true, showStatLabels = false, hideMagicMetadata = false, isFusionResult = false, className = '' }: CardViewProps) {
   // Carta oculta do oponente no PvP chega com cardId 0: sempre mostra o verso, nunca consulta o catálogo.
   const card = cardId === null || faceDown ? undefined : db.findCard(cardId);
   if (!card) {
@@ -96,9 +98,9 @@ export const CardView = memo(function CardView({ cardId, faceDown = false, star,
         ) : null}
         {isMonster ? (
           <div className="fm-card-stats">
-            <span className={`fm-card-stat ${tone(atk, card.atk)}`}>{showIcons && showStatIcons ? <CardIcon src={CARD_STAT_ICON_PATHS.atk} className="fm-card-stat-icon" /> : null}{atk}</span>
+            <span className={`fm-card-stat ${tone(atk, card.atk)}`}>{showIcons && showStatIcons ? <CardIcon src={CARD_STAT_ICON_PATHS.atk} className="fm-card-stat-icon" /> : null}{showStatLabels ? <span className="fm-card-stat-label">ATK</span> : null}{atk}</span>
             /
-            <span className={`fm-card-stat ${tone(def, card.def)}`}>{showIcons && showStatIcons ? <CardIcon src={CARD_STAT_ICON_PATHS.def} className="fm-card-stat-icon" /> : null}{def}</span>
+            <span className={`fm-card-stat ${tone(def, card.def)}`}>{showIcons && showStatIcons ? <CardIcon src={CARD_STAT_ICON_PATHS.def} className="fm-card-stat-icon" /> : null}{showStatLabels ? <span className="fm-card-stat-label">DEF</span> : null}{def}</span>
           </div>
         ) : card.kind === 'magic' || card.kind === 'equip' || card.kind === 'trap' ? (
           <div className="fm-card-stats fm-card-stats--label fm-card-stats--attribute">

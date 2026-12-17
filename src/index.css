@@ -985,6 +985,15 @@ button:focus-visible {
   .fm-card-star { width: 16cqw; height: 16cqw; font-size: 9cqw; right: 4cqw; top: 32cqw; }
 }
 
+.fm-card-stat-label { display: none; }
+
+/* Desktop: números maiores na mão e rótulos ATK/DEF na prévia. */
+@media (min-width: 1024px) {
+  .arena-board .hand-zone .fm-card-stats { justify-content: center; gap: 1.5cqw; padding: 0.5cqw 0; font-size: 17.5cqw; }
+  .card-preview-overlay .fm-card-stats { justify-content: center; gap: 1.5cqw; padding-inline: 0; font-size: 7.6cqw; }
+  .card-preview-overlay .fm-card-stat-label { display: inline; }
+}
+
 .arena-vars {
   --slot-w: min(17vw, 8.5dvh, 70px);
 }
