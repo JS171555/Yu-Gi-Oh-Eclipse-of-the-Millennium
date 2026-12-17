@@ -94,7 +94,7 @@ export function ResultOverlay({
               </small>
             </div>
             <div className="result-card__reward-art" aria-hidden="true">
-              <CardView cardId={droppedCard.id} />
+              <CardView cardId={droppedCard.id} showStatIcons={false} />
             </div>
           </div>
         ) : null}

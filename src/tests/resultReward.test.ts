@@ -5,6 +5,7 @@ import { ResultOverlay } from '../components/ResultOverlay';
 import { db } from '../data';
 import type { DuelReward } from '../engine/drops';
 import { useGameStore } from '../store/gameStore';
+import { CARD_STAT_ICON_PATHS } from '../ui/labels';
 import { useUiStore } from '../ui/uiStore';
 import { baseGame } from './helpers';
 
@@ -30,6 +31,12 @@ describe('resultado com drop', () => {
     expect(markup).toContain(db.getCard(2).name);
     expect(markup).toContain('NOVA CARTA');
     expect(markup).toContain('enviada à sua coleção');
+
+    const rewardMarkup = markup.slice(markup.indexOf('data-testid="drop-reward"'));
+    expect(rewardMarkup).not.toContain(CARD_STAT_ICON_PATHS.atk);
+    expect(rewardMarkup).not.toContain(CARD_STAT_ICON_PATHS.def);
+    expect(rewardMarkup).toContain(String(db.getCard(2).atk));
+    expect(rewardMarkup).toContain(String(db.getCard(2).def));
   });
 });
 
