@@ -108,7 +108,7 @@ textarea,
   height: 100%;
   object-fit: cover;
   object-position: 50% 42%;
-  filter: saturate(0.82) brightness(0.72) contrast(1.04);
+  filter: saturate(0.82) brightness(0.92) contrast(1.04);
   transform: scale(1.012);
   user-select: none;
   pointer-events: none;
@@ -5006,20 +5006,20 @@ html[data-motion='reduced'] .millennium-welcome__actions { animation-duration: 1
 
 /* Faixas escuras semitransparentes garantem contraste mesmo sobre texturas claras. */
 .fm-card .fm-card-name {
-  background: linear-gradient(180deg, rgba(5, 5, 12, 0.88), rgba(5, 5, 12, 0.68)) !important;
+  background: linear-gradient(180deg, rgba(18, 18, 28, 0.52), rgba(18, 18, 28, 0.34)) !important;
   border-color: rgba(255, 255, 255, 0.2);
   border-radius: 1.5cqw;
 }
 
 .fm-card .fm-card-meta {
   color: #fff !important;
-  background: linear-gradient(90deg, rgba(3, 3, 9, 0.78), rgba(3, 3, 9, 0.9) 18%, rgba(3, 3, 9, 0.9) 82%, rgba(3, 3, 9, 0.78)) !important;
+  background: linear-gradient(90deg, rgba(12, 12, 20, 0.46), rgba(12, 12, 20, 0.58) 18%, rgba(12, 12, 20, 0.58) 82%, rgba(12, 12, 20, 0.46)) !important;
   border-bottom-color: rgba(255, 255, 255, 0.28);
 }
 
 .fm-card .fm-card-stats {
   color: #fff !important;
-  background: linear-gradient(180deg, rgba(3, 3, 9, 0.9), rgba(3, 3, 9, 0.76)) !important;
+  background: linear-gradient(180deg, rgba(12, 12, 20, 0.58), rgba(12, 12, 20, 0.42)) !important;
   border: 1px solid rgba(255, 255, 255, 0.2);
   border-radius: 1.5cqw;
 }
