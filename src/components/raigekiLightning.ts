@@ -14,6 +14,11 @@ interface Strike { t: Target; i: number; t0: number; hit: boolean; gen: number; 
 interface Particle { x: number; y: number; vx: number; vy: number; t0: number; life: number }
 interface Ring { x: number; y: number; t0: number }
 interface Glow extends Ring { rot: number }
+/** Desenho já pronto de um raio, recortado na área que ele ocupa (em pixels do canvas). */
+interface Layer { canvas: HTMLCanvasElement; ctx: Ctx; owner: Strike | null; gen: number; prog: number; x: number; y: number; w: number; h: number }
+
+/** Folga em volta do traçado para caber a espessura e o brilho desfocado. */
+const BOLT_MARGIN = 70;
 
 export interface RaigekiOptions {
   width: number;
@@ -29,8 +34,9 @@ export class RaigekiLightning {
   private o: Options;
   private blur: number;
   private ctx: Ctx;
-  private off: HTMLCanvasElement;
-  private oc: Ctx;
+  private canvas: HTMLCanvasElement;
+  // Dois raios no máximo aparecem juntos (intervalo 380 ms, duração 560 ms).
+  private layers: Layer[] = [];
   private strikes: Strike[] = [];
   private parts: Particle[] = [];
   private rings: Ring[] = [];
@@ -48,11 +54,9 @@ export class RaigekiLightning {
     this.blur = k;
     canvas.width = Math.round(o.width * k); canvas.height = Math.round(o.height * k);
     this.ctx = canvas.getContext('2d')!; this.ctx.setTransform(k, 0, 0, k, 0, 0);
-    this.off = document.createElement('canvas');
-    this.off.width = canvas.width; this.off.height = canvas.height;
-    this.oc = this.off.getContext('2d')!; this.oc.setTransform(k, 0, 0, k, 0, 0);
+    this.canvas = canvas;
   }
-  private reset() { this.strikes = []; this.parts = []; this.rings = []; this.glows = []; this.flashA = 0; }
+  private reset() { this.strikes = []; this.parts = []; this.rings = []; this.glows = []; this.flashA = 0; this.layers = []; }
   stop() { cancelAnimationFrame(this.raf); this.reset(); this.ctx.clearRect(0, 0, this.o.width, this.o.height); }
   private R(a: number, b: number) { return a + Math.random() * (b - a); }
 
@@ -114,11 +118,37 @@ export class RaigekiLightning {
     else { c.strokeStyle = '#fff4d2'; c.lineWidth = Math.max(1.2, wb * .42); this.path(c, P); }
 
   }
-  private drawBolt(s: Strike, prog: number, alpha: number) {
-    const c = this.oc, W = this.o.width, H = this.o.height;
-    c.clearRect(0, 0, W, H);
+  private layerFor(s: Strike): Layer {
+    const i = s.i % 2;
+    let l = this.layers[i];
+    if (!l) {
+      const canvas = document.createElement('canvas');
+      l = this.layers[i] = { canvas, ctx: canvas.getContext('2d')!, owner: null, gen: 0, prog: 0, x: 0, y: 0, w: 0, h: 0 };
+    }
+    return l;
+  }
+  /* redesenha o raio somente quando o traçado muda */
+  private renderBolt(l: Layer, s: Strike, prog: number) {
+    l.owner = s; l.gen = s.gen; l.prog = prog;
+    const main = s.main!, k = this.blur;
+    let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+    for (const P of [main, ...s.br.map(b => b.pts)]) for (const [x, y] of P) {
+      if (x < x0) x0 = x; if (x > x1) x1 = x;
+      if (y < y0) y0 = y; if (y > y1) y1 = y;
+    }
+    l.x = Math.max(0, Math.floor((x0 - BOLT_MARGIN) * k));
+    l.y = Math.max(0, Math.floor((y0 - BOLT_MARGIN) * k));
+    l.w = Math.max(0, Math.min(this.canvas.width, Math.ceil((x1 + BOLT_MARGIN) * k)) - l.x);
+    l.h = Math.max(0, Math.min(this.canvas.height, Math.ceil((y1 + BOLT_MARGIN) * k)) - l.y);
+    // o canvas só cresce, para não realocar memória a cada tremida do raio
+    if (l.canvas.width < l.w) l.canvas.width = l.w;
+    if (l.canvas.height < l.h) l.canvas.height = l.h;
+    const c = l.ctx;
+    c.setTransform(1, 0, 0, 1, 0, 0);
+    c.clearRect(0, 0, l.canvas.width, l.canvas.height);
+    c.setTransform(k, 0, 0, k, -l.x, -l.y);
     c.lineCap = 'round'; c.lineJoin = 'round'; c.shadowColor = '#ff5a00';
-    const main = s.main!, n = main.length - 1, end = prog * n, M = this.sub(main, end);
+    const n = main.length - 1, end = prog * n, M = this.sub(main, end);
     // brilho
     c.shadowBlur = 40 * this.blur; c.strokeStyle = 'rgba(205,35,20,.75)'; c.lineWidth = 28; this.path(c, M);
     c.shadowBlur = 0;
@@ -130,10 +160,17 @@ export class RaigekiLightning {
     for (const b of s.br) this.drawFork(c, b, end, 1);
     this.taper(c, M, n, 11, 4.5, '#fff6dc');
     for (const b of s.br) this.drawFork(c, b, end, 2);
+  }
+  private drawBolt(s: Strike, prog: number, alpha: number) {
+    const l = this.layerFor(s);
+    if (l.owner !== s || l.gen !== s.gen || l.prog !== prog) this.renderBolt(l, s, prog);
+    if (alpha <= 0 || !l.w || !l.h) return;
     const g = this.ctx;
+    g.save();
+    g.setTransform(1, 0, 0, 1, 0, 0);
     g.globalCompositeOperation = 'lighter'; g.globalAlpha = alpha;
-    g.drawImage(this.off, 0, 0, W, H);
-    g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
+    g.drawImage(l.canvas, 0, 0, l.w, l.h, l.x, l.y, l.w, l.h);
+    g.restore();
   }
   private impact(s: Strike, now: number) {
     const { x, y } = s.t;
