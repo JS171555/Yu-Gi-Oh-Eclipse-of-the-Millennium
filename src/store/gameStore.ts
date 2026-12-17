@@ -13,6 +13,40 @@ import { connect, joinQueue, leaveSession, requestRematch, resumeStoredSession, 
 
 let pendingOnlineAction: GameAction | null = null;
 
+/**
+ * Mantém a metadata visual da fusão mesmo quando um servidor/reconexão antigo
+ * entrega o snapshot sem isFusionResult, mas entrega os eventos da jogada.
+ * Não altera regras nem cria fusões: apenas reconcilia a aparência confirmada.
+ */
+function restoreFusionResultFlags(state: GameState, events: GameEvent[]): GameState {
+  const fusionEvents = events.filter((event): event is Extract<GameEvent, { type: 'fusion' }> => event.type === 'fusion');
+  if (fusionEvents.length === 0) return state;
+
+  let players = state.players;
+  let changed = false;
+  for (const fusion of fusionEvents) {
+    const summon = events.find((event): event is Extract<GameEvent, { type: 'summon' }> =>
+      event.type === 'summon'
+      && event.player === fusion.player
+      && event.cardId === fusion.resultId
+      && !event.faceDown,
+    );
+    if (!summon) continue;
+    const monster = state.players[fusion.player].monsters[summon.slot];
+    if (!monster || monster.cardId !== fusion.resultId || monster.isFusionResult) continue;
+    if (!changed) {
+      players = { ...state.players };
+      changed = true;
+    }
+    players[fusion.player] = {
+      ...players[fusion.player],
+      monsters: [...players[fusion.player].monsters],
+    };
+    players[fusion.player].monsters[summon.slot] = { ...monster, isFusionResult: true };
+  }
+  return changed ? { ...state, players } : state;
+}
+
 /** Primeiro duelista do jogo (Simon Muran, id 1 nos dados originais). */
 export const FIRST_OPPONENT_ID = 1;
 
@@ -71,7 +105,9 @@ function onlineHandlers(): OnlineClientHandlers {
         pendingOnlineAction = null;
         if (snapshot.revision < get().onlineRevision) return;
         const rematchStarting = get().onlineRematchStatus === 'starting';
-        useGameStore.setState({ game: snapshot.state, prevGame: get().game, lastEvents: snapshot.events as GameEvent[], onlineRevision: snapshot.revision, online: true, error: null, onlineStatus: 'matched', ...(snapshot.state.winner || rematchStarting ? {} : { onlineRematchStatus: 'idle', onlineRematchAccepted: false, onlineRematchAcceptedCount: 0 }) });
+        const events = snapshot.events as GameEvent[];
+        const state = restoreFusionResultFlags(snapshot.state, events);
+        useGameStore.setState({ game: state, prevGame: get().game, lastEvents: events, onlineRevision: snapshot.revision, online: true, error: null, onlineStatus: 'matched', ...(state.winner || rematchStarting ? {} : { onlineRematchStatus: 'idle', onlineRematchAccepted: false, onlineRematchAcceptedCount: 0 }) });
       },
       onRejected: (message) => {
         const action = pendingOnlineAction;
