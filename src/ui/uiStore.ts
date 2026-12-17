@@ -31,6 +31,7 @@ export interface UiStore {
   fusionMode: boolean;
   fusionPreviewPhase: FusionPreviewPhase;
   fusionPreviewCardId: number | null;
+  fusionPreviewIsFusionResult: boolean;
   fusionPreviewCommitPending: boolean;
   invocationPreviewActive: boolean;
   invocationPreviewReturning: boolean;
@@ -55,7 +56,7 @@ export interface UiStore {
   setFocus: (f: Focus | null) => void;
   toggleHand: (index: number) => void;
   enableFusionMode: () => void;
-  startFusionPreview: (cardId: number) => void;
+  startFusionPreview: (cardId: number, isFusionResult: boolean) => void;
   finishFusionPreviewAnimation: () => void;
   setFusionPreviewCommitPending: (pending: boolean) => void;
   consumeFusionPreviewCommitPending: () => boolean;
@@ -88,6 +89,7 @@ const EMPTY = {
   fusionMode: false,
   fusionPreviewPhase: 'idle' as FusionPreviewPhase,
   fusionPreviewCardId: null as number | null,
+  fusionPreviewIsFusionResult: false,
   fusionPreviewCommitPending: false,
   invocationPreviewActive: false,
   invocationPreviewReturning: false,
@@ -136,9 +138,10 @@ export const useUiStore = create<UiStore>((set, get) => ({
     set({ fusionMode: true, invocationPreviewActive: false, invocationPreviewReturning: false });
   },
 
-  startFusionPreview: (fusionPreviewCardId) => set({
+  startFusionPreview: (fusionPreviewCardId, fusionPreviewIsFusionResult) => set({
     fusionPreviewPhase: 'combining',
     fusionPreviewCardId,
+    fusionPreviewIsFusionResult,
     fusionPreviewCommitPending: false,
     invocationPreviewActive: false,
     invocationPreviewReturning: false,
@@ -174,7 +177,7 @@ export const useUiStore = create<UiStore>((set, get) => ({
   },
 
   setEquipActivationTarget: (equipActivationTarget) => set({ equipActivationTarget }),
-  clearSelection: () => set({ selection: [], fusionMode: false, fusionPreviewPhase: 'idle', fusionPreviewCardId: null, invocationPreviewActive: false, invocationPreviewReturning: false, fieldTarget: null, equipActivationTarget: null, posChoice: 'attack', starIndex: 0 }),
+  clearSelection: () => set({ selection: [], fusionMode: false, fusionPreviewPhase: 'idle', fusionPreviewCardId: null, fusionPreviewIsFusionResult: false, invocationPreviewActive: false, invocationPreviewReturning: false, fieldTarget: null, equipActivationTarget: null, posChoice: 'attack', starIndex: 0 }),
 
   setAttacker: (slot) => set({ attackerSlot: slot }),
   setPosChoice: (posChoice) => set({ posChoice }),

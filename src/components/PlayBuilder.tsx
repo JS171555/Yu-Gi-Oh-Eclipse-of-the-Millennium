@@ -5,7 +5,7 @@ import { matchRitualMaterials } from '../engine/ritualMaterials';
 import { playBlockReason } from '../engine/queries';
 import type { GameAction, GameState } from '../types/game';
 import { dispatchPlayer } from '../ui/actions';
-import { canPreviewFusionResult } from '../ui/fusionPreview';
+import { canPreviewFusionResult, isSuccessfulFusionResult } from '../ui/fusionPreview';
 import { playFusionPreviewSequence } from '../ui/fusionFx';
 import { LayerArrowDownIcon, LayerArrowUpIcon } from '../ui/LayerArrowIcons';
 import { RefreshCw, Sparkles } from '../ui/icons';
@@ -180,6 +180,15 @@ export function PlayBuilder({ game }: { game: GameState }) {
   const result = preview.valid && preview.resultCardId !== undefined ? db.getCard(preview.resultCardId) : null;
   const resultStats = preview.valid && preview.chain?.monster ? effectiveStats(preview.chain.monster, game.terrain) : null;
   const fused = preview.chain?.steps.some((s) => s.kind === 'fusion') ?? false;
+  const lastFusionStep = preview.chain?.steps.at(-1);
+  const resultIsFusionResult = isSuccessfulFusionResult({
+    hasFusion: fused,
+    fallbackPlay: Boolean(preview.fallbackPlay),
+    resultCardId: preview.resultCardId,
+    resultIsFusionMonster: preview.chain?.monster?.cardId === preview.resultCardId
+      && Boolean(preview.chain?.monster?.isFusionResult),
+    lastFusionOutput: lastFusionStep?.kind === 'fusion' ? lastFusionStep.output : undefined,
+  });
   const equipTargetAttempt = cards.length === 1 && first.kind === 'equip' && fieldTarget !== null;
   const verb = equipTargetAttempt
     ? 'Equipar'
@@ -274,7 +283,7 @@ export function PlayBuilder({ game }: { game: GameState }) {
             if (fusionPreviewPhase === 'idle') {
               if (preview.resultCardId === undefined) return;
               playFusionPreviewSequence(sel, finishFusionPreviewAnimation, discardedHandIndices, fieldTarget ?? undefined);
-              startFusionPreview(preview.resultCardId);
+              startFusionPreview(preview.resultCardId, resultIsFusionResult);
               return;
             }
             if (fusionPreviewPhase === 'combining' || invocationInProgress) return;

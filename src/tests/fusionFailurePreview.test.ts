@@ -1,7 +1,43 @@
 import { describe, expect, it } from 'vitest';
-import { canPreviewFusionResult } from '../ui/fusionPreview';
+import { canPreviewFusionResult, isSuccessfulFusionResult } from '../ui/fusionPreview';
 
 describe('prévia da falha de fusão', () => {
+  it('aplica a textura Fusion somente ao produto bem-sucedido da cadeia', () => {
+    expect(isSuccessfulFusionResult({
+      hasFusion: true,
+      fallbackPlay: false,
+      resultCardId: 903,
+      resultIsFusionMonster: true,
+    })).toBe(true);
+    expect(isSuccessfulFusionResult({
+      hasFusion: true,
+      fallbackPlay: false,
+      resultCardId: 904,
+      resultIsFusionMonster: false,
+      lastFusionOutput: 904,
+    })).toBe(true);
+  });
+
+  it('mantém a textura original da carta sobrevivente após falha, mesmo com fusão intermediária', () => {
+    expect(isSuccessfulFusionResult({
+      hasFusion: true,
+      fallbackPlay: true,
+      resultCardId: 905,
+      resultIsFusionMonster: false,
+      lastFusionOutput: 904,
+    })).toBe(false);
+  });
+
+  it('não confunde uma carta final restante com o produto de uma fusão anterior', () => {
+    expect(isSuccessfulFusionResult({
+      hasFusion: true,
+      fallbackPlay: false,
+      resultCardId: 905,
+      resultIsFusionMonster: false,
+      lastFusionOutput: 904,
+    })).toBe(false);
+  });
+
   it('preserva a prévia normal de fusões válidas', () => {
     expect(canPreviewFusionResult({
       hasFusion: true,

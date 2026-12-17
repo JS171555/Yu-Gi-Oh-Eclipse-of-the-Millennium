@@ -11,13 +11,15 @@ export function CardPreviewOverlay({ game }: { game: GameState }) {
   const fusionMode = useUiStore((s) => s.fusionMode);
   const fusionPreviewPhase = useUiStore((s) => s.fusionPreviewPhase);
   const fusionPreviewCardId = useUiStore((s) => s.fusionPreviewCardId);
+  const fusionPreviewIsFusionResult = useUiStore((s) => s.fusionPreviewIsFusionResult);
   const invocationPreviewActive = useUiStore((s) => s.invocationPreviewActive);
   const invocationPreviewReturning = useUiStore((s) => s.invocationPreviewReturning);
   const finishPreviewReturn = useUiStore((s) => s.finishInvocationPreviewReturn);
   const posChoice = useUiStore((s) => s.posChoice);
-  const fusionResultActive = fusionPreviewPhase === 'result' && fusionPreviewCardId !== null;
+  const fusionPreviewResultActive = fusionPreviewPhase === 'result' && fusionPreviewCardId !== null;
+  const fusionResultTextureActive = fusionPreviewResultActive && fusionPreviewIsFusionResult;
   const cardIndex = invocationPreviewActive && selection.length === 1 && !fusionMode ? selection[0] : null;
-  const cardId: number | undefined = fusionResultActive
+  const cardId: number | undefined = fusionPreviewResultActive
     ? fusionPreviewCardId ?? undefined
     : cardIndex === null ? undefined : game.players.player.hand[cardIndex];
   const card = cardId === undefined ? undefined : db.findCard(cardId);
@@ -39,7 +41,7 @@ export function CardPreviewOverlay({ game }: { game: GameState }) {
     const top = Math.max(bounds.top, Math.min(bounds.top + bounds.height - height, bounds.top + (bounds.height - height) / 2));
     Object.assign(overlay.style, { left: `${left}px`, top: `${top}px`, width: `${width}px`, height: `${height}px` });
 
-    if (fusionResultActive) {
+    if (fusionPreviewResultActive) {
       const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
       if (reduceMotion || typeof overlay.animate !== 'function') return;
       const animation = overlay.animate(
@@ -71,7 +73,7 @@ export function CardPreviewOverlay({ game }: { game: GameState }) {
       { duration: 480, easing: 'cubic-bezier(0.2, 0.75, 0.25, 1)' },
     );
     return () => animation.cancel();
-  }, [cardIndex, cardId, fusionResultActive, invocationPreviewReturning]);
+  }, [cardIndex, cardId, fusionPreviewResultActive, invocationPreviewReturning]);
 
   useLayoutEffect(() => {
     if (!invocationPreviewReturning) return;
@@ -115,14 +117,14 @@ export function CardPreviewOverlay({ game }: { game: GameState }) {
   return createPortal(
     <div
       ref={overlayRef}
-      className={`card-preview-overlay ${fusionResultActive ? 'is-fusion-result-preview' : ''}`}
+      className={`card-preview-overlay ${fusionResultTextureActive ? 'is-fusion-result-preview' : ''}`}
       data-testid="card-preview-overlay"
       data-card-id={cardId}
       aria-hidden="true"
     >
       <div className={`card-preview-flipper ${faceDown ? 'is-face-down' : ''}`}>
         <div className="card-preview-face card-preview-front">
-          <CardView cardId={cardId} isFusionResult={fusionResultActive} />
+          <CardView cardId={cardId} isFusionResult={fusionResultTextureActive} />
         </div>
         <div className="card-preview-face card-preview-back">
           <CardView cardId={null} faceDown />

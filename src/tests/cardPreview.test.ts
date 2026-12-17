@@ -68,10 +68,11 @@ describe('prévia e posição da carta', () => {
     const store = useUiStore.getState();
     store.toggleHand(2);
     store.toggleHand(4);
-    store.startFusionPreview(903);
+    store.startFusionPreview(903, true);
 
     expect(useUiStore.getState().fusionPreviewPhase).toBe('combining');
     expect(useUiStore.getState().fusionPreviewCardId).toBe(903);
+    expect(useUiStore.getState().fusionPreviewIsFusionResult).toBe(true);
     store.toggleHand(2);
     store.dismissPanel();
     expect(useUiStore.getState().selection).toEqual([2, 4]);
@@ -88,5 +89,15 @@ describe('prévia e posição da carta', () => {
     useUiStore.getState().clearSelection();
     expect(useUiStore.getState().fusionPreviewPhase).toBe('idle');
     expect(useUiStore.getState().fusionPreviewCardId).toBeNull();
+    expect(useUiStore.getState().fusionPreviewIsFusionResult).toBe(false);
+  });
+
+  it('mantém uma prévia de fallback sem sinalizar textura de fusão', () => {
+    useUiStore.getState().startFusionPreview(905, false);
+    useUiStore.getState().finishFusionPreviewAnimation();
+
+    expect(useUiStore.getState().fusionPreviewPhase).toBe('result');
+    expect(useUiStore.getState().fusionPreviewCardId).toBe(905);
+    expect(useUiStore.getState().fusionPreviewIsFusionResult).toBe(false);
   });
 });

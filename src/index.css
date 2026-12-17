@@ -345,7 +345,7 @@ button:focus-visible {
   border: 0.55cqw solid transparent;
   border-radius: 1.5cqw;
   background: transparent;
-  color: #000;
+  color: #fff4d6;
   text-shadow: 0 0.35cqw 0.7cqw rgba(0, 0, 0, 0.92);
   box-shadow: none;
   display: -webkit-box;
@@ -457,9 +457,16 @@ button:focus-visible {
 }
 .fm-card-stats .up { color: #000; }
 .fm-card-stats .down { color: #000; }
-.fm-card-stats--label { text-align: center; letter-spacing: 0.14em; }
+.fm-card-stats--label { justify-content: center; text-align: center; letter-spacing: 0.14em; }
 .fm-card.kind-magic .fm-card-stats--label,
 .fm-card.kind-equip .fm-card-stats--label { color: #000; }
+.fm-card.texture-fusion .fm-card-name,
+.fm-card.texture-fusion .fm-card-meta,
+.fm-card.texture-fusion .fm-card-stats,
+.fm-card.texture-fusion .fm-card-stats--label,
+.fm-card.texture-fusion .fm-card-stats .up,
+.fm-card.texture-fusion .fm-card-stats .down,
+.fm-card.texture-fusion .fm-card-star { color: #fff4d6; }
 .fm-card-star {
   position: absolute;
   z-index: 9;

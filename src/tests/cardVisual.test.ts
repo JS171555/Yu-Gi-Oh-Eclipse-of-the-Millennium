@@ -1,6 +1,6 @@
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { CardView } from '../components/CardView';
@@ -74,5 +74,18 @@ describe('visual das cartas Magic e Equip', () => {
     expect(compactMarkup).not.toContain('fm-card-star');
     expect(compactMarkup).toContain(String(monster!.atk));
     expect(compactMarkup).toContain(String(monster!.def));
+  });
+
+  it('mantém nomes claros, centra MAGIC/EQUIP e clareia os textos internos da fusão', () => {
+    const css = readFileSync(resolve(process.cwd(), 'src/index.css'), 'utf8');
+    const nameRule = css.match(/\.fm-card-name\s*\{([^}]+)\}/)?.[1] ?? '';
+    const labelRule = css.match(/\.fm-card-stats--label\s*\{([^}]+)\}/)?.[1] ?? '';
+
+    expect(nameRule).toMatch(/color:\s*#fff4d6/i);
+    expect(labelRule).toMatch(/justify-content:\s*center/);
+    expect(css).toContain('.fm-card.texture-fusion .fm-card-name,');
+    expect(css).toContain('.fm-card.texture-fusion .fm-card-meta,');
+    expect(css).toContain('.fm-card.texture-fusion .fm-card-stats--label,');
+    expect(css).toContain('.fm-card.texture-fusion .fm-card-stats .down,');
   });
 });
