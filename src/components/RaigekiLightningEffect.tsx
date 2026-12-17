@@ -44,8 +44,9 @@ export function RaigekiLightningEffect({ targetOwner, onComplete }: Props) {
       const targetSlots = Array.from(targetRow.children).filter(
         (child): child is HTMLElement => child instanceof HTMLElement && child.classList.contains('slot'),
       );
-      const mobileScale = (slotWidth + gap) / DESIGN_TARGET_SPACING;
-      const scale = window.innerWidth < 768 ? mobileScale : 1;
+      // A mesma escala uniforme preserva a proporção original do raio no desktop;
+      // o startY negativo permite que a queda ultrapasse o topo do viewport.
+      const scale = (slotWidth + gap) / DESIGN_TARGET_SPACING;
       if (scale > 0) {
         const board = targetRow.closest<HTMLElement>('.duel-board-surface');
         lightning = new RaigekiLightning(canvasRef.current, {
