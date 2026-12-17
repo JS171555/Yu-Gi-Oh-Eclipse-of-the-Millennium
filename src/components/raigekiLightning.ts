@@ -101,26 +101,6 @@ export class RaigekiLightning {
     return { pts, w, from: b };
   }
 
-  private loop(P: Point[], startIndex: number, endIndex: number): Branch {
-    const p = P[startIndex], q = P[endIndex], dir = Math.random() < .5 ? -1 : 1, bulge = this.R(28, 60);
-    const at = (k: number): Point => [p[0] + (q[0] - p[0]) * k, p[1] + (q[1] - p[1]) * k];
-    const m1 = at(.35), m2 = at(.7);
-    const clamp = (x: number) => Math.max(10, Math.min(this.o.width - 10, x));
-    const vertices: Point[] = [[p[0], p[1]], [clamp(m1[0] + dir * bulge), m1[1]], [clamp(m2[0] + dir * bulge * .45), m2[1]], [q[0], q[1]]];
-    const pts: Point[] = [vertices[0]];
-    const lerp = (a: Point, b: Point, t: number): Point => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
-    const toward = (a: Point, b: Point) => lerp(a, b, Math.min(.45, 8 / (Math.hypot(b[0]-a[0], b[1]-a[1]) || 1)));
-    const seg = (a: Point, b: Point) => { for (let k=1;k<=5;k++) pts.push(lerp(a,b,k/5)); };
-    let start = vertices[0];
-    for (let i=1;i<vertices.length-1;i++) {
-      const cornerA=toward(vertices[i],vertices[i-1]), cornerB=toward(vertices[i],vertices[i+1]); seg(start,cornerA);
-      for(let k=1;k<=6;k++){const t=k/6,u=1-t;pts.push([u*u*cornerA[0]+2*u*t*vertices[i][0]+t*t*cornerB[0],u*u*cornerA[1]+2*u*t*vertices[i][1]+t*t*cornerB[1]]);}
-      start=cornerB;
-    }
-    seg(start,vertices[vertices.length-1]);
-    return { pts, w: .95, from: endIndex };
-  }
-
   private build(s: Strike) {
     const { x, y } = s.t;
     if (!s.base) s.base = this.zigzag(x, this.o.startY, x, y);
