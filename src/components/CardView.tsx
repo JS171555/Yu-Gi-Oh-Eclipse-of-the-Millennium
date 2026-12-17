@@ -57,7 +57,6 @@ export const CardView = memo(function CardView({ cardId, faceDown = false, star,
   }
   const Icon = cardIcon(card);
   const isMonster = card.kind === 'monster';
-  const typeIcon = cardMonsterTypeIconPath(card);
   const texture = isFusionResult
     ? 'fusion'
     : card.kind === 'monster'
@@ -92,7 +91,7 @@ export const CardView = memo(function CardView({ cardId, faceDown = false, star,
             </span>
             {isMonster ? (
               <span className="fm-card-meta-item">
-                {showIcons && typeIcon ? <CardIcon src={typeIcon} className="fm-card-type-icon" /> : null}
+                {showIcons ? <CardIcon src={cardMonsterTypeIconPath(card)!} className="fm-card-type-icon" /> : null}
                 {card.type}
               </span>
             ) : <span />}
