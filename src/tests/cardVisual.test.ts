@@ -28,14 +28,16 @@ describe('visual das cartas Magic e Equip', () => {
     const ritualMarkup = ritual ? renderToStaticMarkup(createElement(CardView, { cardId: ritual.id })) : '';
 
     expect(magicMarkup).toContain('fm-card kind-magic');
-    expect(magicMarkup).toContain('MAGIC');
+    expect(magicMarkup).not.toContain('MAGIC</div>');
     expect(magicMarkup).toContain('data-texture="spell"');
     expect(magicMarkup).toContain('/card-icons/attributes/att_spell.png');
     expect(equipMarkup).toContain('fm-card kind-equip');
     expect(equipMarkup).toContain('EQUIP');
+    expect(equipMarkup).not.toContain('fm-card-stats--label">EQUIP');
     expect(equipMarkup).toContain('/card-icons/st-types/st_equip.png');
     expect(equipMarkup).toContain('data-texture="equip"');
     expect(trapMarkup).toContain('data-texture="trap"');
+    expect(trapMarkup).toContain('/card-icons/attributes/att_trap.png');
     expect(normalMarkup).toContain('data-texture="normal"');
     expect(fusionMarkup).toContain('data-texture="fusion"');
     if (ritual) expect(ritualMarkup).toContain('data-texture="spell"');
@@ -74,6 +76,21 @@ describe('visual das cartas Magic e Equip', () => {
     expect(compactMarkup).not.toContain('fm-card-star');
     expect(compactMarkup).toContain(String(monster!.atk));
     expect(compactMarkup).toContain(String(monster!.def));
+  });
+
+  it('mantém ícones de atributo no rodapé das cartas compactas e os amplia na prévia animada', () => {
+    const attributes = db.cards.filter((card) => card.kind === 'magic' || card.kind === 'equip' || card.kind === 'trap');
+    for (const card of attributes) {
+      const compactMarkup = renderToStaticMarkup(createElement(CardView, { cardId: card.id, showIcons: false }));
+      expect(compactMarkup).toContain('fm-card-stats--attribute');
+      expect(compactMarkup).toContain(`src="${cardBadgeIconPath(card)}"`);
+    }
+
+    const css = readFileSync(resolve(process.cwd(), 'src/index.css'), 'utf8');
+    const iconRule = css.match(/\.fm-card-attribute-icon\s*\{([^}]+)\}/)?.[1] ?? '';
+    const previewRule = css.match(/\.card-preview-overlay \.fm-card-attribute-icon\s*\{([^}]+)\}/)?.[1] ?? '';
+    expect(iconRule).toMatch(/width:\s*16cqw/);
+    expect(previewRule).toMatch(/width:\s*24cqw/);
   });
 
   it('mantém nomes claros, centra MAGIC/EQUIP e clareia os textos internos da fusão', () => {

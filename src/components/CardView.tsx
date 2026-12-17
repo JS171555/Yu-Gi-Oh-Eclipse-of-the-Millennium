@@ -90,9 +90,9 @@ export const CardView = memo(function CardView({ cardId, faceDown = false, star,
             /
             <span className={`fm-card-stat ${tone(def, card.def)}`}>{showIcons ? <CardIcon src={CARD_STAT_ICON_PATHS.def} className="fm-card-stat-icon" /> : null}{def}</span>
           </div>
-        ) : card.kind === 'magic' || card.kind === 'equip' ? (
-          <div className="fm-card-stats fm-card-stats--label">
-            {card.kind === 'magic' ? 'MAGIC' : 'EQUIP'}
+        ) : card.kind === 'magic' || card.kind === 'equip' || card.kind === 'trap' ? (
+          <div className="fm-card-stats fm-card-stats--label fm-card-stats--attribute">
+            <CardIcon src={cardBadgeIconPath(card)} className="fm-card-attribute-icon" />
           </div>
         ) : null}
         {visibleStar ? <span className="fm-card-star" title={STAR_INFO[visibleStar].pt}>{STAR_INFO[visibleStar].glyph}</span> : null}

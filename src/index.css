@@ -458,6 +458,16 @@ button:focus-visible {
 .fm-card-stats .up { color: #000; }
 .fm-card-stats .down { color: #000; }
 .fm-card-stats--label { justify-content: center; text-align: center; letter-spacing: 0.14em; }
+.fm-card-stats--attribute { padding: 0.5cqw; }
+.fm-card-attribute-icon {
+  display: block;
+  flex: 0 0 auto;
+  width: 16cqw;
+  height: 16cqw;
+  object-fit: contain;
+  filter: drop-shadow(0 0.35cqw 0.65cqw rgba(0, 0, 0, 0.75));
+}
+.card-preview-overlay .fm-card-attribute-icon { width: 24cqw; height: 24cqw; }
 .fm-card.kind-magic .fm-card-stats--label,
 .fm-card.kind-equip .fm-card-stats--label { color: #000; }
 .fm-card.texture-fusion .fm-card-name,
