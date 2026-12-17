@@ -1,7 +1,7 @@
 import { memo, useState } from 'react';
 import { db } from '../data';
 import type { GuardianStarName } from '../types/card';
-import { CARD_STAT_ICON_PATHS, STAR_INFO, attrClass, cardBadgeIconPath, cardIcon, cardMonsterTypeIconPath } from '../ui/labels';
+import { CARD_STAT_ICON_PATHS, STAR_INFO, attrClass, cardBadgeIconPath, cardIcon, cardTypeIconPath } from '../ui/labels';
 
 export interface CardViewProps {
   /** null = carta de verso (oculta). */
@@ -89,12 +89,10 @@ export const CardView = memo(function CardView({ cardId, faceDown = false, star,
               {showIcons ? <CardIcon src={cardBadgeIconPath(card)} className="fm-card-badge-icon" /> : null}
               {isMonster ? `★${card.level}` : card.kind === 'magic' ? (magicMetadataLabel ?? 'MAGIA') : card.kind === 'equip' ? 'EQUIP' : card.kind === 'ritual' ? 'RITUAL' : 'TRAP'}
             </span>
-            {isMonster ? (
-              <span className="fm-card-meta-item">
-                {showIcons ? <CardIcon src={cardMonsterTypeIconPath(card)!} className="fm-card-type-icon" /> : null}
-                {card.type}
-              </span>
-            ) : <span />}
+            <span className="fm-card-meta-item">
+              {showIcons && cardTypeIconPath(card) ? <CardIcon src={cardTypeIconPath(card)!} className="fm-card-type-icon" /> : null}
+              {isMonster ? card.type : ''}
+            </span>
           </div>
         ) : null}
         {isMonster ? (
