@@ -993,6 +993,14 @@ button:focus-visible {
   .arena-board .hand-zone .fm-card-meta { display: none; }
   .arena-board .hand-zone .fm-card-stats { justify-content: center; gap: 1.5cqw; padding: 0.5cqw 0; font-size: 17.5cqw; }
   .arena-board .hand-zone .fm-card-stats--attribute { justify-content: center; }
+  .arena-board .field-row .fm-card-meta { display: none; }
+  .arena-board .field-row .fm-card-stats { justify-content: center; gap: 1.5cqw; padding: 0.5cqw 0; font-size: 17.5cqw; }
+  .arena-board .field-row .fm-card-stats--attribute { justify-content: center; }
+}
+
+/* No mobile, os cards do campo seguem a mesma regra compacta da mão. */
+@media (max-width: 1023px) {
+  .arena-board .field-row .fm-card-meta { display: none; }
 }
 
 .arena-vars {
