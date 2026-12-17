@@ -61,6 +61,10 @@ export const CardView = memo(function CardView({ cardId, faceDown = false, star,
           : card.kind === 'trap'
             ? 'trap'
             : null;
+  // Equip é subtipo de Spell: o rodapé mostra o atributo principal 魔, enquanto o badge superior identifica o subtipo.
+  const footerAttributeIcon = card.kind === 'equip'
+    ? '/card-icons/attributes/att_spell.png'
+    : cardBadgeIconPath(card);
   const visibleStar = showIcons ? star : undefined;
   const atk = stats?.atk ?? card.atk;
   const def = stats?.def ?? card.def;
@@ -92,7 +96,7 @@ export const CardView = memo(function CardView({ cardId, faceDown = false, star,
           </div>
         ) : card.kind === 'magic' || card.kind === 'equip' || card.kind === 'trap' ? (
           <div className="fm-card-stats fm-card-stats--label fm-card-stats--attribute">
-            <CardIcon src={cardBadgeIconPath(card)} className="fm-card-attribute-icon" />
+            <CardIcon src={footerAttributeIcon} className="fm-card-attribute-icon" />
           </div>
         ) : null}
         {visibleStar ? <span className="fm-card-star" title={STAR_INFO[visibleStar].pt}>{STAR_INFO[visibleStar].glyph}</span> : null}

@@ -34,6 +34,7 @@ describe('visual das cartas Magic e Equip', () => {
     expect(equipMarkup).toContain('fm-card kind-equip');
     expect(equipMarkup).toContain('EQUIP');
     expect(equipMarkup).not.toContain('fm-card-stats--label">EQUIP');
+    expect(equipMarkup).toContain('/card-icons/attributes/att_spell.png');
     expect(equipMarkup).toContain('/card-icons/st-types/st_equip.png');
     expect(equipMarkup).toContain('data-texture="equip"');
     expect(trapMarkup).toContain('data-texture="trap"');
@@ -82,8 +83,9 @@ describe('visual das cartas Magic e Equip', () => {
     const attributes = db.cards.filter((card) => card.kind === 'magic' || card.kind === 'equip' || card.kind === 'trap');
     for (const card of attributes) {
       const compactMarkup = renderToStaticMarkup(createElement(CardView, { cardId: card.id, showIcons: false }));
+      const footerIcon = card.kind === 'equip' ? '/card-icons/attributes/att_spell.png' : cardBadgeIconPath(card);
       expect(compactMarkup).toContain('fm-card-stats--attribute');
-      expect(compactMarkup).toContain(`src="${cardBadgeIconPath(card)}"`);
+      expect(compactMarkup).toContain(`src="${footerIcon}"`);
     }
 
     const css = readFileSync(resolve(process.cwd(), 'src/index.css'), 'utf8');
