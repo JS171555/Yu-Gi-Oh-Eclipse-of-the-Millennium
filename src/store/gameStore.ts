@@ -6,9 +6,12 @@ import { rollVictoryDrop, type DuelReward } from '../engine/drops';
 import { useCollectionStore, validateCollectionDeck } from './collectionStore';
 import type { GameAction, GameEvent, GameState } from '../types/game';
 import { captureAttackVisual, playAttackVisual } from '../ui/attackFx';
+import { getEquipRejectionAttempt, playEquipRejection } from '../ui/equipFx';
 import { useUiStore } from '../ui/uiStore';
 import { randomSeed } from '../utils/random';
 import { connect, joinQueue, leaveSession, requestRematch, resumeStoredSession, sendAction, wake, type OnlineClientHandlers } from '../online/onlineClient';
+
+let pendingOnlineAction: GameAction | null = null;
 
 /** Primeiro duelista do jogo (Simon Muran, id 1 nos dados originais). */
 export const FIRST_OPPONENT_ID = 1;
@@ -60,13 +63,30 @@ function onlineHandlers(): OnlineClientHandlers {
   const get = useGameStore.getState;
   return {
       onStatus: (status, message) => useGameStore.setState({ onlineStatus: status, ...(message ? { error: message } : status === 'matched' ? { error: null } : {}) }),
-      onMatched: (roomId, seat, _token, opponentName, revision, state) => useGameStore.setState({ game: state, prevGame: null, lastEvents: [], online: true, onlineRoomId: roomId, onlineSeat: seat, onlineRevision: revision, onlineOpponentName: opponentName, onlineStatus: 'matched', error: null, onlineRematchStatus: 'idle', onlineRematchAccepted: false, onlineRematchAcceptedCount: 0, onlinePeerStatus: 'connected', onlinePeerGraceUntil: null }),
+      onMatched: (roomId, seat, _token, opponentName, revision, state) => {
+        pendingOnlineAction = null;
+        useGameStore.setState({ game: state, prevGame: null, lastEvents: [], online: true, onlineRoomId: roomId, onlineSeat: seat, onlineRevision: revision, onlineOpponentName: opponentName, onlineStatus: 'matched', error: null, onlineRematchStatus: 'idle', onlineRematchAccepted: false, onlineRematchAcceptedCount: 0, onlinePeerStatus: 'connected', onlinePeerGraceUntil: null });
+      },
       onSnapshot: (snapshot) => {
+        pendingOnlineAction = null;
         if (snapshot.revision < get().onlineRevision) return;
         const rematchStarting = get().onlineRematchStatus === 'starting';
         useGameStore.setState({ game: snapshot.state, prevGame: get().game, lastEvents: snapshot.events as GameEvent[], onlineRevision: snapshot.revision, online: true, error: null, onlineStatus: 'matched', ...(snapshot.state.winner || rematchStarting ? {} : { onlineRematchStatus: 'idle', onlineRematchAccepted: false, onlineRematchAcceptedCount: 0 }) });
       },
-      onRejected: (message) => useGameStore.setState({ error: message }),
+      onRejected: (message) => {
+        const action = pendingOnlineAction;
+        pendingOnlineAction = null;
+        if (action) {
+          try {
+            const game = get().game;
+            const rejection = game ? getEquipRejectionAttempt(game, action) : null;
+            if (rejection) playEquipRejection(rejection);
+          } catch {
+            // O efeito é cosmético e não pode interferir na mensagem de rejeição.
+          }
+        }
+        useGameStore.setState({ error: message });
+      },
       onPeer: (status, graceMs) => {
         if (status === 'left') {
           useGameStore.getState().leaveGame();
@@ -105,6 +125,7 @@ export const useGameStore = create<GameStore>((set, get) => ({
   onlinePeerGraceUntil: null,
 
   startGame: (seed = randomSeed(), playerDeck, duelistId = FIRST_OPPONENT_ID) => {
+    pendingOnlineAction = null;
     const collection = useCollectionStore.getState();
     const requestedDeck = playerDeck ?? collection.deck;
     const deck = validateCollectionDeck(requestedDeck, collection.owned).length === 0
@@ -137,6 +158,7 @@ export const useGameStore = create<GameStore>((set, get) => ({
   },
 
   startOnline: (displayName = 'Duelista') => {
+    pendingOnlineAction = null;
     const collection = useCollectionStore.getState();
     const deck = validateCollectionDeck(collection.deck, collection.owned).length === 0 ? collection.deck : db.starterDeck.cards;
     const playerId = globalThis.crypto?.randomUUID?.() ?? `${Date.now()}-${Math.random()}`;
@@ -166,6 +188,7 @@ export const useGameStore = create<GameStore>((set, get) => ({
         wake();
         return false;
       }
+      pendingOnlineAction = action;
       return true;
     }
     if (!game || game.active !== 'player') {
@@ -208,6 +231,7 @@ export const useGameStore = create<GameStore>((set, get) => ({
   },
 
   leaveGame: () => {
+    pendingOnlineAction = null;
     if (get().online) leaveSession();
     set({
       game: null,

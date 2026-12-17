@@ -4210,14 +4210,14 @@ function resolveChain(cardIds, equipLevelOf, start, reverseEquip) {
   let monsterSources = start ? [-1] : [];
   let trailing = null;
   let trailingSources = [];
-  const fresh = (id) => ({ cardId: id, equipLevels: 0, equipCardIds: [], curseLevels: 0 });
+  const fresh = (id) => ({ cardId: id, equipLevels: 0, equipCardIds: [], curseLevels: 0, isFusionResult: false });
   const discardSources = (ids, sources) => {
     discarded.push(...ids);
     discardedInputIndices.push(...sources);
   };
   const setFusionResult = (id, sources) => {
     if (isMonster(id)) {
-      monster = fresh(id);
+      monster = { ...fresh(id), isFusionResult: true };
       monsterSources = [...sources];
       trailing = null;
       trailingSources = [];
@@ -4436,7 +4436,7 @@ function chainStart(state, who, fieldSlot) {
   if (fieldSlot === void 0) return void 0;
   const m = state.players[who].monsters[fieldSlot];
   if (!m) return "invalid";
-  return { cardId: m.cardId, equipLevels: m.equipLevels, equipCardIds: [...m.equipCardIds], curseLevels: m.curseLevels };
+  return { cardId: m.cardId, equipLevels: m.equipLevels, equipCardIds: [...m.equipCardIds], curseLevels: m.curseLevels, isFusionResult: m.isFusionResult };
 }
 function evaluateChain(ids, start, reverseEquip) {
   if (ids.length === 0) return { valid: false, reason: "Selecione ao menos uma carta" };
@@ -4512,6 +4512,7 @@ function newMonster(state, cm, pl) {
     equipLevels: cm.equipLevels,
     equipCardIds: [...cm.equipCardIds],
     curseLevels: cm.curseLevels,
+    isFusionResult: cm.isFusionResult ?? false,
     hasAttacked: false
   };
 }
@@ -4666,10 +4667,11 @@ function resolveMagic(state, who, cardId, effect, events) {
       break;
   }
 }
-function canonicalSpellSlot(state, cardId, faceDown) {
+function canonicalSpellSlot(state, cardId, faceDown, isFusionResult = false) {
   return {
     uid: state.nextUid++,
     cardId,
+    ...isFusionResult ? { isFusionResult: true } : {},
     faceDown,
     turnsLeft: cardId === SWORDS_CARD_ID && !faceDown ? SWORDS_TURNS : null
   };
@@ -4713,7 +4715,7 @@ function playEquipOnField(state, who, equipId, slot, events) {
   m.equipCardIds.push(equipId);
   events.push({ type: "equip", player: who, equipId, slot });
 }
-function doPlay(state, who, a, events) {
+function doPlay(state, who, a, events, isFusionResult = false) {
   assertCanPlay(state);
   const p = state.players[who];
   const hand = p.hand;
@@ -4735,7 +4737,7 @@ function doPlay(state, who, a, events) {
     }
     if (faceDown) {
       removeFromHand();
-      p.spells[slotIdx] = canonicalSpellSlot(state, first.id, true);
+      p.spells[slotIdx] = canonicalSpellSlot(state, first.id, true, isFusionResult);
       state.stats[who].faceDownPlays += 1;
       events.push({ type: "set-spell", player: who, slot: slotIdx });
     } else if (first.kind === "ritual") {
@@ -4747,7 +4749,7 @@ function doPlay(state, who, a, events) {
       const effect = MAGIC_EFFECTS[first.id];
       removeFromHand();
       state.stats[who].pureMagics += 1;
-      if (first.id === SWORDS_CARD_ID) p.spells[slotIdx] = canonicalSpellSlot(state, first.id, false);
+      if (first.id === SWORDS_CARD_ID) p.spells[slotIdx] = canonicalSpellSlot(state, first.id, false, isFusionResult);
       else p.graveyard.push(first.id);
       resolveMagic(state, who, first.id, effect, events);
     }
@@ -4810,7 +4812,7 @@ function doPlay(state, who, a, events) {
       type: "play",
       handIndices: [generatedIndex],
       ...resultCard2.kind === "equip" || resultCard2.kind === "ritual" ? { faceDown: true } : {}
-    }, events);
+    }, events, true);
     return;
   }
   const cm = chain.monster;
@@ -4898,14 +4900,21 @@ function doSetPosition(state, who, a, events) {
   m.position = a.position;
   events.push({ type: "position", player: who, slot: a.slot, position: a.position, faceDown: m.faceDown });
 }
+function attackBlockReason(state, who, slot) {
+  if (state.winner) return "A partida j\xE1 terminou";
+  if (state.turn === 1) return "N\xE3o \xE9 poss\xEDvel atacar no primeiro turno da partida";
+  if (isAttackBlocked(state, who)) return "Swords of Revealing Light impede seus ataques";
+  const attacker = state.players[who].monsters[slot];
+  if (!attacker) return "N\xE3o h\xE1 monstro atacante nesse espa\xE7o";
+  if (attacker.hasAttacked) return "Esse monstro j\xE1 atacou neste turno";
+  return null;
+}
 function doAttack(state, who, a, events) {
-  if (state.winner) throw new RuleError("A partida j\xE1 terminou");
-  if (state.turn === 1) throw new RuleError("N\xE3o \xE9 poss\xEDvel atacar no primeiro turno da partida");
-  if (isAttackBlocked(state, who)) throw new RuleError("Swords of Revealing Light impede seus ataques");
+  const blockReason = attackBlockReason(state, who, a.attackerSlot);
+  if (blockReason) throw new RuleError(blockReason);
   const foe = otherPlayer(who);
   const attacker = state.players[who].monsters[a.attackerSlot];
   if (!attacker) throw new RuleError("N\xE3o h\xE1 monstro atacante nesse espa\xE7o");
-  if (attacker.hasAttacked) throw new RuleError("Esse monstro j\xE1 atacou neste turno");
   const oppMonsters = state.players[foe].monsters;
   const hasTargets = oppMonsters.some((m) => m !== null);
   state.phase = "battle";
