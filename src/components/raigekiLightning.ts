@@ -1,207 +1,422 @@
-// Raio do Raigeki baseado na animação "Raigeki – Raio realista" enviada.
-// Canvas transparente, cinco impactos sequenciais, raio zigue-zague com ramificações,
-// núcleo branco/amarelo, halo vermelho/laranja, escurecimento, clarões e faíscas.
+// Adaptação directa da animação "Raigeki – Raio realista" fornecida em Raigekinovo.html.
+// Mantém o renderer Canvas transparente, cinco impactos sequenciais e a mesma
+// construção de zigue-zague, ramificações, núcleo, clarão, faíscas e tremor.
 
 export const STRIKE_DELAY_MS = 300;
 export const STRIKE_INTERVAL_MS = 380;
 export const STRIKE_DURATION_MS = 560;
 export const DESIGN_TARGET_SPACING = 124.5;
 
-type Ctx = CanvasRenderingContext2D;
+type Context = CanvasRenderingContext2D;
 type Point = [number, number];
+
 interface Target { x: number; y: number }
 interface Branch { pts: Point[]; w: number; from: number }
 interface Strike {
-  t: Target; i: number; t0: number; hit: boolean; gen: number; pulse: number;
-  base: Point[] | null; main: Point[] | null; br: Branch[];
+  t: Target;
+  i: number;
+  t0: number;
+  hit: boolean;
+  gen: number;
+  pulse: number;
+  base?: Point[];
+  main?: Point[];
+  branches: Branch[];
 }
 interface Particle { x: number; y: number; vx: number; vy: number; t0: number; life: number }
 interface Ring { x: number; y: number; t0: number }
 interface Glow extends Ring { rot: number }
 
 export interface RaigekiOptions {
-  width: number; height: number; scale: number; targets: Target[];
+  width: number;
+  height: number;
+  scale: number;
+  targets: Target[];
   onStrike?: (index: number) => void;
 }
-type Options = RaigekiOptions & {
-  startY: number; interval: number; growTime: number; duration: number;
-  flash: number; dim: number;
-};
+
+interface InternalOptions extends RaigekiOptions {
+  startY: number;
+  interval: number;
+  growTime: number;
+  duration: number;
+  flash: number;
+  dim: number;
+}
 
 export class RaigekiLightning {
-  private o: Options;
-  private blur: number;
-  private ctx: Ctx;
-  private off: HTMLCanvasElement;
-  private oc: Ctx;
+  private readonly options: InternalOptions;
+  private readonly blurScale: number;
+  private readonly context: Context;
+  private readonly offscreen: HTMLCanvasElement;
+  private readonly offscreenContext: Context;
   private strikes: Strike[] = [];
-  private parts: Particle[] = [];
+  private particles: Particle[] = [];
   private rings: Ring[] = [];
   private glows: Glow[] = [];
-  private flashA = 0;
-  private last = 0;
-  private raf = 0;
+  private flashAlpha = 0;
+  private lastTime = 0;
+  private animationFrame = 0;
 
-  constructor(canvas: HTMLCanvasElement, o: RaigekiOptions) {
-    this.o = { startY: -300, interval: STRIKE_INTERVAL_MS, growTime: 80, duration: STRIKE_DURATION_MS, flash: .75, dim: .35, ...o };
+  constructor(canvas: HTMLCanvasElement, options: RaigekiOptions) {
+    this.options = {
+      startY: -300,
+      interval: STRIKE_INTERVAL_MS,
+      growTime: 80,
+      duration: STRIKE_DURATION_MS,
+      flash: 0.75,
+      dim: 0.35,
+      ...options,
+    };
+
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    const k = dpr * o.scale;
-    this.blur = k;
-    canvas.width = Math.round(o.width * k);
-    canvas.height = Math.round(o.height * k);
-    this.ctx = canvas.getContext('2d')!;
-    this.ctx.setTransform(k, 0, 0, k, 0, 0);
-    // Mesmo buffer offscreen do HTML de referência: renderiza o raio completo
-    // em resolução física e compõe sobre o campo com o mesmo blend "lighter".
-    this.off = document.createElement('canvas');
-    this.off.width = canvas.width;
-    this.off.height = canvas.height;
-    this.oc = this.off.getContext('2d')!;
-    this.oc.setTransform(k, 0, 0, k, 0, 0);
+    const transformScale = dpr * options.scale;
+    this.blurScale = transformScale;
+
+    canvas.width = Math.round(options.width * transformScale);
+    canvas.height = Math.round(options.height * transformScale);
+    this.context = canvas.getContext('2d') as Context;
+    this.context.setTransform(transformScale, 0, 0, transformScale, 0, 0);
+
+    this.offscreen = document.createElement('canvas');
+    this.offscreen.width = canvas.width;
+    this.offscreen.height = canvas.height;
+    this.offscreenContext = this.offscreen.getContext('2d') as Context;
+    this.offscreenContext.setTransform(transformScale, 0, 0, transformScale, 0, 0);
+  }
+
+  private randomBetween(min: number, max: number) {
+    return min + Math.random() * (max - min);
   }
 
   private reset() {
-    this.strikes = []; this.parts = []; this.rings = []; this.glows = [];
-    this.flashA = 0;
+    this.strikes = [];
+    this.particles = [];
+    this.rings = [];
+    this.glows = [];
+    this.flashAlpha = 0;
   }
-  stop() {
-    cancelAnimationFrame(this.raf);
-    this.reset();
-    this.ctx.clearRect(0, 0, this.o.width, this.o.height);
-  }
-  private R(a: number, b: number) { return a + Math.random() * (b - a); }
 
+  stop() {
+    cancelAnimationFrame(this.animationFrame);
+    this.reset();
+    this.context.clearRect(0, 0, this.options.width, this.options.height);
+  }
+
+  private interpolate(a: Point, b: Point, amount: number): Point {
+    return [a[0] + (b[0] - a[0]) * amount, a[1] + (b[1] - a[1]) * amount];
+  }
+
+  /** Zigue-zague arredondado exactamente como o renderer do HTML fornecido. */
   private zigzag(x0: number, y0: number, x1: number, y1: number): Point[] {
-    const n = Math.max(6, Math.round((y1 - y0) / 70));
+    const count = Math.max(6, Math.round((y1 - y0) / 70));
     const vertices: Point[] = [[x0, y0]];
-    let sign = Math.random() < .5 ? -1 : 1;
-    for (let i = 1; i < n; i++) {
-      vertices.push([x0 + sign * this.R(24, 40), y0 + (y1 - y0) * (i / n) + this.R(-9, 9)]);
+    let sign = Math.random() < 0.5 ? -1 : 1;
+
+    for (let index = 1; index < count; index += 1) {
+      vertices.push([
+        x0 + sign * this.randomBetween(24, 40),
+        y0 + (y1 - y0) * (index / count) + this.randomBetween(-9, 9),
+      ]);
       sign = -sign;
     }
     vertices.push([x1, y1]);
-    const lerp = (a: Point, b: Point, t: number): Point => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
-    const toward = (a: Point, b: Point) => lerp(a, b, Math.min(.45, 16 / (Math.hypot(b[0] - a[0], b[1] - a[1]) || 1)));
+
     const points: Point[] = [vertices[0]];
-    const seg = (a: Point, b: Point) => { for (let k = 1; k <= 14; k++) points.push(lerp(a, b, k / 14)); };
+    const segment = (a: Point, b: Point) => {
+      for (let index = 1; index <= 14; index += 1) points.push(this.interpolate(a, b, index / 14));
+    };
+    const toward = (a: Point, b: Point) => this.interpolate(
+      a,
+      b,
+      Math.min(0.45, 16 / (Math.hypot(b[0] - a[0], b[1] - a[1]) || 1)),
+    );
+
     let start = vertices[0];
-    for (let i = 1; i < vertices.length - 1; i++) {
-      const a = toward(vertices[i], vertices[i - 1]), b = toward(vertices[i], vertices[i + 1]);
-      seg(start, a);
-      for (let k = 1; k <= 10; k++) {
-        const t = k / 10, u = 1 - t;
-        points.push([u*u*a[0] + 2*u*t*vertices[i][0] + t*t*b[0], u*u*a[1] + 2*u*t*vertices[i][1] + t*t*b[1]]);
+    for (let index = 1; index < vertices.length - 1; index += 1) {
+      const before = toward(vertices[index], vertices[index - 1]);
+      const after = toward(vertices[index], vertices[index + 1]);
+      segment(start, before);
+      for (let step = 1; step <= 10; step += 1) {
+        const t = step / 10;
+        const inverse = 1 - t;
+        points.push([
+          inverse * inverse * before[0] + 2 * inverse * t * vertices[index][0] + t * t * after[0],
+          inverse * inverse * before[1] + 2 * inverse * t * vertices[index][1] + t * t * after[1],
+        ]);
       }
-      start = b;
+      start = after;
     }
-    seg(start, vertices[vertices.length - 1]);
+    segment(start, vertices[vertices.length - 1]);
     return points;
   }
 
-  private strand(P: Point[], a: number, b: number, dir: number, bulge: number, w: number): Branch {
-    const p = P[a], q = P[b], path = this.zigzag(p[0], p[1], q[0], q[1]), m = path.length - 1;
-    const pts = path.map((pt, i): Point => [Math.max(10, Math.min(this.o.width - 10, pt[0] + dir * bulge * Math.sin(Math.PI * i / m))), pt[1]]);
-    pts[0] = [p[0], p[1]]; pts[m] = [q[0], q[1]];
-    return { pts, w, from: b };
+  private branch(points: Point[], from: number, to: number, direction: number, bulge: number, width: number): Branch {
+    const start = points[from];
+    const end = points[to];
+    const branchPath = this.zigzag(start[0], start[1], end[0], end[1]);
+    const last = branchPath.length - 1;
+    const bounded = branchPath.map((point, index): Point => [
+      Math.max(10, Math.min(this.options.width - 10, point[0] + direction * bulge * Math.sin(Math.PI * index / last))),
+      point[1],
+    ]);
+    bounded[0] = [start[0], start[1]];
+    bounded[last] = [end[0], end[1]];
+    return { pts: bounded, w: width, from: to };
   }
 
-  private build(s: Strike) {
-    const { x, y } = s.t;
-    if (!s.base) s.base = this.zigzag(x, this.o.startY, x, y);
-    const last = s.base.length - 1;
-    s.main = s.base;
-    s.br = [];
-    const first = Math.max(0, s.main.findIndex(p => p[1] >= 30));
-    const side = Math.random() < .5 ? -1 : 1;
-    s.br.push(this.strand(s.main, first, last, side, this.R(34,52), 1.1));
-    s.br.push(this.strand(s.main, first, last, -side, this.R(30,46), .55));
-    // Mantém exatamente as duas ramificações longas e conectadas do HTML enviado.
-    // Os pontos de impacto continuam sendo os alvos calculados pelo componente do duelo.
+  private buildStrike(strike: Strike) {
+    const { x, y } = strike.t;
+    if (!strike.base) strike.base = this.zigzag(x, this.options.startY, x, y);
+    const last = strike.base.length - 1;
+    strike.main = strike.base;
+    strike.branches = [];
+    const first = Math.max(0, strike.main.findIndex((point) => point[1] >= 30));
+    const side = Math.random() < 0.5 ? -1 : 1;
+    strike.branches.push(this.branch(strike.main, first, last, side, this.randomBetween(34, 52), 1.1));
+    strike.branches.push(this.branch(strike.main, first, last, -side, this.randomBetween(30, 46), 0.55));
   }
 
-  private sub(P: Point[], end: number): Point[] {
-    const f=Math.floor(end), out=P.slice(0,f+1);
-    if(f<P.length-1){const a=P[f],b=P[f+1],r=end-f;out.push([a[0]+(b[0]-a[0])*r,a[1]+(b[1]-a[1])*r]);}
-    return out;
+  private partialPath(points: Point[], end: number): Point[] {
+    const whole = Math.floor(end);
+    const result = points.slice(0, whole + 1);
+    if (whole < points.length - 1) {
+      const a = points[whole];
+      const b = points[whole + 1];
+      const remainder = end - whole;
+      result.push([a[0] + (b[0] - a[0]) * remainder, a[1] + (b[1] - a[1]) * remainder]);
+    }
+    return result;
   }
-  private path(c: Ctx, P: Point[]) {
-    c.beginPath(); P.forEach((p,i)=>i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1])); c.stroke();
+
+  private strokePath(context: Context, points: Point[]) {
+    context.beginPath();
+    points.forEach((point, index) => index === 0 ? context.moveTo(point[0], point[1]) : context.lineTo(point[0], point[1]));
+    context.stroke();
   }
-  private taper(c: Ctx, P: Point[], n: number, w0: number, w1: number, color: string) {
-    c.strokeStyle=color;
-    for(let i=0;i<P.length-1;i+=4){c.lineWidth=w0+(w1-w0)*(i/n);c.beginPath();c.moveTo(P[i][0],P[i][1]);for(let j=i+1;j<=Math.min(i+4,P.length-1);j++)c.lineTo(P[j][0],P[j][1]);c.stroke();}
+
+  private taperedStroke(context: Context, points: Point[], length: number, startWidth: number, endWidth: number, color: string) {
+    context.strokeStyle = color;
+    for (let index = 0; index < points.length - 1; index += 4) {
+      context.lineWidth = startWidth + (endWidth - startWidth) * (index / length);
+      context.beginPath();
+      context.moveTo(points[index][0], points[index][1]);
+      for (let next = index + 1; next <= Math.min(index + 4, points.length - 1); next += 1) {
+        context.lineTo(points[next][0], points[next][1]);
+      }
+      context.stroke();
+    }
   }
-  private drawFork(c: Ctx, b: Branch, end: number, layer: number) {
-    if(end<b.from)return;
-    const wb=7*b.w;
-    if(layer===0){c.shadowBlur=14*this.blur;c.strokeStyle='rgba(205,40,15,.55)';c.lineWidth=wb*1.8;this.path(c,b.pts);c.shadowBlur=0;}
-    else if(layer===1){c.strokeStyle='#ffb52e';c.lineWidth=wb;this.path(c,b.pts);}
-    else{c.strokeStyle='#fff4d2';c.lineWidth=Math.max(1.2,wb*.42);this.path(c,b.pts);}
+
+  private drawBranch(context: Context, branch: Branch, end: number, layer: number) {
+    if (end < branch.from) return;
+    const width = 7 * branch.w;
+    if (layer === 0) {
+      context.shadowBlur = 14 * this.blurScale;
+      context.strokeStyle = 'rgba(205,40,15,.55)';
+      context.lineWidth = width * 1.8;
+      this.strokePath(context, branch.pts);
+      context.shadowBlur = 0;
+    } else if (layer === 1) {
+      context.strokeStyle = '#ffb52e';
+      context.lineWidth = width;
+      this.strokePath(context, branch.pts);
+    } else {
+      context.strokeStyle = '#fff4d2';
+      context.lineWidth = Math.max(1.2, width * 0.42);
+      this.strokePath(context, branch.pts);
+    }
   }
-  private drawBolt(s: Strike,prog: number,alpha: number) {
-    // Renderização fiel ao HTML fornecido: buffer offscreen em tamanho integral,
-    // três camadas de brilho e ramificações conectadas ao raio principal.
-    const c=this.oc,W=this.o.width,H=this.o.height;
-    c.clearRect(0,0,W,H);
-    c.lineCap='round';c.lineJoin='round';c.shadowColor='#ff5a00';
-    const n=s.main!.length-1,end=prog*n,M=this.sub(s.main!,end);
-    c.shadowBlur=40*this.blur;c.strokeStyle='rgba(205,35,20,.75)';c.lineWidth=28;this.path(c,M);
-    c.shadowBlur=0;
-    for(const b of s.br)this.drawFork(c,b,end,0);
-    c.shadowColor='#ff8a00';c.shadowBlur=18*this.blur;c.strokeStyle='rgba(255,140,25,.95)';c.lineWidth=19;this.path(c,M);
-    c.shadowBlur=0;
-    this.taper(c,M,n,18,8.5,'#ffd23f');
-    for(const b of s.br)this.drawFork(c,b,end,1);
-    this.taper(c,M,n,11,4.5,'#fff6dc');
-    for(const b of s.br)this.drawFork(c,b,end,2);
-    const g=this.ctx;
-    g.globalCompositeOperation='lighter';
-    g.globalAlpha=alpha;
-    g.drawImage(this.off,0,0,W,H);
-    g.globalAlpha=1;
+
+  private drawBolt(strike: Strike, progress: number, alpha: number) {
+    const context = this.offscreenContext;
+    const { width, height } = this.options;
+    context.clearRect(0, 0, width, height);
+    context.lineCap = 'round';
+    context.lineJoin = 'round';
+    context.shadowColor = '#ff5a00';
+
+    const points = strike.main as Point[];
+    const length = points.length - 1;
+    const visible = this.partialPath(points, progress * length);
+
+    context.shadowBlur = 40 * this.blurScale;
+    context.strokeStyle = 'rgba(205,35,20,.75)';
+    context.lineWidth = 28;
+    this.strokePath(context, visible);
+    context.shadowBlur = 0;
+    strike.branches.forEach((branch) => this.drawBranch(context, branch, progress * length, 0));
+
+    context.shadowColor = '#ff8a00';
+    context.shadowBlur = 18 * this.blurScale;
+    context.strokeStyle = 'rgba(255,140,25,.95)';
+    context.lineWidth = 19;
+    this.strokePath(context, visible);
+    context.shadowBlur = 0;
+    this.taperedStroke(context, visible, length, 18, 8.5, '#ffd23f');
+    strike.branches.forEach((branch) => this.drawBranch(context, branch, progress * length, 1));
+    this.taperedStroke(context, visible, length, 11, 4.5, '#fff6dc');
+    strike.branches.forEach((branch) => this.drawBranch(context, branch, progress * length, 2));
+
+    this.context.globalCompositeOperation = 'lighter';
+    this.context.globalAlpha = alpha;
+    this.context.drawImage(this.offscreen, 0, 0, width, height);
+    this.context.globalAlpha = 1;
   }
-  private impact(s: Strike,now: number) {
-    const {x,y}=s.t;this.glows.push({x,y,t0:now,rot:Math.random()*6});this.rings.push({x,y,t0:now});
-    for(let i=0;i<44;i++){const a=-Math.PI*this.R(.02,.98),v=this.R(200,520);this.parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,t0:now,life:this.R(300,650)});}
-    this.flashA=Math.max(this.flashA,this.o.flash);this.o.onStrike?.(s.i);
+
+  private impact(strike: Strike, now: number) {
+    const { x, y } = strike.t;
+    this.glows.push({ x, y, t0: now, rot: Math.random() * 6 });
+    this.rings.push({ x, y, t0: now });
+    for (let index = 0; index < 44; index += 1) {
+      const angle = -Math.PI * this.randomBetween(0.02, 0.98);
+      const velocity = this.randomBetween(200, 520);
+      this.particles.push({
+        x,
+        y,
+        vx: Math.cos(angle) * velocity,
+        vy: Math.sin(angle) * velocity,
+        t0: now,
+        life: this.randomBetween(300, 650),
+      });
+    }
+    this.flashAlpha = Math.max(this.flashAlpha, this.options.flash);
+    this.options.onStrike?.(strike.i);
   }
 
   play() {
-    this.reset();const now=performance.now();
-    this.strikes=this.o.targets.map((t,i)=>({t,i,t0:now+STRIKE_DELAY_MS+i*this.o.interval,hit:false,gen:0,pulse:1,base:null,main:null,br:[]}));
-    this.last=now;this.raf=requestAnimationFrame(n=>this.frame(n));
+    this.reset();
+    const now = performance.now();
+    this.strikes = this.options.targets.map((target, index) => ({
+      t: target,
+      i: index,
+      t0: now + STRIKE_DELAY_MS + index * this.options.interval,
+      hit: false,
+      gen: 0,
+      pulse: 1,
+      branches: [],
+    }));
+    this.lastTime = now;
+    this.animationFrame = requestAnimationFrame((time) => this.frame(time));
   }
+
   private frame(now: number) {
-    const c=this.ctx,o=this.o,W=o.width,H=o.height,dt=Math.max(0,Math.min(.05,(now-this.last)/1000));this.last=now;
-    c.clearRect(0,0,W,H);
-    const first=this.strikes[0].t0,end=this.strikes[this.strikes.length-1].t0+o.duration;
-    const dimA=o.dim*Math.min(1,Math.max(0,(now-first+200)/200))*Math.min(1,Math.max(0,(end+300-now)/300));
-    if(dimA>0){c.fillStyle=`rgba(4,8,38,${dimA})`;c.fillRect(0,0,W,H);}
-    for(const s of this.strikes){
-      const t=now-s.t0;if(t<0||t>o.duration)continue;
-      const prog=Math.min(1,t/o.growTime);
-      if(!s.main){this.build(s);s.gen=now;}
-      else if(prog>=1&&now-s.gen>55){this.build(s);s.gen=now;s.pulse=t<320&&Math.random()<.35?this.R(.35,.6):1;}
-      if(!s.hit&&prog>=1){s.hit=true;this.impact(s,now);}
-      const fade=Math.max(0,1-t/o.duration),x=s.t.x;
-      const og=c.createRadialGradient(x,o.startY,0,x,o.startY,110);og.addColorStop(0,'rgba(255,245,220,.9)');og.addColorStop(1,'rgba(255,110,20,0)');
-      c.fillStyle=og;c.globalAlpha=fade;c.beginPath();c.arc(x,o.startY,110,0,7);c.fill();c.globalAlpha=1;c.globalCompositeOperation='source-over';
-      const fs=300,a=(t<fs?1:1-(t-fs)/(o.duration-fs))*(t<320?s.pulse:1);this.drawBolt(s,prog,Math.max(0,a));
+    const context = this.context;
+    const { width, height } = this.options;
+    const delta = Math.max(0, Math.min(0.05, (now - this.lastTime) / 1000));
+    this.lastTime = now;
+    context.clearRect(0, 0, width, height);
+
+    const first = this.strikes[0].t0;
+    const end = this.strikes[this.strikes.length - 1].t0 + this.options.duration;
+    const dimAlpha = this.options.dim
+      * Math.min(1, Math.max(0, (now - first + 200) / 200))
+      * Math.min(1, Math.max(0, (end + 300 - now) / 300));
+    if (dimAlpha > 0) {
+      context.fillStyle = `rgba(4,8,38,${dimAlpha})`;
+      context.fillRect(0, 0, width, height);
     }
-    c.globalCompositeOperation='lighter';
-    this.glows=this.glows.filter(g=>now-g.t0<520);
-    for(const g of this.glows){const k=(now-g.t0)/520,r=80+190*k,a=Math.pow(1-k,.7),gr=c.createRadialGradient(g.x,g.y,0,g.x,g.y,r);
-      gr.addColorStop(0,`rgba(255,255,245,${a})`);gr.addColorStop(.3,`rgba(255,215,100,${a*.85})`);gr.addColorStop(.6,`rgba(255,110,20,${a*.5})`);gr.addColorStop(1,'rgba(220,40,0,0)');
-      c.fillStyle=gr;c.beginPath();c.arc(g.x,g.y,r,0,7);c.fill();c.strokeStyle=`rgba(255,220,120,${a})`;c.lineCap='round';
-      const L=200*(1-Math.pow(1-k,3));for(let i=0;i<0;i++){const ang=g.rot+i*Math.PI/5+(i%2?.12:0),len=L*(i%2?.6:1);c.lineWidth=7*a+1.5;c.beginPath();c.moveTo(g.x,g.y);c.lineTo(g.x+Math.cos(ang)*len,g.y+Math.sin(ang)*len*.75);c.stroke();}
+
+    for (const strike of this.strikes) {
+      const elapsed = now - strike.t0;
+      if (elapsed < 0 || elapsed > this.options.duration) continue;
+      const progress = Math.min(1, elapsed / this.options.growTime);
+      if (!strike.main) {
+        this.buildStrike(strike);
+        strike.gen = now;
+      } else if (progress >= 1 && now - strike.gen > 55) {
+        this.buildStrike(strike);
+        strike.gen = now;
+        strike.pulse = elapsed < 320 && Math.random() < 0.35 ? this.randomBetween(0.35, 0.6) : 1;
+      }
+      if (!strike.hit && progress >= 1) {
+        strike.hit = true;
+        this.impact(strike, now);
+      }
+
+      const fade = Math.max(0, 1 - elapsed / this.options.duration);
+      const alpha = (elapsed < 300 ? 1 : 1 - (elapsed - 300) / (this.options.duration - 300))
+        * (elapsed < 320 ? strike.pulse : 1);
+      const originGlow = context.createRadialGradient(
+        strike.t.x,
+        this.options.startY,
+        0,
+        strike.t.x,
+        this.options.startY,
+        110,
+      );
+      originGlow.addColorStop(0, 'rgba(255,245,220,.9)');
+      originGlow.addColorStop(1, 'rgba(255,110,20,0)');
+      context.fillStyle = originGlow;
+      context.globalAlpha = fade;
+      context.beginPath();
+      context.arc(strike.t.x, this.options.startY, 110, 0, 7);
+      context.fill();
+      context.globalAlpha = 1;
+      context.globalCompositeOperation = 'source-over';
+      this.drawBolt(strike, progress, Math.max(0, alpha));
     }
-    this.rings=this.rings.filter(r=>now-r.t0<480);
-    for(const r of this.rings){const k=(now-r.t0)/480,rad=14+160*k;c.strokeStyle=`rgba(255,150,40,${1-k})`;c.lineWidth=2+6*(1-k);c.beginPath();c.ellipse(r.x,r.y+14,rad,rad*.32,0,0,7);c.stroke();}
-    this.parts=this.parts.filter(p=>now-p.t0<p.life);c.lineCap='round';
-    for(const p of this.parts){const k=(now-p.t0)/p.life;p.vy+=950*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;c.strokeStyle=`rgba(255,190,70,${1-k})`;c.lineWidth=2.6*(1-k)+.6;c.beginPath();c.moveTo(p.x,p.y);c.lineTo(p.x-p.vx*.035,p.y-p.vy*.035);c.stroke();}
-    if(this.flashA>0){c.fillStyle=`rgba(255,250,205,${this.flashA})`;c.fillRect(0,0,W,H);this.flashA=Math.max(0,this.flashA-dt*2.4);}
-    c.globalCompositeOperation='source-over';
-    if(now>end+300&&!this.parts.length&&!this.glows.length&&!this.rings.length&&this.flashA<=0){c.clearRect(0,0,W,H);return;}
-    this.raf=requestAnimationFrame(n=>this.frame(n));
+
+    context.globalCompositeOperation = 'lighter';
+    this.glows = this.glows.filter((glow) => now - glow.t0 < 520);
+    for (const glow of this.glows) {
+      const progress = (now - glow.t0) / 520;
+      const radius = 80 + 190 * progress;
+      const alpha = Math.pow(1 - progress, 0.7);
+      const gradient = context.createRadialGradient(glow.x, glow.y, 0, glow.x, glow.y, radius);
+      gradient.addColorStop(0, `rgba(255,255,245,${alpha})`);
+      gradient.addColorStop(0.3, `rgba(255,215,100,${alpha * 0.85})`);
+      gradient.addColorStop(0.6, `rgba(255,110,20,${alpha * 0.5})`);
+      gradient.addColorStop(1, 'rgba(220,40,0,0)');
+      context.fillStyle = gradient;
+      context.beginPath();
+      context.arc(glow.x, glow.y, radius, 0, 7);
+      context.fill();
+    }
+
+    this.rings = this.rings.filter((ring) => now - ring.t0 < 480);
+    for (const ring of this.rings) {
+      const progress = (now - ring.t0) / 480;
+      const radius = 14 + 160 * progress;
+      context.strokeStyle = `rgba(255,150,40,${1 - progress})`;
+      context.lineWidth = 2 + 6 * (1 - progress);
+      context.beginPath();
+      context.ellipse(ring.x, ring.y + 14, radius, radius * 0.32, 0, 0, 7);
+      context.stroke();
+    }
+
+    this.particles = this.particles.filter((particle) => now - particle.t0 < particle.life);
+    context.lineCap = 'round';
+    for (const particle of this.particles) {
+      const progress = (now - particle.t0) / particle.life;
+      particle.vy += 950 * delta;
+      particle.x += particle.vx * delta;
+      particle.y += particle.vy * delta;
+      context.strokeStyle = `rgba(255,190,70,${1 - progress})`;
+      context.lineWidth = 2.6 * (1 - progress) + 0.6;
+      context.beginPath();
+      context.moveTo(particle.x, particle.y);
+      context.lineTo(particle.x - particle.vx * 0.035, particle.y - particle.vy * 0.035);
+      context.stroke();
+    }
+
+    if (this.flashAlpha > 0) {
+      context.fillStyle = `rgba(255,250,205,${this.flashAlpha})`;
+      context.fillRect(0, 0, width, height);
+      this.flashAlpha = Math.max(0, this.flashAlpha - delta * 2.4);
+    }
+    context.globalCompositeOperation = 'source-over';
+
+    if (
+      now > end + 300
+      && this.particles.length === 0
+      && this.glows.length === 0
+      && this.rings.length === 0
+      && this.flashAlpha <= 0
+    ) {
+      this.context.clearRect(0, 0, width, height);
+      return;
+    }
+    this.animationFrame = requestAnimationFrame((time) => this.frame(time));
   }
 }
