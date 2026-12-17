@@ -86,20 +86,33 @@ function iconSlug(value: string): string {
   return value.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '');
 }
 
-/** Ícone pequeno para a faixa de metadados da carta atual. */
+/** Ícone de atributo da carta (não representa o tipo/categoria). */
 export function cardBadgeIconPath(card: Card): string {
   if (card.kind === 'monster') {
     return `/card-icons/attributes/att_${iconSlug(card.attribute ?? 'Dark')}.png`;
   }
-  if (card.kind === 'magic') return '/card-icons/attributes/att_spell.png';
-  if (card.kind === 'trap') return '/card-icons/attributes/att_trap.png';
-  return `/card-icons/st-types/st_${iconSlug(card.kind)}.png`;
+  if (card.kind === 'magic' || card.kind === 'equip' || card.kind === 'ritual') {
+    return '/card-icons/attributes/att_spell.png';
+  }
+  return '/card-icons/attributes/att_trap.png';
 }
 
-/** Ícone de tipo de monstro; cartas de magia/armadilha não exibem este campo. */
+/** Ícone de tipo/categoria: tipo de monstro ou subtipo de Magia/Armadilha. */
+export function cardTypeIconPath(card: Card): string | undefined {
+  if (card.kind === 'monster') {
+    return `/card-icons/monster-types/type_${iconSlug(card.type)}.png`;
+  }
+  const slug = iconSlug(card.type);
+  const supportedSpellTrapTypes = new Set(['continuous', 'counter', 'equip', 'field', 'quickplay', 'ritual']);
+  if (supportedSpellTrapTypes.has(slug)) return `/card-icons/st-types/st_${slug}.png`;
+  if (card.kind === 'equip') return '/card-icons/st-types/st_equip.png';
+  if (card.kind === 'ritual') return '/card-icons/st-types/st_ritual.png';
+  return undefined;
+}
+
+/** Compatibilidade para consumidores que ainda solicitam especificamente tipo de monstro. */
 export function cardMonsterTypeIconPath(card: Card): string | undefined {
-  if (card.kind !== 'monster') return undefined;
-  return `/card-icons/monster-types/type_${iconSlug(card.type)}.png`;
+  return card.kind === 'monster' ? cardTypeIconPath(card) : undefined;
 }
 
 export const CARD_STAT_ICON_PATHS = {
