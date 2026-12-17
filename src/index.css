@@ -988,9 +988,11 @@ button:focus-visible {
 /* Prévia: rótulos ATK/DEF ao lado dos ícones e valores, em qualquer tela. */
 .card-preview-overlay .fm-card-stats { justify-content: center; gap: 1.5cqw; padding-inline: 0; font-size: 7.6cqw; }
 
-/* Desktop: números maiores na mão. */
+/* Desktop: rodapé simplificado na mão; mantém apenas ATK/DEF ou o atributo. */
 @media (min-width: 1024px) {
+  .arena-board .hand-zone .fm-card-meta { display: none; }
   .arena-board .hand-zone .fm-card-stats { justify-content: center; gap: 1.5cqw; padding: 0.5cqw 0; font-size: 17.5cqw; }
+  .arena-board .hand-zone .fm-card-stats--attribute { justify-content: center; }
 }
 
 .arena-vars {
