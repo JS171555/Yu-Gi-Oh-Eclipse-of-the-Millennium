@@ -131,11 +131,8 @@ export class RaigekiLightning {
     const side = Math.random() < .5 ? -1 : 1;
     s.br.push(this.strand(s.main, first, last, side, this.R(34,52), 1.1));
     s.br.push(this.strand(s.main, first, last, -side, this.R(30,46), .55));
-    const count = 2 + Math.floor(this.R(1, 3));
-    for (let i=0;i<count;i++) {
-      const a=Math.floor(this.R(.18,.72)*last), b=Math.min(last-3,a+Math.floor(this.R(10,24)));
-      if(b>a+2) s.br.push(this.loop(s.main,a,b));
-    }
+    // Mantém exatamente as duas ramificações longas e conectadas do HTML enviado.
+    // Os pontos de impacto continuam sendo os alvos calculados pelo componente do duelo.
   }
 
   private sub(P: Point[], end: number): Point[] {
