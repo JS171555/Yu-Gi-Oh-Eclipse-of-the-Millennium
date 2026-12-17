@@ -21,6 +21,8 @@ export interface CardViewProps {
   showStatLabels?: boolean;
   /** Oculta o badge e o texto superior de cartas Magic em prévias animadas. */
   hideMagicMetadata?: boolean;
+  /** Substitui o rótulo de categoria Magic nesta instância da carta. */
+  magicMetadataLabel?: string;
   /** Aplica a textura Fusion apenas quando esta instância foi obtida por fusão. */
   isFusionResult?: boolean;
   className?: string;
@@ -43,7 +45,7 @@ function CardIcon({ src, className }: { src: string; className: string }) {
 }
 
 /** Carta de proporção tradicional que escala por container query (funciona em qualquer tamanho). */
-export const CardView = memo(function CardView({ cardId, faceDown = false, star, stats, useLocalArt = false, showIcons = true, showStatIcons = true, showStatLabels = false, hideMagicMetadata = false, isFusionResult = false, className = '' }: CardViewProps) {
+export const CardView = memo(function CardView({ cardId, faceDown = false, star, stats, useLocalArt = false, showIcons = true, showStatIcons = true, showStatLabels = false, hideMagicMetadata = false, magicMetadataLabel, isFusionResult = false, className = '' }: CardViewProps) {
   // Carta oculta do oponente no PvP chega com cardId 0: sempre mostra o verso, nunca consulta o catálogo.
   const card = cardId === null || faceDown ? undefined : db.findCard(cardId);
   if (!card) {
@@ -86,7 +88,7 @@ export const CardView = memo(function CardView({ cardId, faceDown = false, star,
           <div className="fm-card-meta">
             <span className="fm-card-meta-item">
               {showIcons ? <CardIcon src={cardBadgeIconPath(card)} className="fm-card-badge-icon" /> : null}
-              {isMonster ? `★${card.level}` : card.kind === 'magic' ? 'MAGIA' : card.kind === 'equip' ? 'EQUIP' : card.kind === 'ritual' ? 'RITUAL' : 'TRAP'}
+              {isMonster ? `★${card.level}` : card.kind === 'magic' ? (magicMetadataLabel ?? 'MAGIA') : card.kind === 'equip' ? 'EQUIP' : card.kind === 'ritual' ? 'RITUAL' : 'TRAP'}
             </span>
             {isMonster ? (
               <span className="fm-card-meta-item">
