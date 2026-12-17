@@ -32,7 +32,6 @@ export class RaigekiLightning {
   private o: Options;
   private blur: number;
   private ctx: Ctx;
-  private canvas: HTMLCanvasElement;
   private off: HTMLCanvasElement;
   private oc: Ctx;
   private strikes: Strike[] = [];
@@ -52,7 +51,6 @@ export class RaigekiLightning {
     canvas.height = Math.round(o.height * k);
     this.ctx = canvas.getContext('2d')!;
     this.ctx.setTransform(k, 0, 0, k, 0, 0);
-    this.canvas = canvas;
     // Mesmo buffer offscreen do HTML de referência: renderiza o raio completo
     // em resolução física e compõe sobre o campo com o mesmo blend "lighter".
     this.off = document.createElement('canvas');
