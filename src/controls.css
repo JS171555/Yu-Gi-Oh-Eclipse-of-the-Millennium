@@ -477,10 +477,10 @@ button:focus-visible {
 @media (min-width: 768px) {
   .duel-action-button.has-duel-action-asset {
     box-sizing: border-box;
-    flex: 1 1 0;
+    flex: 1 1 0%;
     height: 53px;
     min-height: 53px;
-    width: 0;
+    align-self: stretch;
     padding: 0;
     overflow: hidden;
     border-color: transparent;
