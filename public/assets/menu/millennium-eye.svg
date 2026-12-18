@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" width="100%" height="100%">
+
+  <g id="parte-superior" fill="none" stroke="#d9b25a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M 180,192
+             L 235,192
+             C 292,192 316,106 400,106
+             C 484,106 508,192 565,192
+             L 620,192" />
+    <path d="M 180,250
+             L 235,250
+             C 292,250 316,165 400,165
+             C 484,165 508,250 565,250
+             L 620,250" />
+    <path d="M 180,192 A 29,29 0 0 0 180,250" />
+    <path d="M 620,192 A 29,29 0 0 1 620,250" />
+  </g>
+
+
+  <g id="parte-inferior" fill="none" stroke="#d9b25a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M 180,250
+             L 235,250
+             C 292,250 316,335 400,335
+             C 484,335 508,250 565,250
+             L 620,250" />
+    <path d="M 180,308
+             L 235,308
+             C 292,308 316,394 400,394
+             C 484,394 508,308 565,308
+             L 620,308" />
+    <path d="M 180,250 A 29,29 0 0 0 180,308" />
+    <path d="M 620,250 A 29,29 0 0 1 620,308" />
+  </g>
+</svg>
