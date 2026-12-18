@@ -1,7 +1,8 @@
 // Animação do raio do Raigeki (versão leve, em Canvas transparente).
-// Um raio amarelo de cor sólida em zigue-zague, que começa acima da tela e atinge
-// as zonas da esquerda para a direita, um de cada vez. Cada raio tem dois ramos
-// ligados ao raio central (um médio e um fino) e termina num leque de lâminas.
+// Raio em zigue-zague que começa acima da tela e atinge as zonas da esquerda para a
+// direita, um de cada vez. Cada raio é desenhado em camadas de cor sólida (borda vermelha,
+// brilho laranja, corpo amarelo e núcleo branco-creme), afina até o ponto de impacto e tem
+// dois ramos ligados ao raio central (um médio e um fino). O impacto é um leque de lâminas.
 // Sem sombras, sem canvas extra e sem partículas: só linhas e preenchimentos sólidos.
 
 export const STRIKE_DELAY_MS = 160;
@@ -40,7 +41,7 @@ interface InternalOptions extends RaigekiOptions {
   interval: number;
   growTime: number;
   duration: number;
-  color: string;
+  palette: Array<[string, number]>; // [cor, largura relativa], de fora para dentro
   flash: number;
   dim: number;
 }
@@ -64,7 +65,7 @@ export class RaigekiLightning {
       interval: STRIKE_INTERVAL_MS,
       growTime: 45,
       duration: STRIKE_DURATION_MS,
-      color: '#ffe970',
+      palette: [['#c8321a', 1.55], ['#ff8a1f', 1.25], ['#ffd84a', 1], ['#fff7dc', 0.55]],
       flash: 0.45,
       dim: 0.35,
       ...options,
@@ -158,14 +159,6 @@ export class RaigekiLightning {
     return out;
   }
 
-  private stroke(points: Point[]) {
-    const c = this.context;
-    c.beginPath();
-    c.moveTo(points[0][0], points[0][1]);
-    for (let i = 1; i < points.length; i += 1) c.lineTo(points[i][0], points[i][1]);
-    c.stroke();
-  }
-
   private taper(points: Point[], total: number, w0: number, w1: number) {
     const c = this.context;
     for (let i = 0; i < points.length - 1; i += 4) {
@@ -184,13 +177,16 @@ export class RaigekiLightning {
     const scale = 0.35 + 0.65 * Math.min(1, alpha); // o raio afina até sumir
     c.lineCap = 'round';
     c.lineJoin = 'round';
-    c.strokeStyle = this.options.color;
-    this.taper(this.partial(strike.main, progress * total), total, 18 * scale, 9 * scale);
-    // Os ramos só aparecem quando o raio chega ao alvo: nunca ficam com ponta solta.
-    if (progress >= 1) {
-      for (const branch of strike.branches) {
-        c.lineWidth = Math.max(1.5, 7 * branch.w * scale);
-        this.stroke(branch.pts);
+    const main = this.partial(strike.main, progress * total);
+    // Camadas de cor, de fora para dentro. Tudo afina até a ponta no ponto de impacto.
+    for (const [color, k] of this.options.palette) {
+      c.strokeStyle = color;
+      this.taper(main, total, 46 * scale * k, 5 * scale * k);
+      // Os ramos só aparecem quando o raio chega ao alvo: nunca ficam com ponta solta.
+      if (progress >= 1) {
+        for (const branch of strike.branches) {
+          this.taper(branch.pts, branch.pts.length - 1, 13 * branch.w * scale * k, 1.6 * scale * k);
+        }
       }
     }
   }
@@ -214,7 +210,10 @@ export class RaigekiLightning {
   private drawBurst(burst: Burst, k: number) {
     const c = this.context;
     c.globalAlpha = 1 - k;
-    c.fillStyle = this.options.color;
+    c.fillStyle = '#ffd84a';
+    c.strokeStyle = '#d4401c';
+    c.lineWidth = 2.5;
+    c.lineJoin = 'round';
     const grow = 1 - Math.pow(1 - Math.min(1, k * 2.4), 3);
     const shrink = 1 - k * k;
     for (const blade of burst.blades) {
@@ -233,6 +232,7 @@ export class RaigekiLightning {
       c.quadraticCurveTo(midX + nx * width * 0.35, midY + ny * width * 0.35, tipX, tipY);
       c.quadraticCurveTo(midX - nx * width * 0.35, midY - ny * width * 0.35, burst.x - (nx * width) / 2, burst.y - (ny * width) / 2);
       c.fill();
+      c.stroke();
     }
     c.globalAlpha = 1;
   }
