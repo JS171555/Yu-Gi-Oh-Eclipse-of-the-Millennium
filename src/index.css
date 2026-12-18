@@ -4010,7 +4010,7 @@ button:focus-visible {
     position: absolute;
     z-index: 0;
     inset: 0;
-    background: url('/assets/menu/millennium-eye.svg?v=96f0433') center / contain no-repeat;
+    background: url('/assets/menu/millennium-eye.svg?v=96f0433') center / min(140vw, 1800px) auto no-repeat;
     content: '';
     filter: drop-shadow(0 0 10px rgba(217, 178, 90, .22));
     pointer-events: none;
@@ -4025,6 +4025,9 @@ button:focus-visible {
   .main-menu-screen:not(.is-auth) .main-menu__stage-content {
     position: relative;
     z-index: 1;
+    align-items: center;
+    justify-items: center;
+    margin: 0;
   }
 
   .main-menu-screen:not(.is-auth) .main-menu__circular-nav {
@@ -4032,6 +4035,7 @@ button:focus-visible {
     min-height: 390px;
     height: auto;
     margin: 0 auto;
+    place-self: center;
   }
 
   .main-menu-screen:not(.is-auth) .main-menu__orb-wrap {
