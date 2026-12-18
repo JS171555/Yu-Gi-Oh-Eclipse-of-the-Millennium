@@ -4066,6 +4066,11 @@ button:focus-visible {
     z-index: 1;
   }
 
+  .main-menu-screen:not(.is-auth) .main-menu__orb-option:not(.is-settings) strong {
+    font-size: clamp(14px, 1.7vw, 21px);
+    letter-spacing: .09em;
+  }
+
   .main-menu-screen:not(.is-auth) .main-menu__orb-option.is-settings strong {
     max-width: 90%;
     font-size: clamp(10px, 1.1vw, 15px);
