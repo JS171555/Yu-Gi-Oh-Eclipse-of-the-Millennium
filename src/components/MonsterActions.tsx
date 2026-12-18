@@ -47,11 +47,7 @@ export function MonsterActions({ game, slot, compact }: { game: GameState; slot:
           <span className="desktop-button-label">{nextPosition === 'attack' ? 'Mudar para ataque' : 'Mudar para defesa'}</span>
         </button>
       </div>
-      {attacking ? (
-        <p className="text-xs text-gold" role="status">
-          Escolha o alvo: um monstro destacado do oponente{game.players.opponent.monsters.every((x) => x === null) ? ' ou o botão ATAQUE DIRETO' : ''}.
-        </p>
-      ) : !canAttack && attackReason ? (
+      {!canAttack && attackReason ? (
         <p className="text-xs text-sand/70">{attackReason}</p>
       ) : null}
       {posReason && !attackReason ? <p className="text-xs text-sand/70">{posReason}</p> : null}
