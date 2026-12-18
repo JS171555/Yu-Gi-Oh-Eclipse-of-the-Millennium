@@ -476,9 +476,9 @@ button:focus-visible {
 
 @media (min-width: 768px) {
   [data-testid="monster-actions"] .duel-action-button.has-duel-action-asset {
-    flex: 1 1 0;
-    width: 50%;
-    max-width: 50%;
+    flex: 0 0 calc((100% - 8px) / 2);
+    width: calc((100% - 8px) / 2);
+    max-width: calc((100% - 8px) / 2);
     min-width: 0;
     padding-inline: 0;
   }
@@ -494,6 +494,7 @@ button:focus-visible {
     border-color: transparent;
     background: transparent;
     box-shadow: none;
+    color: transparent;
   }
 
   .duel-action-button.has-duel-action-asset::after {
@@ -502,14 +503,15 @@ button:focus-visible {
 
   .duel-action-button.has-duel-action-asset > svg,
   .duel-action-button.has-duel-action-asset > .desktop-button-label {
-    display: none;
+    display: none !important;
   }
 
   .duel-action-button.has-duel-action-asset .duel-action-asset {
     display: block;
     width: 100%;
     height: 100%;
-    flex: 1 1 auto;
+    flex: 0 0 100%;
+    min-width: 100%;
     background-position: center;
     background-repeat: no-repeat;
     background-size: 100% 100%;
