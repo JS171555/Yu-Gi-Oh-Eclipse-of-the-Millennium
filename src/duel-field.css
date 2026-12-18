@@ -182,6 +182,13 @@
 .terrain-spell-card .fm-card-art img { width: 100%; height: 100%; object-fit: fill; object-position: center; }
 .terrain-spell-card .fm-card { border-color: color-mix(in srgb, var(--terrain-cinema-light) 48%, #fff); box-shadow: inset 0 0 0 1cqw rgba(0, 0, 0, 0.35), 0 0 9px color-mix(in srgb, var(--terrain-cinema-light) 36%, transparent), 0 0 24px color-mix(in srgb, var(--terrain-cinema-light) 22%, transparent); animation: terrain-spell-card-aura 1.1s ease-in-out 0.55s 3; }
 .terrain-transition[data-terrain-effect='yami'] .terrain-spell-card { filter: drop-shadow(0 0 6px rgba(177, 121, 222, 0.56)) drop-shadow(0 12px 20px rgba(0, 0, 0, 0.8)); }
+/* Rodapé com o mesmo fundo da caixa do nome (parte superior), envolvendo o ícone de atributo. */
+.terrain-spell-card .fm-card .fm-card-stats--attribute {
+  background: linear-gradient(180deg, rgba(32, 32, 44, 0.42), rgba(32, 32, 44, 0.26)) !important;
+  border-color: rgba(255, 255, 255, 0.2) !important;
+  border-radius: 1.5cqw !important;
+}
+.terrain-spell-card .fm-card-attribute-icon { width: 13.5cqw; height: 13.5cqw; }
 @keyframes terrain-overlay-life {
   0%, 100% { opacity: 0; }
   4%, 91% { opacity: 1; }
