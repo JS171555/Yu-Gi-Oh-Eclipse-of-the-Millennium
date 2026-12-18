@@ -22,7 +22,7 @@ export function MonsterActions({ game, slot, compact }: { game: GameState; slot:
       <div className="flex gap-2">
         <button
           type="button"
-          className={`${attacking ? 'btn-ghost is-on' : 'btn-gold'} duel-action-button duel-action-button--attack inline-flex min-w-0 flex-1 items-center justify-center py-2 text-sm${attacking ? '' : ' has-duel-action-asset'}`}
+          className={`${attacking ? 'btn-ghost is-on' : 'btn-gold'} duel-action-button duel-action-button--attack has-duel-action-asset inline-flex min-w-0 flex-1 items-center justify-center py-2 text-sm`}
           disabled={!canAttack && !attacking}
           aria-label={attacking ? 'Cancelar ataque' : 'Atacar'}
           onClick={() => {
@@ -30,7 +30,7 @@ export function MonsterActions({ game, slot, compact }: { game: GameState; slot:
             else setAttacker(slot);
           }}
         >
-          {!attacking ? <span className="duel-action-asset duel-action-asset--attack" aria-hidden="true" /> : null}
+          <span className={`duel-action-asset ${attacking ? 'duel-action-asset--cancel' : 'duel-action-asset--attack'}`} aria-hidden="true" />
           {attacking ? <X className="h-5 w-5" aria-hidden="true" /> : <Swords className="h-5 w-5" aria-hidden="true" />}
           <span className="desktop-button-label">{attacking ? 'Cancelar ataque' : 'Atacar'}</span>
         </button>

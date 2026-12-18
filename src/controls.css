@@ -509,6 +509,10 @@ button:focus-visible {
     background-image: url('/assets/duel-buttons/attack.webp');
   }
 
+  .duel-action-asset--cancel {
+    background-image: url('/assets/duel-buttons/cancel-attack.webp');
+  }
+
   .duel-action-asset--position {
     background-image: url('/assets/duel-buttons/position-toggle.webp');
   }
