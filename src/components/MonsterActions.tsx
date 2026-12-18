@@ -22,7 +22,7 @@ export function MonsterActions({ game, slot, compact }: { game: GameState; slot:
       <div className="flex gap-2">
         <button
           type="button"
-          className={attacking ? 'btn-ghost is-on inline-flex min-w-0 flex-1 items-center justify-center py-2 text-sm' : 'btn-gold inline-flex min-w-0 flex-1 items-center justify-center py-2 text-sm'}
+          className={`${attacking ? 'btn-ghost is-on' : 'btn-gold'} duel-action-button duel-action-button--attack inline-flex min-w-0 flex-1 items-center justify-center py-2 text-sm${attacking ? '' : ' has-duel-action-asset'}`}
           disabled={!canAttack && !attacking}
           aria-label={attacking ? 'Cancelar ataque' : 'Atacar'}
           onClick={() => {
@@ -30,17 +30,19 @@ export function MonsterActions({ game, slot, compact }: { game: GameState; slot:
             else setAttacker(slot);
           }}
         >
+          {!attacking ? <span className="duel-action-asset duel-action-asset--attack" aria-hidden="true" /> : null}
           {attacking ? <X className="h-5 w-5" aria-hidden="true" /> : <Swords className="h-5 w-5" aria-hidden="true" />}
           <span className="desktop-button-label">{attacking ? 'Cancelar ataque' : 'Atacar'}</span>
         </button>
         <button
           type="button"
-          className="btn-ghost inline-flex min-w-0 flex-1 items-center justify-center py-2 text-sm"
+          className="btn-ghost duel-action-button duel-action-button--position has-duel-action-asset inline-flex min-w-0 flex-1 items-center justify-center py-2 text-sm"
           disabled={posReason !== null}
           aria-label={nextPosition === 'attack' ? 'Mudar para ataque' : 'Mudar para defesa'}
           title={nextPosition === 'attack' ? 'Mudar para ataque' : 'Mudar para defesa'}
           onClick={() => dispatchPlayer({ type: 'setPosition', slot, position: nextPosition })}
         >
+          <span className="duel-action-asset duel-action-asset--position" aria-hidden="true" />
           {nextPosition === 'attack' ? <Sword className="h-5 w-5" aria-hidden="true" /> : <Shield className="h-5 w-5" aria-hidden="true" />}
           <span className="desktop-button-label">{nextPosition === 'attack' ? 'Mudar para ataque' : 'Mudar para defesa'}</span>
         </button>
