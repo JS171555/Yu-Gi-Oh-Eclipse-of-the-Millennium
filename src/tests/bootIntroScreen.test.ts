@@ -15,7 +15,7 @@ describe('intro inicial por formato de tela', () => {
     expect(markup).toContain('autoPlay=""');
     expect(markup).toContain('muted=""');
     expect(markup).toContain('playsInline=""');
-    expect(markup).toContain('ATIVAR SOM');
-    expect(markup).toContain('PULAR');
+    expect(markup).not.toContain('ATIVAR SOM');
+    expect(markup).not.toContain('PULAR');
   });
 });

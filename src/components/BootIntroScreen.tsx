@@ -20,7 +20,6 @@ export function BootIntroScreen({ variant, onComplete }: {
   const completionRef = useRef(onComplete);
   const exitTimerRef = useRef<number | null>(null);
   const [leaving, setLeaving] = useState(false);
-  const [muted, setMuted] = useState(true);
   const [playBlocked, setPlayBlocked] = useState(false);
 
   useEffect(() => {
@@ -52,18 +51,7 @@ export function BootIntroScreen({ variant, onComplete }: {
     const video = videoRef.current;
     if (!video) return;
     video.muted = true;
-    setMuted(true);
     void video.play().then(() => setPlayBlocked(false)).catch(() => setPlayBlocked(true));
-  }
-
-  function toggleAudio() {
-    const video = videoRef.current;
-    if (!video) return;
-    video.muted = !video.muted;
-    setMuted(video.muted);
-    if (playBlocked) {
-      void video.play().then(() => setPlayBlocked(false)).catch(() => setPlayBlocked(true));
-    }
   }
 
   return (
@@ -92,17 +80,6 @@ export function BootIntroScreen({ variant, onComplete }: {
             INICIAR INTRO
           </button>
         ) : null}
-        <button
-          type="button"
-          className="boot-intro-screen__control"
-          onClick={toggleAudio}
-          aria-label={muted ? 'Ativar som da intro' : 'Desativar som da intro'}
-        >
-          {muted ? 'ATIVAR SOM' : 'SOM ATIVADO'}
-        </button>
-        <button type="button" className="boot-intro-screen__control boot-intro-screen__skip" onClick={finish}>
-          PULAR
-        </button>
       </div>
     </main>
   );
