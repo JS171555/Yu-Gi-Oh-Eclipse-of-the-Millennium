@@ -4025,7 +4025,7 @@ button:focus-visible {
     position: absolute;
     z-index: 0;
     inset: 0;
-    background: url('/assets/menu/millennium-eye.svg?v=96f0433') center / 145% auto no-repeat;
+    background: url('/assets/menu/millennium-eye.svg?v=96f0433') center / auto 94% no-repeat;
     content: '';
     filter: drop-shadow(0 0 10px rgba(217, 178, 90, .22));
     pointer-events: none;
@@ -4047,15 +4047,15 @@ button:focus-visible {
   }
 
   .main-menu-screen:not(.is-auth) .main-menu__circular-nav {
-    width: min(100%, 520px);
-    min-height: 390px;
+    width: min(100%, 460px);
+    min-height: 340px;
     height: auto;
     margin: 0 auto;
     place-self: center;
   }
 
   .main-menu-screen:not(.is-auth) .main-menu__orb-wrap {
-    width: clamp(250px, 26vw, 336px);
+    width: clamp(220px, 22vw, 290px);
     height: auto;
     aspect-ratio: 1;
   }
