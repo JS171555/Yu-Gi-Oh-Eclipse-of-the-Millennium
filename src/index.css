@@ -3985,22 +3985,29 @@ button:focus-visible {
 
 /* ---------- Contorno do Olho do Milênio no menu desktop ---------- */
 @media (min-width: 768px) {
+  .main-menu-screen:not(.is-auth) {
+    padding: 0;
+  }
+
   .main-menu-screen:not(.is-auth) .main-menu__brand {
     display: none;
   }
 
   .main-menu-screen:not(.is-auth) .main-menu__layout,
   .main-menu-screen:not(.is-auth) .main-menu__panel {
-    width: min(1180px, 100%);
-    height: min(760px, calc(100dvh - clamp(36px, 8vw, 96px)));
+    width: 100%;
+    height: 100%;
     max-width: none;
   }
 
   .main-menu-screen:not(.is-auth) .main-menu__panel {
     position: relative;
     display: block;
-    overflow: hidden;
+    overflow: visible;
     padding: 0;
+    border: 0;
+    background: transparent;
+    box-shadow: none;
   }
 
   .main-menu-screen:not(.is-auth) .main-menu__stage {
@@ -4010,7 +4017,7 @@ button:focus-visible {
     place-items: center;
     width: 100%;
     height: 100%;
-    overflow: hidden;
+    overflow: visible;
     padding: 0;
   }
 
