@@ -4018,7 +4018,7 @@ button:focus-visible {
     position: absolute;
     z-index: 0;
     inset: 0;
-    background: url('/assets/menu/millennium-eye.svg?v=96f0433') center / 180% auto no-repeat;
+    background: url('/assets/menu/millennium-eye.svg?v=96f0433') center / contain no-repeat;
     content: '';
     filter: drop-shadow(0 0 10px rgba(217, 178, 90, .22));
     pointer-events: none;
