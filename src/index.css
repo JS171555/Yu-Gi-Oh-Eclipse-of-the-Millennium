@@ -4078,16 +4078,16 @@ button:focus-visible {
   }
 
   .main-menu-screen:not(.is-auth) .main-menu__nav-arrow {
-    width: 58px;
-    height: 58px;
+    width: 72px;
+    height: 72px;
   }
 
   .main-menu-screen:not(.is-auth) .main-menu__nav-arrow--previous {
-    left: -64px;
+    left: -78px;
   }
 
   .main-menu-screen:not(.is-auth) .main-menu__nav-arrow--next {
-    right: -64px;
+    right: -78px;
   }
 }
 
