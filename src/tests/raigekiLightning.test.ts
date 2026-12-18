@@ -14,7 +14,7 @@ describe('efeito de relâmpago do Raigeki', () => {
     expect(markup).toContain('data-target-owner="opponent"');
     expect(markup).toContain('data-target-row="monsters"');
     expect(markup).toContain('data-slot-order="1,2,3,4,5"');
-    expect(markup).toContain('data-total-duration-ms="2680"');
+    expect(markup).toContain('data-total-duration-ms="1710"');
     expect(markup).toContain('data-testid="raigeki-lightning-canvas"');
   });
 
