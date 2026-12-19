@@ -1108,7 +1108,9 @@ button:focus-visible {
 .end-turn-asset,
 .direct-attack-asset,
 .magic-activate-asset,
-.magic-set-asset { display: none; }
+.magic-set-asset,
+.equip-activate-asset,
+.equip-set-asset { display: none; }
 
 /* ---------- Mobile: placas dos botões "Atacar / Cancelar ataque" e "Girar carta" ----------
    Escopo exclusivo: ≤767px, botão de ataque do painel de monstro e o girar carta da invocação. */
@@ -1122,7 +1124,9 @@ button:focus-visible {
   button.direct-attack-button,
   .play-builder[data-testid="play-builder"] .play-actions button[aria-label="Ativar magia"],
   .play-builder[data-testid="play-builder"] .play-actions button[aria-label="Baixar carta de magia"],
-  [data-testid="set-magic-actions"] button[aria-label="Ativar magia"] {
+  [data-testid="set-magic-actions"] button[aria-label="Ativar magia"],
+  button[data-equip-plate="true"],
+  button[data-equip-set-plate="true"] {
     --plate-hi: #ff9a3c;
     --plate-mid: #d4561a;
     --plate-lo: #6e1a10;
@@ -1173,7 +1177,9 @@ button:focus-visible {
   button.direct-attack-button::before,
   .play-builder[data-testid="play-builder"] .play-actions button[aria-label="Ativar magia"]::before,
   .play-builder[data-testid="play-builder"] .play-actions button[aria-label="Baixar carta de magia"]::before,
-  [data-testid="set-magic-actions"] button[aria-label="Ativar magia"]::before {
+  [data-testid="set-magic-actions"] button[aria-label="Ativar magia"]::before,
+  button[data-equip-plate="true"]::before,
+  button[data-equip-set-plate="true"]::before {
     content: '';
     position: absolute;
     inset: 2.5px;
@@ -1195,7 +1201,9 @@ button:focus-visible {
   button.direct-attack-button::after,
   .play-builder[data-testid="play-builder"] .play-actions button[aria-label="Ativar magia"]::after,
   .play-builder[data-testid="play-builder"] .play-actions button[aria-label="Baixar carta de magia"]::after,
-  [data-testid="set-magic-actions"] button[aria-label="Ativar magia"]::after {
+  [data-testid="set-magic-actions"] button[aria-label="Ativar magia"]::after,
+  button[data-equip-plate="true"]::after,
+  button[data-equip-set-plate="true"]::after {
     content: '';
     position: absolute;
     inset: 5px;
@@ -1219,7 +1227,9 @@ button:focus-visible {
   button.direct-attack-button > svg,
   .play-builder[data-testid="play-builder"] .play-actions button[aria-label="Ativar magia"] > svg,
   .play-builder[data-testid="play-builder"] .play-actions button[aria-label="Baixar carta de magia"] > svg,
-  [data-testid="set-magic-actions"] button[aria-label="Ativar magia"] > svg { display: none; }
+  [data-testid="set-magic-actions"] button[aria-label="Ativar magia"] > svg,
+  button[data-equip-plate="true"] > svg,
+  button[data-equip-set-plate="true"] > svg { display: none; }
   [data-testid="monster-actions"] button.duel-action-button--attack > .duel-action-asset,
   [data-testid="monster-actions"] button.duel-action-button--position > .duel-action-asset,
   button[data-invoke-plate="true"] > .invoke-plate-asset,
@@ -1228,7 +1238,9 @@ button:focus-visible {
   button.direct-attack-button > .direct-attack-asset,
   .play-builder[data-testid="play-builder"] .play-actions button[aria-label="Ativar magia"] > .magic-activate-asset,
   [data-testid="set-magic-actions"] button[aria-label="Ativar magia"] > .magic-activate-asset,
-  .play-builder[data-testid="play-builder"] .play-actions button[aria-label="Baixar carta de magia"] > .magic-set-asset {
+  .play-builder[data-testid="play-builder"] .play-actions button[aria-label="Baixar carta de magia"] > .magic-set-asset,
+  button[data-equip-plate="true"] > .equip-activate-asset,
+  button[data-equip-set-plate="true"] > .equip-set-asset {
     display: block;
     flex: 0 0 24px;
     width: 24px;
@@ -1245,7 +1257,9 @@ button:focus-visible {
   button[data-fusion-plate="true"] > .desktop-button-label,
   .play-builder[data-testid="play-builder"] .play-actions button[aria-label="Ativar magia"] > .desktop-button-label,
   .play-builder[data-testid="play-builder"] .play-actions button[aria-label="Baixar carta de magia"] > .desktop-button-label,
-  [data-testid="set-magic-actions"] button[aria-label="Ativar magia"] > .desktop-button-label {
+  [data-testid="set-magic-actions"] button[aria-label="Ativar magia"] > .desktop-button-label,
+  button[data-equip-plate="true"] > .desktop-button-label,
+  button[data-equip-set-plate="true"] > .desktop-button-label {
     display: inline;
     font-family: var(--font-display);
     min-width: 0;
@@ -1348,6 +1362,23 @@ button:focus-visible {
     --plate-lo: #131f42;
     --plate-glow: rgba(170, 200, 255, 0.42);
   }
+  /* Equipar (bronze-ouro, ação principal) e Baixar equipamento (azul-ardósia, igual a Baixar magia). */
+  button[data-equip-plate="true"] {
+    --plate-hi: #f2c14e;
+    --plate-mid: #b8791a;
+    --plate-lo: #4a2c06;
+    --plate-glow: rgba(255, 224, 140, 0.5);
+    width: 100%;
+  }
+  button[data-equip-set-plate="true"] {
+    --plate-hi: #7c9bd8;
+    --plate-mid: #3b5896;
+    --plate-lo: #131f42;
+    --plate-glow: rgba(170, 200, 255, 0.42);
+  }
+  button[data-equip-plate="true"] > .equip-activate-asset { background-image: url('/assets/duel-buttons/mobile/equip-activate.svg'); flex: 0 0 26px; width: 26px; height: 26px; }
+  button[data-equip-set-plate="true"] > .equip-set-asset { background-image: url('/assets/duel-buttons/mobile/equip-set.svg'); flex: 0 0 26px; width: 26px; height: 26px; }
+
   [data-testid="set-magic-actions"] button[aria-label="Ativar magia"] { width: 100%; }
   .play-builder[data-testid="play-builder"] .play-actions button[aria-label="Ativar magia"] > .magic-activate-asset,
   [data-testid="set-magic-actions"] button[aria-label="Ativar magia"] > .magic-activate-asset { background-image: url('/assets/duel-buttons/mobile/magic-activate.svg'); flex: 0 0 26px; width: 26px; height: 26px; }
@@ -1362,7 +1393,9 @@ button:focus-visible {
   button.direct-attack-button:hover:not(:disabled),
   .play-builder[data-testid="play-builder"] .play-actions button[aria-label="Ativar magia"]:hover:not(:disabled),
   .play-builder[data-testid="play-builder"] .play-actions button[aria-label="Baixar carta de magia"]:hover:not(:disabled),
-  [data-testid="set-magic-actions"] button[aria-label="Ativar magia"]:hover:not(:disabled) {
+  [data-testid="set-magic-actions"] button[aria-label="Ativar magia"]:hover:not(:disabled),
+  button[data-equip-plate="true"]:hover:not(:disabled),
+  button[data-equip-set-plate="true"]:hover:not(:disabled) {
     background: linear-gradient(180deg, #fff1ad 0%, #e0a22a 48%, #8a560c 100%);
     border-color: transparent;
     box-shadow: none;
@@ -1378,7 +1411,9 @@ button:focus-visible {
   button.direct-attack-button:active:not(:disabled),
   .play-builder[data-testid="play-builder"] .play-actions button[aria-label="Ativar magia"]:active:not(:disabled),
   .play-builder[data-testid="play-builder"] .play-actions button[aria-label="Baixar carta de magia"]:active:not(:disabled),
-  [data-testid="set-magic-actions"] button[aria-label="Ativar magia"]:active:not(:disabled) {
+  [data-testid="set-magic-actions"] button[aria-label="Ativar magia"]:active:not(:disabled),
+  button[data-equip-plate="true"]:active:not(:disabled),
+  button[data-equip-set-plate="true"]:active:not(:disabled) {
     transform: translateY(1px) scale(0.985);
     filter: brightness(0.94);
   }
@@ -1392,7 +1427,9 @@ button:focus-visible {
   button.direct-attack-button:disabled,
   .play-builder[data-testid="play-builder"] .play-actions button[aria-label="Ativar magia"]:disabled,
   .play-builder[data-testid="play-builder"] .play-actions button[aria-label="Baixar carta de magia"]:disabled,
-  [data-testid="set-magic-actions"] button[aria-label="Ativar magia"]:disabled {
+  [data-testid="set-magic-actions"] button[aria-label="Ativar magia"]:disabled,
+  button[data-equip-plate="true"]:disabled,
+  button[data-equip-set-plate="true"]:disabled {
     filter: grayscale(0.85) brightness(0.62);
     opacity: 0.8;
   }
