@@ -714,6 +714,17 @@ button:focus-visible {
   box-shadow: 0 0 8px rgba(214, 66, 90, 0.5);
 }
 
+/* Cor por jogador: vermelho (jogador) e azul (oponente). O estado .low (LP baixo) continua igual. */
+[data-testid="player-bar"] .lp-fill:not(.low) {
+  background: linear-gradient(90deg, #7a1620, #c92c38 58%, #f4766f);
+  box-shadow: 0 0 8px rgba(214, 56, 66, 0.45);
+}
+
+[data-testid="opponent-bar"] .lp-fill:not(.low) {
+  background: linear-gradient(90deg, #123a73, #2f7fdc 58%, #8dc6ff);
+  box-shadow: 0 0 8px rgba(72, 146, 235, 0.45);
+}
+
 /* ---------- Cartas da mão: elevação, brilho de seleção e feedback tátil ---------- */
 .hand-card {
   border-radius: 5px;
