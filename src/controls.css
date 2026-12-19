@@ -1305,7 +1305,8 @@ button:focus-visible {
     --plate-lo: #0f2347;
     --plate-glow: rgba(140, 195, 255, 0.5);
   }
-  .play-invoke-row button[data-invoke-plate="true"] { width: auto; }
+  /* Sem padding lateral: com flex-basis 0 ele somaria 16px e ficaria mais largo que o Girar carta. */
+  .play-invoke-row button[data-invoke-plate="true"] { width: auto; padding-inline: 0; }
   [data-testid="monster-actions"] button.duel-action-button--position[aria-label="Mudar para defesa"] > .duel-action-asset--position { background-image: url('/assets/duel-buttons/mobile/defense.svg'); }
   [data-testid="monster-actions"] button.duel-action-button--position[aria-label="Mudar para ataque"] > .duel-action-asset--position { background-image: url('/assets/duel-buttons/mobile/attack-mode.svg'); }
   button[data-invoke-plate="true"] > .invoke-plate-asset { background-image: url('/assets/duel-buttons/mobile/invoke.svg'); }
@@ -1319,7 +1320,7 @@ button:focus-visible {
     --plate-glow: rgba(255, 150, 245, 0.5);
     width: 100%;
   }
-  .play-invoke-row button[data-fusion-plate="true"] { width: auto; }
+  .play-invoke-row button[data-fusion-plate="true"] { width: auto; padding-inline: 0; }
   button[data-fusion-plate="true"] > .fusion-plate-asset { background-image: url('/assets/duel-buttons/mobile/fusion.svg'); flex: 0 0 26px; width: 26px; height: 26px; }
 
   button.end-turn-button,
