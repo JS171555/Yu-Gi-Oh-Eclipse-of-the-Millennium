@@ -280,6 +280,7 @@ function consumeSetTrap(
   state: GameState,
   owner: PlayerId,
   matches: (effect: TrapEffect) => boolean,
+  onConsumed?: (slot: number, cardId: number) => void,
 ): number | null {
   const player = state.players[owner];
   const slotIndex = player.spells.findIndex((slot) => {
@@ -292,6 +293,7 @@ function consumeSetTrap(
   player.spells[slotIndex] = null;
   player.graveyard.push(cardId);
   state.stats[owner].trapsTriggered += 1;
+  onConsumed?.(slotIndex, cardId);
   return cardId;
 }
 
@@ -302,7 +304,12 @@ function consumeChainReverseTraps(state: GameState, who: PlayerId, chain: ChainR
   }
 }
 
-function resolveAttackTrap(state: GameState, owner: PlayerId, attacker: MonsterInstance): 'destroy' | 'cancel' | null {
+function resolveAttackTrap(
+  state: GameState,
+  owner: PlayerId,
+  attacker: MonsterInstance,
+  events: GameEvent[],
+): 'destroy' | 'cancel' | null {
   const atk = effectiveStats(attacker, state.terrain).atk;
   let result: 'destroy' | 'cancel' | null = null;
   const consumed = consumeSetTrap(state, owner, (effect) => {
@@ -315,6 +322,9 @@ function resolveAttackTrap(state: GameState, owner: PlayerId, attacker: MonsterI
       return true;
     }
     return false;
+  }, (slot, cardId) => {
+    // Só a Fake Trap ganha apresentação própria; as demais armadilhas seguem como antes.
+    if (result === 'cancel') events.push({ type: 'trap', player: owner, slot, cardId, effect: 'cancel-attack' });
   });
   return consumed === null ? null : result;
 }
@@ -683,7 +693,7 @@ function doAttack(state: GameState, who: PlayerId, a: Extract<GameAction, { type
 
   if (a.target === 'direct') {
     if (hasTargets) throw new RuleError('Há monstros defendendo: ataque direto não é permitido');
-    const trap = resolveAttackTrap(state, foe, attacker);
+    const trap = resolveAttackTrap(state, foe, attacker, events);
     if (trap === 'destroy') {
       destroyList(state, who, [a.attackerSlot], events);
       return;
@@ -694,7 +704,7 @@ function doAttack(state: GameState, who: PlayerId, a: Extract<GameAction, { type
   }
   const defender = oppMonsters[a.target];
   if (!defender) throw new RuleError('Não há monstro alvo nesse espaço');
-  const trap = resolveAttackTrap(state, foe, attacker);
+  const trap = resolveAttackTrap(state, foe, attacker, events);
   if (trap === 'destroy') {
     destroyList(state, who, [a.attackerSlot], events);
     return;
