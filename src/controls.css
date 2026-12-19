@@ -125,6 +125,21 @@ button:focus-visible {
   filter: drop-shadow(0 1px 1px rgba(255, 255, 255, 0.3));
 }
 
+/* Encerrar turno: o ícone gira enquanto o oponente joga e para quando o turno volta ao jogador. */
+@keyframes end-turn-spin {
+  to { transform: rotate(360deg); }
+}
+
+.end-turn-button.is-passing > .end-turn-icon,
+.end-turn-button.is-passing > .end-turn-asset {
+  animation: end-turn-spin 1s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .end-turn-button.is-passing > .end-turn-icon,
+  .end-turn-button.is-passing > .end-turn-asset { animation: none; }
+}
+
 /* Ataque direto: alerta carmesim, mais urgente que a ação primária dourada. */
 .direct-attack-button {
   border-color: #ffd6a1;
