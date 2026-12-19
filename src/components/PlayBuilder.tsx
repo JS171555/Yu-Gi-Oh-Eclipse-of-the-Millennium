@@ -273,6 +273,7 @@ export function PlayBuilder({ game }: { game: GameState }) {
         type="button"
         disabled={invocationInProgress || fusionPreviewPhase === 'combining' || Boolean(block) || fusionBlockedByFullField || (!preview.valid && !equipTargetAttempt)}
         data-icon-only={buttonLabel === 'Confirmar invocação' ? 'desktop' : undefined}
+        data-invoke-plate={verb === 'Invocar' || (fusionPreviewEligible && fusionPreviewPhase === 'result' && result?.kind === 'monster') ? 'true' : undefined}
         aria-label={buttonLabel}
         title={buttonLabel}
         data-testid={shouldAnimateInvocation || (fusionPreviewEligible && fusionPreviewPhase === 'result') ? 'invoke-card-action' : undefined}
@@ -318,7 +319,7 @@ export function PlayBuilder({ game }: { game: GameState }) {
         }}
       >
         {verb === 'Invocar' || (fusionPreviewEligible && fusionPreviewPhase === 'result' && result?.kind === 'monster') ? (
-          <><LayerArrowUpIcon aria-hidden="true" className="h-5 w-5" /><span className="desktop-button-label">{buttonLabel ?? 'Invocar'}</span></>
+          <><LayerArrowUpIcon aria-hidden="true" className="h-5 w-5" /><span className="invoke-plate-asset" aria-hidden="true" /><span className="desktop-button-label">{buttonLabel ?? 'Invocar'}</span></>
         ) : verb === 'Fundir e invocar' || verb === 'Combinar cartas' ? (
           <><RefreshCw aria-hidden="true" className="h-5 w-5" /><span className="desktop-button-label">{buttonLabel ?? verb}</span></>
         ) : <>{verb === 'Equipar' ? <LayerArrowUpIcon aria-hidden="true" className="h-5 w-5" /> : null}<span className="desktop-button-label">{buttonLabel ?? verb}</span></>}

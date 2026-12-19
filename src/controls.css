@@ -1103,11 +1103,14 @@ button:focus-visible {
 }
 
 .face-toggle-asset { display: none; }
+.invoke-plate-asset { display: none; }
 
 /* ---------- Mobile: placas dos botões "Atacar / Cancelar ataque" e "Girar carta" ----------
    Escopo exclusivo: ≤767px, botão de ataque do painel de monstro e o girar carta da invocação. */
 @media (max-width: 767px) {
   [data-testid="monster-actions"] button.duel-action-button--attack,
+  [data-testid="monster-actions"] button.duel-action-button--position,
+  button[data-invoke-plate="true"],
   .play-invoke-row button.preview-face-toggle {
     --plate-hi: #ff9a3c;
     --plate-mid: #d4561a;
@@ -1151,6 +1154,8 @@ button:focus-visible {
 
   /* Miolo da placa: bisel interno + brilho de energia. */
   [data-testid="monster-actions"] button.duel-action-button--attack::before,
+  [data-testid="monster-actions"] button.duel-action-button--position::before,
+  button[data-invoke-plate="true"]::before,
   .play-invoke-row button.preview-face-toggle::before {
     content: '';
     position: absolute;
@@ -1165,6 +1170,8 @@ button:focus-visible {
 
   /* Filete dourado fino interno, no estilo das molduras de carta. */
   [data-testid="monster-actions"] button.duel-action-button--attack::after,
+  [data-testid="monster-actions"] button.duel-action-button--position::after,
+  button[data-invoke-plate="true"]::after,
   .play-invoke-row button.preview-face-toggle::after {
     content: '';
     position: absolute;
@@ -1181,8 +1188,12 @@ button:focus-visible {
   }
 
   /* Ícone: troca o SVG genérico pelo asset do botão. */
-  [data-testid="monster-actions"] button.duel-action-button--attack > svg { display: none; }
-  [data-testid="monster-actions"] button.duel-action-button--attack > .duel-action-asset {
+  [data-testid="monster-actions"] button.duel-action-button--attack > svg,
+  [data-testid="monster-actions"] button.duel-action-button--position > svg,
+  button[data-invoke-plate="true"] > svg { display: none; }
+  [data-testid="monster-actions"] button.duel-action-button--attack > .duel-action-asset,
+  [data-testid="monster-actions"] button.duel-action-button--position > .duel-action-asset,
+  button[data-invoke-plate="true"] > .invoke-plate-asset {
     display: block;
     flex: 0 0 24px;
     width: 24px;
@@ -1193,7 +1204,10 @@ button:focus-visible {
   [data-testid="monster-actions"] button.duel-action-button--attack > .duel-action-asset--attack { background-image: url('/assets/duel-buttons/mobile/attack.svg'); }
   [data-testid="monster-actions"] button.duel-action-button--attack > .duel-action-asset--cancel { background-image: url('/assets/duel-buttons/mobile/cancel-attack.svg'); }
 
-  [data-testid="monster-actions"] button.duel-action-button--attack > .desktop-button-label {
+  [data-testid="monster-actions"] button.duel-action-button--attack > .desktop-button-label,
+  [data-testid="monster-actions"] button.duel-action-button--position > .desktop-button-label,
+  button[data-invoke-plate="true"] > .desktop-button-label {
+    display: inline;
     font-family: var(--font-display);
     min-width: 0;
     overflow: hidden;
@@ -1221,7 +1235,29 @@ button:focus-visible {
     --plate-lo: #170a33;
   }
 
+  /* Cores por função: Invocar (esmeralda) e Mudar posição (aço azulado). */
+  button[data-invoke-plate="true"] {
+    --plate-hi: #46d9a4;
+    --plate-mid: #139a74;
+    --plate-lo: #06382c;
+    --plate-glow: rgba(120, 255, 205, 0.5);
+    width: 100%;
+  }
+  [data-testid="monster-actions"] button.duel-action-button--position {
+    --plate-hi: #6aa8ff;
+    --plate-mid: #2c5fb8;
+    --plate-lo: #0f2347;
+    --plate-glow: rgba(140, 195, 255, 0.5);
+  }
+  .play-invoke-row button[data-invoke-plate="true"] { width: auto; }
+  [data-testid="monster-actions"] button.duel-action-button--position[aria-label="Mudar para defesa"] > .duel-action-asset--position { background-image: url('/assets/duel-buttons/mobile/defense.svg'); }
+  [data-testid="monster-actions"] button.duel-action-button--position[aria-label="Mudar para ataque"] > .duel-action-asset--position { background-image: url('/assets/duel-buttons/mobile/attack-mode.svg'); }
+  button[data-invoke-plate="true"] > .invoke-plate-asset { background-image: url('/assets/duel-buttons/mobile/invoke.svg'); }
+  button[data-invoke-plate="true"] > .invoke-plate-asset { flex: 0 0 26px; width: 26px; height: 26px; }
+
   [data-testid="monster-actions"] button.duel-action-button--attack:hover:not(:disabled),
+  [data-testid="monster-actions"] button.duel-action-button--position:hover:not(:disabled),
+  button[data-invoke-plate="true"]:hover:not(:disabled),
   .play-invoke-row button.preview-face-toggle:hover:not(:disabled) {
     background: linear-gradient(180deg, #fff1ad 0%, #e0a22a 48%, #8a560c 100%);
     border-color: transparent;
@@ -1230,12 +1266,16 @@ button:focus-visible {
   }
 
   [data-testid="monster-actions"] button.duel-action-button--attack:active:not(:disabled),
+  [data-testid="monster-actions"] button.duel-action-button--position:active:not(:disabled),
+  button[data-invoke-plate="true"]:active:not(:disabled),
   .play-invoke-row button.preview-face-toggle:active:not(:disabled) {
     transform: translateY(1px) scale(0.985);
     filter: brightness(0.94);
   }
 
   [data-testid="monster-actions"] button.duel-action-button--attack:disabled,
+  [data-testid="monster-actions"] button.duel-action-button--position:disabled,
+  button[data-invoke-plate="true"]:disabled,
   .play-invoke-row button.preview-face-toggle:disabled {
     filter: grayscale(0.85) brightness(0.62);
     opacity: 0.8;
