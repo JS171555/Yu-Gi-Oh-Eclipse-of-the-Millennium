@@ -2,6 +2,7 @@ import { FIRST_OPPONENT_ID, deferOnlineEffects, useGameStore } from '../store/ga
 import { previewChain } from '../engine/gameEngine';
 import type { GameAction } from '../types/game';
 import { captureAttackVisual, playAttackVisual } from './attackFx';
+import { attackCanceledByTrap } from './trapFx';
 import { captureFusionSources, playFusionDiscard, playFusionSequence } from './fusionFx';
 import { cancelPreparedEquipActivations, getEquipRejectionAttempt, newlyAttachedEquips, playEquipRejection, prepareEquipActivations, retainAppliedEquipActivations } from './equipFx';
 import { useUiStore } from './uiStore';
@@ -81,7 +82,7 @@ export function dispatchPlayer(action: GameAction, options: { fusionAlreadyPrevi
         }
       }
     }
-    if (action.type === 'attack' && action.target !== 'direct') {
+    if (action.type === 'attack' && action.target !== 'direct' && !attackCanceledByTrap(useGameStore.getState().lastEvents)) {
       try {
         if (attackVisual) playAttackVisual(attackVisual);
         else ui.addFx({ [`player:${action.attackerSlot}`]: 'fx-lunge-up', [`opponent:${action.target}`]: 'fx-hit' }, 900);

@@ -5,6 +5,7 @@ import { newlyAttachedEquips, playEquipActivation } from './equipFx';
 import { playFusionArrival } from './fusionFx';
 import { attackTransform } from './attackFx';
 import { TERRAIN_PT } from './labels';
+import { playFakeTrapCancel } from './trapFx';
 import { useUiStore } from './uiStore';
 import { areEffectsDisabled, shouldReduceMotion } from '../store/settingsStore';
 
@@ -176,6 +177,9 @@ export function describeEvents(events: readonly GameEvent[], game: GameState, pr
         }
         break;
       }
+      case 'trap':
+        out.push(`${who(game, e.player)} ativou ${name(e.cardId)}: o ataque foi cancelado.`);
+        break;
       case 'flip':
         out.push(`${name(e.cardId)} foi revelado.`);
         break;
@@ -210,6 +214,8 @@ export function runEventFx(events: readonly GameEvent[], game: GameState, prev: 
   let pendingReveal: 'fusion' | 'ritual' | null = null;
   let drawn = 0;
   const deferredDamage = new Map<PlayerId, number>();
+  // Fake Trap: a própria animação da armadilha cuida do atacante, então o ataque direto normal não toca.
+  const attackCanceled = events.some((event) => event.type === 'trap' && event.effect === 'cancel-attack');
 
   for (const e of events) {
     switch (e.type) {
@@ -251,6 +257,7 @@ export function runEventFx(events: readonly GameEvent[], game: GameState, prev: 
             fx[`${e.attacker}:${e.attackerSlot}`] = e.attacker === 'player' ? 'fx-lunge-up' : 'fx-lunge-down';
             break;
           }
+          if (attackCanceled) break;
           let motion: DirectAttackMotion = 'unavailable';
           try {
             motion = animateDirectAttack(e.attacker, e.attackerSlot);
@@ -269,6 +276,17 @@ export function runEventFx(events: readonly GameEvent[], game: GameState, prev: 
           }
         }
         break;
+      case 'trap': {
+        const attack = events.find((event): event is Extract<GameEvent, { type: 'attack' }> => event.type === 'attack');
+        if (!attack) break;
+        ui.showBanner('Fake Trap! Ataque cancelado');
+        try {
+          playFakeTrapCancel({ owner: e.player, slot: e.slot, cardId: e.cardId, attacker: attack.attacker, attackerSlot: attack.attackerSlot, target: attack.target });
+        } catch {
+          // A apresentação pode falhar em alguns navegadores; o motor já cancelou o ataque.
+        }
+        break;
+      }
       case 'flip':
         put(`${e.player}:${e.slot}`, 'fx-flip');
         break;
