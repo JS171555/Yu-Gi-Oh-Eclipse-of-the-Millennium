@@ -14,6 +14,39 @@ import { connect, joinQueue, leaveSession, requestRematch, resumeStoredSession, 
 let pendingOnlineAction: GameAction | null = null;
 
 /**
+ * Efeitos visuais da jogada LOCAL no PvP online. Offline o motor responde na hora; online a jogada só vale
+ * quando o servidor confirma (snapshot). Por isso esses efeitos esperam o snapshot e são descartados se a
+ * jogada for rejeitada ou a partida terminar.
+ */
+let deferredOnlineEffects: { run: () => void; cancel: () => void } | null = null;
+
+export function deferOnlineEffects(run: () => void, cancel: () => void): void {
+  cancelDeferredOnlineEffects();
+  deferredOnlineEffects = { run, cancel };
+}
+
+function runDeferredOnlineEffects(): void {
+  const pending = deferredOnlineEffects;
+  deferredOnlineEffects = null;
+  if (!pending) return;
+  try {
+    pending.run();
+  } catch {
+    // Efeito é só apresentação: não pode interromper o duelo.
+  }
+}
+
+function cancelDeferredOnlineEffects(): void {
+  const pending = deferredOnlineEffects;
+  deferredOnlineEffects = null;
+  try {
+    pending?.cancel();
+  } catch {
+    // Idem.
+  }
+}
+
+/**
  * Mantém a metadata visual da fusão mesmo quando um servidor/reconexão antigo
  * entrega o snapshot sem isFusionResult, mas entrega os eventos da jogada.
  * Não altera regras nem cria fusões: apenas reconcilia a aparência confirmada.
@@ -119,6 +152,7 @@ function onlineHandlers(): OnlineClientHandlers {
   return {
       onStatus: (status, message) => useGameStore.setState({ onlineStatus: status, ...(message ? { error: message } : status === 'matched' ? { error: null } : {}) }),
       onMatched: (roomId, seat, _token, opponentName, revision, state) => {
+        cancelDeferredOnlineEffects();
         pendingOnlineAction = null;
         useGameStore.setState({ game: state, prevGame: null, lastEvents: [], online: true, onlineRoomId: roomId, onlineSeat: seat, onlineRevision: revision, onlineOpponentName: opponentName, onlineStatus: 'matched', error: null, onlineRematchStatus: 'idle', onlineRematchAccepted: false, onlineRematchAcceptedCount: 0, onlinePeerStatus: 'connected', onlinePeerGraceUntil: null });
       },
@@ -128,10 +162,25 @@ function onlineHandlers(): OnlineClientHandlers {
         const rematchStarting = get().onlineRematchStatus === 'starting';
         const events = snapshot.events as GameEvent[];
         const state = restoreFusionResultFlags(snapshot.state, events, get().game);
+        // O DOM ainda mostra o estado anterior: é a hora de capturar o ataque do oponente, como a IA offline faz.
+        const opponentAttack = events.find(
+          (event): event is Extract<GameEvent, { type: 'attack' }> => event.type === 'attack' && event.attacker === 'opponent' && event.target !== 'direct',
+        );
+        const opponentAttackVisual = opponentAttack ? captureAttackVisual('opponent', opponentAttack.attackerSlot, opponentAttack.target) : null;
         useGameStore.setState({ game: state, prevGame: get().game, lastEvents: events, onlineRevision: snapshot.revision, online: true, error: null, onlineStatus: 'matched', ...(state.winner || rematchStarting ? {} : { onlineRematchStatus: 'idle', onlineRematchAccepted: false, onlineRematchAcceptedCount: 0 }) });
+        if (opponentAttack) {
+          try {
+            if (opponentAttackVisual) playAttackVisual(opponentAttackVisual);
+            else useUiStore.getState().addFx({ [`opponent:${opponentAttack.attackerSlot}`]: 'fx-lunge-down', [`player:${opponentAttack.target}`]: 'fx-hit' }, 900);
+          } catch {
+            // O snapshot já foi aplicado; falha visual não pode interromper o duelo.
+          }
+        }
+        runDeferredOnlineEffects();
       },
       onRejected: (message) => {
         const action = pendingOnlineAction;
+        cancelDeferredOnlineEffects();
         pendingOnlineAction = null;
         if (action) {
           try {
@@ -182,6 +231,7 @@ export const useGameStore = create<GameStore>((set, get) => ({
   onlinePeerGraceUntil: null,
 
   startGame: (seed = randomSeed(), playerDeck, duelistId = FIRST_OPPONENT_ID) => {
+    cancelDeferredOnlineEffects();
     pendingOnlineAction = null;
     const collection = useCollectionStore.getState();
     const requestedDeck = playerDeck ?? collection.deck;
@@ -215,6 +265,7 @@ export const useGameStore = create<GameStore>((set, get) => ({
   },
 
   startOnline: (displayName = 'Duelista') => {
+    cancelDeferredOnlineEffects();
     pendingOnlineAction = null;
     const collection = useCollectionStore.getState();
     const deck = validateCollectionDeck(collection.deck, collection.owned).length === 0 ? collection.deck : db.starterDeck.cards;
@@ -288,6 +339,7 @@ export const useGameStore = create<GameStore>((set, get) => ({
   },
 
   leaveGame: () => {
+    cancelDeferredOnlineEffects();
     pendingOnlineAction = null;
     if (get().online) leaveSession();
     set({
