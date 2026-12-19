@@ -6,6 +6,7 @@ import { rollVictoryDrop, type DuelReward } from '../engine/drops';
 import { useCollectionStore, validateCollectionDeck } from './collectionStore';
 import type { GameAction, GameEvent, GameState } from '../types/game';
 import { captureAttackVisual, playAttackVisual } from '../ui/attackFx';
+import { attackCanceledByTrap } from '../ui/trapFx';
 import { getEquipRejectionAttempt, playEquipRejection } from '../ui/equipFx';
 import { useUiStore } from '../ui/uiStore';
 import { randomSeed } from '../utils/random';
@@ -163,7 +164,7 @@ function onlineHandlers(): OnlineClientHandlers {
         const events = snapshot.events as GameEvent[];
         const state = restoreFusionResultFlags(snapshot.state, events, get().game);
         // O DOM ainda mostra o estado anterior: é a hora de capturar o ataque do oponente, como a IA offline faz.
-        const opponentAttack = events.find(
+        const opponentAttack = attackCanceledByTrap(events) ? undefined : events.find(
           (event): event is Extract<GameEvent, { type: 'attack' }> => event.type === 'attack' && event.attacker === 'opponent' && event.target !== 'direct',
         );
         const opponentAttackVisual = opponentAttack ? captureAttackVisual('opponent', opponentAttack.attackerSlot, opponentAttack.target) : null;
@@ -320,7 +321,7 @@ export const useGameStore = create<GameStore>((set, get) => ({
       ? captureAttackVisual('opponent', step.action.attackerSlot, step.action.target)
       : null;
     commitResult(step.state, game, step.events);
-    if (step.action.type === 'attack' && step.action.target !== 'direct') {
+    if (step.action.type === 'attack' && step.action.target !== 'direct' && !attackCanceledByTrap(step.events)) {
       try {
         if (attackVisual) playAttackVisual(attackVisual);
         else useUiStore.getState().addFx({ [`opponent:${step.action.attackerSlot}`]: 'fx-lunge-down', [`player:${step.action.target}`]: 'fx-hit' }, 900);
