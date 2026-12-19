@@ -85,11 +85,13 @@ export function MillenniumWelcomeScreen({ onComplete, onViewDeck, onBack }: {
           <footer className="millennium-welcome__actions" data-testid="millennium-welcome-actions">
             <p>SEU DECK ESTÁ PRONTO PARA DUELAR.</p>
             <div className="millennium-welcome__buttons">
-              <button type="button" className="btn-gold" data-testid="millennium-view-deck" onClick={onViewDeck}>
-                VER DECK
+              <button type="button" className="millennium-plate millennium-plate--deck" data-testid="millennium-view-deck" onClick={onViewDeck}>
+                <span className="millennium-plate__icon" aria-hidden="true" />
+                <span className="millennium-plate__label">VER DECK</span>
               </button>
-              <button type="button" className="btn-ghost" data-testid="millennium-back-menu" onClick={onBack}>
-                VOLTAR
+              <button type="button" className="millennium-plate millennium-plate--back" data-testid="millennium-back-menu" onClick={onBack}>
+                <span className="millennium-plate__icon" aria-hidden="true" />
+                <span className="millennium-plate__label">VOLTAR</span>
               </button>
             </div>
           </footer>
