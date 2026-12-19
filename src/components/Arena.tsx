@@ -198,6 +198,19 @@ export function Arena({ onRestart, onMenu, resultAutoContinueAfterMs, onResultAu
   const [spellActivation, setSpellActivation] = useState<MagicActivation | null>(null);
   const [raigekiStrike, setRaigekiStrike] = useState<RaigekiStrike | null>(null);
   const [releasedMagicEvent, setReleasedMagicEvent] = useState<MagicEvent | null>(null);
+
+  // Ícone de "Encerrar turno": gira durante o turno do oponente e só para depois de completar a volta atual.
+  const opponentTurnActive = storedGame?.active === 'opponent' && !storedGame.winner;
+  const [endTurnSpinning, setEndTurnSpinning] = useState(false);
+  useEffect(() => {
+    if (opponentTurnActive) {
+      setEndTurnSpinning(true);
+      return undefined;
+    }
+    // Rede de segurança: se o ícone não estiver visível, não há evento de volta completa para encerrar o giro.
+    const timer = window.setTimeout(() => setEndTurnSpinning(false), 1200);
+    return () => window.clearTimeout(timer);
+  }, [opponentTurnActive]);
   const currentMagicEvent = lastEvents.find((event): event is MagicEvent => event.type === 'magic') ?? null;
   const isSpellCinematicPending = Boolean(
     (currentMagicEvent && currentMagicEvent !== releasedMagicEvent)
@@ -351,9 +364,12 @@ export function Arena({ onRestart, onMenu, resultAutoContinueAfterMs, onResultAu
   const endTurn = (
     <button
       type="button"
-      className="btn-gold end-turn-button shrink-0 px-2 py-1.5 text-[10px] sm:px-4 sm:py-2 sm:text-xs"
+      className={`btn-gold end-turn-button shrink-0 px-2 py-1.5 text-[10px] sm:px-4 sm:py-2 sm:text-xs ${endTurnSpinning ? 'is-passing' : ''}`}
       disabled={!myTurn || invocationInProgress || fusionPreviewPhase !== 'idle'}
       onClick={() => dispatchPlayer({ type: 'endTurn' })}
+      onAnimationIteration={(event) => {
+        if (event.animationName === 'end-turn-spin' && !opponentTurnActive) setEndTurnSpinning(false);
+      }}
       data-testid="end-turn"
       aria-label="Encerrar turno"
     >
