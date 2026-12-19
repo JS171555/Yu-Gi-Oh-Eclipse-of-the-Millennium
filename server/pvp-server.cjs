@@ -4556,7 +4556,7 @@ function flipUp(state, who, events) {
     }
   });
 }
-function consumeSetTrap(state, owner, matches) {
+function consumeSetTrap(state, owner, matches, onConsumed) {
   const player = state.players[owner];
   const slotIndex = player.spells.findIndex((slot) => {
     if (!slot?.faceDown) return false;
@@ -4568,6 +4568,7 @@ function consumeSetTrap(state, owner, matches) {
   player.spells[slotIndex] = null;
   player.graveyard.push(cardId);
   state.stats[owner].trapsTriggered += 1;
+  onConsumed?.(slotIndex, cardId);
   return cardId;
 }
 function consumeChainReverseTraps(state, who, chain) {
@@ -4576,7 +4577,7 @@ function consumeChainReverseTraps(state, who, chain) {
     if (consumeSetTrap(state, otherPlayer(who), (effect) => effect.kind === "reverse-equip") === null) break;
   }
 }
-function resolveAttackTrap(state, owner, attacker) {
+function resolveAttackTrap(state, owner, attacker, events) {
   const atk = effectiveStats(attacker, state.terrain).atk;
   let result = null;
   const consumed = consumeSetTrap(state, owner, (effect) => {
@@ -4589,6 +4590,8 @@ function resolveAttackTrap(state, owner, attacker) {
       return true;
     }
     return false;
+  }, (slot, cardId) => {
+    if (result === "cancel") events.push({ type: "trap", player: owner, slot, cardId, effect: "cancel-attack" });
   });
   return consumed === null ? null : result;
 }
@@ -4927,7 +4930,7 @@ function doAttack(state, who, a, events) {
   events.push({ type: "attack", attacker: who, attackerSlot: a.attackerSlot, target: a.target });
   if (a.target === "direct") {
     if (hasTargets) throw new RuleError("H\xE1 monstros defendendo: ataque direto n\xE3o \xE9 permitido");
-    const trap2 = resolveAttackTrap(state, foe, attacker);
+    const trap2 = resolveAttackTrap(state, foe, attacker, events);
     if (trap2 === "destroy") {
       destroyList(state, who, [a.attackerSlot], events);
       return;
@@ -4938,7 +4941,7 @@ function doAttack(state, who, a, events) {
   }
   const defender = oppMonsters[a.target];
   if (!defender) throw new RuleError("N\xE3o h\xE1 monstro alvo nesse espa\xE7o");
-  const trap = resolveAttackTrap(state, foe, attacker);
+  const trap = resolveAttackTrap(state, foe, attacker, events);
   if (trap === "destroy") {
     destroyList(state, who, [a.attackerSlot], events);
     return;
