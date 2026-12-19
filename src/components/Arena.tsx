@@ -358,6 +358,7 @@ export function Arena({ onRestart, onMenu, resultAutoContinueAfterMs, onResultAu
       aria-label="Encerrar turno"
     >
       <ArrowLeftRight className="end-turn-icon" size={18} strokeWidth={2.25} aria-hidden="true" />
+      <span className="end-turn-asset" aria-hidden="true" />
       <span className="end-turn-label">ENCERRAR TURNO</span>
     </button>
   );

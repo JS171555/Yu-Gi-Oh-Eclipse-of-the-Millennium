@@ -39,6 +39,7 @@ export function DuelistBar({ game, owner, children, directAttackBelow = false }:
       aria-label="Ataque direto"
     >
       <Swords className="direct-attack-icon" size={18} aria-hidden="true" />
+      <span className="direct-attack-asset" aria-hidden="true" />
       <span className="direct-attack-label">ATAQUE DIRETO</span>
     </button>
   ) : null;
