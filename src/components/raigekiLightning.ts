@@ -48,6 +48,8 @@ interface InternalOptions extends RaigekiOptions {
 
 const BURST_MS = 280;
 const BLADE_COUNT = 9;
+const TIP_POINTS = 8; // pontos do raio usados para afinar a ponta
+const SEGMENT_POINTS = 8; // pontos por segmento reto do zigue-zague
 
 export class RaigekiLightning {
   private readonly options: InternalOptions;
@@ -87,7 +89,7 @@ export class RaigekiLightning {
     return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
   }
 
-  /** Zigue-zague largo de segmentos retos, com os cantos levemente arredondados. */
+  /** Zigue-zague largo de segmentos retos, com os cantos vivos (pontudos). */
   private zigzag(x0: number, y0: number, x1: number, y1: number): Point[] {
     const count = Math.max(6, Math.round((y1 - y0) / 70));
     const vertices: Point[] = [[x0, y0]];
@@ -98,29 +100,11 @@ export class RaigekiLightning {
     }
     vertices.push([x1, y1]);
 
-    const radius = 16;
-    const toward = (a: Point, b: Point) => this.lerp(a, b, Math.min(0.45, radius / (Math.hypot(b[0] - a[0], b[1] - a[1]) || 1)));
+    // Cada segmento tem SEGMENT_POINTS pontos; os vértices (cantos) ficam nos múltiplos desse valor.
     const points: Point[] = [vertices[0]];
-    const segment = (a: Point, b: Point) => {
-      for (let k = 1; k <= 8; k += 1) points.push(this.lerp(a, b, k / 8));
-    };
-
-    let start = vertices[0];
-    for (let i = 1; i < vertices.length - 1; i += 1) {
-      const before = toward(vertices[i], vertices[i - 1]);
-      const after = toward(vertices[i], vertices[i + 1]);
-      segment(start, before);
-      for (let k = 1; k <= 5; k += 1) {
-        const t = k / 5;
-        const u = 1 - t;
-        points.push([
-          u * u * before[0] + 2 * u * t * vertices[i][0] + t * t * after[0],
-          u * u * before[1] + 2 * u * t * vertices[i][1] + t * t * after[1],
-        ]);
-      }
-      start = after;
+    for (let i = 0; i < vertices.length - 1; i += 1) {
+      for (let k = 1; k <= SEGMENT_POINTS; k += 1) points.push(this.lerp(vertices[i], vertices[i + 1], k / SEGMENT_POINTS));
     }
-    segment(start, vertices[vertices.length - 1]);
     return points;
   }
 
@@ -159,14 +143,27 @@ export class RaigekiLightning {
     return out;
   }
 
-  private taper(points: Point[], total: number, w0: number, w1: number) {
+  /**
+   * Desenha o traço em pedaços. Os cortes ficam fora dos cantos (múltiplos de SEGMENT_POINTS),
+   * para cada canto ser desenhado dentro de um único traço, com junção em ponta.
+   * Com `pointed`, os últimos pontos afinam até uma ponta aguda.
+   */
+  private taper(points: Point[], total: number, w0: number, w1: number, pointed = false) {
     const c = this.context;
-    for (let i = 0; i < points.length - 1; i += 4) {
-      c.lineWidth = w0 + (w1 - w0) * (i / total);
+    const last = points.length - 1;
+    let i = 0;
+    while (i < last) {
+      const inTip = pointed && last - i <= TIP_POINTS + 4;
+      // Fora da ponta os cortes são 2, 6, 10...; dentro dela, a cada ponto. Um corte nunca cai num canto.
+      let next = Math.min(last, i === 0 ? 2 : inTip ? i + 1 : i + 4);
+      if (next % SEGMENT_POINTS === 0 && next < last) next += 1;
+      const tip = pointed ? Math.min(1, (last - i) / TIP_POINTS) : 1;
+      c.lineWidth = Math.max(0.5, (w0 + (w1 - w0) * (i / total)) * tip);
       c.beginPath();
       c.moveTo(points[i][0], points[i][1]);
-      for (let j = i + 1; j <= Math.min(i + 4, points.length - 1); j += 1) c.lineTo(points[j][0], points[j][1]);
+      for (let j = i + 1; j <= next; j += 1) c.lineTo(points[j][0], points[j][1]);
       c.stroke();
+      i = next;
     }
   }
 
@@ -176,12 +173,13 @@ export class RaigekiLightning {
     const total = strike.main.length - 1;
     const scale = 0.35 + 0.65 * Math.min(1, alpha); // o raio afina até sumir
     c.lineCap = 'round';
-    c.lineJoin = 'round';
+    c.lineJoin = 'miter'; // cantos pontudos (a ponta redonda só cobre as emendas, fora dos cantos)
+    c.miterLimit = 10;
     const main = this.partial(strike.main, progress * total);
     // Camadas de cor, de fora para dentro. Tudo afina até a ponta no ponto de impacto.
     for (const [color, k] of this.options.palette) {
       c.strokeStyle = color;
-      this.taper(main, total, 46 * scale * k, 5 * scale * k);
+      this.taper(main, total, 46 * scale * k, 5 * scale * k, true);
       // Os ramos só aparecem quando o raio chega ao alvo: nunca ficam com ponta solta.
       if (progress >= 1) {
         for (const branch of strike.branches) {
