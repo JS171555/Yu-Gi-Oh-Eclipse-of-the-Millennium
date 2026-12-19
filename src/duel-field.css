@@ -379,3 +379,63 @@
   .terrain-transition::before,
   .terrain-transition::after { animation-duration: 800ms; }
 }
+
+/* ---------- Fake Trap: ilusão de barreira que anula o ataque (só transform/opacity) ---------- */
+.trap-fx-layer { position: fixed; inset: 0; z-index: 2147483000; pointer-events: none; contain: layout paint; }
+.trap-fx-layer > * { position: fixed; pointer-events: none; opacity: 0; will-change: transform, opacity; }
+
+.trap-fx-card {
+  box-sizing: border-box;
+  display: grid;
+  place-items: center;
+  padding: 6px;
+  border: 2px solid #ffd76a;
+  border-radius: 7px;
+  background:
+    radial-gradient(ellipse 70% 45% at 50% 18%, rgba(78, 224, 255, 0.5), transparent 70%),
+    linear-gradient(160deg, #2c2070 0%, #14102f 58%, #3b2068 100%);
+  box-shadow: 0 0 16px rgba(122, 92, 255, 0.85), 0 0 4px rgba(255, 215, 106, 0.9), inset 0 0 12px rgba(78, 224, 255, 0.35);
+  transform-origin: 50% 50%;
+}
+
+.trap-fx-card-title {
+  max-width: 100%;
+  color: #f6eeff;
+  font: 700 9px/1.15 var(--font-display, Georgia, serif);
+  letter-spacing: 0.04em;
+  text-align: center;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8), 0 0 6px rgba(120, 90, 255, 0.9);
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
+}
+
+.trap-fx-halo {
+  border-radius: 50%;
+  background: radial-gradient(circle, transparent 38%, rgba(122, 92, 255, 0.6) 52%, rgba(78, 224, 255, 0.28) 62%, transparent 72%);
+}
+
+.trap-fx-flash {
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff 0%, rgba(190, 246, 255, 0.85) 22%, rgba(122, 92, 255, 0.4) 52%, transparent 72%);
+}
+
+.trap-fx-barrier {
+  clip-path: polygon(25% 3%, 75% 3%, 98% 50%, 75% 97%, 25% 97%, 2% 50%);
+  background: linear-gradient(135deg, rgba(78, 224, 255, 0.95), rgba(122, 92, 255, 0.8) 55%, rgba(255, 215, 106, 0.95));
+}
+
+.trap-fx-barrier::before {
+  content: '';
+  position: absolute;
+  inset: 4%;
+  clip-path: polygon(25% 3%, 75% 3%, 98% 50%, 75% 97%, 25% 97%, 2% 50%);
+  background:
+    repeating-linear-gradient(0deg, rgba(190, 246, 255, 0.18) 0 2px, transparent 2px 7px),
+    radial-gradient(circle at 50% 40%, rgba(122, 92, 255, 0.5), rgba(14, 10, 48, 0.72) 70%);
+}
+
+.trap-fx-shard {
+  clip-path: polygon(50% 0, 100% 100%, 0 100%);
+  background: linear-gradient(180deg, #d6fbff, #7a5cff);
+}
+
