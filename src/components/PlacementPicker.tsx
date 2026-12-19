@@ -26,6 +26,7 @@ export function PlacementFaceToggle({ disabled = false }: { disabled?: boolean }
       data-testid="toggle-card-preview-face"
     >
       <RotateCcw aria-hidden="true" className="h-4 w-4" />
+      <span className="face-toggle-asset" aria-hidden="true" />
     </button>
   );
 }
