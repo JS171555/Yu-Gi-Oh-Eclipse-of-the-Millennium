@@ -1,8 +1,123 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3b0"/><stop offset=".45" stop-color="#e0a22a"/><stop offset="1" stop-color="#8a560c"/></linearGradient>
-<linearGradient id="s" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e9f2ff"/><stop offset=".5" stop-color="#8fa8cf"/><stop offset="1" stop-color="#3d527a"/></linearGradient>
-<radialGradient id="r" cx=".4" cy=".35" r=".8"><stop offset="0" stop-color="#b9e3ff"/><stop offset=".6" stop-color="#2f86e0"/><stop offset="1" stop-color="#0d2f6e"/></radialGradient></defs>
-<path d="M32 4 L55 11 V30 C55 44 45 54 32 60 C19 54 9 44 9 30 V11 Z" fill="url(#s)" stroke="#26120a" stroke-width="6" stroke-linejoin="round"/>
-<path d="M32 4 L55 11 V30 C55 44 45 54 32 60 C19 54 9 44 9 30 V11 Z" fill="url(#s)" stroke="url(#g)" stroke-width="3.2" stroke-linejoin="round"/>
-<path d="M32 9 V55" stroke="#fff" stroke-width="1.2" opacity=".5"/><path d="M14 22 H50" stroke="#5b6f96" stroke-width="1.2" opacity=".6"/>
-<path d="M32 21 L40 31 L32 43 L24 31 Z" fill="url(#g)" stroke="#26120a" stroke-width="1.5" stroke-linejoin="round"/>
-<path d="M32 25.5 L36 31 L32 38 L28 31 Z" fill="url(#r)"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <defs>
+    <!-- Gradiente dourado da borda e moldura -->
+    <linearGradient id="goldBorder" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFF0A6"/>
+      <stop offset="25%" stop-color="#EAB844"/>
+      <stop offset="60%" stop-color="#C98A22"/>
+      <stop offset="100%" stop-color="#7D4C0D"/>
+    </linearGradient>
+
+    <!-- Brilho interno da borda dourada -->
+    <linearGradient id="goldInner" x1="0%" y1="100%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#8C5811"/>
+      <stop offset="50%" stop-color="#F2C85B"/>
+      <stop offset="100%" stop-color="#FFF4BA"/>
+    </linearGradient>
+
+    <!-- Gradiente do aço azulado -->
+    <linearGradient id="steelBody" x1="15%" y1="0%" x2="85%" y2="100%">
+      <stop offset="0%" stop-color="#D7E3F0"/>
+      <stop offset="40%" stop-color="#9EB1C9"/>
+      <stop offset="75%" stop-color="#6F839E"/>
+      <stop offset="100%" stop-color="#4E5F78"/>
+    </linearGradient>
+
+    <!-- Sombra/reflexo diagonal do aço -->
+    <linearGradient id="steelSheen" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.35"/>
+      <stop offset="45%" stop-color="#FFFFFF" stop-opacity="0.08"/>
+      <stop offset="46%" stop-color="#1E2A3A" stop-opacity="0.18"/>
+      <stop offset="100%" stop-color="#1E2A3A" stop-opacity="0.05"/>
+    </linearGradient>
+
+    <!-- Gradientes da gema azul lapidada -->
+    <linearGradient id="gemTopLeft" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#B3F0FF"/>
+      <stop offset="100%" stop-color="#29B6F6"/>
+    </linearGradient>
+    <linearGradient id="gemTopRight" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#4FC3F7"/>
+      <stop offset="100%" stop-color="#0288D1"/>
+    </linearGradient>
+    <linearGradient id="gemBottomLeft" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#03A9F4"/>
+      <stop offset="100%" stop-color="#01579B"/>
+    </linearGradient>
+    <linearGradient id="gemBottomRight" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0277BD"/>
+      <stop offset="100%" stop-color="#003970"/>
+    </linearGradient>
+
+    <!-- Sombra suave -->
+    <filter id="shieldShadow" x="-10%" y="-10%" width="120%" height="120%">
+      <feDropShadow dx="0" dy="2" stdDeviation="2.5" flood-color="#140C04" flood-opacity="0.4"/>
+    </filter>
+  </defs>
+
+  <g filter="url(#shieldShadow)">
+    <!-- Borda externa dourada -->
+    <path d="M 64 8
+             L 112 24
+             C 112 68, 102 98, 64 120
+             C 26 98, 16 68, 16 24
+             Z"
+          fill="url(#goldBorder)"
+          stroke="#2E1A06"
+          stroke-width="2.5"
+          stroke-linejoin="round"/>
+
+    <!-- Friso interno dourado -->
+    <path d="M 64 12.5
+             L 107.5 27
+             C 107.5 67, 98.5 94.5, 64 114.5
+             C 29.5 94.5, 20.5 67, 20.5 27
+             Z"
+          fill="none"
+          stroke="url(#goldInner)"
+          stroke-width="1.5"
+          stroke-linejoin="round"
+          opacity="0.85"/>
+
+    <!-- Placa central de aço -->
+    <path d="M 64 17
+             L 103 30
+             C 103 65, 95 90.5, 64 109.5
+             C 33 90.5, 25 65, 25 30
+             Z"
+          fill="url(#steelBody)"
+          stroke="#2C3748"
+          stroke-width="2"
+          stroke-linejoin="round"/>
+
+    <!-- Brilho diagonal metálico -->
+    <path d="M 64 17
+             L 103 30
+             C 103 65, 95 90.5, 64 109.5
+             C 33 90.5, 25 65, 25 30
+             Z"
+          fill="url(#steelSheen)"/>
+
+    <!-- Moldura dourada da gema (sem contorno escuro) -->
+    <g filter="url(#shieldShadow)">
+      <polygon points="64,39 83,64 64,89 45,64"
+               fill="url(#goldBorder)"/>
+      <polygon points="64,43.5 79,64 64,84.5 49,64"
+               fill="none"
+               stroke="#FFF2B2"
+               stroke-width="1.1"
+               stroke-linejoin="round"
+               opacity="0.8"/>
+
+      <!-- Gema azul lapidada (4 facetas principais) -->
+      <polygon points="64,49 74,64 64,64" fill="url(#gemTopRight)"/>
+      <polygon points="64,49 54,64 64,64" fill="url(#gemTopLeft)"/>
+      <polygon points="54,64 64,79 64,64" fill="url(#gemBottomLeft)"/>
+      <polygon points="74,64 64,79 64,64" fill="url(#gemBottomRight)"/>
+
+      <!-- Reflexo brilhante no canto superior esquerdo da gema -->
+      <polygon points="64,53 58,62 63,62" fill="#FFFFFF" opacity="0.65"/>
+      <circle cx="60.5" cy="59.5" r="1.3" fill="#FFFFFF"/>
+    </g>
+  </g>
+</svg>
