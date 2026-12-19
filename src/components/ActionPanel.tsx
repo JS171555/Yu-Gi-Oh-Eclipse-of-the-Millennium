@@ -175,9 +175,11 @@ function SetEquipActivation({ game, spellSlot }: { game: GameState; spellSlot: n
           disabled={!result?.ok}
           aria-label="Equipar no monstro selecionado"
           data-testid="activate-set-equip"
+          data-equip-plate="true"
           onClick={() => { if (action) dispatchPlayer(action); }}
         >
           <LayerArrowUpIcon className="h-5 w-5" aria-hidden="true" />
+          <span className="equip-activate-asset" aria-hidden="true" />
           <span className="desktop-button-label">Equipar</span>
         </button>
       </div>
