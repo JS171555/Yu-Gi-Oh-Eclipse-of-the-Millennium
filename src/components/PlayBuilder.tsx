@@ -131,7 +131,7 @@ export function PlayBuilder({ game }: { game: GameState }) {
             aria-label={isMagic ? 'Ativar magia' : undefined}
             onClick={() => dispatchPlayer({ type: 'play', handIndices: sel, placement })}
           >
-            {isMagic ? <><Sparkles className="h-5 w-5" aria-hidden="true" /><span className="desktop-button-label">Ativar magia</span></> : ritual ? 'Realizar ritual' : 'Ativar'}
+            {isMagic ? <><Sparkles className="h-5 w-5" aria-hidden="true" /><span className="magic-activate-asset" aria-hidden="true" /><span className="desktop-button-label">Ativar magia</span></> : ritual ? 'Realizar ritual' : 'Ativar'}
           </button>
           <button
             type="button"
@@ -140,7 +140,7 @@ export function PlayBuilder({ game }: { game: GameState }) {
             aria-label={isMagic ? 'Baixar carta de magia' : undefined}
             onClick={() => dispatchPlayer({ type: 'play', handIndices: sel, faceDown: true })}
           >
-            {isMagic ? <><LayerArrowDownIcon className="h-5 w-5" aria-hidden="true" /><span className="desktop-button-label">Baixar magia</span></> : (
+            {isMagic ? <><LayerArrowDownIcon className="h-5 w-5" aria-hidden="true" /><span className="magic-set-asset" aria-hidden="true" /><span className="desktop-button-label">Baixar magia</span></> : (
               <>
                 <LayerArrowDownIcon className="h-5 w-5" aria-hidden="true" />
                 <span>Baixar</span>

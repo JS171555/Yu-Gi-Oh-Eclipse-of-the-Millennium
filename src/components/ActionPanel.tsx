@@ -136,6 +136,7 @@ function SetMagicActivation({ game, spellSlot }: { game: GameState; spellSlot: n
           onClick={() => dispatchPlayer(action)}
         >
           <Sparkles className="h-5 w-5" aria-hidden="true" />
+          <span className="magic-activate-asset" aria-hidden="true" />
           <span className="desktop-button-label">Ativar magia</span>
         </button>
       </div>
