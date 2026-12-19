@@ -85,6 +85,7 @@ export type GameEvent =
   | { type: 'terrain'; terrain: Terrain }
   | { type: 'position'; player: PlayerId; slot: number; position: Position; faceDown: boolean }
   | { type: 'attack'; attacker: PlayerId; attackerSlot: number; target: number | 'direct' }
+  | { type: 'trap'; player: PlayerId; slot: number; cardId: number; effect: 'cancel-attack' }
   | { type: 'flip'; player: PlayerId; slot: number; cardId: number }
   | { type: 'destroyed'; player: PlayerId; slot: number; cardId: number }
   | { type: 'damage'; player: PlayerId; amount: number }
