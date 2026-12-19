@@ -1,4 +1,4 @@
-import { FIRST_OPPONENT_ID, useGameStore } from '../store/gameStore';
+import { FIRST_OPPONENT_ID, deferOnlineEffects, useGameStore } from '../store/gameStore';
 import { previewChain } from '../engine/gameEngine';
 import type { GameAction } from '../types/game';
 import { captureAttackVisual, playAttackVisual } from './attackFx';
@@ -46,45 +46,57 @@ export function dispatchPlayer(action: GameAction, options: { fusionAlreadyPrevi
     ui.addFx({ panel: 'fx-shake' }, 450);
     return false;
   }
-  if (store.game && preparedEquipActivations.length > 0) {
-    const after = useGameStore.getState().game;
-    const appliedEquipIds = after ? newlyAttachedEquips(store.game, after, 'player').map((equip) => equip.equipId) : [];
-    retainAppliedEquipActivations(preparedEquipActivations, appliedEquipIds);
-  }
-  if (action.type === 'play') {
-    const events = useGameStore.getState().lastEvents;
-    const failedFusion = events.some(
-      (event) => event.type === 'fusion-failed' && event.player === 'player',
-    );
-    if (failedFusion) {
-      const lastHandIndex = action.handIndices.at(-1);
-      playFusionDiscard(fusionSources.filter((source) => source.isFieldMaterial || source.handIndex !== lastHandIndex));
-    } else {
-      const discardedInputIndices = playPreview?.chain?.discardedInputIndices ?? [];
-      const discardedSources = fusionSources.filter((source) => {
-        if (source.isFieldMaterial) return discardedInputIndices.includes(-1);
-        const inputIndex = source.handIndex === undefined ? -1 : action.handIndices.indexOf(source.handIndex);
-        return inputIndex >= 0 && discardedInputIndices.includes(inputIndex);
-      });
-      if (discardedSources.length > 0) playFusionDiscard(discardedSources);
-      const fusion = events.find((event) => event.type === 'fusion' && event.player === 'player');
-      if (fusion?.type === 'fusion') {
-        const summon = events.find(
-          (event) => event.type === 'summon' && event.player === 'player' && event.cardId === fusion.resultId,
-        );
-        const resultSlot = (summon?.type === 'summon' ? summon.slot : undefined) ?? action.fieldSlot;
-        const mergedSources = fusionSources.filter((source) => !discardedSources.includes(source));
-        if (resultSlot !== undefined && !fusionAlreadyPreviewed) playFusionSequence(mergedSources, resultSlot);
+  // Efeitos visuais da jogada aceita. Offline rodam já; online esperam o snapshot do servidor,
+  // pois só nele chegam os eventos e o estado novos (e a jogada ainda pode ser rejeitada).
+  const playAcceptedEffects = () => {
+    if (store.game && preparedEquipActivations.length > 0) {
+      const after = useGameStore.getState().game;
+      const appliedEquipIds = after ? newlyAttachedEquips(store.game, after, 'player').map((equip) => equip.equipId) : [];
+      retainAppliedEquipActivations(preparedEquipActivations, appliedEquipIds);
+    }
+    if (action.type === 'play') {
+      const events = useGameStore.getState().lastEvents;
+      const failedFusion = events.some(
+        (event) => event.type === 'fusion-failed' && event.player === 'player',
+      );
+      if (failedFusion) {
+        const lastHandIndex = action.handIndices.at(-1);
+        playFusionDiscard(fusionSources.filter((source) => source.isFieldMaterial || source.handIndex !== lastHandIndex));
+      } else {
+        const discardedInputIndices = playPreview?.chain?.discardedInputIndices ?? [];
+        const discardedSources = fusionSources.filter((source) => {
+          if (source.isFieldMaterial) return discardedInputIndices.includes(-1);
+          const inputIndex = source.handIndex === undefined ? -1 : action.handIndices.indexOf(source.handIndex);
+          return inputIndex >= 0 && discardedInputIndices.includes(inputIndex);
+        });
+        if (discardedSources.length > 0) playFusionDiscard(discardedSources);
+        const fusion = events.find((event) => event.type === 'fusion' && event.player === 'player');
+        if (fusion?.type === 'fusion') {
+          const summon = events.find(
+            (event) => event.type === 'summon' && event.player === 'player' && event.cardId === fusion.resultId,
+          );
+          const resultSlot = (summon?.type === 'summon' ? summon.slot : undefined) ?? action.fieldSlot;
+          const mergedSources = fusionSources.filter((source) => !discardedSources.includes(source));
+          if (resultSlot !== undefined && !fusionAlreadyPreviewed) playFusionSequence(mergedSources, resultSlot);
+        }
       }
     }
-  }
-  if (action.type === 'attack' && action.target !== 'direct') {
-    try {
-      if (attackVisual) playAttackVisual(attackVisual);
-      else ui.addFx({ [`player:${action.attackerSlot}`]: 'fx-lunge-up', [`opponent:${action.target}`]: 'fx-hit' }, 900);
-    } catch {
-      // Efeitos são opcionais; o despacho já foi aceito e a interface deve seguir normalmente.
+    if (action.type === 'attack' && action.target !== 'direct') {
+      try {
+        if (attackVisual) playAttackVisual(attackVisual);
+        else ui.addFx({ [`player:${action.attackerSlot}`]: 'fx-lunge-up', [`opponent:${action.target}`]: 'fx-hit' }, 900);
+      } catch {
+        // Efeitos são opcionais; o despacho já foi aceito e a interface deve seguir normalmente.
+      }
     }
+  };
+  if (store.online) {
+    deferOnlineEffects(playAcceptedEffects, () => {
+      if (fusionAlreadyPreviewed) ui.setFusionPreviewCommitPending(false);
+      cancelPreparedEquipActivations(preparedEquipActivations);
+    });
+  } else {
+    playAcceptedEffects();
   }
   switch (action.type) {
     case 'play':
