@@ -1273,6 +1273,9 @@ button:focus-visible {
     text-shadow: 0 1px 0 #26120a, 0 -1px 0 #26120a, 1px 0 0 #26120a, -1px 0 0 #26120a, 0 2px 4px rgba(0, 0, 0, 0.6);
   }
 
+  /* Confirmar invocação: só o ícone no mobile (o aria-label do botão mantém o nome acessível). */
+  button[data-invoke-plate="true"][data-icon-only="desktop"] > .desktop-button-label { display: none; }
+
   .play-invoke-row button.preview-face-toggle > svg { display: none; }
   .play-invoke-row button.preview-face-toggle > .face-toggle-asset {
     display: block;
