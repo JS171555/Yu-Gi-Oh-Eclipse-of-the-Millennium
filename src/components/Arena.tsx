@@ -16,6 +16,7 @@ import { OnlinePeerBanner } from './OnlinePeerBanner';
 import { OnlineRecoveryPanel } from './OnlineRecoveryPanel';
 import { ResultOverlay } from './ResultOverlay';
 import { RaigekiLightningEffect } from './RaigekiLightningEffect';
+import { fakeTrapActivation } from '../ui/trapFx';
 import { SwordsOfRevealingLightEffect } from './SwordsOfRevealingLightEffect';
 import type { GameEvent } from '../types/game';
 import type { Terrain } from '../types/field';
@@ -31,6 +32,11 @@ interface MagicActivation {
   terrain: Terrain | null;
   cardId: number | null;
   magicEvent: MagicEvent | null;
+}
+
+interface TrapActivation {
+  id: number;
+  cardId: number;
 }
 
 interface RaigekiStrike {
@@ -117,6 +123,51 @@ function MagicActivationCinematic({
   );
 }
 
+function TrapActivationCinematic({
+  activation,
+  onComplete,
+}: {
+  activation: TrapActivation;
+  onComplete: (id: number) => void;
+}) {
+  const onCompleteRef = useRef(onComplete);
+
+  useEffect(() => {
+    onCompleteRef.current = onComplete;
+  }, [onComplete]);
+
+  useEffect(() => {
+    const timeout = window.setTimeout(() => onCompleteRef.current(activation.id), 3200);
+    return () => window.clearTimeout(timeout);
+  }, [activation.id]);
+
+  // Mesma estrutura da animação de terreno, mas só a carta: gira, revela a face, fica ampliada e some.
+  return (
+    <div
+      className="terrain-transition trap-activation-transition"
+      data-terrain-effect="trap"
+      data-testid="trap-transition"
+      aria-hidden="true"
+      onAnimationEnd={(event) => {
+        if (event.target === event.currentTarget && event.animationName === 'trap-overlay-life') {
+          onCompleteRef.current(activation.id);
+        }
+      }}
+    >
+      <div className="trap-activation-card">
+        <div className="trap-card-flip">
+          <div className="trap-card-face trap-card-face--back">
+            <CardView cardId={activation.cardId} faceDown className="terrain-spell-card-view" />
+          </div>
+          <div className="trap-card-face trap-card-face--front">
+            <CardView cardId={activation.cardId} className="terrain-spell-card-view" />
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 function TurnBannerAnchor({ banner }: { banner: { id: number; text: string } }) {
   const anchorRef = useRef<HTMLDivElement>(null);
 
@@ -195,7 +246,9 @@ export function Arena({ onRestart, onMenu, resultAutoContinueAfterMs, onResultAu
   const tabletLayout = useMediaQuery('(min-width: 768px)');
   const desktopLayout = useMediaQuery('(min-width: 1280px)');
   const spellActivationSequence = useRef(0);
+  const trapActivationSequence = useRef(0);
   const [spellActivation, setSpellActivation] = useState<MagicActivation | null>(null);
+  const [trapActivation, setTrapActivation] = useState<TrapActivation | null>(null);
   const [raigekiStrike, setRaigekiStrike] = useState<RaigekiStrike | null>(null);
   const [releasedMagicEvent, setReleasedMagicEvent] = useState<MagicEvent | null>(null);
 
@@ -304,6 +357,13 @@ export function Arena({ onRestart, onMenu, resultAutoContinueAfterMs, onResultAu
       cardId: magicEvent?.cardId ?? null,
       magicEvent,
     });
+  }, [lastEvents]);
+
+  useEffect(() => {
+    const trapEvent = fakeTrapActivation(lastEvents);
+    if (!trapEvent) return;
+    trapActivationSequence.current += 1;
+    setTrapActivation({ id: trapActivationSequence.current, cardId: trapEvent.cardId });
   }, [lastEvents]);
 
   const latestSwordsEvent = lastEvents.find(
@@ -514,6 +574,13 @@ export function Arena({ onRestart, onMenu, resultAutoContinueAfterMs, onResultAu
               setReleasedMagicEvent(spellActivation.magicEvent);
             }
           }}
+        />
+      ) : null}
+      {trapActivation ? (
+        <TrapActivationCinematic
+          key={trapActivation.id}
+          activation={trapActivation}
+          onComplete={(id) => setTrapActivation((current) => (current?.id === id ? null : current))}
         />
       ) : null}
       {banner ? <TurnBannerAnchor banner={banner} /> : null}

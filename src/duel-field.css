@@ -380,62 +380,50 @@
   .terrain-transition::after { animation-duration: 800ms; }
 }
 
-/* ---------- Fake Trap: ilusão de barreira que anula o ataque (só transform/opacity) ---------- */
-.trap-fx-layer { position: fixed; inset: 0; z-index: 2147483000; pointer-events: none; contain: layout paint; }
-.trap-fx-layer > * { position: fixed; pointer-events: none; opacity: 0; will-change: transform, opacity; }
-
-.trap-fx-card {
-  box-sizing: border-box;
-  display: grid;
-  place-items: center;
-  padding: 6px;
-  border: 2px solid #ffd76a;
-  border-radius: 7px;
-  background:
-    radial-gradient(ellipse 70% 45% at 50% 18%, rgba(78, 224, 255, 0.5), transparent 70%),
-    linear-gradient(160deg, #2c2070 0%, #14102f 58%, #3b2068 100%);
-  box-shadow: 0 0 16px rgba(122, 92, 255, 0.85), 0 0 4px rgba(255, 215, 106, 0.9), inset 0 0 12px rgba(78, 224, 255, 0.35);
-  transform-origin: 50% 50%;
+/* ---------- Fake Trap: carta ampliada no centro (estilo da animação de terreno, sem brilho nem partículas) ---------- */
+.trap-activation-transition { animation: trap-overlay-life 2.6s linear both; }
+.trap-activation-transition::before,
+.trap-activation-transition::after { display: none; }
+.trap-activation-card {
+  position: relative;
+  z-index: 2;
+  width: clamp(150px, 22vw, 280px);
+  aspect-ratio: 59 / 86;
+  filter: drop-shadow(0 12px 20px rgba(0, 0, 0, 0.72));
+  transform-style: preserve-3d;
+  animation: trap-card-sequence 2.6s cubic-bezier(0.18, 0.72, 0.2, 1) both;
 }
-
-.trap-fx-card-title {
-  max-width: 100%;
-  color: #f6eeff;
-  font: 700 9px/1.15 var(--font-display, Georgia, serif);
-  letter-spacing: 0.04em;
-  text-align: center;
-  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8), 0 0 6px rgba(120, 90, 255, 0.9);
-  text-transform: uppercase;
-  overflow-wrap: anywhere;
+.trap-card-flip {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  animation: trap-card-flip 2.6s cubic-bezier(0.3, 0.7, 0.25, 1) both;
 }
-
-.trap-fx-halo {
-  border-radius: 50%;
-  background: radial-gradient(circle, transparent 38%, rgba(122, 92, 255, 0.6) 52%, rgba(78, 224, 255, 0.28) 62%, transparent 72%);
+.trap-card-face { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.trap-card-face--back { transform: rotateY(180deg); }
+.trap-activation-card .card-wrap { width: 100%; height: 100%; aspect-ratio: 59 / 86; }
+.trap-activation-card .fm-card-art img { width: 100%; height: 100%; object-fit: fill; object-position: center; }
+@keyframes trap-overlay-life {
+  0%, 100% { opacity: 0; }
+  4%, 96% { opacity: 1; }
 }
-
-.trap-fx-flash {
-  border-radius: 50%;
-  background: radial-gradient(circle, #fff 0%, rgba(190, 246, 255, 0.85) 22%, rgba(122, 92, 255, 0.4) 52%, transparent 72%);
+@keyframes trap-card-sequence {
+  0% { opacity: 0; transform: scale(0.4); }
+  14% { opacity: 1; transform: scale(0.82); }
+  44% { opacity: 1; transform: scale(1.1); }
+  54%, 80% { opacity: 1; transform: scale(1); }
+  100% { opacity: 0; transform: scale(1); }
 }
-
-.trap-fx-barrier {
-  clip-path: polygon(25% 3%, 75% 3%, 98% 50%, 75% 97%, 25% 97%, 2% 50%);
-  background: linear-gradient(135deg, rgba(78, 224, 255, 0.95), rgba(122, 92, 255, 0.8) 55%, rgba(255, 215, 106, 0.95));
+@keyframes trap-card-flip {
+  0%, 10% { transform: rotateY(180deg); }
+  46%, 100% { transform: rotateY(0deg); }
 }
-
-.trap-fx-barrier::before {
-  content: '';
-  position: absolute;
-  inset: 4%;
-  clip-path: polygon(25% 3%, 75% 3%, 98% 50%, 75% 97%, 25% 97%, 2% 50%);
-  background:
-    repeating-linear-gradient(0deg, rgba(190, 246, 255, 0.18) 0 2px, transparent 2px 7px),
-    radial-gradient(circle at 50% 40%, rgba(122, 92, 255, 0.5), rgba(14, 10, 48, 0.72) 70%);
+@media (max-width: 767px) {
+  .trap-activation-card { width: clamp(140px, 40vw, 220px); }
 }
-
-.trap-fx-shard {
-  clip-path: polygon(50% 0, 100% 100%, 0 100%);
-  background: linear-gradient(180deg, #d6fbff, #7a5cff);
+@media (prefers-reduced-motion: reduce) {
+  .trap-activation-transition,
+  .trap-activation-card,
+  .trap-card-flip { animation-duration: 1200ms; }
 }
-
