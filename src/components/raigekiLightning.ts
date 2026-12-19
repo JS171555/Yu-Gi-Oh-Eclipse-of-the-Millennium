@@ -50,6 +50,7 @@ const BURST_MS = 280;
 const BLADE_COUNT = 9;
 const TIP_POINTS = 8; // pontos do raio usados para afinar a ponta
 const SEGMENT_POINTS = 8; // pontos por segmento reto do zigue-zague
+const SEGMENT_HEIGHT = 85; // altura aproximada de cada trecho do zigue-zague (maior = raio mais esticado)
 
 export class RaigekiLightning {
   private readonly options: InternalOptions;
@@ -67,7 +68,13 @@ export class RaigekiLightning {
       interval: STRIKE_INTERVAL_MS,
       growTime: 45,
       duration: STRIKE_DURATION_MS,
-      palette: [['#c8321a', 1.55], ['#ff8a1f', 1.25], ['#ffd84a', 1], ['#fff7dc', 0.55]],
+      palette: [
+        // As 4 cores originais, com 2 camadas intermediárias entre cada par para a mistura ficar suave.
+        ['#c8321a', 1.55], ['#da501c', 1.45], ['#ed6d1d', 1.35],
+        ['#ff8a1f', 1.25], ['#ffa42d', 1.167], ['#ffbe3c', 1.083],
+        ['#ffd84a', 1], ['#ffe27b', 0.85], ['#ffecab', 0.7],
+        ['#fff7dc', 0.55],
+      ],
       flash: 0.45,
       dim: 0.35,
       ...options,
@@ -90,8 +97,8 @@ export class RaigekiLightning {
   }
 
   /** Zigue-zague largo de segmentos retos, com os cantos vivos (pontudos). */
-  private zigzag(x0: number, y0: number, x1: number, y1: number): Point[] {
-    const count = Math.max(6, Math.round((y1 - y0) / 70));
+  private zigzag(x0: number, y0: number, x1: number, y1: number, minCount = 6): Point[] {
+    const count = Math.max(minCount, Math.round((y1 - y0) / SEGMENT_HEIGHT));
     const vertices: Point[] = [[x0, y0]];
     let sign = Math.random() < 0.5 ? -1 : 1;
     for (let i = 1; i < count; i += 1) {
@@ -112,7 +119,7 @@ export class RaigekiLightning {
   private branch(main: Point[], from: number, to: number, direction: number, bulge: number, w: number): Branch {
     const start = main[from];
     const end = main[to];
-    const path = this.zigzag(start[0], start[1], end[0], end[1]);
+    const path = this.zigzag(start[0], start[1], end[0], end[1], 4);
     const last = path.length - 1;
     const pts = path.map((point, i): Point => [
       Math.max(10, Math.min(this.options.width - 10, point[0] + direction * bulge * Math.sin(Math.PI * i / last))),
