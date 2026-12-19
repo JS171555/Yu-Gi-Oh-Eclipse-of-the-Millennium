@@ -165,9 +165,11 @@ export function PlayBuilder({ game }: { game: GameState }) {
             disabled={invocationInProgress || Boolean(block)}
             className="btn-ghost flex h-10 w-full items-center justify-center p-0"
             aria-label="Baixar carta de equip"
+            data-equip-set-plate="true"
             onClick={() => dispatchPlayer({ type: 'play', handIndices: sel, faceDown: true })}
           >
             <LayerArrowDownIcon className="h-5 w-5" aria-hidden="true" />
+            <span className="equip-set-asset" aria-hidden="true" />
             <span className="desktop-button-label">Baixar equipamento</span>
           </button>
         </div>
@@ -274,6 +276,7 @@ export function PlayBuilder({ game }: { game: GameState }) {
         disabled={invocationInProgress || fusionPreviewPhase === 'combining' || Boolean(block) || fusionBlockedByFullField || (!preview.valid && !equipTargetAttempt)}
         data-icon-only={buttonLabel === 'Confirmar invocação' ? 'desktop' : undefined}
         data-fusion-plate={!(verb === 'Invocar' || (fusionPreviewEligible && fusionPreviewPhase === 'result' && result?.kind === 'monster')) && (verb === 'Fundir e invocar' || verb === 'Combinar cartas') ? 'true' : undefined}
+        data-equip-plate={verb === 'Equipar' ? 'true' : undefined}
         data-invoke-plate={verb === 'Invocar' || (fusionPreviewEligible && fusionPreviewPhase === 'result' && result?.kind === 'monster') ? 'true' : undefined}
         aria-label={buttonLabel}
         title={buttonLabel}
@@ -323,7 +326,7 @@ export function PlayBuilder({ game }: { game: GameState }) {
           <><LayerArrowUpIcon aria-hidden="true" className="h-5 w-5" /><span className="invoke-plate-asset" aria-hidden="true" /><span className="desktop-button-label">{buttonLabel ?? 'Invocar'}</span></>
         ) : verb === 'Fundir e invocar' || verb === 'Combinar cartas' ? (
           <><RefreshCw aria-hidden="true" className="h-5 w-5" /><span className="fusion-plate-asset" aria-hidden="true" /><span className="desktop-button-label">{buttonLabel ?? verb}</span></>
-        ) : <>{verb === 'Equipar' ? <LayerArrowUpIcon aria-hidden="true" className="h-5 w-5" /> : null}<span className="desktop-button-label">{buttonLabel ?? verb}</span></>}
+        ) : <>{verb === 'Equipar' ? <><LayerArrowUpIcon aria-hidden="true" className="h-5 w-5" /><span className="equip-activate-asset" aria-hidden="true" /></> : null}<span className="desktop-button-label">{buttonLabel ?? verb}</span></>}
       </button>
       {showPlacementPicker ? <PlacementFaceToggle disabled={invocationInProgress} /> : null}
       </div>
