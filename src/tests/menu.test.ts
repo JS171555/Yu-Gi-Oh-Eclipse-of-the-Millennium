@@ -11,6 +11,15 @@ import type { GameState } from '../types/game';
 const menuProps = () => ({ onStart: vi.fn(), onDeck: vi.fn(), onOpenFreeDuel: vi.fn(), onOpenSpecialEvents: vi.fn(), onOpenOnline: vi.fn() });
 
 describe('fluxo do menu principal e abertura do duelo', () => {
+  it('mostra o templo apagado atrás do texto da opção Demo, sem iniciar a entrada', () => {
+    const markup = renderToStaticMarkup(createElement(TitleScreen, menuProps()));
+
+    expect(markup).toContain('class="main-menu__orb-temple"');
+    expect(markup).not.toContain('is-launching');
+    expect(markup).not.toContain('is-demo-launching');
+    expect(markup.indexOf('main-menu__orb-temple')).toBeLessThan(markup.indexOf('main-menu__orb-mark'));
+  });
+
   it('exibe a marca e a navegação circular com as oito opções na ordem correta', () => {
     const markup = renderToStaticMarkup(createElement(TitleScreen, menuProps()));
     const buttons = [...markup.matchAll(/<button\b[^>]*>/g)].map(([button]) => button);

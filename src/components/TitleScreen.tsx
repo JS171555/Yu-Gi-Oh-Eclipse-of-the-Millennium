@@ -1,10 +1,13 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { shouldReduceMotion } from '../store/settingsStore';
+import { TempleOrbBackdrop } from './TempleOrbBackdrop';
 import { ChevronLeft, ChevronRight, Eclipse, Globe, Gift, Moon, Settings, Swords, SquareArrowOutUpRight, WalletCards } from '../ui/icons';
 
 const FEEDBACK_DURATION_MS = 1400;
 const ROUTE_EXIT_MS = 260;
 const STAGE_EXIT_MS = 240;
+/** Entrar na Demo: o templo se acende por este tempo antes de avançar para a próxima tela. */
+const DEMO_LAUNCH_MS = 3000;
 const MENU_OPTIONS = [
   { id: 'demo', label: 'DEMO', subtitle: 'STORY DUEL', icon: Moon },
   { id: 'campaign', label: 'CAMPAIGN', subtitle: 'COMING SOON', icon: Eclipse },
@@ -43,6 +46,7 @@ export function TitleScreen({ onStart, onDeck, onOpenFreeDuel, onOpenSpecialEven
   const [selectedOption, setSelectedOption] = useState(0);
   const [selectionDirection, setSelectionDirection] = useState<'next' | 'previous'>('next');
   const [leavingTarget, setLeavingTarget] = useState<'deck' | 'free-duel' | 'online' | 'settings' | null>(null);
+  const [demoLaunching, setDemoLaunching] = useState(false);
   const navigatingRef = useRef(false);
   const feedbackTimer = useRef<number | null>(null);
   const exitTimer = useRef<number | null>(null);
@@ -82,6 +86,13 @@ export function TitleScreen({ onStart, onDeck, onOpenFreeDuel, onOpenSpecialEven
     exitTimer.current = window.setTimeout(action, reducedMotion ? 0 : ROUTE_EXIT_MS);
   }
 
+  function launchDemo() {
+    if (navigatingRef.current) return;
+    navigatingRef.current = true;
+    setDemoLaunching(true);
+    exitTimer.current = window.setTimeout(onStart, DEMO_LAUNCH_MS);
+  }
+
   function openSpecialEvents() {
     navigate(onOpenSpecialEvents);
   }
@@ -94,7 +105,7 @@ export function TitleScreen({ onStart, onDeck, onOpenFreeDuel, onOpenSpecialEven
 
   function activateSelectedOption() {
     const option = MENU_OPTIONS[selectedOption];
-    if (option.id === 'demo') return navigate(onStart);
+    if (option.id === 'demo') return launchDemo();
     if (option.id === 'campaign') return showComingSoonNotice();
     if (option.id === 'free-duel') return navigate(onOpenFreeDuel, 'free-duel');
     if (option.id === 'online') return onOpenOnline ? navigate(onOpenOnline, 'online') : undefined;
@@ -108,7 +119,7 @@ export function TitleScreen({ onStart, onDeck, onOpenFreeDuel, onOpenSpecialEven
 
   return (
     <main
-      className={`main-menu-screen${isEntering ? ' is-entering' : ''}${isAuth ? ' is-auth' : ''}${isEntering || isAuth || swappedRef.current ? ' is-animated' : ''}${leavingTarget ? ` is-leaving is-${leavingTarget}-leaving` : ''}`}
+      className={`main-menu-screen${isEntering ? ' is-entering' : ''}${isAuth ? ' is-auth' : ''}${isEntering || isAuth || swappedRef.current ? ' is-animated' : ''}${leavingTarget ? ` is-leaving is-${leavingTarget}-leaving` : ''}${demoLaunching ? ' is-demo-launching' : ''}`}
       data-testid={isAuth ? 'auth-screen' : 'main-menu'}
       aria-label={isAuth ? 'Entrada do jogo' : 'Menu principal'}
     >
@@ -140,13 +151,15 @@ export function TitleScreen({ onStart, onDeck, onOpenFreeDuel, onOpenSpecialEven
                     <button
                       type="button"
                       key={MENU_OPTIONS[selectedOption].id}
-                      className={`main-menu__orb-option is-${MENU_OPTIONS[selectedOption].id}`}
+                      className={`main-menu__orb-option is-${MENU_OPTIONS[selectedOption].id}${demoLaunching ? ' is-launching' : ''}`}
                       onClick={activateSelectedOption}
                       disabled={leavingTarget !== null}
                       data-testid={`menu-${MENU_OPTIONS[selectedOption].id}`}
                       data-action={MENU_OPTIONS[selectedOption].id === 'demo' ? 'start-battle' : undefined}
                       aria-label={`Selecionar ${MENU_OPTIONS[selectedOption].label}`}
+                      aria-busy={demoLaunching || undefined}
                     >
+                      {MENU_OPTIONS[selectedOption].id === 'demo' ? <TempleOrbBackdrop active={demoLaunching} /> : null}
                       <SelectedIcon className="main-menu__orb-mark" size={72} strokeWidth={1.35} aria-hidden="true" />
                       <span className="main-menu__orb-kicker">OPÇÃO {String(selectedOption + 1).padStart(2, '0')} / {String(MENU_OPTIONS.length).padStart(2, '0')}</span>
                       <strong>{MENU_OPTIONS[selectedOption].label}</strong>
