@@ -4009,7 +4009,17 @@ button:focus-visible {
   width: 138%;
   transform: translate(-53.2%, -50%) scale(1);
   transform-origin: 53% 55%;
-  transition: transform 3400ms cubic-bezier(.22, .6, .2, 1);
+  transition: transform 5200ms cubic-bezier(.22, .6, .2, 1);
+}
+/* Cenário atrás da animação (céu com eclipse, dunas e areia): a arte do templo é recortada, sem ele o círculo mostraria vazio. */
+.main-menu__orb-temple-art::before {
+  position: absolute;
+  top: -22%;
+  left: 12%;
+  width: 80%;
+  height: 146%;
+  background: url('/assets/menu/templo-bg.webp') center / 100% 100% no-repeat;
+  content: '';
 }
 /* Avanço lento da câmera em direção à porta enquanto o templo desperta. */
 .main-menu__orb-temple.is-active .main-menu__orb-temple-art { transform: translate(-53.2%, -50%) scale(1.12); }
