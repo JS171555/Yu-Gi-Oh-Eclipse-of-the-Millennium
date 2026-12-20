@@ -1347,7 +1347,8 @@ button:focus-visible {
     width: 100%;
   }
   .play-invoke-row button[data-fusion-plate="true"] { width: auto; padding-inline: 0; }
-  button[data-fusion-plate="true"] > .fusion-plate-asset { background-image: url('/assets/duel-buttons/mobile/fusion.webp'); flex: 0 0 26px; width: 26px; height: 26px; }
+  /* O peso visual do ícone fica na parte de baixo (cartas); sobe 1,5px para alinhar com o centro do texto. */
+  button[data-fusion-plate="true"] > .fusion-plate-asset { background-image: url('/assets/duel-buttons/mobile/fusion.webp'); flex: 0 0 26px; width: 26px; height: 26px; transform: translateY(-1.5px); }
 
   button.end-turn-button,
   button.direct-attack-button {
