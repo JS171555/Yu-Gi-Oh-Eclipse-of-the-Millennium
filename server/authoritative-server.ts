@@ -6,6 +6,9 @@ import { validateDeck } from '../src/engine/deckManager.ts';
 import type { GameAction, GameEvent, GameState } from '../src/types/game.ts';
 import { ONLINE_PROTOCOL_VERSION, parseClientMessage, redactForSeat, type ClientMessage, type ServerMessage } from '../src/online/protocol.ts';
 import { hasExpiredDisconnect, nextDisconnectDeadline } from '../src/online/disconnectGrace.ts';
+import { pickRankedPair } from '../src/ranked/matchmaking.ts';
+import { RANKED_CONFIG } from '../src/ranked/rankConfig.ts';
+import { createRankedRuntimeFromEnv, type RankedRuntime } from './ranked/runtime.ts';
 
 const PORT = Number(process.env.PVP_PORT ?? process.env.PORT ?? 8787);
 const HOST = process.env.PVP_HOST ?? '0.0.0.0';
@@ -16,9 +19,17 @@ const FINISHED_ROOM_TTL_MS = 10 * 60_000;
 
 type Seat = 'player' | 'opponent';
 type Participant = { playerId: string; displayName: string; deck: number[]; socket: WebSocket | null; resumeToken: string; lastActionIds: Set<string>; rematchAccepted: boolean };
-type Room = { id: string; players: Record<Seat, Participant>; state: GameState; revision: number; disconnectedAt: Partial<Record<Seat, number>>; timer?: NodeJS.Timeout; closed?: boolean };
+type RankedInfo = { userIds: Record<Seat, string>; settled: boolean; results: Partial<Record<Seat, ServerMessage>> };
+type Room = { id: string; players: Record<Seat, Participant>; state: GameState; revision: number; disconnectedAt: Partial<Record<Seat, number>>; timer?: NodeJS.Timeout; closed?: boolean; ranked?: RankedInfo };
+/** Participante da fila ranqueada: identidade vem do JWT verificado, nunca do cliente. */
+type RankedParticipant = Participant & { userId: string; tier: number; joinedAt: number };
 const alive = new WeakMap<WebSocket, boolean>();
 const queue: Participant[] = [];
+const rankedQueue: RankedParticipant[] = [];
+/** Contas com partida ranqueada em andamento ou na fila (impede duas sessões/ jogar contra si mesmo). */
+const activeRankedUsers = new Set<string>();
+const pendingRanked = new WeakSet<WebSocket>();
+let ranked: RankedRuntime | null = null;
 const rooms = new Map<string, Room>();
 const sockets = new Map<WebSocket, { participant: Participant; room?: Room; seat?: Seat }>();
 
@@ -63,7 +74,15 @@ function scheduleRoomExpiry(room: Room): void {
   if (deadline === null) return;
   room.timer = setTimeout(() => {
     room.timer = undefined;
-    if (hasExpiredDisconnect(room.disconnectedAt, Date.now(), GRACE_MS)) closeRoom(room);
+    if (hasExpiredDisconnect(room.disconnectedAt, Date.now(), GRACE_MS)) {
+      if (room.ranked && !room.state.winner) {
+        // Abandono: quem não voltou dentro da janela de reconexão perde; se ninguém voltou, a partida é anulada.
+        const now = Date.now();
+        const gone = (['player', 'opponent'] as Seat[]).filter((seat) => room.disconnectedAt[seat] !== undefined && now - (room.disconnectedAt[seat] as number) >= GRACE_MS);
+        settleRanked(room, gone.length === 1 ? (gone[0] === 'player' ? 'opponent' : 'player') : null, 'forfeit-disconnect');
+      }
+      closeRoom(room);
+    }
     else scheduleRoomExpiry(room);
   }, Math.max(0, deadline - Date.now()));
 }
@@ -80,27 +99,107 @@ function closeRoom(room: Room, exceptSocket?: WebSocket): void {
     }
     participant.socket = null;
   }
+  if (room.ranked) { releaseRankedUsers(room.ranked); }
   rooms.delete(room.id);
+}
+function releaseRankedUsers(info: RankedInfo): void {
+  activeRankedUsers.delete(info.userIds.player);
+  activeRankedUsers.delete(info.userIds.opponent);
+}
+function startRoom(a: Participant, b: Participant, rankedUsers?: { player: string; opponent: string }): void {
+  const room: Room = {
+    id: randomUUID(),
+    players: { player: a, opponent: b },
+    state: createGame({ seed: Math.floor(Math.random() * 0xffffffff), playerDeck: a.deck, opponentDeck: b.deck, duelistId: 1, playerName: a.displayName, opponentName: b.displayName }).state,
+    revision: 1,
+    disconnectedAt: {},
+    ...(rankedUsers ? { ranked: { userIds: rankedUsers, settled: false, results: {} } } : {}),
+  };
+  rooms.set(room.id, room);
+  const flag = rankedUsers ? { ranked: true } : {};
+  sockets.forEach((entry, socket) => {
+    if (entry.participant === a) { entry.room = room; entry.seat = 'player'; send(socket, { type: 'duel.found', roomId: room.id, seat: 'player', opponentName: b.displayName, resumeToken: a.resumeToken, revision: room.revision, state: redactForSeat(room.state, 'player'), ...flag }); }
+    if (entry.participant === b) { entry.room = room; entry.seat = 'opponent'; send(socket, { type: 'duel.found', roomId: room.id, seat: 'opponent', opponentName: a.displayName, resumeToken: b.resumeToken, revision: room.revision, state: redactForSeat(room.state, 'opponent'), ...flag }); }
+  });
 }
 function matchQueue(): void {
   while (queue.length >= 2) {
     const a = queue.shift() as Participant;
     const b = queue.shift() as Participant;
-    const room: Room = {
-      id: randomUUID(),
-      players: { player: a, opponent: b },
-      state: createGame({ seed: Math.floor(Math.random() * 0xffffffff), playerDeck: a.deck, opponentDeck: b.deck, duelistId: 1, playerName: a.displayName, opponentName: b.displayName }).state,
-      revision: 1,
-      disconnectedAt: {},
-    };
-    rooms.set(room.id, room);
-    sockets.forEach((entry, socket) => {
-      if (entry.participant === a) { entry.room = room; entry.seat = 'player'; send(socket, { type: 'duel.found', roomId: room.id, seat: 'player', opponentName: b.displayName, resumeToken: a.resumeToken, revision: room.revision, state: redactForSeat(room.state, 'player') }); }
-      if (entry.participant === b) { entry.room = room; entry.seat = 'opponent'; send(socket, { type: 'duel.found', roomId: room.id, seat: 'opponent', opponentName: a.displayName, resumeToken: b.resumeToken, revision: room.revision, state: redactForSeat(room.state, 'opponent') }); }
-    });
+    startRoom(a, b);
   }
 }
+function matchRanked(): void {
+  for (;;) {
+    const pair = pickRankedPair(rankedQueue, Date.now());
+    if (!pair) return;
+    const [a, b] = pair;
+    rankedQueue.splice(rankedQueue.indexOf(a), 1);
+    rankedQueue.splice(rankedQueue.indexOf(b), 1);
+    startRoom(a, b, { player: a.userId, opponent: b.userId });
+  }
+}
+const SETTLE_RETRY_MS = [1_000, 3_000, 10_000, 30_000, 60_000];
+/**
+ * Registra o resultado ranqueado UMA vez por sala (winnerSeat null = partida anulada).
+ * Quem decide é o servidor (estado autoritativo do duelo); o cliente nunca envia resultado.
+ * O match_id (= id da sala) é chave única no banco, então repetir a chamada é seguro.
+ */
+function settleRanked(room: Room, winnerSeat: Seat | null, reason: string): void {
+  const info = room.ranked;
+  if (!info || info.settled) return;
+  info.settled = true;
+  releaseRankedUsers(info);
+  // A sala pode ser fechada (e os sockets zerados) antes do banco responder: guarda os sockets de agora.
+  const seatSockets: Record<Seat, WebSocket | null> = { player: room.players.player.socket, opponent: room.players.opponent.socket };
+  const deliver = (seat: Seat, message: ServerMessage): void => { info.results[seat] = message; send(room.players[seat].socket ?? seatSockets[seat], message); };
+  if (!winnerSeat || !ranked) {
+    for (const seat of ['player', 'opponent'] as Seat[]) deliver(seat, { type: 'ranked.result', matchId: room.id, outcome: seat === winnerSeat ? 'win' : 'loss', status: winnerSeat ? 'unavailable' : 'void' });
+    return;
+  }
+  const loserSeat: Seat = winnerSeat === 'player' ? 'opponent' : 'player';
+  const runtime = ranked;
+  const attempt = async (n: number): Promise<void> => {
+    try {
+      const result = await runtime.settle({ matchId: room.id, winnerId: info.userIds[winnerSeat], loserId: info.userIds[loserSeat], reason });
+      if (result.status === 'unavailable' && n < SETTLE_RETRY_MS.length) { setTimeout(() => { void attempt(n + 1); }, SETTLE_RETRY_MS[n]).unref(); return; }
+      const mk = (seat: Seat): ServerMessage => {
+        const outcome = seat === winnerSeat ? result.winner : result.loser;
+        return { type: 'ranked.result', matchId: room.id, outcome: seat === winnerSeat ? 'win' : 'loss', status: result.status, ...(outcome ? { before: outcome.before, after: outcome.after, xpDelta: outcome.xpDelta, change: outcome.change } : {}) };
+      };
+      deliver('player', mk('player'));
+      deliver('opponent', mk('opponent'));
+    } catch (cause) {
+      console.error('[ranked] falha ao registrar resultado', room.id, cause);
+      if (n < SETTLE_RETRY_MS.length) setTimeout(() => { void attempt(n + 1); }, SETTLE_RETRY_MS[n]).unref();
+      else for (const seat of ['player', 'opponent'] as Seat[]) deliver(seat, { type: 'ranked.result', matchId: room.id, outcome: seat === winnerSeat ? 'win' : 'loss', status: 'unavailable' });
+    }
+  };
+  void attempt(0);
+}
+async function joinRanked(socket: WebSocket, message: Extract<ClientMessage, { type: 'queue.join' }>): Promise<void> {
+  if (sockets.has(socket) || pendingRanked.has(socket)) return error(socket, 'ALREADY_QUEUED', 'Você já está na fila ou em um duelo');
+  if (!ranked) return error(socket, 'RANKED_UNAVAILABLE', 'O PvP ranqueado não está disponível neste servidor');
+  if (!message.displayName.trim()) return error(socket, 'INVALID_IDENTITY', 'Identidade inválida');
+  const deckError = validDeck(message.deck);
+  if (deckError) return error(socket, 'INVALID_DECK', deckError);
+  pendingRanked.add(socket);
+  try {
+    const auth = await ranked.authenticate(message.accessToken ?? '', message.displayName);
+    if (!auth.ok) return error(socket, auth.code, auth.message);
+    // Reavalia após o await: o socket pode ter fechado ou entrado em outra fila.
+    if (socket.readyState !== WebSocket.OPEN || sockets.has(socket)) return;
+    if (activeRankedUsers.has(auth.userId)) return error(socket, 'ALREADY_QUEUED', 'Sua conta já está em uma fila ou partida ranqueada');
+    activeRankedUsers.add(auth.userId);
+    const participant: RankedParticipant = { playerId: `ranked-${auth.userId}`, displayName: auth.displayName, deck: [...message.deck], socket, resumeToken: randomUUID(), lastActionIds: new Set(), rematchAccepted: false, userId: auth.userId, tier: auth.tier, joinedAt: Date.now() };
+    rankedQueue.push(participant);
+    sockets.set(socket, { participant });
+    send(socket, { type: 'queue.waiting', playerId: participant.playerId, queuePosition: rankedQueue.length });
+    matchRanked();
+  } finally { pendingRanked.delete(socket); }
+}
 function join(socket: WebSocket, message: Extract<ClientMessage, { type: 'queue.join' }>): void {
+  if (message.mode === 'ranked') { void joinRanked(socket, message).catch((cause) => { console.error('[ranked] erro ao entrar na fila', cause); error(socket, 'SERVER_ERROR', 'Erro interno ao processar a mensagem'); }); return; }
   if (sockets.has(socket)) return error(socket, 'ALREADY_QUEUED', 'Você já está na fila ou em um duelo');
   if (!validIdentity(message.playerId) || !message.displayName.trim()) return error(socket, 'INVALID_IDENTITY', 'Identidade inválida');
   const deckError = validDeck(message.deck);
@@ -116,6 +215,13 @@ function cancel(socket: WebSocket): void {
   if (!entry) return;
   const index = queue.indexOf(entry.participant);
   if (index >= 0) queue.splice(index, 1);
+  removeFromRankedQueue(entry.participant);
+}
+function removeFromRankedQueue(participant: Participant): void {
+  const index = rankedQueue.indexOf(participant as RankedParticipant);
+  if (index < 0) return;
+  activeRankedUsers.delete(rankedQueue[index].userId);
+  rankedQueue.splice(index, 1);
 }
 function resume(socket: WebSocket, roomId: string, token: string): void {
   const room = rooms.get(roomId);
@@ -137,6 +243,7 @@ function resume(socket: WebSocket, roomId: string, token: string): void {
   delete room.disconnectedAt[seat];
   scheduleRoomExpiry(room);
   send(socket, snapshot(room, seat));
+  if (room.ranked?.results[seat]) send(socket, room.ranked.results[seat] as ServerMessage);
   const other: Seat = seat === 'player' ? 'opponent' : 'player';
   send(room.players[other].socket, { type: 'duel.peer', status: 'reconnected' });
   if (room.disconnectedAt[other] !== undefined) send(socket, { type: 'duel.peer', status: 'disconnected', graceMs: Math.max(0, GRACE_MS - (Date.now() - (room.disconnectedAt[other] as number))) });
@@ -160,7 +267,10 @@ function action(socket: WebSocket, message: Extract<ClientMessage, { type: 'duel
     room.state = result.state;
     room.revision += 1;
     broadcast(room, (seat) => snapshot(room, seat, result.events));
-    if (room.state.winner) broadcast(room, () => ({ type: 'duel.result', winner: room.state.winner as Seat, reason: room.state.winReason ?? 'life-points', revision: room.revision }));
+    if (room.state.winner) {
+      broadcast(room, () => ({ type: 'duel.result', winner: room.state.winner as Seat, reason: room.state.winReason ?? 'life-points', revision: room.revision }));
+      settleRanked(room, room.state.winner as Seat, room.state.winReason ?? 'life-points');
+    }
   } catch (cause) {
     send(socket, { type: 'duel.rejected', actionId: message.actionId, code: 'INVALID_ACTION', message: cause instanceof Error ? cause.message : 'Jogada inválida', revision: room.revision });
   }
@@ -170,6 +280,7 @@ function rematch(socket: WebSocket): void {
   if (!entry?.room || !entry.seat) return error(socket, 'NOT_IN_DUEL', 'Você não está em um duelo');
   const room = entry.room;
   if (!room.state.winner) return error(socket, 'DUEL_IN_PROGRESS', 'A revanche só pode ser solicitada após o resultado');
+  if (room.ranked) return error(socket, 'RANKED_NO_REMATCH', 'Não há revanche no ranqueado; entre na fila novamente');
 
   room.players[entry.seat].rematchAccepted = true;
   const acceptedCount = Number(room.players.player.rematchAccepted) + Number(room.players.opponent.rematchAccepted);
@@ -197,6 +308,8 @@ function leaveSession(socket: WebSocket): void {
   if (!entry?.room || !entry.seat) return cancel(socket);
   const room = entry.room;
   if (room.players[entry.seat].socket !== socket) { sockets.delete(socket); return; }
+  // Sair no meio de um duelo ranqueado é desistência: quem sai perde.
+  if (room.ranked && !room.state.winner) settleRanked(room, entry.seat === 'player' ? 'opponent' : 'player', 'forfeit-leave');
   closeRoom(room, socket);
   sockets.delete(socket);
 }
@@ -204,7 +317,7 @@ function disconnect(socket: WebSocket): void {
   const entry = sockets.get(socket);
   sockets.delete(socket);
   if (!entry?.room || !entry.seat) {
-    if (entry) { const index = queue.indexOf(entry.participant); if (index >= 0) queue.splice(index, 1); }
+    if (entry) { const index = queue.indexOf(entry.participant); if (index >= 0) queue.splice(index, 1); removeFromRankedQueue(entry.participant); }
     return;
   }
   const room = entry.room;
@@ -214,8 +327,9 @@ function disconnect(socket: WebSocket): void {
   broadcast(room, () => ({ type: 'duel.peer', status: 'disconnected', graceMs: GRACE_MS }));
   scheduleRoomExpiry(room);
 }
-export function createPvpServer() {
-  const httpServer = createServer((_req, res) => { res.writeHead(200, { 'content-type': 'application/json' }); res.end(JSON.stringify({ ok: true, service: 'eclipse-pvp', protocol: ONLINE_PROTOCOL_VERSION, queue: queue.length, rooms: rooms.size })); });
+export function createPvpServer(options: { ranked?: RankedRuntime | null } = {}) {
+  ranked = options.ranked === undefined ? createRankedRuntimeFromEnv() : options.ranked;
+  const httpServer = createServer((_req, res) => { res.writeHead(200, { 'content-type': 'application/json' }); res.end(JSON.stringify({ ok: true, service: 'eclipse-pvp', protocol: ONLINE_PROTOCOL_VERSION, queue: queue.length, rankedEnabled: ranked !== null, rooms: rooms.size })); });
   const wss = new WebSocketServer({ server: httpServer, maxPayload: 64 * 1024 });
   wss.on('connection', (socket) => {
     alive.set(socket, true);
@@ -241,7 +355,15 @@ export function createPvpServer() {
     });
   }, HEARTBEAT_MS);
   heartbeat.unref();
-  httpServer.on('close', () => clearInterval(heartbeat));
+  // Varredor do pareamento ranqueado (a janela de elo cresce com o tempo de espera).
+  const rankedTick = setInterval(matchRanked, RANKED_CONFIG.matchmaking.tickMs);
+  rankedTick.unref();
+  // Temporadas mensais: confere na subida e periodicamente (idempotente; vários processos são seguros).
+  const maintain = (): void => { if (ranked) ranked.maintainSeasons().catch((cause) => console.error('[ranked] manutenção de temporada falhou', cause)); };
+  maintain();
+  const seasonTimer = setInterval(maintain, Number(process.env.RANKED_SEASON_CHECK_MS ?? 600_000));
+  seasonTimer.unref();
+  httpServer.on('close', () => { clearInterval(heartbeat); clearInterval(rankedTick); clearInterval(seasonTimer); });
   return httpServer;
 }
 

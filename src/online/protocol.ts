@@ -9,6 +9,23 @@ export type QueueMessage = {
   playerId: string;
   displayName: string;
   deck: number[];
+  /**
+   * 'ranked' entra na fila ranqueada. Nesse modo `playerId` é IGNORADO: a identidade vem do
+   * `accessToken` (JWT do Supabase) validado no servidor. Ausente = PvP normal (comportamento original).
+   */
+  mode?: 'normal' | 'ranked';
+  accessToken?: string;
+};
+export type RankedResultMessage = {
+  type: 'ranked.result';
+  matchId: string;
+  outcome: 'win' | 'loss';
+  /** 'recorded' = XP aplicado; 'void' = partida sem pontuação; demais = não foi possível registrar. */
+  status: 'recorded' | 'duplicate' | 'void' | 'unavailable' | 'conflict' | 'season_mismatch' | 'unknown_profile';
+  before?: { tier: number; stars: number; xp: number };
+  after?: { tier: number; stars: number; xp: number };
+  xpDelta?: number;
+  change?: 'star-up' | 'star-down' | 'promotion' | 'demotion' | 'none';
 };
 export type CancelQueueMessage = { type: 'queue.cancel' };
 export type LeaveSessionMessage = { type: 'session.leave' };
@@ -25,7 +42,8 @@ export type ClientMessage = QueueMessage | CancelQueueMessage | LeaveSessionMess
 
 export type ServerMessage =
   | { type: 'queue.waiting'; playerId: string; queuePosition: number }
-  | { type: 'duel.found'; roomId: string; seat: 'player' | 'opponent'; opponentName: string; resumeToken: string; revision: number; state: GameState }
+  | { type: 'duel.found'; roomId: string; seat: 'player' | 'opponent'; opponentName: string; resumeToken: string; revision: number; state: GameState; ranked?: boolean }
+  | RankedResultMessage
   | { type: 'duel.snapshot'; roomId: string; revision: number; state: GameState; events: GameState extends never ? never : unknown[] }
   | { type: 'duel.rejected'; actionId?: string; code: string; message: string; revision: number }
   | { type: 'duel.peer'; status: 'connected' | 'disconnected' | 'reconnected'; graceMs?: number }
@@ -50,7 +68,12 @@ export function parseClientMessage(raw: string): ClientMessage | null {
     }
     if (message.type === 'queue.join' && message.protocol === ONLINE_PROTOCOL_VERSION && typeof message.playerId === 'string' && typeof message.displayName === 'string' && Array.isArray(message.deck)) {
       const deck = message.deck.filter((id): id is number => Number.isInteger(id));
-      return { type: 'queue.join', protocol: ONLINE_PROTOCOL_VERSION, playerId: message.playerId.slice(0, 80), displayName: message.displayName.slice(0, 40), deck };
+      const base = { type: 'queue.join' as const, protocol: ONLINE_PROTOCOL_VERSION as typeof ONLINE_PROTOCOL_VERSION, playerId: message.playerId.slice(0, 80), displayName: message.displayName.slice(0, 40), deck };
+      if (message.mode === 'ranked') {
+        if (typeof message.accessToken !== 'string' || message.accessToken.length === 0 || message.accessToken.length > 4096) return null;
+        return { ...base, mode: 'ranked', accessToken: message.accessToken };
+      }
+      return base;
     }
     if (message.type === 'duel.action' && typeof message.actionId === 'string' && typeof message.baseRevision === 'number' && Number.isInteger(message.baseRevision) && message.action && typeof message.action === 'object') {
       return { type: 'duel.action', actionId: message.actionId.slice(0, 80), baseRevision: message.baseRevision, action: message.action as GameAction };
