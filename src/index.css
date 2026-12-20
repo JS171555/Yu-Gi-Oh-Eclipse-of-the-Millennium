@@ -3903,7 +3903,8 @@ button:focus-visible {
 .main-menu__orb-option.is-online .main-menu__orb-mark { color: rgba(244, 216, 137, .09); filter: none; }
 .main-menu__orb-option.is-online .main-menu__orb-kicker,
 .main-menu__orb-option.is-online small { color: rgba(175, 199, 244, .72); }
-.main-menu__orb-option.is-campaign {
+.main-menu__orb-option.is-campaign,
+.main-menu__orb-option.is-card-shop {
   border-color: rgba(185, 174, 148, .38);
   color: rgba(229, 218, 194, .68);
   background: radial-gradient(circle at 48% 38%, rgba(66, 61, 53, .46), rgba(19, 19, 22, .94) 58%, rgba(7, 8, 12, .98));
@@ -3911,7 +3912,8 @@ button:focus-visible {
   filter: saturate(.58);
   opacity: .62;
 }
-.main-menu__orb-option.is-campaign strong { color: rgba(220, 210, 187, .72); }
+.main-menu__orb-option.is-campaign strong,
+.main-menu__orb-option.is-card-shop strong { color: rgba(220, 210, 187, .72); }
 .main-menu__orb-option.is-settings strong { max-width: 78%; font-size: clamp(12px, 1.65vw, 19px); letter-spacing: .07em; line-height: 1.05; }
 .main-menu__orb-option.is-logout {
   border-color: rgba(218, 104, 92, .82);

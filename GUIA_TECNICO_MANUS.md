@@ -56,9 +56,10 @@ A campanha completa ainda não está implementada. A entrada **CAMPAIGN** mostra
 | 3 | `free-duel` | `menu-free-duel` | Seleção de duelistas desbloqueados |
 | 4 | `online` | `menu-online` | Lobby, fila e duelo PvP |
 | 5 | `deck` | `menu-deck` | Editor de coleção e deck |
-| 6 | `settings` | `menu-settings` | Configurações de efeitos e movimento |
-| 7 | `special-events` | `menu-special-events` | Eventos especiais de Iona |
-| 8 | `logout` | `menu-logout` | Logout e retorno à autenticação |
+| 6 | `card-shop` | `menu-card-shop` | Aviso de loja em breve (desativada, como a campanha) |
+| 7 | `settings` | `menu-settings` | Configurações de efeitos e movimento |
+| 8 | `special-events` | `menu-special-events` | Eventos especiais de Iona |
+| 9 | `logout` | `menu-logout` | Logout e retorno à autenticação |
 
 As setas anterior/próxima ficam dentro do círculo. A opção `logout` usa o callback `logout` já existente em `App.tsx`; o callback chama `useAuthStore.getState().signOut()` e limpa os dados locais da conta anterior.
 

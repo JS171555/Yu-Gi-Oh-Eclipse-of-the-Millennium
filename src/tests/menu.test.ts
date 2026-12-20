@@ -20,7 +20,7 @@ describe('fluxo do menu principal e abertura do duelo', () => {
     expect(markup.indexOf('main-menu__orb-temple')).toBeLessThan(markup.indexOf('main-menu__orb-mark'));
   });
 
-  it('exibe a marca e a navegação circular com as oito opções na ordem correta', () => {
+  it('exibe a marca e a navegação circular com as nove opções na ordem correta', () => {
     const markup = renderToStaticMarkup(createElement(TitleScreen, menuProps()));
     const buttons = [...markup.matchAll(/<button\b[^>]*>/g)].map(([button]) => button);
 
@@ -30,7 +30,7 @@ describe('fluxo do menu principal e abertura do duelo', () => {
     expect(buttons[2]).toContain('data-testid="menu-next"');
     expect(markup).toContain('src="/assets/menu/duel-title-logo.webp"');
     expect(markup).toContain('alt="Yu-Gi-Oh Eclipse of the Millennium"');
-    expect(markup).toContain('data-menu-order="demo,campaign,free-duel,online,deck,settings,special-events,logout"');
+    expect(markup).toContain('data-menu-order="demo,campaign,free-duel,online,deck,card-shop,settings,special-events,logout"');
     expect(markup).toContain('aria-label="Navegação principal"');
     expect(markup).toContain('<strong>DEMO</strong>');
     expect(markup).toContain('data-action="start-battle"');
@@ -62,7 +62,7 @@ describe('fluxo do menu principal e abertura do duelo', () => {
   it('mantém Eventos Especiais na navegação circular após a vitória sobre Iona', () => {
     const markup = renderToStaticMarkup(createElement(TitleScreen, menuProps()));
     expect(markup).toContain('special-events');
-    expect(markup).toContain('data-menu-order="demo,campaign,free-duel,online,deck,settings,special-events,logout"');
+    expect(markup).toContain('data-menu-order="demo,campaign,free-duel,online,deck,card-shop,settings,special-events,logout"');
   });
 
   it('renderiza o acesso ao PvP com aviso de testes, fila e retorno ao menu', () => {

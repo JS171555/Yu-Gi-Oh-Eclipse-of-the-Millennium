@@ -40,6 +40,7 @@ export {
   Skull,
   Sparkles,
   Star,
+  Store,
   Sun,
   Sword,
   Swords,

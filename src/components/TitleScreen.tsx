@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { shouldReduceMotion } from '../store/settingsStore';
 import { TempleOrbBackdrop } from './TempleOrbBackdrop';
-import { ChevronLeft, ChevronRight, Eclipse, Globe, Gift, Moon, Settings, Swords, SquareArrowOutUpRight, WalletCards } from '../ui/icons';
+import { ChevronLeft, ChevronRight, Eclipse, Globe, Gift, Moon, Settings, Swords, SquareArrowOutUpRight, Store, WalletCards } from '../ui/icons';
 
 const FEEDBACK_DURATION_MS = 1400;
 const ROUTE_EXIT_MS = 260;
@@ -17,6 +17,7 @@ const MENU_OPTIONS = [
   { id: 'free-duel', label: 'FREE DUEL', subtitle: 'CUSTOM MATCH', icon: Swords },
   { id: 'online', label: 'PVP ONLINE', subtitle: 'REAL DUELISTS', icon: Globe },
   { id: 'deck', label: 'DECK', subtitle: 'CARD LABORATORY', icon: WalletCards },
+  { id: 'card-shop', label: 'CARD SHOP', subtitle: 'COMING SOON', icon: Store },
   { id: 'settings', label: 'CONFIGURAÇÕES', subtitle: 'SYSTEM SETTINGS', icon: Settings },
   { id: 'special-events', label: 'EXTRA', subtitle: 'ANCIENT MYSTERIES', icon: Gift },
   { id: 'logout', label: 'SAIR', subtitle: 'ENCERRAR SESSÃO', icon: SquareArrowOutUpRight },
@@ -109,7 +110,7 @@ export function TitleScreen({ onStart, onDeck, onOpenFreeDuel, onOpenSpecialEven
   function activateSelectedOption() {
     const option = MENU_OPTIONS[selectedOption];
     if (option.id === 'demo') return launchDemo();
-    if (option.id === 'campaign') return showComingSoonNotice();
+    if (option.id === 'campaign' || option.id === 'card-shop') return showComingSoonNotice();
     if (option.id === 'free-duel') return navigate(onOpenFreeDuel, 'free-duel');
     if (option.id === 'online') return onOpenOnline ? navigate(onOpenOnline, 'online') : undefined;
     if (option.id === 'deck') return navigate(onDeck, 'deck');
