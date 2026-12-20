@@ -5298,3 +5298,13 @@ html[data-motion='reduced'] .millennium-welcome__actions { animation-duration: 1
       0 2px 5px rgba(0, 0, 0, 0.98);
   }
 }
+
+/* Mobile: o conteúdo do menu fica solto sobre o cenário, sem moldura nem fundo ao redor. */
+@media (max-width: 767px), (max-width: 900px) and (max-height: 560px) and (orientation: landscape) {
+  .main-menu__panel {
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+    backdrop-filter: none;
+  }
+}
