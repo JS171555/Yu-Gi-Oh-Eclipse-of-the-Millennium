@@ -1217,7 +1217,13 @@ button:focus-visible {
     box-shadow: inset 0 0 0 1px rgba(38, 18, 10, 0.85), inset 0 2px 3px rgba(255, 244, 200, 0.38), inset 0 -4px 6px rgba(0, 0, 0, 0.42);
   }
 
-  /* Filete dourado fino interno, no estilo das molduras de carta. */
+  /* Filete dourado fino interno, no estilo das molduras de carta.
+     Antes era `border: 1px` + clip-path octogonal: o clip-path cortava a borda retangular nos
+     cantos chanfrados e a linha ficava sem as diagonais. Agora o filete é um anel octogonal
+     (polígono evenodd: contorno externo + contorno interno), então o traço acompanha os
+     chanfros de 45° com a mesma espessura em todos os lados.
+     --ring-c = chanfro do contorno externo; --ring-t = espessura; --ring-k compensa o recuo
+     das diagonais (t·(√2−1)) para a espessura ficar uniforme também nelas. */
   [data-testid="monster-actions"] button.duel-action-button--attack::after,
   [data-testid="monster-actions"] button.duel-action-button--position::after,
   button[data-invoke-plate="true"]::after,
@@ -1234,13 +1240,36 @@ button:focus-visible {
     position: absolute;
     inset: 5px;
     z-index: -1;
-    clip-path: polygon(5px 0, calc(100% - 5px) 0, 100% 5px, 100% calc(100% - 5px), calc(100% - 5px) 100%, 5px 100%, 0 calc(100% - 5px), 0 5px);
+    --ring-c: 5px;
+    --ring-t: 1px;
+    --ring-k: calc(var(--ring-t) * 0.4142);
+    clip-path: polygon(
+      evenodd,
+      var(--ring-c) 0,
+      calc(100% - var(--ring-c)) 0,
+      100% var(--ring-c),
+      100% calc(100% - var(--ring-c)),
+      calc(100% - var(--ring-c)) 100%,
+      var(--ring-c) 100%,
+      0 calc(100% - var(--ring-c)),
+      0 var(--ring-c),
+      var(--ring-c) 0,
+      calc(var(--ring-c) + var(--ring-k)) var(--ring-t),
+      calc(100% - var(--ring-c) - var(--ring-k)) var(--ring-t),
+      calc(100% - var(--ring-t)) calc(var(--ring-c) + var(--ring-k)),
+      calc(100% - var(--ring-t)) calc(100% - var(--ring-c) - var(--ring-k)),
+      calc(100% - var(--ring-c) - var(--ring-k)) calc(100% - var(--ring-t)),
+      calc(var(--ring-c) + var(--ring-k)) calc(100% - var(--ring-t)),
+      var(--ring-t) calc(100% - var(--ring-c) - var(--ring-k)),
+      var(--ring-t) calc(var(--ring-c) + var(--ring-k)),
+      calc(var(--ring-c) + var(--ring-k)) var(--ring-t)
+    );
     width: auto;
     height: auto;
-    background: none;
+    background: rgba(255, 226, 140, 0.4);
     transform: none;
     transition: none;
-    border: 1px solid rgba(255, 226, 140, 0.4);
+    border: 0;
     pointer-events: none;
   }
 
@@ -1523,8 +1552,32 @@ button:focus-visible {
   position: absolute;
   inset: 5px;
   z-index: -1;
-  clip-path: polygon(6px 0, calc(100% - 6px) 0, 100% 6px, 100% calc(100% - 6px), calc(100% - 6px) 100%, 6px 100%, 0 calc(100% - 6px), 0 6px);
-  border: 1px solid rgba(255, 226, 140, 0.4);
+  /* Anel octogonal (mesma técnica das placas do duelo): o filete acompanha os chanfros. */
+  --ring-c: 6px;
+  --ring-t: 1px;
+  --ring-k: calc(var(--ring-t) * 0.4142);
+  clip-path: polygon(
+    evenodd,
+    var(--ring-c) 0,
+    calc(100% - var(--ring-c)) 0,
+    100% var(--ring-c),
+    100% calc(100% - var(--ring-c)),
+    calc(100% - var(--ring-c)) 100%,
+    var(--ring-c) 100%,
+    0 calc(100% - var(--ring-c)),
+    0 var(--ring-c),
+    var(--ring-c) 0,
+    calc(var(--ring-c) + var(--ring-k)) var(--ring-t),
+    calc(100% - var(--ring-c) - var(--ring-k)) var(--ring-t),
+    calc(100% - var(--ring-t)) calc(var(--ring-c) + var(--ring-k)),
+    calc(100% - var(--ring-t)) calc(100% - var(--ring-c) - var(--ring-k)),
+    calc(100% - var(--ring-c) - var(--ring-k)) calc(100% - var(--ring-t)),
+    calc(var(--ring-c) + var(--ring-k)) calc(100% - var(--ring-t)),
+    var(--ring-t) calc(100% - var(--ring-c) - var(--ring-k)),
+    var(--ring-t) calc(var(--ring-c) + var(--ring-k)),
+    calc(var(--ring-c) + var(--ring-k)) var(--ring-t)
+  );
+  background: rgba(255, 226, 140, 0.4);
   pointer-events: none;
 }
 
@@ -1561,7 +1614,7 @@ button:focus-visible {
   filter: brightness(1.12);
 }
 
-.millennium-welcome__buttons .millennium-plate:focus-visible::after { border-color: #fff3b0; border-width: 2px; }
+.millennium-welcome__buttons .millennium-plate:focus-visible::after { --ring-t: 2px; background: #fff3b0; }
 
 @media (max-width: 600px) {
   .millennium-welcome__buttons .millennium-plate {
