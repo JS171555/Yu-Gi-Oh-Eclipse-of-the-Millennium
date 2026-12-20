@@ -1448,7 +1448,7 @@ button:focus-visible {
   button[data-trap-set-plate="true"] > .trap-set-asset,
   button[data-equip-set-plate="true"] > .equip-set-asset { background-image: url('/assets/duel-buttons/mobile/equip-set.webp'); flex: 0 0 26px; width: 26px; height: 26px; }
 
-  /* Baixar armadilha (ameixa-rosada de armadilha): mesmo molde das placas, ícone provisório em SVG. */
+  /* Baixar armadilha (ameixa-rosada de armadilha): mesmo molde das placas, ícone em WebP (trap-set.svg fica como fonte vetorial provisória). */
   button[data-trap-set-plate="true"] {
     --plate-hi: #d86aa0;
     --plate-mid: #8e2a63;
@@ -1456,7 +1456,7 @@ button:focus-visible {
     --plate-glow: rgba(255, 150, 205, 0.45);
     width: 100%;
   }
-  button[data-trap-set-plate="true"] > .trap-set-asset { background-image: url('/assets/duel-buttons/mobile/trap-set.svg'); flex: 0 0 26px; width: 26px; height: 26px; }
+  button[data-trap-set-plate="true"] > .trap-set-asset { background-image: url('/assets/duel-buttons/mobile/trap-set.webp'); flex: 0 0 26px; width: 26px; height: 26px; }
 
   [data-testid="set-magic-actions"] button[aria-label="Ativar magia"] { width: 100%; }
   .play-builder[data-testid="play-builder"] .play-actions button[aria-label="Ativar magia"] > .magic-activate-asset,
