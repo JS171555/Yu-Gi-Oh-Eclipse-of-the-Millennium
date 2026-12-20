@@ -1274,8 +1274,8 @@ button:focus-visible {
     background: center / contain no-repeat;
     filter: drop-shadow(0 1px 1.5px rgba(0, 0, 0, 0.7));
   }
-  [data-testid="monster-actions"] button.duel-action-button--attack > .duel-action-asset--attack { background-image: url('/assets/duel-buttons/mobile/attack.svg'); }
-  [data-testid="monster-actions"] button.duel-action-button--attack > .duel-action-asset--cancel { background-image: url('/assets/duel-buttons/mobile/cancel-attack.svg'); }
+  [data-testid="monster-actions"] button.duel-action-button--attack > .duel-action-asset--attack { background-image: url('/assets/duel-buttons/mobile/attack.webp'); }
+  [data-testid="monster-actions"] button.duel-action-button--attack > .duel-action-asset--cancel { background-image: url('/assets/duel-buttons/mobile/cancel-attack.webp'); }
 
   [data-testid="monster-actions"] button.duel-action-button--attack > .desktop-button-label,
   [data-testid="monster-actions"] button.duel-action-button--position > .desktop-button-label,
@@ -1307,7 +1307,7 @@ button:focus-visible {
     display: block;
     width: 34px;
     height: 34px;
-    background: url('/assets/duel-buttons/mobile/rotate-card.svg') center / contain no-repeat;
+    background: url('/assets/duel-buttons/mobile/rotate-card.webp') center / contain no-repeat;
     filter: drop-shadow(0 1px 1.5px rgba(0, 0, 0, 0.7));
   }
 
@@ -1333,9 +1333,9 @@ button:focus-visible {
   }
   /* Sem padding lateral: com flex-basis 0 ele somaria 16px e ficaria mais largo que o Girar carta. */
   .play-invoke-row button[data-invoke-plate="true"] { width: auto; padding-inline: 0; }
-  [data-testid="monster-actions"] button.duel-action-button--position[aria-label="Mudar para defesa"] > .duel-action-asset--position { background-image: url('/assets/duel-buttons/mobile/defense.svg'); }
-  [data-testid="monster-actions"] button.duel-action-button--position[aria-label="Mudar para ataque"] > .duel-action-asset--position { background-image: url('/assets/duel-buttons/mobile/attack-mode.svg'); }
-  button[data-invoke-plate="true"] > .invoke-plate-asset { background-image: url('/assets/duel-buttons/mobile/invoke.svg'); }
+  [data-testid="monster-actions"] button.duel-action-button--position[aria-label="Mudar para defesa"] > .duel-action-asset--position { background-image: url('/assets/duel-buttons/mobile/defense.webp'); }
+  [data-testid="monster-actions"] button.duel-action-button--position[aria-label="Mudar para ataque"] > .duel-action-asset--position { background-image: url('/assets/duel-buttons/mobile/attack-mode.webp'); }
+  button[data-invoke-plate="true"] > .invoke-plate-asset { background-image: url('/assets/duel-buttons/mobile/invoke.webp'); }
   button[data-invoke-plate="true"] > .invoke-plate-asset { flex: 0 0 26px; width: 26px; height: 26px; }
 
   /* Fusão (magenta arcano), Passar turno (lápis-lazúli) e Ataque direto (rubro): os dois últimos só com ícone. */
@@ -1347,7 +1347,7 @@ button:focus-visible {
     width: 100%;
   }
   .play-invoke-row button[data-fusion-plate="true"] { width: auto; padding-inline: 0; }
-  button[data-fusion-plate="true"] > .fusion-plate-asset { background-image: url('/assets/duel-buttons/mobile/fusion.svg'); flex: 0 0 26px; width: 26px; height: 26px; }
+  button[data-fusion-plate="true"] > .fusion-plate-asset { background-image: url('/assets/duel-buttons/mobile/fusion.webp'); flex: 0 0 26px; width: 26px; height: 26px; }
 
   button.end-turn-button,
   button.direct-attack-button {
@@ -1375,8 +1375,8 @@ button:focus-visible {
   button.direct-attack-button > .direct-attack-label { display: none; }
   button.end-turn-button > .end-turn-asset,
   button.direct-attack-button > .direct-attack-asset { flex: 0 0 28px; width: 28px; height: 28px; }
-  button.end-turn-button > .end-turn-asset { background-image: url('/assets/duel-buttons/mobile/end-turn.svg'); }
-  button.direct-attack-button > .direct-attack-asset { background-image: url('/assets/duel-buttons/mobile/direct-attack.svg'); }
+  button.end-turn-button > .end-turn-asset { background-image: url('/assets/duel-buttons/mobile/end-turn.webp'); }
+  button.direct-attack-button > .direct-attack-asset { background-image: url('/assets/duel-buttons/mobile/direct-attack.webp'); }
 
   /* Ativar magia (verde-azulado de magia) e Baixar magia (azul-ardósia, ação secundária). */
   .play-builder[data-testid="play-builder"] .play-actions button[aria-label="Ativar magia"],
@@ -1406,13 +1406,13 @@ button:focus-visible {
     --plate-lo: #131f42;
     --plate-glow: rgba(170, 200, 255, 0.42);
   }
-  button[data-equip-plate="true"] > .equip-activate-asset { background-image: url('/assets/duel-buttons/mobile/equip-activate.svg'); flex: 0 0 26px; width: 26px; height: 26px; }
-  button[data-equip-set-plate="true"] > .equip-set-asset { background-image: url('/assets/duel-buttons/mobile/equip-set.svg'); flex: 0 0 26px; width: 26px; height: 26px; }
+  button[data-equip-plate="true"] > .equip-activate-asset { background-image: url('/assets/duel-buttons/mobile/equip-activate.webp'); flex: 0 0 26px; width: 26px; height: 26px; }
+  button[data-equip-set-plate="true"] > .equip-set-asset { background-image: url('/assets/duel-buttons/mobile/equip-set.webp'); flex: 0 0 26px; width: 26px; height: 26px; }
 
   [data-testid="set-magic-actions"] button[aria-label="Ativar magia"] { width: 100%; }
   .play-builder[data-testid="play-builder"] .play-actions button[aria-label="Ativar magia"] > .magic-activate-asset,
-  [data-testid="set-magic-actions"] button[aria-label="Ativar magia"] > .magic-activate-asset { background-image: url('/assets/duel-buttons/mobile/magic-activate.svg'); flex: 0 0 26px; width: 26px; height: 26px; }
-  .play-builder[data-testid="play-builder"] .play-actions button[aria-label="Baixar carta de magia"] > .magic-set-asset { background-image: url('/assets/duel-buttons/mobile/magic-set.svg'); flex: 0 0 26px; width: 26px; height: 26px; }
+  [data-testid="set-magic-actions"] button[aria-label="Ativar magia"] > .magic-activate-asset { background-image: url('/assets/duel-buttons/mobile/magic-activate.webp'); flex: 0 0 26px; width: 26px; height: 26px; }
+  .play-builder[data-testid="play-builder"] .play-actions button[aria-label="Baixar carta de magia"] > .magic-set-asset { background-image: url('/assets/duel-buttons/mobile/magic-set.webp'); flex: 0 0 26px; width: 26px; height: 26px; }
 
   [data-testid="monster-actions"] button.duel-action-button--attack:hover:not(:disabled),
   [data-testid="monster-actions"] button.duel-action-button--position:hover:not(:disabled),
@@ -1535,8 +1535,8 @@ button:focus-visible {
   filter: drop-shadow(0 1px 1.5px rgba(0, 0, 0, 0.7));
 }
 
-.millennium-plate--deck > .millennium-plate__icon { background-image: url('/assets/duel-buttons/mobile/view-deck.svg'); }
-.millennium-plate--back > .millennium-plate__icon { background-image: url('/assets/duel-buttons/mobile/back.svg'); }
+.millennium-plate--deck > .millennium-plate__icon { background-image: url('/assets/duel-buttons/mobile/view-deck.webp'); }
+.millennium-plate--back > .millennium-plate__icon { background-image: url('/assets/duel-buttons/mobile/back.webp'); }
 
 .millennium-plate__label {
   position: relative;
