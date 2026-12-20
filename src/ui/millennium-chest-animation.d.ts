@@ -55,6 +55,8 @@ export class MillenniumChestAnimation {
   readonly ready: Promise<void>;
   /** Equivale a tocar na caixa. Resolve quando o deck termina de subir. */
   play(): Promise<void>;
+  /** Reserva faixas do canvas (px CSS) onde a caixa não pode ficar: título em cima e card de ações embaixo. */
+  setSafeArea(insets: { top?: number; bottom?: number }): void;
   /** Volta à caixa fechada aguardando toque. */
   reset(): void;
   destroy(): void;

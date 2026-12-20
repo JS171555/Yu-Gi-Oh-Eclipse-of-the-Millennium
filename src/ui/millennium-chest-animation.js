@@ -35,6 +35,10 @@ const easeOutBack = (t, s = 1.2) => {
   return 1 + c * Math.pow(t - 1, 3) + s * Math.pow(t - 1, 2);
 };
 
+/** Respiro (px) entre a caixa e o título/card, e altura total da caixa aberta + deck, em larguras da caixa. */
+const SAFE_GAP = 14;
+const CHEST_EXTENT = 1.4;
+
 const DEFAULTS = {
   closedSrc: 'assets/caixa_fechada.webp',
   openSrc: 'assets/caixa_aberta.webp',
@@ -279,6 +283,7 @@ export class MillenniumChestAnimation {
     this._last = 0;
     this._destroyed = false;
     this._completeResolvers = [];
+    this._safe = { top: 0, bottom: 0 };
 
     this._resetValues();
 
@@ -303,6 +308,17 @@ export class MillenniumChestAnimation {
     this.stateT = 0;
     this.phase = 0;
     return new Promise((res) => this._completeResolvers.push(res));
+  }
+
+  /**
+   * Reserva faixas do canvas (px CSS) onde a caixa não pode ficar: `top` (título) e `bottom` (card de ações).
+   * A caixa e o deck passam a caber inteiros no espaço livre entre as duas faixas.
+   */
+  setSafeArea({ top = 0, bottom = 0 } = {}) {
+    const next = { top: Math.max(0, top), bottom: Math.max(0, bottom) };
+    if (next.top === this._safe.top && next.bottom === this._safe.bottom) return;
+    this._safe = next;
+    if (this.sp) this._resize();
   }
 
   /** Volta ao estado inicial (caixa fechada aguardando toque). */
@@ -390,9 +406,15 @@ export class MillenniumChestAnimation {
     this.canvas.width = Math.round(w * dpr);
     this.canvas.height = Math.round(h * dpr);
 
-    const o = this.opt, sp = this.sp;
-    const Wc = Math.min(w * o.chestWidthRatio, h * 0.46) * o.chestScale;
-    const cx = w / 2, bottom = h * o.groundY;
+    const o = this.opt, sp = this.sp, safe = this._safe;
+    let Wc = Math.min(w * o.chestWidthRatio, h * 0.46) * o.chestScale;
+    const cx = w / 2;
+    let bottom = h * o.groundY;
+    if (safe.top > 0 || safe.bottom > 0) {
+      // Sem área reservada nada muda; com ela, a base nunca passa do card e a caixa (com o deck) cabe abaixo do título.
+      bottom = Math.min(bottom, h - safe.bottom - SAFE_GAP);
+      Wc = Math.min(Wc, Math.max(40, (bottom - safe.top - SAFE_GAP) / CHEST_EXTENT));
+    }
     const closedH = Wc * sp.closed.h / sp.closed.w;
     const openH = Wc * sp.open.h / sp.open.w;
     const P = (f) => ({ x: cx - Wc / 2 + f[0] * Wc, y: bottom - openH + f[1] * openH });
