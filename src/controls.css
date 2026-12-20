@@ -1305,8 +1305,8 @@ button:focus-visible {
   .play-invoke-row button.preview-face-toggle > svg { display: none; }
   .play-invoke-row button.preview-face-toggle > .face-toggle-asset {
     display: block;
-    width: 34px;
-    height: 34px;
+    width: 26px;
+    height: 26px;
     background: url('/assets/duel-buttons/mobile/rotate-card.webp') center / contain no-repeat;
     filter: drop-shadow(0 1px 1.5px rgba(0, 0, 0, 0.7));
   }
