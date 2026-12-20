@@ -12,9 +12,11 @@ const DEMO_TEMPLE_SEQUENCE_MS = 3200;
 /** Depois da sequência, o templo permanece em loop por este tempo antes de avançar para a próxima tela. */
 const DEMO_TEMPLE_LOOP_MS = 2000;
 const DEMO_LAUNCH_MS = DEMO_TEMPLE_SEQUENCE_MS + DEMO_TEMPLE_LOOP_MS;
-/** EXTRA: ignição completa da pirâmide (TIMING.activateMs da animação) + o mesmo loop antes de avançar. */
+/** EXTRA: ignição completa da pirâmide (TIMING.activateMs da animação). */
 const EXTRA_PYRAMID_SEQUENCE_MS = 1700;
-const EXTRA_LAUNCH_MS = EXTRA_PYRAMID_SEQUENCE_MS + DEMO_TEMPLE_LOOP_MS;
+/** Depois da ignição, a pirâmide fica em loop (cristal girando, ondas de luz) por mais tempo que a Demo. */
+const EXTRA_PYRAMID_LOOP_MS = 3500;
+const EXTRA_LAUNCH_MS = EXTRA_PYRAMID_SEQUENCE_MS + EXTRA_PYRAMID_LOOP_MS;
 const MENU_OPTIONS = [
   { id: 'demo', label: 'DEMO', subtitle: 'STORY DUEL', icon: Moon },
   { id: 'campaign', label: 'CAMPAIGN', subtitle: 'COMING SOON', icon: Eclipse },

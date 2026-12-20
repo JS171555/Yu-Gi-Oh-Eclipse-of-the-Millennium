@@ -5323,7 +5323,7 @@ html[data-motion='reduced'] .millennium-welcome__actions { animation-duration: 1
   width: 108%;
   transform: translate(-51.3%, -58.8%) scale(1);
   transform-origin: 51.3% 58.8%;
-  transition-duration: 3700ms;
+  transition-duration: 5200ms;
 }
 .main-menu__orb-pyramid.is-active .main-menu__orb-temple-art { transform: translate(-51.3%, -58.8%) scale(1.1); }
 @media (prefers-reduced-motion: reduce) {
