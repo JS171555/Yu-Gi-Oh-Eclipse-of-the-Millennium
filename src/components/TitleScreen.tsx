@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { shouldReduceMotion } from '../store/settingsStore';
 import { TempleOrbBackdrop } from './TempleOrbBackdrop';
+import { PyramidOrbBackdrop } from './PyramidOrbBackdrop';
 import { ChevronLeft, ChevronRight, Eclipse, Globe, Gift, Moon, Settings, Swords, SquareArrowOutUpRight, Store, WalletCards } from '../ui/icons';
 
 const FEEDBACK_DURATION_MS = 1400;
@@ -11,6 +12,9 @@ const DEMO_TEMPLE_SEQUENCE_MS = 3200;
 /** Depois da sequência, o templo permanece em loop por este tempo antes de avançar para a próxima tela. */
 const DEMO_TEMPLE_LOOP_MS = 2000;
 const DEMO_LAUNCH_MS = DEMO_TEMPLE_SEQUENCE_MS + DEMO_TEMPLE_LOOP_MS;
+/** EXTRA: ignição completa da pirâmide (TIMING.activateMs da animação) + o mesmo loop antes de avançar. */
+const EXTRA_PYRAMID_SEQUENCE_MS = 1700;
+const EXTRA_LAUNCH_MS = EXTRA_PYRAMID_SEQUENCE_MS + DEMO_TEMPLE_LOOP_MS;
 const MENU_OPTIONS = [
   { id: 'demo', label: 'DEMO', subtitle: 'STORY DUEL', icon: Moon },
   { id: 'campaign', label: 'CAMPAIGN', subtitle: 'COMING SOON', icon: Eclipse },
@@ -50,7 +54,8 @@ export function TitleScreen({ onStart, onDeck, onOpenFreeDuel, onOpenSpecialEven
   const [selectedOption, setSelectedOption] = useState(0);
   const [selectionDirection, setSelectionDirection] = useState<'next' | 'previous'>('next');
   const [leavingTarget, setLeavingTarget] = useState<'deck' | 'free-duel' | 'online' | 'settings' | null>(null);
-  const [demoLaunching, setDemoLaunching] = useState(false);
+  const [launching, setLaunching] = useState<'demo' | 'special-events' | null>(null);
+  const optionLaunching = launching !== null;
   const navigatingRef = useRef(false);
   const feedbackTimer = useRef<number | null>(null);
   const exitTimer = useRef<number | null>(null);
@@ -93,12 +98,16 @@ export function TitleScreen({ onStart, onDeck, onOpenFreeDuel, onOpenSpecialEven
   function launchDemo() {
     if (navigatingRef.current) return;
     navigatingRef.current = true;
-    setDemoLaunching(true);
+    setLaunching('demo');
     exitTimer.current = window.setTimeout(onStart, DEMO_LAUNCH_MS);
   }
 
-  function openSpecialEvents() {
-    navigate(onOpenSpecialEvents);
+  /** EXTRA: a pirâmide acende e, depois da sequência e do loop, abre os eventos especiais. */
+  function launchSpecialEvents() {
+    if (navigatingRef.current) return;
+    navigatingRef.current = true;
+    setLaunching('special-events');
+    exitTimer.current = window.setTimeout(onOpenSpecialEvents, EXTRA_LAUNCH_MS);
   }
 
   function changeOption(direction: 'next' | 'previous') {
@@ -116,14 +125,14 @@ export function TitleScreen({ onStart, onDeck, onOpenFreeDuel, onOpenSpecialEven
     if (option.id === 'deck') return navigate(onDeck, 'deck');
     if (option.id === 'settings') return onOpenSettings ? navigate(onOpenSettings, 'settings') : undefined;
     if (option.id === 'logout') return onLogout?.();
-    return openSpecialEvents();
+    return launchSpecialEvents();
   }
 
   const SelectedIcon = MENU_OPTIONS[selectedOption].icon;
 
   return (
     <main
-      className={`main-menu-screen${isEntering ? ' is-entering' : ''}${isAuth ? ' is-auth' : ''}${isEntering || isAuth || swappedRef.current ? ' is-animated' : ''}${leavingTarget ? ` is-leaving is-${leavingTarget}-leaving` : ''}${demoLaunching ? ' is-demo-launching' : ''}`}
+      className={`main-menu-screen${isEntering ? ' is-entering' : ''}${isAuth ? ' is-auth' : ''}${isEntering || isAuth || swappedRef.current ? ' is-animated' : ''}${leavingTarget ? ` is-leaving is-${leavingTarget}-leaving` : ''}${optionLaunching ? ' is-option-launching' : ''}`}
       data-testid={isAuth ? 'auth-screen' : 'main-menu'}
       aria-label={isAuth ? 'Entrada do jogo' : 'Menu principal'}
     >
@@ -155,15 +164,16 @@ export function TitleScreen({ onStart, onDeck, onOpenFreeDuel, onOpenSpecialEven
                     <button
                       type="button"
                       key={MENU_OPTIONS[selectedOption].id}
-                      className={`main-menu__orb-option is-${MENU_OPTIONS[selectedOption].id}${demoLaunching ? ' is-launching' : ''}`}
+                      className={`main-menu__orb-option is-${MENU_OPTIONS[selectedOption].id}${optionLaunching ? ' is-launching' : ''}`}
                       onClick={activateSelectedOption}
                       disabled={leavingTarget !== null}
                       data-testid={`menu-${MENU_OPTIONS[selectedOption].id}`}
                       data-action={MENU_OPTIONS[selectedOption].id === 'demo' ? 'start-battle' : undefined}
                       aria-label={`Selecionar ${MENU_OPTIONS[selectedOption].label}`}
-                      aria-busy={demoLaunching || undefined}
+                      aria-busy={optionLaunching || undefined}
                     >
-                      {MENU_OPTIONS[selectedOption].id === 'demo' ? <TempleOrbBackdrop active={demoLaunching} /> : null}
+                      {MENU_OPTIONS[selectedOption].id === 'demo' ? <TempleOrbBackdrop active={launching === 'demo'} /> : null}
+                      {MENU_OPTIONS[selectedOption].id === 'special-events' ? <PyramidOrbBackdrop active={launching === 'special-events'} /> : null}
                       <SelectedIcon className="main-menu__orb-mark" size={72} strokeWidth={1.35} aria-hidden="true" />
                       <span className="main-menu__orb-kicker">OPÇÃO {String(selectedOption + 1).padStart(2, '0')} / {String(MENU_OPTIONS.length).padStart(2, '0')}</span>
                       <strong>{MENU_OPTIONS[selectedOption].label}</strong>

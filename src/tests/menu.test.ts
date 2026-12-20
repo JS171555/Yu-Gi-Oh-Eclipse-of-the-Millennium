@@ -16,7 +16,7 @@ describe('fluxo do menu principal e abertura do duelo', () => {
 
     expect(markup).toContain('class="main-menu__orb-temple"');
     expect(markup).not.toContain('is-launching');
-    expect(markup).not.toContain('is-demo-launching');
+    expect(markup).not.toContain('is-option-launching');
     expect(markup.indexOf('main-menu__orb-temple')).toBeLessThan(markup.indexOf('main-menu__orb-mark'));
   });
 
