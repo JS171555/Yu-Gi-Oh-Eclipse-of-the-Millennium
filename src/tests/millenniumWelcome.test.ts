@@ -17,7 +17,9 @@ describe('boas-vindas da Caixa do Milênio', () => {
     expect(markup).not.toContain('Preparando sua jornada');
     expect(markup).not.toContain('A energia do milênio está despertando');
     expect(markup).not.toContain('guarda seu deck inicial');
-    expect(markup).not.toContain('SEU DECK ESTÁ PRONTO PARA DUELAR.');
+    // O card fica no layout (a caixa reserva o espaço dele), mas invisível e fora da acessibilidade até o fim.
+    expect(markup).toContain('millennium-welcome__actions is-pending');
+    expect(markup).toMatch(/<footer[^>]*aria-hidden="true"/);
     expect(markup).not.toContain('data-testid="millennium-welcome-actions"');
     expect(markup).not.toContain('data-testid="millennium-view-deck"');
     expect(markup).not.toContain('data-testid="millennium-back-menu"');
