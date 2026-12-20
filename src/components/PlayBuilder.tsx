@@ -85,9 +85,11 @@ export function PlayBuilder({ game }: { game: GameState }) {
             className="btn-ghost flex h-10 w-full items-center justify-center p-0"
             aria-label="Baixar armadilha"
             data-testid="set-trap-card"
+            data-trap-set-plate="true"
             onClick={() => dispatchPlayer({ type: 'play', handIndices: sel, faceDown: true })}
           >
             <LayerArrowDownIcon className="h-5 w-5" aria-hidden="true" />
+            <span className="trap-set-asset" aria-hidden="true" />
             <span className="desktop-button-label">Baixar armadilha</span>
           </button>
         </div>
