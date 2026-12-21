@@ -25,7 +25,6 @@ import { getIonaDefeatCount, getRoyalGuardDefeatCount, getSimonDefeatCount, hasC
 import { getDuelReturnStep, shouldShowIonaRedemptionDialogue, shouldShowSimonPostDuelDialogue, type DuelOrigin } from './ui/storyFlow';
 import { useUiStore } from './ui/uiStore';
 import { useAuthStore } from './store/authStore';
-import { RankedResultCard } from './components/ranked/RankedResultCard';
 
 type EntryPhase = 'idle' | 'duelists' | 'field' | 'scene' | 'lp';
 type OpeningStep = 'splash' | 'intro-video' | 'auth' | 'welcome' | 'menu' | 'settings' | 'special-events' | 'deck' | 'free-duel' | 'online' | 'simon' | 'iona-intro' | 'simon-post-duel' | 'royal-guard-dialogue' | 'iona-post-duel';
@@ -343,7 +342,6 @@ export function App() {
           rematchAcceptedCount={onlineRematchAcceptedCount}
           onRematch={onlineRanked ? undefined : acceptRematch}
         />
-        {online && onlineRanked && game.winner ? <RankedResultCard /> : null}
         </DuelErrorBoundary>
         {postDuelTransitionLayer}
         {ionaTransformationActive ? <IonaTransformation onComplete={finishIonaTransformation} /> : null}

@@ -5,6 +5,8 @@ import type { GameState } from '../types/game';
 import { ArrowLeft, RotateCcw, Skull, Trophy } from '../ui/icons';
 import { WIN_REASON_PT } from '../ui/labels';
 import { CardView } from './CardView';
+import { RankedProgress } from './ranked/RankedProgress';
+import { useGameStore } from '../store/gameStore';
 
 const RESULT_EXIT_MS = 300;
 
@@ -35,6 +37,7 @@ export function ResultOverlay({
   onRematch?: () => void;
 }) {
   const [leaving, setLeaving] = useState(false);
+  const ranked = useGameStore((s) => s.online && s.onlineRanked);
   const leaveTimer = useRef<number | null>(null);
 
   useEffect(() => () => {
@@ -83,6 +86,7 @@ export function ResultOverlay({
         </h2>
         <div className="result-card__rule" aria-hidden="true"><span /></div>
         <p className="result-card__reason">{reason}</p>
+        {ranked ? <RankedProgress /> : null}
         {droppedCard && reward ? (
           <div className="result-card__reward" data-testid="drop-reward">
             <div className="result-card__reward-copy">
@@ -100,9 +104,9 @@ export function ResultOverlay({
         ) : null}
         {autoContinueAfterMs !== undefined && onAutoContinue ? null : (
           <div className="result-card__actions">
-            <button type="button" onClick={handleRestart} disabled={online && (rematchAccepted || rematchStatus === 'starting')} className="result-card__button btn-gold" data-testid="play-again" aria-label="Tentar novamente">
+            {ranked ? null : <button type="button" onClick={handleRestart} disabled={online && (rematchAccepted || rematchStatus === 'starting')} className="result-card__button btn-gold" data-testid="play-again" aria-label="Tentar novamente">
               <RotateCcw className="h-5 w-5" aria-hidden /> <span className="result-card__button-label">{online && rematchAccepted ? 'AGUARDANDO REVANCHE' : 'JOGAR NOVAMENTE'}</span>
-            </button>
+            </button>}
             <button
               type="button"
               onClick={handleMenu}

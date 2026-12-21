@@ -56,11 +56,28 @@
 .ranked-actions .online-primary { flex: 1 1 260px; }
 .ranked-actions .online-secondary { flex: 0 1 auto; }
 
-.ranked-result { position: fixed; left: 50%; bottom: max(16px, env(safe-area-inset-bottom)); z-index: 60; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px 14px; max-width: min(92vw, 560px); padding: 10px 16px; transform: translateX(-50%); border: 1px solid rgba(241, 215, 143, .6); color: #f4e7c3; background: rgba(10, 9, 18, .92); box-shadow: 0 10px 30px rgba(0, 0, 0, .5); font-size: 13px; pointer-events: none; }
-.ranked-result--win { border-color: #4fbf8f; }
-.ranked-result--loss { border-color: #c94b50; }
-.ranked-result em { color: #f5d98f; font-style: normal; font-weight: 800; letter-spacing: .08em; }
-.ranked-result__rank { display: inline-flex; align-items: center; gap: 8px; }
+/* Progressão ranqueada dentro do card de resultado */
+.ranked-progress { position: relative; display: grid; justify-items: center; gap: 10px; width: 100%; margin: 16px 0 4px; padding: 16px 14px 12px; border: 1px solid rgba(217, 178, 90, .3); background: radial-gradient(ellipse at 50% 0, rgba(217, 178, 90, .13), transparent 70%), rgba(8, 8, 14, .55); overflow: hidden; }
+.ranked-progress.is-loss { border-color: rgba(201, 75, 80, .45); background: radial-gradient(ellipse at 50% 0, rgba(201, 75, 80, .16), transparent 70%), rgba(8, 8, 14, .55); }
+.ranked-progress__delta { color: #ffd479; font: 900 clamp(30px, 8vw, 40px)/1 var(--font-display); letter-spacing: .05em; text-shadow: 0 0 16px rgba(255, 212, 121, .55); font-variant-numeric: tabular-nums; }
+.ranked-progress.is-loss .ranked-progress__delta { color: #ff7b7b; text-shadow: 0 0 16px rgba(255, 90, 90, .5); }
+.ranked-progress__rank { display: flex; align-items: center; gap: 12px; }
+.ranked-progress__emblem { width: 64px; height: auto; will-change: transform, filter; }
+.ranked-progress__rank-copy { display: grid; gap: 4px; justify-items: start; text-align: left; }
+.ranked-progress__rank-copy strong { color: #f0e4c7; font: 800 15px var(--font-display); letter-spacing: .12em; text-transform: uppercase; }
+.ranked-progress .rank-stars { gap: 3px; }
+.ranked-progress .rank-stars__star { width: 22px; }
+.ranked-progress__bar { width: 100%; height: 12px; overflow: hidden; border: 1px solid rgba(217, 178, 90, .5); background: rgba(5, 7, 14, .85); }
+.ranked-progress__fill { width: 0; height: 100%; background: linear-gradient(90deg, #8c6d2c, #f5db96); box-shadow: 0 0 12px rgba(245, 219, 150, .55); }
+.ranked-progress.is-loss .ranked-progress__fill { background: linear-gradient(90deg, #7d202d, #ff8b8b); box-shadow: 0 0 12px rgba(255, 110, 110, .5); }
+.ranked-progress__label { color: rgba(241, 230, 202, .8); font: 600 12px var(--font-body); font-variant-numeric: tabular-nums; }
+.ranked-progress__badge { min-height: 1.2em; margin: 0; color: #f5d98f; font: 900 13px var(--font-display); letter-spacing: .22em; opacity: 0; transform: translateY(6px); transition: opacity 240ms, transform 240ms; }
+.ranked-progress.is-loss .ranked-progress__badge { color: #ff9a9a; }
+.ranked-progress__badge.is-on { opacity: 1; transform: none; }
+.ranked-progress__spark { position: absolute; top: 40%; left: 50%; width: 6px; height: 6px; border-radius: 50%; pointer-events: none; box-shadow: 0 0 8px currentColor; }
+.ranked-progress--pending, .ranked-progress--neutral { padding: 12px; color: rgba(241, 230, 202, .75); font-size: 12px; }
+.ranked-progress__skeleton { width: 60%; height: 10px; background: linear-gradient(90deg, rgba(217, 178, 90, .1), rgba(217, 178, 90, .45), rgba(217, 178, 90, .1)); background-size: 200% 100%; animation: rankedShimmer 1.2s linear infinite; }
+@keyframes rankedShimmer { to { background-position: -200% 0; } }
 
 @media (max-width: 760px) {
   .ranked-panel { padding: 16px; }
@@ -73,5 +90,6 @@
   .ranked-hero__info { justify-items: start; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .ranked-xp__fill, .rank-stars__star, .online-mode__tab { transition: none; }
+  .ranked-xp__fill, .rank-stars__star, .online-mode__tab, .ranked-progress__badge { transition: none; }
+  .ranked-progress__skeleton { animation: none; }
 }

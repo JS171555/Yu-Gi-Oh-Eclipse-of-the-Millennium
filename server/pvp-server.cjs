@@ -19146,7 +19146,7 @@ function applyWin(state) {
       return { before, after: { ...state }, xpDelta: 0, rawXp: gain, change: "none", starsDelta: 0, seasonXpGain: gain };
     }
     const next = { tier: state.tier + 1, stars: RANKED_CONFIG.promotionStars, xp: 0 };
-    return { before, after: next, xpDelta: 0, rawXp: gain, change: "promotion", starsDelta: 0, seasonXpGain: gain };
+    return { before, after: next, xpDelta: gain, rawXp: gain, change: "promotion", starsDelta: 0, seasonXpGain: gain };
   }
   let stars = state.stars;
   let xp = state.xp + gain;
