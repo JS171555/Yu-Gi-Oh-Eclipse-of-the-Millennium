@@ -29,6 +29,7 @@ export function OnlinePvpScreen({ onBack, onOpenDeck }: { onBack: () => void; on
   const [rankedError, setRankedError] = useState<string | null>(null);
   const [searchMode, setSearchMode] = useState<'normal' | 'ranked'>('normal');
   const userId = useAuthStore((s) => s.user?.id ?? null);
+  const seasonClosing = useRankedStore((st) => st.season?.status === 'closing');
   const statusInfo = statusCopy(status);
   const deckLabel = useMemo(() => `${deck.length} / 40 cartas`, [deck.length]);
   const isBusy = status === 'waiting' || status === 'connecting' || status === 'matched' || status.includes('disconnected');
@@ -96,7 +97,6 @@ export function OnlinePvpScreen({ onBack, onOpenDeck }: { onBack: () => void; on
     );
   }
 
-  const seasonClosing = useRankedStore((st) => st.season?.status === 'closing');
   const ranked = mode === 'ranked';
   const deckReady = deck.length === 40;
   const shownStatus = ranked && rankedError ? { title: rankedError, detail: '', tone: 'warning' as const } : statusInfo;
