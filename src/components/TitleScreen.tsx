@@ -3,7 +3,7 @@ import { shouldReduceMotion } from '../store/settingsStore';
 import { useRememberedState } from '../ui/useScreenMemory';
 import { TempleOrbBackdrop } from './TempleOrbBackdrop';
 import { PyramidOrbBackdrop } from './PyramidOrbBackdrop';
-import { ChevronLeft, ChevronRight, Eclipse, Globe, Gift, Moon, Settings, Swords, SquareArrowOutUpRight, Store, WalletCards } from '../ui/icons';
+import { ChevronLeft, ChevronRight } from '../ui/icons';
 
 const FEEDBACK_DURATION_MS = 1400;
 const ROUTE_EXIT_MS = 260;
@@ -19,15 +19,15 @@ const EXTRA_PYRAMID_SEQUENCE_MS = 1700;
 const EXTRA_PYRAMID_LOOP_MS = 3500;
 const EXTRA_LAUNCH_MS = EXTRA_PYRAMID_SEQUENCE_MS + EXTRA_PYRAMID_LOOP_MS;
 const MENU_OPTIONS = [
-  { id: 'demo', label: 'DEMO', subtitle: 'STORY DUEL', icon: Moon },
-  { id: 'campaign', label: 'CAMPAIGN', subtitle: 'COMING SOON', icon: Eclipse },
-  { id: 'free-duel', label: 'FREE DUEL', subtitle: 'CUSTOM MATCH', icon: Swords },
-  { id: 'online', label: 'PVP ONLINE', subtitle: 'REAL DUELISTS', icon: Globe },
-  { id: 'deck', label: 'DECK', subtitle: 'CARD LABORATORY', icon: WalletCards },
-  { id: 'card-shop', label: 'CARD SHOP', subtitle: 'COMING SOON', icon: Store },
-  { id: 'settings', label: 'CONFIGURAÇÕES', subtitle: 'SYSTEM SETTINGS', icon: Settings },
-  { id: 'special-events', label: 'EXTRA', subtitle: 'ANCIENT MYSTERIES', icon: Gift },
-  { id: 'logout', label: 'SAIR', subtitle: 'ENCERRAR SESSÃO', icon: SquareArrowOutUpRight },
+  { id: 'demo', label: 'DEMO', subtitle: 'STORY DUEL', icon: '/assets/menu/icons/demo.webp' },
+  { id: 'campaign', label: 'CAMPAIGN', subtitle: 'COMING SOON', icon: '/assets/menu/icons/campaign.webp' },
+  { id: 'free-duel', label: 'FREE DUEL', subtitle: 'CUSTOM MATCH', icon: '/assets/menu/icons/free-duel.webp' },
+  { id: 'online', label: 'PVP ONLINE', subtitle: 'REAL DUELISTS', icon: '/assets/menu/icons/online.webp' },
+  { id: 'deck', label: 'DECK', subtitle: 'CARD LABORATORY', icon: '/assets/menu/icons/deck.webp' },
+  { id: 'card-shop', label: 'CARD SHOP', subtitle: 'COMING SOON', icon: '/assets/menu/icons/card-shop.webp' },
+  { id: 'settings', label: 'CONFIGURAÇÕES', subtitle: 'SYSTEM SETTINGS', icon: '/assets/menu/icons/settings.webp' },
+  { id: 'special-events', label: 'EXTRA', subtitle: 'ANCIENT MYSTERIES', icon: '/assets/menu/icons/special-events.webp' },
+  { id: 'logout', label: 'SAIR', subtitle: 'ENCERRAR SESSÃO', icon: '/assets/menu/icons/logout.webp' },
 ] as const;
 
 /** Tela única de entrada: autenticação e menu principal compartilham cenário e título. */
@@ -63,6 +63,11 @@ export function TitleScreen({ onStart, onDeck, onOpenFreeDuel, onOpenSpecialEven
   const navigatingRef = useRef(false);
   const feedbackTimer = useRef<number | null>(null);
   const exitTimer = useRef<number | null>(null);
+
+  useEffect(() => {
+    // Pré-carrega os ícones do orbe para a troca entre opções não piscar.
+    MENU_OPTIONS.forEach((option) => { const img = new Image(); img.src = option.icon; });
+  }, []);
 
   useEffect(() => {
     if (stage === shownStage) return;
@@ -132,7 +137,7 @@ export function TitleScreen({ onStart, onDeck, onOpenFreeDuel, onOpenSpecialEven
     return launchSpecialEvents();
   }
 
-  const SelectedIcon = MENU_OPTIONS[selectedOption].icon;
+  const selectedIconSrc = MENU_OPTIONS[selectedOption].icon;
 
   return (
     <main
@@ -178,7 +183,7 @@ export function TitleScreen({ onStart, onDeck, onOpenFreeDuel, onOpenSpecialEven
                     >
                       {MENU_OPTIONS[selectedOption].id === 'demo' ? <TempleOrbBackdrop active={launching === 'demo'} /> : null}
                       {MENU_OPTIONS[selectedOption].id === 'special-events' ? <PyramidOrbBackdrop active={launching === 'special-events'} /> : null}
-                      <SelectedIcon className="main-menu__orb-mark" size={72} strokeWidth={1.35} aria-hidden="true" />
+                      <img className="main-menu__orb-mark" src={selectedIconSrc} width={192} height={192} alt="" aria-hidden="true" decoding="async" draggable={false} />
                       <span className="main-menu__orb-kicker">OPÇÃO {String(selectedOption + 1).padStart(2, '0')} / {String(MENU_OPTIONS.length).padStart(2, '0')}</span>
                       <strong>{MENU_OPTIONS[selectedOption].label}</strong>
                       <small>{MENU_OPTIONS[selectedOption].subtitle}</small>
