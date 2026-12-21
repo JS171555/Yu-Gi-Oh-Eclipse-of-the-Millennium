@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { useRememberedState } from '../ui/useScreenMemory';
 import { useCollectionStore } from '../store/collectionStore';
 import { useGameStore } from '../store/gameStore';
 import { useAuthStore } from '../store/authStore';
@@ -24,8 +25,11 @@ export function OnlinePvpScreen({ onBack, onOpenDeck }: { onBack: () => void; on
   const dataRevision = useAuthStore((s) => s.dataRevision);
   const syncNow = useAuthStore((s) => s.syncNow);
   const deck = useCollectionStore((s) => s.deck);
-  const [name, setName] = useState(readPvpPlayerName);
-  const [mode, setMode] = useState<'normal' | 'ranked'>('normal');
+  const [name, setName] = useRememberedState('online', 'name', readPvpPlayerName);
+  // Casual/Ranqueado fica como o jogador deixou ao voltar do Editor de Deck.
+  const [mode, setMode] = useRememberedState<'normal' | 'ranked'>('online', 'mode', 'normal');
+  // Abrir o Editor de Deck não pode cancelar a fila/conexão: ao voltar, a tela deve estar como foi deixada.
+  const keepSessionRef = useRef(false);
   const [rankedError, setRankedError] = useState<string | null>(null);
   const [searchMode, setSearchMode] = useState<'normal' | 'ranked'>('normal');
   const userId = useAuthStore((s) => s.user?.id ?? null);
@@ -36,6 +40,7 @@ export function OnlinePvpScreen({ onBack, onOpenDeck }: { onBack: () => void; on
   const isSearching = status === 'waiting';
 
   useEffect(() => () => {
+    if (keepSessionRef.current) return;
     if (!useGameStore.getState().game) leaveGame();
   }, [leaveGame]);
 
@@ -140,7 +145,7 @@ export function OnlinePvpScreen({ onBack, onOpenDeck }: { onBack: () => void; on
               <span>Duelista</span>
               <input id="online-name" value={name} maxLength={24} disabled={isBusy} onChange={(event) => setName(event.target.value)} onBlur={persistName} placeholder="Duelista" autoComplete="nickname" />
             </label>
-            <button type="button" className={`pvp-deck${deckReady ? '' : ' is-warning'}`} onClick={onOpenDeck} aria-label={`Deck ativo, ${deckLabel}. Editar deck`}>
+            <button type="button" className={`pvp-deck${deckReady ? '' : ' is-warning'}`} onClick={() => { persistName(); keepSessionRef.current = true; onOpenDeck(); }} aria-label={`Deck ativo, ${deckLabel}. Editar deck`}>
               <span className="pvp-deck__label">Deck ativo</span>
               <strong>{deckLabel}{deckReady ? <Check size={14} strokeWidth={2.4} aria-hidden="true" /> : null}</strong>
               <small>Editar <span aria-hidden="true">↗</span></small>

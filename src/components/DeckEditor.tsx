@@ -42,7 +42,7 @@ export function canAddCardToDeck(ownedCopies: number, inDeck: number, deckSize: 
  * Layout: no mobile em retrato a coleção fica acima e o deck abaixo; no
  * desktop o deck fica à esquerda e a coleção à direita (ver index.css).
  */
-export function DeckEditor({ onBack }: { onBack: () => void }) {
+export function DeckEditor({ onBack, backLabel = 'Voltar ao menu' }: { onBack: () => void; backLabel?: string }) {
   const owned = useCollectionStore((s) => s.owned);
   const drops = useCollectionStore((s) => s.drops);
   const draftDeck = useCollectionStore((s) => s.draftDeck);
@@ -176,11 +176,11 @@ export function DeckEditor({ onBack }: { onBack: () => void }) {
           className="deck-editor__back btn-ghost btn-menu-return screen-return"
           onClick={handleBack}
           disabled={leaving}
-          aria-label="Voltar ao menu"
+          aria-label={backLabel}
           data-testid="deck-back"
         >
           <ArrowLeft size={18} aria-hidden />
-          <span>Voltar ao menu</span>
+          <span>{backLabel}</span>
         </button>
         <h1 className="screen-title deck-editor__title">DECK</h1>
       </header>

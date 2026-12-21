@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { useRememberedState } from '../../ui/useScreenMemory';
 import { getTierConfig, STARS_PER_TIER } from '../../ranked/rankConfig';
 import { isPromotionReady, xpFraction, xpToNext } from '../../ranked/rankProgression';
 import { useRankedStore } from '../../ranked/rankedStore';
@@ -20,7 +21,7 @@ type Props = { userId: string; displayName: string };
 
 export function RankedPanel({ userId, displayName }: Props) {
   const store = useRankedStore();
-  const [tab, setTab] = useState<Tab>('overview');
+  const [tab, setTab] = useRememberedState<Tab>('online', 'rankedTab', 'overview');
   const { profile, season, position, refresh } = store;
 
   useEffect(() => { void refresh(userId, displayName); }, [userId, refresh]); // eslint-disable-line react-hooks/exhaustive-deps
