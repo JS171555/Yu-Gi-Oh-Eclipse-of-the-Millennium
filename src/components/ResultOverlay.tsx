@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { db } from '../data';
 import type { DuelReward } from '../engine/drops';
 import type { GameState } from '../types/game';
@@ -6,6 +7,7 @@ import { ArrowLeft, RotateCcw, Skull, Trophy } from '../ui/icons';
 import { WIN_REASON_PT } from '../ui/labels';
 import { CardView } from './CardView';
 import { RankedProgress } from './ranked/RankedProgress';
+import { PromotionCeremony } from './ranked/PromotionCeremony';
 import { useGameStore } from '../store/gameStore';
 
 const RESULT_EXIT_MS = 300;
@@ -38,6 +40,8 @@ export function ResultOverlay({
 }) {
   const [leaving, setLeaving] = useState(false);
   const ranked = useGameStore((s) => s.online && s.onlineRanked);
+  const [promotion, setPromotion] = useState<{ from: number; to: number; stars: number } | null>(null);
+  const shownPromotion = useRef(false);
   const leaveTimer = useRef<number | null>(null);
 
   useEffect(() => () => {
@@ -86,7 +90,7 @@ export function ResultOverlay({
         </h2>
         <div className="result-card__rule" aria-hidden="true"><span /></div>
         <p className="result-card__reason">{reason}</p>
-        {ranked ? <RankedProgress /> : null}
+        {ranked ? <RankedProgress onPromotion={(info) => { if (shownPromotion.current) return; shownPromotion.current = true; setPromotion(info); }} /> : null}
         {droppedCard && reward ? (
           <div className="result-card__reward" data-testid="drop-reward">
             <div className="result-card__reward-copy">
@@ -122,6 +126,7 @@ export function ResultOverlay({
         )}
         {online && rematchStatus === 'waiting' ? <p className="result-card__reason" data-testid="rematch-status">{rematchAccepted ? `Aguardando o adversário aceitar (${rematchAcceptedCount}/2)` : 'O adversário já aceitou a revanche. Confirme para reiniciar.'}</p> : null}
       </section>
+      {promotion ? createPortal(<PromotionCeremony fromTier={promotion.from} toTier={promotion.to} stars={promotion.stars} onClose={() => setPromotion(null)} />, document.body) : null}
     </div>
   );
 }

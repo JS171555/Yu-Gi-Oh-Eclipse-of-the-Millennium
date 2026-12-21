@@ -26,7 +26,7 @@ function burst(host: HTMLElement, color: string, count: number): void {
  * Bloco de progressão ranqueada DENTRO do card de resultado: número de XP em contagem, barra que enche/esvazia,
  * estrelas que acendem/apagam, promoção/rebaixamento com troca de emblema. Os valores são os confirmados pelo servidor.
  */
-export function RankedProgress() {
+export function RankedProgress({ onPromotion }: { onPromotion?: (info: { from: number; to: number; stars: number }) => void }) {
   const result = useGameStore((s) => s.rankedResult);
   const userId = useAuthStore((s) => s.user?.id);
   const [view, setView] = useState<{ tier: number; stars: number } | null>(null);
@@ -69,6 +69,7 @@ export function RankedProgress() {
       setDelta(delta);
       paint(finalFraction);
       if (recorded.change && BADGES[recorded.change]) setBadge(BADGES[recorded.change]);
+      if (recorded.change === 'promotion') onPromotion?.({ from: before.tier, to: after.tier, stars: after.stars });
       return undefined;
     }
 
@@ -108,8 +109,9 @@ export function RankedProgress() {
       }
     }
     tl.call(() => { tier = after.tier; paint(finalFraction); setView({ tier: after.tier, stars: after.stars }); });
+    if (recorded.change === 'promotion') tl.call(() => onPromotion?.({ from: before.tier, to: after.tier, stars: after.stars }), undefined, '+=0.8');
     return () => { tl.kill(); };
-  }, [recorded]);
+  }, [recorded]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // pop da estrela que acendeu / tremor da que apagou
   useEffect(() => {
