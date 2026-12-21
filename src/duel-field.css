@@ -381,8 +381,8 @@
 }
 
 /* ---------- Fake Trap: a carta do campo vira para cima e depois cresce até o centro (sem brilho nem partículas) ---------- */
-/* Linha do tempo: 0–0,8s giro no campo; 0,8–3s carta ampliada (mesmo tamanho da de terreno). A sobreposição dura os 3s e bloqueia as ações. */
-.trap-activation-transition { animation: trap-overlay-life 3s linear both; }
+/* Linha do tempo: 0–0,45s giro no campo (fx-flip, o mesmo das outras cartas); 0,45–2,65s carta ampliada (mesmo tamanho da de terreno). A sobreposição dura 2,65s e bloqueia as ações. */
+.trap-activation-transition { animation: trap-overlay-life 2.65s linear both; }
 .trap-activation-transition::before,
 .trap-activation-transition::after { display: none; }
 .trap-activation-card {
@@ -392,27 +392,12 @@
   aspect-ratio: 59 / 86;
   opacity: 0;
   filter: drop-shadow(0 12px 20px rgba(0, 0, 0, 0.72));
-  animation: trap-card-sequence 2.2s cubic-bezier(0.18, 0.72, 0.2, 1) 0.8s forwards;
+  animation: trap-card-sequence 2.2s cubic-bezier(0.18, 0.72, 0.2, 1) 0.45s forwards;
 }
 .trap-activation-card .card-wrap { width: 100%; height: 100%; aspect-ratio: 59 / 86; }
 .trap-activation-card .fm-card-art img { width: 100%; height: 100%; object-fit: fill; object-position: center; }
-.slot-spell[data-trap-reveal='true'] { perspective: 520px; overflow: visible; z-index: 3; }
-.trap-field-flip {
-  position: absolute;
-  inset: 0;
-  transform-style: preserve-3d;
-  animation: trap-field-flip 0.8s cubic-bezier(0.3, 0.7, 0.25, 1) both;
-}
-.trap-field-face { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
-.trap-field-face--front { transform: rotateX(180deg); }
-.trap-field-face .card-wrap { width: 100%; height: 100%; aspect-ratio: 59 / 86; }
 @keyframes trap-overlay-life {
   from, to { opacity: 1; }
-}
-@keyframes trap-field-flip {
-  0% { transform: rotateX(0deg) translateY(0) scale(1); }
-  50% { transform: rotateX(90deg) translateY(-6%) scale(1.1); }
-  100% { transform: rotateX(180deg) translateY(0) scale(1); }
 }
 @keyframes trap-card-sequence {
   0% { opacity: 1; transform: translate(var(--trap-from-x, 0px), var(--trap-from-y, 0px)) scale(var(--trap-from-scale, 0.4)); }
@@ -425,6 +410,5 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .trap-activation-transition { animation-duration: 1.2s; }
-  .trap-field-flip { animation-duration: 0.3s; }
-  .trap-activation-card { animation-duration: 0.9s; animation-delay: 0.3s; }
+  .trap-activation-card { animation-duration: 0.75s; animation-delay: 0.45s; }
 }
