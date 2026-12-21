@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useGameStore } from '../store/gameStore';
 import { runEventFx } from './eventFx';
 import { useUiStore } from './uiStore';
+import { fakeTrapActivation } from './trapFx';
 import type { GameEvent } from '../types/game';
 
 type MagicEvent = Extract<GameEvent, { type: 'magic' }>;
@@ -32,11 +33,14 @@ export function useMediaQuery(query: string): boolean {
 }
 
 /** Converte cada lote de eventos do motor em mensagens e animações. */
-export function useEventFx(releasedMagicEvent: MagicEvent | null = null): void {
+export function useEventFx(releasedMagicEvent: MagicEvent | null = null, releasedTrapEvent: unknown = null): void {
   const lastEvents = useGameStore((s) => s.lastEvents);
   useEffect(() => {
     const magicEvent = lastEvents.find((event): event is MagicEvent => event.type === 'magic');
     if (magicEvent && magicEvent !== releasedMagicEvent) return;
+    // Fake Trap: log e aviso só depois da animação completa.
+    const trapEvent = fakeTrapActivation(lastEvents);
+    if (trapEvent && trapEvent !== releasedTrapEvent) return;
     const { game, prevGame } = useGameStore.getState();
     if (!game) return;
     try {
@@ -45,7 +49,7 @@ export function useEventFx(releasedMagicEvent: MagicEvent | null = null): void {
       // Efeitos e mensagens são só apresentação: uma falha aqui não pode desmontar o duelo.
       console.error('[eventFx]', error);
     }
-  }, [lastEvents, releasedMagicEvent]);
+  }, [lastEvents, releasedMagicEvent, releasedTrapEvent]);
 }
 
 const FIRST_STEP_DELAY = 1100;

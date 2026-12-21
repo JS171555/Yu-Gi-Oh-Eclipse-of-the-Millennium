@@ -17,6 +17,18 @@ export function SpellSlot({ game, owner, slot }: Props) {
   const fusionPreviewPhase = useUiStore((s) => s.fusionPreviewPhase);
   const focus = useUiStore((s) => s.focus);
   const fxClass = useUiStore((s) => s.fx[`${owner}:spell:${slot}`]);
+  const reveal = useUiStore((s) => s.trapReveal);
+  // Fake Trap: a carta do campo vira para cima e mostra a face antes da versão ampliada.
+  if (reveal && reveal.owner === owner && reveal.slot === slot) {
+    return (
+      <div className="slot slot-spell" data-testid={`${owner}-spell-${slot}`} data-trap-reveal="true">
+        <div className="trap-field-flip">
+          <div className="trap-field-face trap-field-face--back"><CardView cardId={null} /></div>
+          <div className="trap-field-face trap-field-face--front"><CardView cardId={reveal.cardId} useLocalArt showIcons={false} /></div>
+        </div>
+      </div>
+    );
+  }
   if (!spell) return <div className="slot slot-spell is-empty" data-testid={`${owner}-spell-${slot}`} />;
   const hidden = spell.faceDown;
   // No PvP o servidor envia as cartas ocultas do oponente com cardId 0 (redactForSeat).

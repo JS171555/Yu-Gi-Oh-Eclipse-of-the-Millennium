@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { useGameStore } from '../store/gameStore';
 import { dispatchPlayer } from '../ui/actions';
 import { useDelayedResult, useEventFx, useMediaQuery, useOpponentTurn } from '../ui/hooks';
@@ -16,7 +16,7 @@ import { OnlinePeerBanner } from './OnlinePeerBanner';
 import { OnlineRecoveryPanel } from './OnlineRecoveryPanel';
 import { ResultOverlay } from './ResultOverlay';
 import { RaigekiLightningEffect } from './RaigekiLightningEffect';
-import { fakeTrapActivation } from '../ui/trapFx';
+import { fakeTrapActivation, type FakeTrapEvent } from '../ui/trapFx';
 import { SwordsOfRevealingLightEffect } from './SwordsOfRevealingLightEffect';
 import type { GameEvent } from '../types/game';
 import type { Terrain } from '../types/field';
@@ -32,11 +32,6 @@ interface MagicActivation {
   terrain: Terrain | null;
   cardId: number | null;
   magicEvent: MagicEvent | null;
-}
-
-interface TrapActivation {
-  id: number;
-  cardId: number;
 }
 
 interface RaigekiStrike {
@@ -124,45 +119,63 @@ function MagicActivationCinematic({
 }
 
 function TrapActivationCinematic({
-  activation,
+  event,
+  id,
   onComplete,
 }: {
-  activation: TrapActivation;
+  event: FakeTrapEvent;
+  id: number;
   onComplete: (id: number) => void;
 }) {
   const onCompleteRef = useRef(onComplete);
+  const cardRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     onCompleteRef.current = onComplete;
   }, [onComplete]);
 
+  // 1) A carta virada do campo gira para cima e mostra a face (SpellSlot, via trapReveal).
+  // 2) A mesma carta sai do espaço e cresce até o centro (mesma cena e tamanho da carta de terreno).
+  // A armadilha continua no campo até o fim; só então o estado final (cemitério) é exibido.
   useEffect(() => {
-    const timeout = window.setTimeout(() => onCompleteRef.current(activation.id), 3200);
-    return () => window.clearTimeout(timeout);
-  }, [activation.id]);
+    useUiStore.getState().setTrapReveal({ owner: event.player, slot: event.slot, cardId: event.cardId });
+    return () => useUiStore.getState().setTrapReveal(null);
+  }, [event]);
 
-  // Mesma estrutura da animação de terreno, mas só a carta: gira, revela a face, fica ampliada e some.
+  useLayoutEffect(() => {
+    const card = cardRef.current;
+    const overlay = card?.parentElement;
+    const slot = document.querySelector<HTMLElement>(`[data-testid="${event.player}-spell-${event.slot}"]`);
+    if (!card || !overlay || !slot) return;
+    const from = slot.getBoundingClientRect();
+    const area = overlay.getBoundingClientRect();
+    const target = card.getBoundingClientRect();
+    if (from.width <= 0 || target.width <= 0) return;
+    card.style.setProperty('--trap-from-x', `${from.left + from.width / 2 - (area.left + area.width / 2)}px`);
+    card.style.setProperty('--trap-from-y', `${from.top + from.height / 2 - (area.top + area.height / 2)}px`);
+    card.style.setProperty('--trap-from-scale', String(from.width / target.width));
+  }, [event]);
+
+  useEffect(() => {
+    const timeout = window.setTimeout(() => onCompleteRef.current(id), 4200);
+    return () => window.clearTimeout(timeout);
+  }, [id]);
+
+  // Cobre o duelo durante toda a sequência (bloqueia as ações, como nas cartas de terreno) e não escurece nada.
   return (
     <div
       className="terrain-transition trap-activation-transition"
       data-terrain-effect="trap"
       data-testid="trap-transition"
       aria-hidden="true"
-      onAnimationEnd={(event) => {
-        if (event.target === event.currentTarget && event.animationName === 'trap-overlay-life') {
-          onCompleteRef.current(activation.id);
+      onAnimationEnd={(animation) => {
+        if (animation.target === animation.currentTarget && animation.animationName === 'trap-overlay-life') {
+          onCompleteRef.current(id);
         }
       }}
     >
-      <div className="trap-activation-card">
-        <div className="trap-card-flip">
-          <div className="trap-card-face trap-card-face--back">
-            <CardView cardId={activation.cardId} faceDown className="terrain-spell-card-view" />
-          </div>
-          <div className="trap-card-face trap-card-face--front">
-            <CardView cardId={activation.cardId} className="terrain-spell-card-view" />
-          </div>
-        </div>
+      <div className="trap-activation-card" ref={cardRef}>
+        <CardView cardId={event.cardId} className="terrain-spell-card-view" />
       </div>
     </div>
   );
@@ -246,9 +259,9 @@ export function Arena({ onRestart, onMenu, resultAutoContinueAfterMs, onResultAu
   const tabletLayout = useMediaQuery('(min-width: 768px)');
   const desktopLayout = useMediaQuery('(min-width: 1280px)');
   const spellActivationSequence = useRef(0);
-  const trapActivationSequence = useRef(0);
+  const trapSequence = useRef(0);
   const [spellActivation, setSpellActivation] = useState<MagicActivation | null>(null);
-  const [trapActivation, setTrapActivation] = useState<TrapActivation | null>(null);
+  const [releasedTrapEvent, setReleasedTrapEvent] = useState<FakeTrapEvent | null>(null);
   const [raigekiStrike, setRaigekiStrike] = useState<RaigekiStrike | null>(null);
   const [releasedMagicEvent, setReleasedMagicEvent] = useState<MagicEvent | null>(null);
 
@@ -269,10 +282,15 @@ export function Arena({ onRestart, onMenu, resultAutoContinueAfterMs, onResultAu
     (currentMagicEvent && currentMagicEvent !== releasedMagicEvent)
     || (spellActivation?.magicEvent && spellActivation.magicEvent !== releasedMagicEvent),
   );
-  const game = isSpellCinematicPending && prevGame ? prevGame : storedGame;
-  const showResult = useDelayedResult(isSpellCinematicPending ? 6500 : 1500);
-  useEventFx(releasedMagicEvent);
-  useOpponentTurn(isSpellCinematicPending);
+  // Fake Trap: o campo mostra o estado anterior (armadilha ainda no lugar) até a animação terminar.
+  const currentTrapEvent = fakeTrapActivation(lastEvents);
+  const isTrapCinematicPending = Boolean(currentTrapEvent && currentTrapEvent !== releasedTrapEvent);
+  const trapSequenceId = useMemo(() => ++trapSequence.current, [currentTrapEvent]);
+  const isCinematicPending = isSpellCinematicPending || isTrapCinematicPending;
+  const game = isCinematicPending && prevGame ? prevGame : storedGame;
+  const showResult = useDelayedResult(isCinematicPending ? 6500 : 1500);
+  useEventFx(releasedMagicEvent, releasedTrapEvent);
+  useOpponentTurn(isCinematicPending);
 
   const introCompleteRef = useRef(false);
   const sceneRevealCompleteRef = useRef(false);
@@ -357,13 +375,6 @@ export function Arena({ onRestart, onMenu, resultAutoContinueAfterMs, onResultAu
       cardId: magicEvent?.cardId ?? null,
       magicEvent,
     });
-  }, [lastEvents]);
-
-  useEffect(() => {
-    const trapEvent = fakeTrapActivation(lastEvents);
-    if (!trapEvent) return;
-    trapActivationSequence.current += 1;
-    setTrapActivation({ id: trapActivationSequence.current, cardId: trapEvent.cardId });
   }, [lastEvents]);
 
   const latestSwordsEvent = lastEvents.find(
@@ -576,11 +587,12 @@ export function Arena({ onRestart, onMenu, resultAutoContinueAfterMs, onResultAu
           }}
         />
       ) : null}
-      {trapActivation ? (
+      {isTrapCinematicPending && currentTrapEvent ? (
         <TrapActivationCinematic
-          key={trapActivation.id}
-          activation={trapActivation}
-          onComplete={(id) => setTrapActivation((current) => (current?.id === id ? null : current))}
+          key={trapSequenceId}
+          event={currentTrapEvent}
+          id={trapSequenceId}
+          onComplete={(id) => { if (id === trapSequenceId) setReleasedTrapEvent(currentTrapEvent); }}
         />
       ) : null}
       {banner ? <TurnBannerAnchor banner={banner} /> : null}

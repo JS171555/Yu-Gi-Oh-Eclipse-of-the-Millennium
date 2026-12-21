@@ -52,6 +52,8 @@ export interface UiStore {
   floaters: Floater[];
   /** Quantas cartas novas o jogador acabou de comprar (animação de compra). */
   freshDraw: { id: number; count: number };
+  /** Armadilha virada para baixo que está sendo revelada no campo (Fake Trap). */
+  trapReveal: { owner: PlayerId; slot: number; cardId: number } | null;
 
   setFocus: (f: Focus | null) => void;
   toggleHand: (index: number) => void;
@@ -78,6 +80,7 @@ export interface UiStore {
   addGhost: (g: Omit<Ghost, 'id'>) => void;
   addFloater: (f: Omit<Floater, 'id'>) => void;
   setFreshDraw: (count: number) => void;
+  setTrapReveal: (reveal: UiStore['trapReveal']) => void;
   resetAll: () => void;
 }
 
@@ -112,6 +115,7 @@ export const useUiStore = create<UiStore>((set, get) => ({
   ghosts: [],
   floaters: [],
   freshDraw: { id: 0, count: 0 },
+  trapReveal: null,
 
   setFocus: (focus) => set({ focus, panelOpen: focus !== null, equipActivationTarget: null }),
 
@@ -243,5 +247,6 @@ export const useUiStore = create<UiStore>((set, get) => ({
   },
 
   resetAll: () =>
-    set({ ...EMPTY, toast: null, banner: null, log: [], fx: {}, ghosts: [], floaters: [], freshDraw: { id: 0, count: 0 } }),
+    set({ ...EMPTY, toast: null, banner: null, log: [], fx: {}, ghosts: [], floaters: [], freshDraw: { id: 0, count: 0 }, trapReveal: null }),
+  setTrapReveal: (trapReveal) => set({ trapReveal }),
 }));
