@@ -116,12 +116,16 @@ export function RankedPanel({ userId, displayName }: Props) {
               const delta = won ? match.winner_xp_delta : match.loser_xp_delta;
               const after = won ? match.winner_after : match.loser_after;
               return (
-                <li key={match.match_id} className={won ? 'is-win' : 'is-loss'}>
-                  <strong>{won ? 'Vitória' : 'Derrota'}</strong>
-                  <span>vs {won ? match.loser_name : match.winner_name}</span>
-                  <span className="ranked-history__xp">{delta >= 0 ? '+' : ''}{delta} XP</span>
-                  {after.change === 'promotion' ? <em>Promoção!</em> : after.change === 'demotion' ? <em>Rebaixado</em> : null}
-                  <time dateTime={match.created_at}>{new Date(match.created_at).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })}</time>
+                <li key={match.match_id} className={`rh-row ${won ? 'is-win' : 'is-loss'}`}>
+                  <span className="rh-seal" aria-hidden="true"><b>{won ? 'V' : 'D'}</b></span>
+                  <div className="rh-main">
+                    <strong>{won ? 'Vitória' : 'Derrota'}{after.change === 'promotion' ? <em>Promoção</em> : after.change === 'demotion' ? <em>Rebaixado</em> : null}</strong>
+                    <span>vs {won ? match.loser_name : match.winner_name}</span>
+                  </div>
+                  <div className="rh-side">
+                    <span className="rh-xp">{delta >= 0 ? '+' : '−'}{Math.abs(delta)} XP</span>
+                    <time dateTime={match.created_at}>{new Date(match.created_at).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })}</time>
+                  </div>
                 </li>
               );
             })}

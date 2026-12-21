@@ -78,7 +78,6 @@
   .ranked-hero { grid-template-columns: 1fr; text-align: center; gap: 10px; }
   .ranked-hero__info { justify-items: center; }
   .ranked-stats dd { font-size: 17px; }
-  .ranked-history li time { margin-left: 0; width: 100%; }
 }
 @media (max-height: 560px) and (orientation: landscape) {
   .pvp-shell { gap: 10px; }
@@ -94,3 +93,25 @@
   .pvp-mode, .pvp-field, .pvp-deck { transition: none; }
   .pvp-status--active svg { animation: none; }
 }
+
+/* Histórico ranqueado: selo em losango (mesmo ornamento do resultado do duelo) em vez de barras laterais */
+.ranked-history ul { display: grid; gap: 0; margin: 0; padding: 0; list-style: none; border-top: 1px solid rgba(226, 201, 145, .12); }
+.rh-row { display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; align-items: center; gap: 14px; padding: 12px 4px; border-bottom: 1px solid rgba(226, 201, 145, .12); }
+.rh-seal { position: relative; display: grid; place-items: center; width: 30px; height: 30px; margin-inline: auto; transform: rotate(45deg); border: 1px solid currentColor; }
+.rh-seal::before { position: absolute; inset: 3px; border: 1px solid currentColor; opacity: .35; content: ''; }
+.rh-seal b { transform: rotate(-45deg); font: 800 12px/1 var(--font-display); letter-spacing: 0; }
+.rh-row.is-win .rh-seal { color: #1b1509; background: linear-gradient(135deg, #f5db96, #b98a35); border-color: #f1d78f; box-shadow: 0 0 14px rgba(217, 178, 90, .35); }
+.rh-row.is-win .rh-seal::before { border-color: #1b1509; opacity: .3; }
+.rh-row.is-loss .rh-seal { color: #b88b80; background: rgba(8, 9, 15, .6); border-color: rgba(184, 139, 128, .55); }
+.rh-main { display: grid; gap: 3px; min-width: 0; }
+.rh-main strong { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; color: #f0e4c7; font: 700 13px var(--font-display); letter-spacing: .1em; text-transform: uppercase; }
+.rh-row.is-loss .rh-main strong { color: #c9b3aa; }
+.rh-main em { color: #f5d98f; font: 700 9px var(--font-display); font-style: normal; letter-spacing: .18em; }
+.rh-main > span { overflow: hidden; color: #8f98b3; font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
+.rh-side { display: grid; justify-items: end; gap: 3px; }
+.rh-xp { font: 800 15px var(--font-display); font-variant-numeric: tabular-nums; letter-spacing: .04em; }
+.rh-row.is-win .rh-xp { color: #f5d98f; }
+.rh-row.is-loss .rh-xp { color: #c98f86; }
+.rh-side time { color: #7d849b; font-size: 11px; }
+@media (max-width: 640px) { .rh-row { grid-template-columns: 34px minmax(0, 1fr) auto; gap: 10px; } .rh-seal { width: 26px; height: 26px; } }
+.rh-row.is-loss .rh-main em { color: #c98f86; }
