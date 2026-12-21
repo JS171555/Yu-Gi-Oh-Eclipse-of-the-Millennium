@@ -46,3 +46,55 @@ A reconexão usa token de sala por até 30 segundos. Quando um socket é substit
 - Jogada tentada sem conexão dispara a reconexão na hora.
 - No iPhone/iPad (Safari ou app da tela inicial), a sessão também fica no `localStorage` por 10 min, pois o iOS descarta abas em segundo plano e a página recarrega sem o `sessionStorage`. Android/Windows continuam só com `sessionStorage`.
 - Testes: `src/tests/onlinePeerStability.test.ts`.
+
+## PvP Ranqueado (dez/2026)
+
+Modo separado do PvP normal, com fila, progressão, placar e temporadas próprios. **O PvP normal não mudou e nunca concede XP ranqueado.**
+
+### Fluxo
+1. Na tela PvP há duas abas: **PvP Normal** (fluxo original) e **Ranqueado**.
+2. Ranqueado: o cliente envia `queue.join` com `mode: 'ranked'` e `accessToken` (JWT da sessão Supabase). O campo `playerId` é **ignorado**.
+3. O servidor valida o token no Supabase Auth (`auth.getUser`) e usa **o `user.id` verificado** como identidade. Token inválido → `INVALID_TOKEN`; sem backend configurado → `RANKED_UNAVAILABLE`; virada de temporada em curso → `SEASON_TRANSITION`.
+4. Fila ranqueada própria (`rankedQueue`): pareia elos próximos; a janela de elo começa em 1 e cresce 1 a cada 15 s de espera (`RANKED_CONFIG.matchmaking`). Uma conta só pode ter uma fila/partida ranqueada por vez (nem joga contra si mesma).
+5. O resultado é decidido pelo motor autoritativo (`room.state.winner`). O servidor chama `ranked_record_match` com `match_id = roomId`. **O cliente nunca envia resultado nem XP.** Sem revanche no ranqueado (`RANKED_NO_REMATCH`): cada partida nova passa pela fila.
+6. Abandono: `session.leave` no meio do duelo, ou queda sem retorno dentro de `PVP_GRACE_MS`, é derrota de quem saiu; se os dois sumirem a partida é anulada (sem XP).
+7. O servidor envia `ranked.result` (privado, com antes/depois/XP/promoção) e reenvia em `session.resume`. Em falha do banco, tenta de novo (1 s … 60 s); o `match_id` único garante que repetir nunca duplica XP.
+
+### Regras (arquivo único: `src/ranked/rankConfig.ts`)
+- 6 elos: Esmeralda, Bronze, Prata, Ouro, Platina, Lendário. Cada elo: `xpPerStar`, `winXp`, `lossXp` (a penalidade cresce com o elo; o XP por estrela também).
+- Barra cheia = +1 estrela (o excedente passa para a próxima barra). 5 estrelas = barra cheia; **a vitória seguinte promove**, começando o novo elo com 1 estrela. Lendário não promove além.
+- Derrota remove XP; se a barra esvazia perde 1 estrela (levando o resto da penalidade), e na 1ª estrela rebaixa para a 4ª estrela do elo anterior. Com 5 estrelas, perder volta a 4. Piso: Esmeralda 1 estrela, XP nunca negativo.
+- Lógica pura e testada em `src/ranked/rankProgression.ts`. O servidor calcula com a mesma função e o banco valida faixas.
+
+### Banco (`supabase/migrations/20261220000000_ranked_pvp.sql`, aditiva)
+Tabelas: `ranked_seasons`, `ranked_profiles`, `ranked_matches` (PK `match_id` = idempotência), `ranked_rank_changes` (promoções, rebaixamentos, resets), `ranked_season_results` (placar final de cada temporada).
+- **RLS** ligada em todas; clientes só têm `SELECT` das próprias linhas. Não existe política/grant de escrita para `anon`/`authenticated`.
+- Leitura pública controlada por funções `SECURITY DEFINER`: `ranked_leaderboard(limit, offset)`, `ranked_my_position()`, `ranked_season_info()`, `ranked_season_leaderboard(temporada, …)`, `ranked_ensure_my_profile(nome)`.
+- Escrita só por funções executáveis **apenas pelo `service_role`**: `ranked_record_match` (atômica: trava as duas linhas em ordem fixa, checa duplicidade, versão otimista e temporada ativa), `ranked_server_profile`, e as de temporada abaixo.
+- Placar: ordem = elo ↓, estrelas ↓, XP da barra ↓, XP sazonal ↓, vitórias da temporada ↓, `user_id` (desempate determinístico). Índice composto em expressões cobre a ordenação, a paginação (`limit/offset`) e a posição do jogador (comparação de tupla, sem varrer a tabela ordenada).
+- **Aplicar**: rode o arquivo no SQL Editor do Supabase (ou `supabase db push`). Nenhuma tabela existente é alterada.
+
+### Temporadas e soft reset
+- Mensais (UTC), chave `AAAA-MM`. O servidor chama `maintainSeasons()` ao subir e a cada `RANKED_SEASON_CHECK_MS` (10 min). Cada passo é idempotente no banco:
+  1. `ranked_season_begin_rollover`: trava, marca a temporada `closing`, cria a próxima (`upcoming`) e **grava o placar final** em `ranked_season_results` (`ON CONFLICT DO NOTHING`).
+  2. Lotes (`ranked_season_pending_batch` + `ranked_season_apply_reset`): o servidor calcula o soft reset com a config central; o banco só altera perfis que ainda estão na temporada antiga — nunca reseta duas vezes e retoma de onde parou após queda.
+  3. `ranked_season_complete_rollover`: fecha a antiga e ativa a nova (índice único garante uma só ativa).
+- Durante a virada o ranqueado fica indisponível por instantes (`SEASON_TRANSITION`).
+- **Fórmula** (`src/ranked/seasonReset.ts`): regressão à âncora, no estilo do soft reset de ladders baseadas em Elo/Glicko: `novo = âncora + retenção × (score − âncora)` para quem está acima da âncora (Bronze, retenção 0,5); quem está abaixo não sobe. A barra de XP volta a 0, nunca começa com 5 estrelas e há teto de partida (Ouro, 2 estrelas). Ordem relativa preservada, ninguém repete o elo anterior com XP cheio, e os melhores começam mais acima. Tudo ajustável em `RANKED_CONFIG.softReset`.
+- Histórico acessível: `ranked_season_results` (próprias temporadas na UI) e `ranked_season_leaderboard`.
+- Opcional: também é possível agendar `maintainSeasons` via `pg_cron`/Edge Function; as funções SQL são seguras para chamadas concorrentes.
+
+### Segurança — resumo
+Identidade = JWT verificado no servidor; resultado = motor autoritativo; XP = calculado no servidor; escrita = `service_role` (apenas no Render, `SUPABASE_SERVICE_ROLE_KEY`); idempotência = `match_id` único; concorrência = trava de linhas + versão; RLS + `REVOKE` para clientes. O frontend só usa a chave publicável.
+
+### Interface e animação
+`src/components/ranked/` (`RankedPanel`, `RankEmblem`, `RankStars`, `RankedResultCard`), dados em `src/ranked/rankedApi.ts` + `rankedStore.ts` (nada no `localStorage`; trocar de conta limpa o estado). O emblema usa `src/lib/rank-emblem/` (GSAP já existente, carregamento sob demanda, `destroy()` ao trocar de elo/desmontar, estado final se `prefers-reduced-motion`). Assets em `public/assets/ranked/` (`rank-*.webp`, `star.webp` 160 px com alpha, 7 KB).
+
+### Testes
+`rankedProgression` (regras, soft reset, pareamento), `rankedBackend` (SQL real em Postgres WASM/PGlite: idempotência, concorrência, RLS, placar, temporadas e retomada), `rankedServer` (WebSocket: token, identidade forjada, normal sem XP, abandono, queda), `rankedProtocol`.
+
+### Limites conhecidos
+- Salas e filas continuam em memória; se o Render reiniciar no meio de uma partida ranqueada, ela é perdida sem XP (nenhuma penalidade).
+- Resultados pendentes por falha prolongada do banco (>~100 s de tentativas) ficam apenas em memória.
+- Não há limite anti-conluio (dois amigos combinando resultados) nem relógio de turno: quem fica parado sem agir segura a partida.
+- `pvp-server.cjs` agora inclui `@supabase/supabase-js` (~1,8 MB).

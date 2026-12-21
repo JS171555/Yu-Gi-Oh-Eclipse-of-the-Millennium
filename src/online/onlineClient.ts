@@ -1,9 +1,9 @@
-import { ONLINE_PROTOCOL_VERSION, type ResumeMessage, type ServerMessage } from './protocol';
+import { ONLINE_PROTOCOL_VERSION, type RankedResultMessage, type ResumeMessage, type ServerMessage } from './protocol';
 import type { GameAction, GameState } from '../types/game';
 
 export type OnlineStatus = 'idle' | 'connecting' | 'waiting' | 'matched' | 'disconnected' | 'error';
 export interface OnlineSnapshot { roomId: string; revision: number; state: GameState; events: unknown[]; }
-export interface OnlineClientHandlers { onStatus: (status: OnlineStatus, message?: string) => void; onMatched: (roomId: string, seat: 'player' | 'opponent', token: string, opponentName: string, revision: number, state: GameState) => void; onSnapshot: (snapshot: OnlineSnapshot) => void; onRejected: (message: string) => void; onPeer: (status: 'connected' | 'disconnected' | 'reconnected' | 'left', graceMs?: number) => void; onRematch: (status: 'waiting' | 'starting', acceptedCount: number, acceptedByMe: boolean) => void; onSessionLost?: (message: string) => void; }
+export interface OnlineClientHandlers { onStatus: (status: OnlineStatus, message?: string) => void; onMatched: (roomId: string, seat: 'player' | 'opponent', token: string, opponentName: string, revision: number, state: GameState) => void; onSnapshot: (snapshot: OnlineSnapshot) => void; onRejected: (message: string) => void; onPeer: (status: 'connected' | 'disconnected' | 'reconnected' | 'left', graceMs?: number) => void; onRematch: (status: 'waiting' | 'starting', acceptedCount: number, acceptedByMe: boolean) => void; onSessionLost?: (message: string) => void; onRanked?: (event: { type: 'found' } | { type: 'result'; result: RankedResultMessage }) => void; }
 
 type ResumeArgs = Pick<ResumeMessage, 'roomId' | 'resumeToken'>;
 
@@ -32,7 +32,7 @@ let reconnectTimer: number | null = null;
 let heartbeatTimer: ReturnType<typeof setInterval> | null = null;
 let attempts = 0;
 let lastMessageAt = 0;
-let pendingJoin: { playerId: string; displayName: string; deck: number[] } | null = null;
+let pendingJoin: { playerId: string; displayName: string; deck: number[]; mode?: 'ranked'; accessToken?: string } | null = null;
 let queueJoinActive = false;
 let listenersInstalled = false;
 let probeTimer: ReturnType<typeof setTimeout> | null = null;
@@ -208,6 +208,7 @@ function onServerMessage(message: ServerMessage): void {
     queueJoinActive = false;
     reconnectArgs = { roomId: message.roomId, resumeToken: message.resumeToken };
     persistSession(reconnectArgs);
+    if (message.ranked) handlers?.onRanked?.({ type: 'found' });
     handlers?.onStatus('matched');
     handlers?.onMatched(message.roomId, message.seat, message.resumeToken, message.opponentName, message.revision, message.state);
   }
@@ -217,6 +218,7 @@ function onServerMessage(message: ServerMessage): void {
     if (message.status === 'left') { reconnectArgs = null; persistSession(null); }
     handlers?.onPeer(message.status, message.graceMs);
   }
+  else if (message.type === 'ranked.result') handlers?.onRanked?.({ type: 'result', result: message });
   else if (message.type === 'duel.rematch') handlers?.onRematch(message.status, message.acceptedCount, message.acceptedByMe);
   else if (message.type === 'error') {
     if (message.code === 'ROOM_EXPIRED' || message.code === 'RESUME_DENIED') return sessionLost(message.message);
@@ -321,7 +323,7 @@ export function resumeStoredSession(nextHandlers: OnlineClientHandlers): boolean
   connect(nextHandlers);
   return true;
 }
-export function joinQueue(playerId: string, displayName: string, deck: readonly number[]): void { if (queueJoinActive) return; reconnectArgs = null; persistSession(null); queueJoinActive = true; pendingJoin = { playerId, displayName, deck: [...deck] }; if (socket?.readyState === WebSocket.OPEN) { send({ type: 'queue.join', protocol: ONLINE_PROTOCOL_VERSION, ...pendingJoin }); pendingJoin = null; } }
+export function joinQueue(playerId: string, displayName: string, deck: readonly number[], ranked?: { accessToken: string }): void { if (queueJoinActive) return; reconnectArgs = null; persistSession(null); queueJoinActive = true; pendingJoin = { playerId, displayName, deck: [...deck], ...(ranked ? { mode: 'ranked' as const, accessToken: ranked.accessToken } : {}) }; if (socket?.readyState === WebSocket.OPEN) { send({ type: 'queue.join', protocol: ONLINE_PROTOCOL_VERSION, ...pendingJoin }); pendingJoin = null; } }
 export function cancelQueue(): void { send({ type: 'queue.cancel' }); queueJoinActive = false; reconnectArgs = null; persistSession(null); pendingJoin = null; }
 export function sendAction(actionId: string, baseRevision: number, action: GameAction): boolean {
   const current = socket;

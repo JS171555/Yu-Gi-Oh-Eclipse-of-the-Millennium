@@ -638,3 +638,13 @@ Fixtures e helpers ficam em `src/tests/fixtures/` e `src/tests/helpers.ts`. Nome
 `data-source/ygofm-gamedata/LICENSE` aplica-se ao conjunto de dados indicado pelo próprio ficheiro. Não é uma licença geral para o código, marcas, imagens ou recursos de terceiros.
 
 Yu-Gi-Oh! e Forbidden Memories pertencem aos respetivos titulares. Este é um projeto independente e não oficial. Verifique os termos aplicáveis antes de redistribuir código, dados, imagens ou marcas.
+
+## 18. PvP Ranqueado (dez/2026)
+
+Resumo operacional; detalhes completos em `docs/ONLINE-PVP.md` (seção "PvP Ranqueado").
+
+- **Código**: regras e config central em `src/ranked/` (`rankConfig.ts` é o único lugar com valores de balanceamento); serviço/backend do servidor em `server/ranked/`; UI em `src/components/ranked/`; animação em `src/lib/rank-emblem/`; assets em `public/assets/ranked/`.
+- **Banco**: `supabase/migrations/20261220000000_ranked_pvp.sql` (aditiva; aplicar no Supabase antes de ligar o modo).
+- **Render**: definir `SUPABASE_URL` e `SUPABASE_SERVICE_ROLE_KEY` (somente servidor) e regenerar `server/pvp-server.cjs` com `npx esbuild server/authoritative-server.ts --bundle --platform=node --format=cjs --external:node:* --outfile=server/pvp-server.cjs` sempre que o código do servidor mudar.
+- **Ajustar balanceamento**: edite `RANKED_CONFIG`/`RANK_TIERS`; testes em `src/tests/rankedProgression.test.ts` cobrem as invariantes. Mudanças só valem para partidas futuras (o histórico guarda antes/depois).
+- **Diagnóstico**: `GET /` do servidor mostra `rankedEnabled`. `RANKED_UNAVAILABLE` = faltam as variáveis; `INVALID_TOKEN` = sessão expirada.

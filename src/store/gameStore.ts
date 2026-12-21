@@ -123,6 +123,9 @@ export interface GameStore {
   onlineRoomId: string | null;
   onlineSeat: 'player' | 'opponent' | null;
   onlineOpponentName: string | null;
+  /** Partida ranqueada (sem revanche; resultado liquidado pelo servidor). */
+  onlineRanked: boolean;
+  rankedResult: import('../online/protocol').RankedResultMessage | null;
   onlineRematchStatus: 'idle' | 'waiting' | 'starting';
   onlineRematchAccepted: boolean;
   onlineRematchAcceptedCount: number;
@@ -132,7 +135,7 @@ export interface GameStore {
   onlinePeerGraceUntil: number | null;
 
   startGame: (seed?: number, playerDeck?: readonly number[], duelistId?: number) => void;
-  startOnline: (displayName?: string) => void;
+  startOnline: (displayName?: string, ranked?: { accessToken: string }) => void;
   /** Retoma a partida PvP desta aba após recarregar a página; false se não houver sessão salva. */
   resumeOnline: () => boolean;
   /** Ação do jogador humano. Devolve false (e preenche `error`) se for inválida. */
@@ -208,6 +211,7 @@ function onlineHandlers(): OnlineClientHandlers {
         useGameStore.getState().leaveGame();
         useGameStore.setState({ onlineStatus: 'error', error: message });
       },
+      onRanked: (event) => useGameStore.setState(event.type === 'found' ? { onlineRanked: true, rankedResult: null } : { onlineRanked: true, rankedResult: event.result }),
       onRematch: (status, acceptedCount, acceptedByMe) => useGameStore.setState({ onlineRematchStatus: status, onlineRematchAccepted: acceptedByMe, onlineRematchAcceptedCount: acceptedCount }),
     };
 }
@@ -225,6 +229,8 @@ export const useGameStore = create<GameStore>((set, get) => ({
   onlineRoomId: null,
   onlineSeat: null,
   onlineOpponentName: null,
+  onlineRanked: false,
+  rankedResult: null,
   onlineRematchStatus: 'idle',
   onlineRematchAccepted: false,
   onlineRematchAcceptedCount: 0,
@@ -246,6 +252,8 @@ export const useGameStore = create<GameStore>((set, get) => ({
     });
     set({
       online: false,
+      onlineRanked: false,
+      rankedResult: null,
       onlineStatus: 'idle',
       onlineRevision: 0,
       onlineRoomId: null,
@@ -265,15 +273,15 @@ export const useGameStore = create<GameStore>((set, get) => ({
     });
   },
 
-  startOnline: (displayName = 'Duelista') => {
+  startOnline: (displayName = 'Duelista', ranked) => {
     cancelDeferredOnlineEffects();
     pendingOnlineAction = null;
     const collection = useCollectionStore.getState();
     const deck = validateCollectionDeck(collection.deck, collection.owned).length === 0 ? collection.deck : db.starterDeck.cards;
     const playerId = globalThis.crypto?.randomUUID?.() ?? `${Date.now()}-${Math.random()}`;
     connect(onlineHandlers());
-    set({ online: true, onlineStatus: 'connecting', error: null, lastReward: null, rewardAwarded: false, onlineRematchStatus: 'idle', onlineRematchAccepted: false, onlineRematchAcceptedCount: 0 });
-    joinQueue(playerId, displayName, deck);
+    set({ online: true, onlineRanked: false, rankedResult: null, onlineStatus: 'connecting', error: null, lastReward: null, rewardAwarded: false, onlineRematchStatus: 'idle', onlineRematchAccepted: false, onlineRematchAcceptedCount: 0 });
+    joinQueue(playerId, displayName, deck, ranked);
   },
 
   resumeOnline: () => {

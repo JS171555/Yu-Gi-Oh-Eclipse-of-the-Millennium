@@ -25,6 +25,7 @@ import { getIonaDefeatCount, getRoyalGuardDefeatCount, getSimonDefeatCount, hasC
 import { getDuelReturnStep, shouldShowIonaRedemptionDialogue, shouldShowSimonPostDuelDialogue, type DuelOrigin } from './ui/storyFlow';
 import { useUiStore } from './ui/uiStore';
 import { useAuthStore } from './store/authStore';
+import { RankedResultCard } from './components/ranked/RankedResultCard';
 
 type EntryPhase = 'idle' | 'duelists' | 'field' | 'scene' | 'lp';
 type OpeningStep = 'splash' | 'intro-video' | 'auth' | 'welcome' | 'menu' | 'settings' | 'special-events' | 'deck' | 'free-duel' | 'online' | 'simon' | 'iona-intro' | 'simon-post-duel' | 'royal-guard-dialogue' | 'iona-post-duel';
@@ -44,6 +45,7 @@ export function App() {
   const game = useGameStore((s) => s.game);
   const online = useGameStore((s) => s.online);
   const onlineRematchStatus = useGameStore((s) => s.onlineRematchStatus);
+  const onlineRanked = useGameStore((s) => s.onlineRanked);
   const onlineRematchAccepted = useGameStore((s) => s.onlineRematchAccepted);
   const onlineRematchAcceptedCount = useGameStore((s) => s.onlineRematchAcceptedCount);
   const acceptRematch = useGameStore((s) => s.acceptRematch);
@@ -336,11 +338,12 @@ export function App() {
           lpRevealActive={entryPhase === 'lp'}
           onLpRevealComplete={finishLpReveal}
           online={online}
-          rematchStatus={onlineRematchStatus}
+          rematchStatus={onlineRanked ? 'idle' : onlineRematchStatus}
           rematchAccepted={onlineRematchAccepted}
           rematchAcceptedCount={onlineRematchAcceptedCount}
-          onRematch={acceptRematch}
+          onRematch={onlineRanked ? undefined : acceptRematch}
         />
+        {online && onlineRanked && game.winner ? <RankedResultCard /> : null}
         </DuelErrorBoundary>
         {postDuelTransitionLayer}
         {ionaTransformationActive ? <IonaTransformation onComplete={finishIonaTransformation} /> : null}

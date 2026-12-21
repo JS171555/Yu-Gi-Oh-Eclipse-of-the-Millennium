@@ -4,6 +4,8 @@ import { useGameStore } from '../store/gameStore';
 import { useAuthStore } from '../store/authStore';
 import { ArrowLeft, Globe, Search, Sparkles } from '../ui/icons';
 import { readPvpPlayerName, savePvpPlayerName } from '../ui/pvpStorage';
+import { supabase } from '../lib/supabase';
+import { RankedPanel } from './ranked/RankedPanel';
 
 function statusCopy(status: string): { title: string; detail: string; tone: 'idle' | 'active' | 'warning' } {
   if (status === 'waiting') return { title: 'Procurando duelista', detail: 'Você será conectado automaticamente quando outro jogador entrar na fila.', tone: 'active' };
@@ -22,6 +24,10 @@ export function OnlinePvpScreen({ onBack, onOpenDeck }: { onBack: () => void; on
   const syncNow = useAuthStore((s) => s.syncNow);
   const deck = useCollectionStore((s) => s.deck);
   const [name, setName] = useState(readPvpPlayerName);
+  const [mode, setMode] = useState<'normal' | 'ranked'>('normal');
+  const [rankedError, setRankedError] = useState<string | null>(null);
+  const [searchMode, setSearchMode] = useState<'normal' | 'ranked'>('normal');
+  const userId = useAuthStore((s) => s.user?.id ?? null);
   const statusInfo = statusCopy(status);
   const deckLabel = useMemo(() => `${deck.length} / 40 cartas`, [deck.length]);
   const isBusy = status === 'waiting' || status === 'connecting' || status === 'matched' || status.includes('disconnected');
@@ -46,7 +52,19 @@ export function OnlinePvpScreen({ onBack, onOpenDeck }: { onBack: () => void; on
 
   function joinMatchmaking() {
     const safeName = persistName();
+    setSearchMode('normal');
     startOnline(safeName);
+  }
+
+  /** Ranqueado: o servidor valida este token do Supabase; a identidade nunca vem do navegador. */
+  async function joinRanked() {
+    setRankedError(null);
+    const safeName = persistName();
+    const { data } = (await supabase?.auth.getSession()) ?? { data: { session: null } };
+    const accessToken = data.session?.access_token;
+    if (!accessToken) { setRankedError('Entre na sua conta para jogar o ranqueado.'); return; }
+    setSearchMode('ranked');
+    startOnline(safeName, { accessToken });
   }
 
   function cancelMatchmaking() {
@@ -68,7 +86,7 @@ export function OnlinePvpScreen({ onBack, onOpenDeck }: { onBack: () => void; on
             <Search size={88} strokeWidth={1.25} aria-hidden="true" />
             <Sparkles className="online-search-state__sparkles" size={32} strokeWidth={1.4} aria-hidden="true" />
           </div>
-          <p className="online-search-state__eyebrow">PVP ONLINE</p>
+          <p className="online-search-state__eyebrow">{searchMode === 'ranked' ? 'PVP RANQUEADO' : 'PVP ONLINE'}</p>
           <h1>Procurando adversário</h1>
           <p className="online-search-state__detail">A aguardar um duelista disponível.</p>
           <button type="button" className="online-search-state__cancel" onClick={cancelMatchmaking}>Cancelar</button>
@@ -96,6 +114,26 @@ export function OnlinePvpScreen({ onBack, onOpenDeck }: { onBack: () => void; on
           </div>
         </section>
 
+        <div className="online-mode" role="tablist" aria-label="Modo de PvP">
+          <button type="button" role="tab" aria-selected={mode === 'normal'} className={`online-mode__tab${mode === 'normal' ? ' is-active' : ''}`} onClick={() => setMode('normal')} disabled={isBusy}>PvP Normal</button>
+          <button type="button" role="tab" aria-selected={mode === 'ranked'} className={`online-mode__tab${mode === 'ranked' ? ' is-active' : ''}`} onClick={() => setMode('ranked')} disabled={isBusy}>Ranqueado</button>
+        </div>
+
+        {mode === 'ranked' ? (
+          <>
+            <article className="online-card online-card--identity ranked-identity">
+              <label className="online-field" htmlFor="online-name">
+                <span>Nome exibido no placar</span>
+                <input id="online-name" value={name} maxLength={24} onChange={(event) => setName(event.target.value)} onBlur={persistName} placeholder="Duelista" />
+              </label>
+            </article>
+            {userId ? (
+              <RankedPanel userId={userId} displayName={name.trim() || 'Duelista'} deckLabel={deckLabel} statusLabel={statusInfo} busy={isBusy} onJoin={() => void joinRanked()} onCancel={cancelMatchmaking} onOpenDeck={onOpenDeck} authError={rankedError} />
+            ) : <p className="ranked-muted" role="alert">Entre na sua conta para acessar o ranqueado.</p>}
+          </>
+        ) : null}
+
+        {mode === 'normal' ? (<>
         <section className="online-content" aria-label="Acesso ao duelo online">
           <article className="online-card online-card--identity">
             <div className="online-card__heading">
@@ -129,6 +167,7 @@ export function OnlinePvpScreen({ onBack, onOpenDeck }: { onBack: () => void; on
             <span data-action-label={!isBusy ? 'Entrar na fila PvP' : undefined}>{isBusy ? 'Cancelar' : 'Entrar'}</span>
           </button>
         </div>
+        </>) : null}
 
       </div>
     </main>
