@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo } from 'react';
 import { useRememberedState } from '../../ui/useScreenMemory';
 import { getTierConfig, STARS_PER_TIER } from '../../ranked/rankConfig';
 import { isPromotionReady, xpFraction, xpToNext } from '../../ranked/rankProgression';
