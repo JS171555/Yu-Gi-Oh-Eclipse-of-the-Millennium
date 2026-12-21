@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState, type AnimationEvent } from 'react';
+import { useCallback, useEffect, useRef, useState, type AnimationEvent, type CSSProperties } from 'react';
 import { ArrowLeft } from '../ui/icons';
 
 interface Props {
@@ -13,6 +13,14 @@ const EVENT_SUMMARY = 'Nas ruínas submersas da antiga Atlântida, uma alma perm
 const EVENT_TRANSITION_MS = 2_800;
 const REDUCED_TRANSITION_MS = 500;
 const TRANSITION_FALLBACK_MS = 150;
+
+/** Partículas de luz que sobem do fundo do mar (apenas decorativas; posição/tempo fixos para não variar entre renders). */
+const MOTES = Array.from({ length: 14 }, (_, index) => ({
+  left: `${(index * 37 + 8) % 96}%`,
+  '--mote-size': `${3 + (index % 4)}px`,
+  '--mote-delay': `${-((index * 1.7) % 12)}s`,
+  '--mote-time': `${11 + (index % 5) * 2.2}s`,
+}) as CSSProperties);
 
 /** Catálogo de eventos especiais; a aventura de Iona reutiliza o fluxo narrativo já existente. */
 export function SpecialEventsScreen({ ionaUnlocked, ionaDefeatCount, onBack, onStartEvent }: Props) {
@@ -63,6 +71,10 @@ export function SpecialEventsScreen({ ionaUnlocked, ionaDefeatCount, onBack, onS
     <main className="special-events-screen" data-testid="special-events-screen" aria-label="EXTRA">
       <div className="special-events-screen__landscape" aria-hidden="true" />
       <div className="special-events-screen__veil" aria-hidden="true" />
+      <div className="special-events-screen__rays" aria-hidden="true" />
+      <div className="special-events-screen__motes" aria-hidden="true">
+        {MOTES.map((mote, index) => <i key={index} style={mote} />)}
+      </div>
       <header className="screen-header special-events-screen__header">
         <button type="button" className="special-events-screen__back btn-menu-return screen-return" onClick={onBack} aria-label="Voltar ao menu" data-testid="special-events-back">
           <ArrowLeft size={18} aria-hidden="true" />
@@ -77,6 +89,8 @@ export function SpecialEventsScreen({ ionaUnlocked, ionaDefeatCount, onBack, onS
         </header>
 
         <article className="special-event-card" aria-labelledby="atlantis-event-title">
+          <span className="special-event-card__corner special-event-card__corner--tl" aria-hidden="true" />
+          <span className="special-event-card__corner special-event-card__corner--br" aria-hidden="true" />
           <button
             type="button"
             className="special-event-card__map-launch"
@@ -86,7 +100,9 @@ export function SpecialEventsScreen({ ionaUnlocked, ionaDefeatCount, onBack, onS
             data-testid="special-event-map"
           >
             <span className="special-event-card__map-frame">
+              <span className="special-event-card__map-glow" aria-hidden="true" />
               <span className="special-event-card__map-orbit" aria-hidden="true" />
+              <span className="special-event-card__map-orbit special-event-card__map-orbit--outer" aria-hidden="true" />
               <img
                 className="special-event-card__map-image"
                 src="/assets/events/atlantis-minimap.webp"

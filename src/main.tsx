@@ -7,6 +7,7 @@ import './controls.css';
 import './online-pvp-adjustments.css';
 import './ranked.css';
 import './pvp-screens.css';
+import './special-events.css';
 import { App } from './App';
 
 const container = document.getElementById('root');
