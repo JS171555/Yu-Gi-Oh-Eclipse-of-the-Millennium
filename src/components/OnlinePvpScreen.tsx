@@ -3,7 +3,7 @@ import { useRememberedState } from '../ui/useScreenMemory';
 import { useCollectionStore } from '../store/collectionStore';
 import { useGameStore } from '../store/gameStore';
 import { useAuthStore } from '../store/authStore';
-import { ArrowLeft, Check, Globe, Search, Sparkles, Swords } from '../ui/icons';
+import { ArrowLeft, Check, Globe, Search, Sparkles } from '../ui/icons';
 import { readPvpPlayerName, savePvpPlayerName } from '../ui/pvpStorage';
 import { supabase } from '../lib/supabase';
 import { RankedPanel } from './ranked/RankedPanel';
@@ -132,7 +132,7 @@ export function OnlinePvpScreen({ onBack, onOpenDeck }: { onBack: () => void; on
             userId ? <RankedPanel userId={userId} displayName={name.trim() || 'Duelista'} /> : <p className="ranked-muted pvp-notice" role="alert">Entre na sua conta para acessar o ranqueado.</p>
           ) : (
             <div className="pvp-casual">
-              <span className="pvp-casual__icon" aria-hidden="true"><Swords size={34} strokeWidth={1.4} /></span>
+              <img className="pvp-casual__art" src="/assets/pvp/casual-duel-cards.webp" width={420} height={371} alt="" aria-hidden="true" decoding="async" draggable={false} />
               <h2>Duelo casual</h2>
               <p>Enfrente jogadores online com o seu deck. Não altera o ranking.</p>
             </div>
