@@ -1,9 +1,10 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import { useCollectionStore } from '../store/collectionStore';
 import { useGameStore } from '../store/gameStore';
 import { useAuthStore } from '../store/authStore';
 import { ArrowLeft, Globe, Search, Sparkles } from '../ui/icons';
 import { readPvpPlayerName, savePvpPlayerName } from '../ui/pvpStorage';
+import { useRememberedState } from '../ui/useScreenMemory';
 
 function statusCopy(status: string): { title: string; detail: string; tone: 'idle' | 'active' | 'warning' } {
   if (status === 'waiting') return { title: 'Procurando duelista', detail: 'Você será conectado automaticamente quando outro jogador entrar na fila.', tone: 'active' };
@@ -21,13 +22,16 @@ export function OnlinePvpScreen({ onBack, onOpenDeck }: { onBack: () => void; on
   const dataRevision = useAuthStore((s) => s.dataRevision);
   const syncNow = useAuthStore((s) => s.syncNow);
   const deck = useCollectionStore((s) => s.deck);
-  const [name, setName] = useState(readPvpPlayerName);
+  const [name, setName] = useRememberedState('online', 'name', readPvpPlayerName);
+  // Abrir o Editor de Deck não pode cancelar a fila/conexão: ao voltar, a tela deve estar como foi deixada.
+  const keepSessionRef = useRef(false);
   const statusInfo = statusCopy(status);
   const deckLabel = useMemo(() => `${deck.length} / 40 cartas`, [deck.length]);
   const isBusy = status === 'waiting' || status === 'connecting' || status === 'matched' || status.includes('disconnected');
   const isSearching = status === 'waiting';
 
   useEffect(() => () => {
+    if (keepSessionRef.current) return;
     if (!useGameStore.getState().game) leaveGame();
   }, [leaveGame]);
 
@@ -115,7 +119,7 @@ export function OnlinePvpScreen({ onBack, onOpenDeck }: { onBack: () => void; on
               <div><strong>Deck do laboratório</strong><small>{deckLabel} · usado exatamente como salvo</small></div>
               <span className="online-deck-status__ok">OK</span>
             </div>
-            <button type="button" className="online-secondary" onClick={onOpenDeck}>Editar deck antes de duelar <span aria-hidden="true">↗</span></button>
+            <button type="button" className="online-secondary" onClick={() => { persistName(); keepSessionRef.current = true; onOpenDeck(); }}>Editar deck antes de duelar <span aria-hidden="true">↗</span></button>
           </article>
         </section>
 

@@ -25,6 +25,8 @@ import { getIonaDefeatCount, getRoyalGuardDefeatCount, getSimonDefeatCount, hasC
 import { getDuelReturnStep, shouldShowIonaRedemptionDialogue, shouldShowSimonPostDuelDialogue, type DuelOrigin } from './ui/storyFlow';
 import { useUiStore } from './ui/uiStore';
 import { useAuthStore } from './store/authStore';
+import { forgetAllScreens, forgetScreen, popHistory, pushHistory } from './ui/navigationHistory';
+import { useScrollMemory } from './ui/useScreenMemory';
 
 type EntryPhase = 'idle' | 'duelists' | 'field' | 'scene' | 'lp';
 type OpeningStep = 'splash' | 'intro-video' | 'auth' | 'welcome' | 'menu' | 'settings' | 'special-events' | 'deck' | 'free-duel' | 'online' | 'simon' | 'iona-intro' | 'simon-post-duel' | 'royal-guard-dialogue' | 'iona-post-duel';
@@ -48,7 +50,15 @@ export function App() {
   const onlineRematchAcceptedCount = useGameStore((s) => s.onlineRematchAcceptedCount);
   const acceptRematch = useGameStore((s) => s.acceptRematch);
   const onlineRevision = useGameStore((s) => s.onlineRevision);
-  const [openingStep, setOpeningStep] = useState<OpeningStep>('splash');
+  const [openingStep, setOpeningStepState] = useState<OpeningStep>('splash');
+  // Espelho síncrono da etapa atual + pilha de onde o jogador veio (para o "Voltar").
+  const openingStepRef = useRef<OpeningStep>('splash');
+  const navStackRef = useRef<OpeningStep[]>([]);
+  const setOpeningStep = useCallback((next: OpeningStep) => {
+    openingStepRef.current = next;
+    if (next === 'menu') navStackRef.current = [];
+    setOpeningStepState(next);
+  }, []);
   const [introVariant, setIntroVariant] = useState<BootIntroVariant>('desktop');
   const [playerEntryRequested, setPlayerEntryRequested] = useState(false);
   const menuEnteredRef = useRef(false);
@@ -165,9 +175,21 @@ export function App() {
     duelOriginRef.current = 'iona-intro';
     setOpeningStep('iona-intro');
   }, []);
+  /** Abre uma seção do menu lembrando a tela atual, para o "Voltar" reabri-la exatamente. */
+  const openSection = useCallback((next: OpeningStep) => {
+    navStackRef.current = pushHistory(navStackRef.current, openingStepRef.current);
+    forgetScreen(next);
+    setOpeningStep(next);
+  }, [setOpeningStep]);
+  const goBack = useCallback(() => {
+    const { step, stack } = popHistory(navStackRef.current, 'menu' as OpeningStep);
+    duelOriginRef.current = null;
+    setOpeningStep(step);
+    navStackRef.current = stack;
+  }, [setOpeningStep]);
   const enterSpecialEvents = useCallback(() => {
-    setOpeningStep('special-events');
-  }, []);
+    openSection('special-events');
+  }, [openSection]);
   const enterRoyalGuardDialogue = useCallback(() => {
     if (postDuelTransitionFallbackRef.current !== null) {
       window.clearTimeout(postDuelTransitionFallbackRef.current);
@@ -191,24 +213,25 @@ export function App() {
   }, [startDuel]);
   const enterDeckEditor = useCallback(() => {
     duelOriginRef.current = null;
-    setOpeningStep('deck');
-  }, []);
+    openSection('deck');
+  }, [openSection]);
   const enterFreeDuel = useCallback(() => {
     duelOriginRef.current = null;
-    setOpeningStep('free-duel');
-  }, []);
+    openSection('free-duel');
+  }, [openSection]);
   const enterOnline = useCallback(() => {
     duelOriginRef.current = null;
     setOnlinePresentationComplete(false);
-    setOpeningStep('online');
-  }, []);
+    openSection('online');
+  }, [openSection]);
   const enterSettings = useCallback(() => {
-    setOpeningStep('settings');
-  }, []);
+    openSection('settings');
+  }, [openSection]);
   const logout = useCallback(async () => {
     await useAuthStore.getState().signOut();
+    forgetAllScreens();
     setOpeningStep('auth');
-  }, []);
+  }, [setOpeningStep]);
   const backToMenu = useCallback(() => {
     duelOriginRef.current = null;
     setOpeningStep('menu');
@@ -301,6 +324,8 @@ export function App() {
     />
   ) : null;
 
+  useScrollMemory(!game && ['menu', 'settings', 'special-events', 'deck', 'free-duel', 'online'].includes(openingStep) ? openingStep : null);
+
   if (game) {
     if (entryPhase === 'duelists' || (online && entryPhase === 'idle' && !onlinePresentationComplete && !game.winner)) {
       return (
@@ -367,13 +392,13 @@ export function App() {
       entering={!menuEnteredRef.current}
     />;
   }
-  if (openingStep === 'settings') return <SettingsScreen onBack={backToMenu} onLogout={logout} />;
-  if (openingStep === 'special-events') return <SpecialEventsScreen ionaUnlocked={ionaUnlocked} ionaDefeatCount={ionaDefeatCount} onBack={backToMenu} onStartEvent={enterIonaIntro} />;
-  if (openingStep === 'deck') return <DeckEditor onBack={backToMenu} />;
+  if (openingStep === 'settings') return <SettingsScreen onBack={goBack} onLogout={logout} />;
+  if (openingStep === 'special-events') return <SpecialEventsScreen ionaUnlocked={ionaUnlocked} ionaDefeatCount={ionaDefeatCount} onBack={goBack} onStartEvent={enterIonaIntro} />;
+  if (openingStep === 'deck') return <DeckEditor onBack={goBack} backLabel={navStackRef.current[navStackRef.current.length - 1] === 'online' ? 'Voltar ao PvP online' : undefined} />;
   if (openingStep === 'free-duel') {
-    return <FreeDuelScreen simonUnlocked={simonUnlocked} simonDefeatCount={simonDefeatCount} ionaUnlocked={ionaUnlocked} ionaDefeatCount={ionaDefeatCount} royalGuardUnlocked={royalGuardUnlocked} royalGuardDefeatCount={royalGuardDefeatCount} onBack={backToMenu} onSelectDuelist={startFreeDuel} />;
+    return <FreeDuelScreen simonUnlocked={simonUnlocked} simonDefeatCount={simonDefeatCount} ionaUnlocked={ionaUnlocked} ionaDefeatCount={ionaDefeatCount} royalGuardUnlocked={royalGuardUnlocked} royalGuardDefeatCount={royalGuardDefeatCount} onBack={goBack} onSelectDuelist={startFreeDuel} />;
   }
-  if (openingStep === 'online') return <OnlinePvpScreen onBack={backToMenu} onOpenDeck={enterDeckEditor} />;
+  if (openingStep === 'online') return <OnlinePvpScreen onBack={goBack} onOpenDeck={enterDeckEditor} />;
   if (openingStep === 'simon') return <SimonIntro onComplete={startDuel} cinematicEntry />;
   if (openingStep === 'iona-intro') {
     return <SimonIntro

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { shouldReduceMotion } from '../store/settingsStore';
+import { useRememberedState } from '../ui/useScreenMemory';
 import { ChevronLeft, ChevronRight, Eclipse, Globe, Gift, Moon, Settings, Swords, SquareArrowOutUpRight, WalletCards } from '../ui/icons';
 
 const FEEDBACK_DURATION_MS = 1400;
@@ -40,7 +41,8 @@ export function TitleScreen({ onStart, onDeck, onOpenFreeDuel, onOpenSpecialEven
   const stageLeaving = stage !== shownStage;
   const isAuth = shownStage === 'auth';
   const [showComingSoon, setShowComingSoon] = useState(false);
-  const [selectedOption, setSelectedOption] = useState(0);
+  // Lembra a opção selecionada: ao voltar de uma seção, o menu reabre onde o jogador estava.
+  const [selectedOption, setSelectedOption] = useRememberedState('menu', 'selectedOption', 0);
   const [selectionDirection, setSelectionDirection] = useState<'next' | 'previous'>('next');
   const [leavingTarget, setLeavingTarget] = useState<'deck' | 'free-duel' | 'online' | 'settings' | null>(null);
   const navigatingRef = useRef(false);
