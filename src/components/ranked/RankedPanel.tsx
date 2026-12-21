@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { getTierConfig, RANKED_CONFIG, STARS_PER_TIER } from '../../ranked/rankConfig';
+import { getTierConfig, STARS_PER_TIER } from '../../ranked/rankConfig';
 import { isPromotionReady, xpFraction, xpToNext } from '../../ranked/rankProgression';
 import { useRankedStore } from '../../ranked/rankedStore';
 import type { RankState } from '../../ranked/rankProgression';
@@ -16,19 +16,9 @@ function daysLeft(endsAt: string): number { return Math.max(0, Math.ceil((new Da
 
 type Tab = 'overview' | 'leaderboard' | 'history';
 
-type Props = {
-  userId: string;
-  displayName: string;
-  deckLabel: string;
-  statusLabel: { title: string; detail: string };
-  busy: boolean;
-  onJoin: () => void;
-  onCancel: () => void;
-  onOpenDeck: () => void;
-  authError: string | null;
-};
+type Props = { userId: string; displayName: string };
 
-export function RankedPanel({ userId, displayName, deckLabel, statusLabel, busy, onJoin, onCancel, onOpenDeck, authError }: Props) {
+export function RankedPanel({ userId, displayName }: Props) {
   const store = useRankedStore();
   const [tab, setTab] = useState<Tab>('overview');
   const { profile, season, position, refresh } = store;
@@ -46,7 +36,7 @@ export function RankedPanel({ userId, displayName, deckLabel, statusLabel, busy,
       <section className="ranked-panel ranked-panel--error" role="alert">
         <h2>Ranqueado indisponível</h2>
         <p>{store.error}</p>
-        <button type="button" className="online-secondary" onClick={() => void refresh(userId, displayName)}>Tentar novamente</button>
+        <button type="button" className="ranked-more" onClick={() => void refresh(userId, displayName)}>Tentar novamente</button>
       </section>
     );
   }
@@ -55,39 +45,36 @@ export function RankedPanel({ userId, displayName, deckLabel, statusLabel, busy,
   return (
     <section className="ranked-panel" aria-label="PvP Ranqueado" data-testid="ranked-panel">
       <div className="ranked-hero">
-        <RankEmblem tier={state.tier} />
+        <RankEmblem tier={state.tier} size="min(46vw, 230px)" />
         <div className="ranked-hero__info">
-          <p className="ranked-hero__eyebrow">{season ? `${seasonLabel(season.season_key)} · ${daysLeft(season.ends_at)} dias restantes` : 'Temporada'}</p>
+          <p className="ranked-hero__eyebrow">{season ? `${seasonLabel(season.season_key)} · ${daysLeft(season.ends_at)} d restantes` : 'Temporada'}</p>
           <h2 className="ranked-hero__tier" data-tier={tier.key}>{tier.name}</h2>
-          <RankStars stars={state.stars} />
+          <RankStars stars={state.stars} size={26} />
           <div className="ranked-xp" role="progressbar" aria-valuemin={0} aria-valuemax={tier.xpPerStar} aria-valuenow={state.xp} aria-label="Progresso de XP">
             <div className="ranked-xp__fill" style={{ width: `${Math.round(xpFraction(state) * 100)}%` }} />
           </div>
           <p className="ranked-xp__label">
-            {ready ? (isMax ? 'Elo máximo alcançado — continue vencendo pelo topo do placar' : 'Barra cheia: a próxima vitória promove você!') : `${state.xp} / ${tier.xpPerStar} XP · faltam ${xpToNext(state)} XP para a próxima estrela`}
+            {ready ? (isMax ? 'Elo máximo' : 'Barra cheia: a próxima vitória promove') : `${state.xp} / ${tier.xpPerStar} XP · +${xpToNext(state)} para a próxima estrela`}
           </p>
-          <p className="ranked-xp__hint">Vitória +{tier.winXp} XP · Derrota −{tier.lossXp} XP</p>
         </div>
       </div>
 
       <dl className="ranked-stats">
         <div><dt>Vitórias</dt><dd>{profile.wins}</dd></div>
         <div><dt>Derrotas</dt><dd>{profile.losses}</dd></div>
-        <div><dt>Partidas</dt><dd>{profile.total_matches}</dd></div>
-        <div><dt>Aproveitamento</dt><dd>{winRate}%</dd></div>
-        <div><dt>XP da temporada</dt><dd>{profile.season_xp}</dd></div>
-        <div><dt>Posição global</dt><dd>{position?.rank ? `#${position.rank}` : '—'}<small>{position?.total ? ` de ${position.total}` : ''}</small></dd></div>
+        <div><dt>Aproveit.</dt><dd>{winRate}%</dd></div>
+        <div><dt>Posição</dt><dd>{position?.rank ? `#${position.rank}` : '—'}</dd></div>
       </dl>
 
       <div className="ranked-tabs" role="tablist" aria-label="Seções do ranqueado">
-        {([['overview', 'Resumo'], ['leaderboard', 'Placar global'], ['history', 'Histórico']] as const).map(([id, label]) => (
+        {([['overview', 'Resumo'], ['leaderboard', 'Placar'], ['history', 'Histórico']] as const).map(([id, label]) => (
           <button key={id} type="button" role="tab" aria-selected={tab === id} className={`ranked-tab${tab === id ? ' is-active' : ''}`} onClick={() => setTab(id)}>{label}</button>
         ))}
       </div>
 
       {tab === 'overview' ? (
         <div className="ranked-overview">
-          <p>Cada elo tem {STARS_PER_TIER} estrelas. Encha a barra de XP para ganhar uma estrela; com {STARS_PER_TIER} estrelas, uma vitória extra promove ao próximo elo (começando com {RANKED_CONFIG.promotionStars} estrela). Derrotas removem XP e podem tirar estrelas ou rebaixar.</p>
+          <p className="ranked-rules">Vitória <b>+{tier.winXp} XP</b> · Derrota <b>−{tier.lossXp} XP</b> · {STARS_PER_TIER} estrelas e mais uma vitória para promover.</p>
           {store.pastSeasons.length ? (
             <>
               <h3>Temporadas anteriores</h3>
@@ -117,7 +104,7 @@ export function RankedPanel({ userId, displayName, deckLabel, statusLabel, busy,
               {!store.leaderboard.length ? <tr><td colSpan={4} className="ranked-muted">Nenhum duelista no placar ainda.</td></tr> : null}
             </tbody>
           </table>
-          {!store.leaderboardDone ? <button type="button" className="online-secondary" onClick={() => void store.loadMoreLeaderboard()}>Carregar mais</button> : null}
+          {!store.leaderboardDone ? <button type="button" className="ranked-more" onClick={() => void store.loadMoreLeaderboard()}>Carregar mais</button> : null}
         </div>
       ) : null}
 
@@ -140,21 +127,10 @@ export function RankedPanel({ userId, displayName, deckLabel, statusLabel, busy,
             })}
             {!store.history.length ? <li className="ranked-muted">Nenhuma partida ranqueada ainda.</li> : null}
           </ul>
-          {!store.historyDone ? <button type="button" className="online-secondary" onClick={() => void store.loadMoreHistory()}>Carregar mais</button> : null}
+          {!store.historyDone ? <button type="button" className="ranked-more" onClick={() => void store.loadMoreHistory()}>Carregar mais</button> : null}
         </div>
       ) : null}
 
-      <div className="ranked-queue" role="status" aria-live="polite">
-        <strong>{statusLabel.title}</strong><small>{statusLabel.detail}</small>
-        {authError ? <small className="ranked-queue__error">{authError}</small> : null}
-      </div>
-      {season?.status === 'closing' ? <p className="ranked-muted" role="note">A temporada está sendo encerrada; o ranqueado volta em instantes.</p> : null}
-      <div className="ranked-actions">
-        <button type="button" className="online-secondary" onClick={onOpenDeck}>Editar deck ({deckLabel}) <span aria-hidden="true">↗</span></button>
-        <button type="button" className={`online-primary${busy ? ' online-primary--cancel' : ''}`} onClick={busy ? onCancel : onJoin} disabled={!busy && season?.status === 'closing'}>
-          <span>{busy ? 'Cancelar' : 'Buscar partida ranqueada'}</span>
-        </button>
-      </div>
     </section>
   );
 }

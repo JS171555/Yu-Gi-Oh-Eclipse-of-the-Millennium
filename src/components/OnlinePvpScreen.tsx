@@ -2,10 +2,11 @@ import { useEffect, useMemo, useState } from 'react';
 import { useCollectionStore } from '../store/collectionStore';
 import { useGameStore } from '../store/gameStore';
 import { useAuthStore } from '../store/authStore';
-import { ArrowLeft, Globe, Search, Sparkles } from '../ui/icons';
+import { ArrowLeft, Check, Globe, Search, Sparkles, Swords } from '../ui/icons';
 import { readPvpPlayerName, savePvpPlayerName } from '../ui/pvpStorage';
 import { supabase } from '../lib/supabase';
 import { RankedPanel } from './ranked/RankedPanel';
+import { useRankedStore } from '../ranked/rankedStore';
 
 function statusCopy(status: string): { title: string; detail: string; tone: 'idle' | 'active' | 'warning' } {
   if (status === 'waiting') return { title: 'Procurando duelista', detail: 'Você será conectado automaticamente quando outro jogador entrar na fila.', tone: 'active' };
@@ -95,80 +96,66 @@ export function OnlinePvpScreen({ onBack, onOpenDeck }: { onBack: () => void; on
     );
   }
 
+  const seasonClosing = useRankedStore((st) => st.season?.status === 'closing');
+  const ranked = mode === 'ranked';
+  const deckReady = deck.length === 40;
+  const shownStatus = ranked && rankedError ? { title: rankedError, detail: '', tone: 'warning' as const } : statusInfo;
+  const ctaDisabled = !isBusy && ranked && (!userId || seasonClosing);
+
   return (
     <main className="online-screen" data-testid="online-pvp-screen">
       <div className="online-screen__backdrop" aria-hidden="true" />
       <div className="online-screen__grid" aria-hidden="true" />
-      <div className="online-shell">
-        <header className="screen-header online-header">
+      <div className="online-shell pvp-shell">
+        <header className="screen-header online-header pvp-header">
           <button type="button" className="online-back btn-menu-return screen-return" onClick={returnToMenu} aria-label="Voltar ao menu">
             <ArrowLeft size={18} aria-hidden="true" /> <span>Voltar ao menu</span>
           </button>
-          <h1 id="online-title" className="screen-title online-title">PVP ONLINE</h1>
+          <div className="pvp-title" aria-labelledby="online-title">
+            <h1 id="online-title" className="screen-title online-title">PVP ONLINE</h1>
+            <span className="pvp-beta" role="note"><i aria-hidden="true" />PvP Online em fase de testes</span>
+          </div>
         </header>
 
-        <section className="online-hero" aria-labelledby="online-title">
-          <div className="online-beta-notice" role="note">
-            <span className="online-beta-notice__dot" aria-hidden="true" />
-            <span>PvP Online em fase de testes</span>
-          </div>
-        </section>
-
-        <div className="online-mode" role="tablist" aria-label="Modo de PvP">
-          <button type="button" role="tab" aria-selected={mode === 'normal'} className={`online-mode__tab${mode === 'normal' ? ' is-active' : ''}`} onClick={() => setMode('normal')} disabled={isBusy}>PvP Normal</button>
-          <button type="button" role="tab" aria-selected={mode === 'ranked'} className={`online-mode__tab${mode === 'ranked' ? ' is-active' : ''}`} onClick={() => setMode('ranked')} disabled={isBusy}>Ranqueado</button>
+        <div className="pvp-modes" role="tablist" aria-label="Modo de PvP">
+          <button type="button" role="tab" aria-selected={!ranked} className={`pvp-mode${!ranked ? ' is-active' : ''}`} onClick={() => setMode('normal')} disabled={isBusy}>Casual</button>
+          <button type="button" role="tab" aria-selected={ranked} className={`pvp-mode${ranked ? ' is-active' : ''}`} onClick={() => setMode('ranked')} disabled={isBusy}>Ranqueado</button>
         </div>
 
-        {mode === 'ranked' ? (
-          <>
-            <article className="online-card online-card--identity ranked-identity">
-              <label className="online-field" htmlFor="online-name">
-                <span>Nome exibido no placar</span>
-                <input id="online-name" value={name} maxLength={24} onChange={(event) => setName(event.target.value)} onBlur={persistName} placeholder="Duelista" />
-              </label>
-            </article>
-            {userId ? (
-              <RankedPanel userId={userId} displayName={name.trim() || 'Duelista'} deckLabel={deckLabel} statusLabel={statusInfo} busy={isBusy} onJoin={() => void joinRanked()} onCancel={cancelMatchmaking} onOpenDeck={onOpenDeck} authError={rankedError} />
-            ) : <p className="ranked-muted" role="alert">Entre na sua conta para acessar o ranqueado.</p>}
-          </>
-        ) : null}
-
-        {mode === 'normal' ? (<>
-        <section className="online-content" aria-label="Acesso ao duelo online">
-          <article className="online-card online-card--identity">
-            <div className="online-card__heading">
-              <h2>Seu duelista</h2>
+        <section className="pvp-stage" aria-label={ranked ? 'PvP ranqueado' : 'PvP casual'}>
+          {ranked ? (
+            userId ? <RankedPanel userId={userId} displayName={name.trim() || 'Duelista'} /> : <p className="ranked-muted pvp-notice" role="alert">Entre na sua conta para acessar o ranqueado.</p>
+          ) : (
+            <div className="pvp-casual">
+              <span className="pvp-casual__icon" aria-hidden="true"><Swords size={34} strokeWidth={1.4} /></span>
+              <h2>Duelo casual</h2>
+              <p>Enfrente jogadores online com o seu deck. Não altera o ranking.</p>
             </div>
-            <label className="online-field" htmlFor="online-name">
-              <span>Nome exibido na arena</span>
-              <input id="online-name" value={name} maxLength={24} onChange={(event) => setName(event.target.value)} onBlur={persistName} placeholder="Duelista" />
+          )}
+        </section>
+
+        <footer className="pvp-dock" aria-label="Preparar duelo">
+          <div className="pvp-setup">
+            <label className="pvp-field" htmlFor="online-name">
+              <span>Duelista</span>
+              <input id="online-name" value={name} maxLength={24} disabled={isBusy} onChange={(event) => setName(event.target.value)} onBlur={persistName} placeholder="Duelista" autoComplete="nickname" />
             </label>
-          </article>
+            <button type="button" className={`pvp-deck${deckReady ? '' : ' is-warning'}`} onClick={onOpenDeck} aria-label={`Deck ativo, ${deckLabel}. Editar deck`}>
+              <span className="pvp-deck__label">Deck ativo</span>
+              <strong>{deckLabel}{deckReady ? <Check size={14} strokeWidth={2.4} aria-hidden="true" /> : null}</strong>
+              <small>Editar <span aria-hidden="true">↗</span></small>
+            </button>
+          </div>
 
-          <article className="online-card online-card--deck">
-            <div className="online-card__heading">
-              <h2>Deck ativo</h2>
-            </div>
-            <div className="online-deck-status">
-              <div><strong>Deck do laboratório</strong><small>{deckLabel} · usado exatamente como salvo</small></div>
-              <span className="online-deck-status__ok">OK</span>
-            </div>
-            <button type="button" className="online-secondary" onClick={onOpenDeck}>Editar deck antes de duelar <span aria-hidden="true">↗</span></button>
-          </article>
-        </section>
+          <p className={`pvp-status pvp-status--${shownStatus.tone}`} role="status" aria-live="polite">
+            <Globe size={15} strokeWidth={1.7} aria-hidden="true" />
+            <span><strong>{shownStatus.title}</strong>{shownStatus.tone !== 'idle' && shownStatus.detail ? <small>{shownStatus.detail}</small> : null}</span>
+          </p>
 
-        <section className={`online-queue online-queue--${statusInfo.tone}`} role="status" aria-live="polite">
-          <Globe className="online-queue__globe" size={18} strokeWidth={1.6} aria-hidden="true" />
-          <div className="online-queue__copy"><strong>{statusInfo.title}</strong><small>{statusInfo.detail}</small></div>
-        </section>
-
-        <div className="online-actions">
-          <button type="button" className={`online-primary${isBusy ? ' online-primary--cancel' : ''}`} onClick={isBusy ? cancelMatchmaking : joinMatchmaking}>
-            <span data-action-label={!isBusy ? 'Entrar na fila PvP' : undefined}>{isBusy ? 'Cancelar' : 'Entrar'}</span>
+          <button type="button" className={`online-primary pvp-cta${isBusy ? ' online-primary--cancel' : ''}`} disabled={ctaDisabled} onClick={isBusy ? cancelMatchmaking : ranked ? () => void joinRanked() : joinMatchmaking}>
+            <span data-action-label={!isBusy && !ranked ? 'Entrar na fila PvP' : undefined}>{isBusy ? 'Cancelar' : ranked ? 'Jogar ranqueado' : 'Entrar'}</span>
           </button>
-        </div>
-        </>) : null}
-
+        </footer>
       </div>
     </main>
   );
