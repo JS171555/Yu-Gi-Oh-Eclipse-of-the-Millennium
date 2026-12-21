@@ -143,3 +143,31 @@ describe('PvP no iPhone: a própria conexão', () => {
     expect(readStoredSession()).toBeNull();
   });
 });
+
+describe('PvP: início de partida (apresentação dos duelistas)', () => {
+  it('cada sala nova incrementa onlineMatchSeq, inclusive sem leaveGame entre as partidas', () => {
+    const ws = androidInDuel();
+    const first = useGameStore.getState().onlineMatchSeq;
+    expect(first).toBeGreaterThan(0);
+    ws.receive({ type: 'duel.found', roomId: 'room-y', seat: 'player', opponentName: 'Outro', resumeToken: 'tok-b', revision: 2, state });
+    expect(useGameStore.getState().onlineMatchSeq).toBe(first + 1);
+  });
+
+  it('reconexão na mesma sala não reinicia a apresentação', () => {
+    const ws = androidInDuel();
+    const first = useGameStore.getState().onlineMatchSeq;
+    ws.receive({ type: 'duel.found', roomId: 'room-x', seat: 'player', opponentName: 'iPhone', resumeToken: 'tok-a', revision: 3, state });
+    expect(useGameStore.getState().onlineMatchSeq).toBe(first);
+  });
+
+  it('revanche (estado com vencedor → estado sem vencedor) conta como partida nova', () => {
+    const ws = androidInDuel();
+    const full = (winner: string | null) => ({ active: 'player', winner, players: { player: { monsters: [], hand: [] }, opponent: { monsters: [], hand: [] } } });
+    ws.receive({ type: 'duel.found', roomId: 'room-x', seat: 'player', opponentName: 'iPhone', resumeToken: 'tok-a', revision: 3, state: full(null) });
+    const first = useGameStore.getState().onlineMatchSeq;
+    ws.receive({ type: 'duel.snapshot', roomId: 'room-x', revision: 4, state: full('player'), events: [] });
+    expect(useGameStore.getState().onlineMatchSeq).toBe(first);
+    ws.receive({ type: 'duel.snapshot', roomId: 'room-x', revision: 5, state: full(null), events: [] });
+    expect(useGameStore.getState().onlineMatchSeq).toBe(first + 1);
+  });
+});

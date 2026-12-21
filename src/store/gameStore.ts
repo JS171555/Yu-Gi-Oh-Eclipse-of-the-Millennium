@@ -121,6 +121,8 @@ export interface GameStore {
   onlineStatus: string;
   onlineRevision: number;
   onlineRoomId: string | null;
+  /** Cresce a cada início de partida PvP (nova sala ou revanche); a apresentação dos duelistas toca uma vez por valor. */
+  onlineMatchSeq: number;
   onlineSeat: 'player' | 'opponent' | null;
   onlineOpponentName: string | null;
   /** Partida ranqueada (sem revanche; resultado liquidado pelo servidor). */
@@ -158,12 +160,16 @@ function onlineHandlers(): OnlineClientHandlers {
       onMatched: (roomId, seat, _token, opponentName, revision, state) => {
         cancelDeferredOnlineEffects();
         pendingOnlineAction = null;
-        useGameStore.setState({ game: state, prevGame: null, lastEvents: [], online: true, onlineRoomId: roomId, onlineSeat: seat, onlineRevision: revision, onlineOpponentName: opponentName, onlineStatus: 'matched', error: null, onlineRematchStatus: 'idle', onlineRematchAccepted: false, onlineRematchAcceptedCount: 0, onlinePeerStatus: 'connected', onlinePeerGraceUntil: null });
+        // Reconexão na mesma sala não é início de partida: só uma sala nova (ou recarregar a página) reinicia a apresentação.
+        const sameMatch = Boolean(get().game) && get().onlineRoomId === roomId;
+        useGameStore.setState({ game: state, prevGame: null, lastEvents: [], online: true, onlineRoomId: roomId, onlineMatchSeq: sameMatch ? get().onlineMatchSeq : get().onlineMatchSeq + 1, onlineSeat: seat, onlineRevision: revision, onlineOpponentName: opponentName, onlineStatus: 'matched', error: null, onlineRematchStatus: 'idle', onlineRematchAccepted: false, onlineRematchAcceptedCount: 0, onlinePeerStatus: 'connected', onlinePeerGraceUntil: null });
       },
       onSnapshot: (snapshot) => {
         pendingOnlineAction = null;
         if (snapshot.revision < get().onlineRevision) return;
         const rematchStarting = get().onlineRematchStatus === 'starting';
+        // Revanche: o estado anterior tinha vencedor e o novo não tem; é uma partida nova na mesma sala.
+        const newMatchInRoom = Boolean(get().game?.winner) && !snapshot.state.winner;
         const events = snapshot.events as GameEvent[];
         const state = restoreFusionResultFlags(snapshot.state, events, get().game);
         // O DOM ainda mostra o estado anterior: é a hora de capturar o ataque do oponente, como a IA offline faz.
@@ -171,7 +177,7 @@ function onlineHandlers(): OnlineClientHandlers {
           (event): event is Extract<GameEvent, { type: 'attack' }> => event.type === 'attack' && event.attacker === 'opponent' && event.target !== 'direct',
         );
         const opponentAttackVisual = opponentAttack ? captureAttackVisual('opponent', opponentAttack.attackerSlot, opponentAttack.target) : null;
-        useGameStore.setState({ game: state, prevGame: get().game, lastEvents: events, onlineRevision: snapshot.revision, online: true, error: null, onlineStatus: 'matched', ...(state.winner || rematchStarting ? {} : { onlineRematchStatus: 'idle', onlineRematchAccepted: false, onlineRematchAcceptedCount: 0 }) });
+        useGameStore.setState({ game: state, prevGame: get().game, lastEvents: events, onlineRevision: snapshot.revision, ...(newMatchInRoom ? { onlineMatchSeq: get().onlineMatchSeq + 1 } : {}), online: true, error: null, onlineStatus: 'matched', ...(state.winner || rematchStarting ? {} : { onlineRematchStatus: 'idle', onlineRematchAccepted: false, onlineRematchAcceptedCount: 0 }) });
         if (opponentAttack) {
           try {
             if (opponentAttackVisual) playAttackVisual(opponentAttackVisual);
@@ -227,6 +233,7 @@ export const useGameStore = create<GameStore>((set, get) => ({
   onlineStatus: 'idle',
   onlineRevision: 0,
   onlineRoomId: null,
+  onlineMatchSeq: 0,
   onlineSeat: null,
   onlineOpponentName: null,
   onlineRanked: false,

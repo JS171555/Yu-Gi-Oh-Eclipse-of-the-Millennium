@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Arena } from './components/Arena';
 import { IONA_DUEL_SCENERY } from './components/ArenaScenery';
 import { DeckEditor } from './components/DeckEditor';
@@ -51,6 +51,7 @@ export function App() {
   const onlineRematchAcceptedCount = useGameStore((s) => s.onlineRematchAcceptedCount);
   const acceptRematch = useGameStore((s) => s.acceptRematch);
   const onlineRevision = useGameStore((s) => s.onlineRevision);
+  const onlineMatchSeq = useGameStore((s) => s.onlineMatchSeq);
   const [openingStep, setOpeningStepState] = useState<OpeningStep>('splash');
   // Espelho síncrono da etapa atual + pilha de onde o jogador veio (para o "Voltar").
   const openingStepRef = useRef<OpeningStep>('splash');
@@ -78,7 +79,8 @@ export function App() {
   const ionaTransformationStartedRef = useRef(false);
   const ionaPostDuelReturnStepRef = useRef<'menu' | 'free-duel'>('menu');
   const [entryPhase, setEntryPhase] = useState<EntryPhase>('idle');
-  const [onlinePresentationComplete, setOnlinePresentationComplete] = useState(false);
+  // Última partida PvP cuja apresentação (duelistas → campo → LP) já terminou, por onlineMatchSeq.
+  const [presentedMatchSeq, setPresentedMatchSeq] = useState(0);
   const [postDuelTransition, setPostDuelTransition] = useState(false);
   const showSimonPostDuelDialogue = shouldShowSimonPostDuelDialogue(duelOriginRef.current, game);
   const showIonaRedemptionDialogue = shouldShowIonaRedemptionDialogue(firstIonaVictory, game);
@@ -154,9 +156,15 @@ export function App() {
     if (!game?.winner) postDuelTransitionStartedRef.current = false;
   }, [game?.winner]);
 
+  // Toda partida PvP nova (sala nova ou revanche) recomeça pela apresentação, mesmo que uma fase da anterior
+  // tenha ficado pendurada (oponente saiu, conexão caiu): não depende de quem chamou leaveGame.
+  useLayoutEffect(() => {
+    if (!onlineMatchSeq) return;
+    setEntryPhase('duelists');
+  }, [onlineMatchSeq]);
+
   useEffect(() => {
     if (onlineRematchStatus !== 'starting') return;
-    setOnlinePresentationComplete(false);
     setEntryPhase('duelists');
   }, [onlineRematchStatus]);
 
@@ -164,7 +172,6 @@ export function App() {
     setFirstIonaVictory(false);
     setIonaTransformationActive(false);
     ionaTransformationStartedRef.current = false;
-    setOnlinePresentationComplete(false);
     setEntryPhase('duelists');
     startNewDuel(duelistId);
   }, []);
@@ -222,7 +229,6 @@ export function App() {
   }, [openSection]);
   const enterOnline = useCallback(() => {
     duelOriginRef.current = null;
-    setOnlinePresentationComplete(false);
     openSection('online');
   }, [openSection]);
   const enterSettings = useCallback(() => {
@@ -253,7 +259,6 @@ export function App() {
   const returnToOnline = useCallback(() => {
     useGameStore.getState().leaveGame();
     setEntryPhase('idle');
-    setOnlinePresentationComplete(false);
     setOpeningStep('online');
   }, []);
   const startSimonPostDuelTransition = useCallback(() => {
@@ -303,7 +308,7 @@ export function App() {
   const finishLpReveal = useCallback(() => {
     setEntryPhase('idle');
     if (useGameStore.getState().online) {
-      setOnlinePresentationComplete(true);
+      setPresentedMatchSeq(useGameStore.getState().onlineMatchSeq);
       useGameStore.setState({ onlineRematchStatus: 'idle', onlineRematchAccepted: false, onlineRematchAcceptedCount: 0 });
     }
   }, []);
@@ -328,7 +333,7 @@ export function App() {
   useScrollMemory(!game && ['menu', 'settings', 'special-events', 'deck', 'free-duel', 'online'].includes(openingStep) ? openingStep : null);
 
   if (game) {
-    if (entryPhase === 'duelists' || (online && entryPhase === 'idle' && !onlinePresentationComplete && !game.winner)) {
+    if (entryPhase === 'duelists' || (online && entryPhase === 'idle' && presentedMatchSeq !== onlineMatchSeq && !game.winner)) {
       return (
         <DuelEntry
           playerName={game.players.player.name}
