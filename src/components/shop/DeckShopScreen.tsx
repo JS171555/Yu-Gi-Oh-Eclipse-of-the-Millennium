@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type KeyboardEvent } from 'react';
+import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import { ArrowLeft, Search } from '../../ui/icons';
 import { db } from '../../data';
 import { isSupabaseConfigured, useAuthStore } from '../../store/authStore';
@@ -9,10 +9,11 @@ import { ShopCardTile } from './ShopCardTile';
 import { StarsAmount, StarsBalance } from './StarsBalance';
 import { SellDialog } from './SellDialog';
 import { AdminPanel } from './AdminPanel';
+import { flyStarsToCounter } from './shopFx';
 
 type Tab = 'buy' | 'sell' | 'admin';
 
-/** Deck Shop: comprar com Stars, vender drops elegíveis e (para administradores) gerir o catálogo. */
+/** Card Shop: comprar com Stars, vender drops elegíveis e (para administradores) gerir o catálogo. */
 export function DeckShopScreen({ onBack }: { onBack: () => void }) {
   const user = useAuthStore((s) => s.user);
   const dataRevision = useAuthStore((s) => s.dataRevision);
@@ -28,6 +29,22 @@ export function DeckShopScreen({ onBack }: { onBack: () => void }) {
   const [category, setCategory] = useState<ShopCategory>('all');
   const [query, setQuery] = useState('');
   const [selling, setSelling] = useState<number | null>(null);
+  // Efeitos: carta recém-comprada, contador congelado durante o voo das estrelas e pulso na chegada.
+  const [boughtId, setBoughtId] = useState<number | null>(null);
+  const [holdBalance, setHoldBalance] = useState(false);
+  const [pulse, setPulse] = useState(0);
+  const mounted = useRef(true);
+  useEffect(() => { mounted.current = true; return () => { mounted.current = false; }; }, []);
+  useEffect(() => {
+    if (boughtId === null) return undefined;
+    const timer = window.setTimeout(() => setBoughtId(null), 1500);
+    return () => window.clearTimeout(timer);
+  }, [boughtId]);
+
+  async function confirmBuy(cardId: number) {
+    const ok = await buy(cardId);
+    if (ok && mounted.current) { setBoughtId(cardId); setPulse((n) => n + 1); }
+  }
 
   // Carrega do servidor ao abrir, ao trocar de conta e quando a aba volta a ficar visível.
   // Sempre revalida ao abrir: dados em cache aparecem de imediato e são trocados pelos do servidor.
@@ -68,18 +85,28 @@ export function DeckShopScreen({ onBack }: { onBack: () => void }) {
 
   async function confirmSell() {
     if (selling === null) return;
+    // Posição da carta no diálogo e do contador, medidas antes de a venda fechar o diálogo.
+    const origin = document.querySelector('[data-sell-art]')?.getBoundingClientRect();
+    setHoldBalance(true);
     const ok = await sell(selling);
     if (ok || useShopStore.getState().notice) setSelling(null);
+    if (!ok) { setHoldBalance(false); return; }
+    const target = document.querySelector('[data-shop-balance-icon]')?.getBoundingClientRect();
+    if (origin && target) {
+      await flyStarsToCounter(origin, target, () => { if (mounted.current) setPulse((n) => n + 1); });
+    } else await new Promise((resolve) => window.setTimeout(resolve, 0));
+    if (mounted.current) setHoldBalance(false);
   }
 
   return (
     <main className={`shop-screen${selling !== null ? ' is-modal-open' : ''}`} data-testid="deck-shop" aria-labelledby="shop-title">
-      <div className="shop-screen__backdrop" aria-hidden="true" />
+      <div className="main-menu__landscape shop-screen__landscape" aria-hidden="true" />
+      <div className="main-menu__vignette shop-screen__vignette" aria-hidden="true" />
       <div className="shop-shell">
         <header className="shop-header">
           <button type="button" className="shop-back" onClick={onBack} aria-label="Voltar ao menu"><ArrowLeft size={17} strokeWidth={1.8} aria-hidden="true" /><span>Voltar ao menu</span></button>
-          <h1 id="shop-title" className="shop-title">DECK SHOP</h1>
-          {!signedOut ? <StarsBalance stars={stars} /> : <span className="shop-header__spacer" />}
+          <h1 id="shop-title" className="shop-title">CARD SHOP</h1>
+          {!signedOut ? <StarsBalance stars={stars} hold={holdBalance} pulse={pulse} /> : <span className="shop-header__spacer" />}
         </header>
 
         {signedOut ? (
@@ -129,12 +156,12 @@ export function DeckShopScreen({ onBack }: { onBack: () => void }) {
                   ) : tab === 'buy' ? (
                     storeCards.length === 0 ? <p className="shop-empty" data-testid="shop-empty-buy">{catalog.length === 0 ? 'Nenhuma carta está à venda no momento. Volte em breve!' : 'Nenhuma carta encontrada com esse filtro.'}</p> : (
                       <ul className="shop-grid" data-testid="shop-grid">
-                        {storeCards.map(({ card, price }) => {
+                        {storeCards.map(({ card, price }, index) => {
                           const affordable = canAfford(stars, price);
                           return (
-                            <ShopCardTile key={card.id} cardId={card.id} footnote={(owned[card.id] ?? 0) > 0 ? `Você possui ${owned[card.id]}` : undefined}>
+                            <ShopCardTile key={card.id} index={index} fx={boughtId === card.id ? 'bought' : undefined} cardId={card.id} footnote={(owned[card.id] ?? 0) > 0 ? `Você possui ${owned[card.id]}` : undefined}>
                               <StarsAmount value={price} className="shop-tile__price" />
-                              <button type="button" className="shop-btn shop-btn--primary" disabled={!affordable || busy !== null} onClick={() => void buy(card.id)}>
+                              <button type="button" className="shop-btn shop-btn--primary" disabled={!affordable || busy !== null} onClick={() => void confirmBuy(card.id)}>
                                 {busy === `buy:${card.id}` ? 'Comprando…' : affordable ? 'Comprar' : 'Stars insuficientes'}
                               </button>
                             </ShopCardTile>
@@ -146,10 +173,10 @@ export function DeckShopScreen({ onBack }: { onBack: () => void }) {
                     <p className="shop-empty" data-testid="shop-empty-sell">{Object.keys(sellable).length === 0 ? 'Você não tem cartas para vender. Só monstros normais obtidos como recompensa de duelos podem ser vendidos — cartas iniciais e compradas não.' : 'Nenhuma carta encontrada com esse filtro.'}</p>
                   ) : (
                     <ul className="shop-grid" data-testid="sell-grid">
-                      {sellCards.map((card) => {
+                      {sellCards.map((card, index) => {
                         const blocked = sellBlockedByDeck(card.id, owned[card.id] ?? 0, deck, draftDeck);
                         return (
-                          <ShopCardTile key={card.id} cardId={card.id} footnote={blocked ? 'Em uso no deck: remova-a do deck para vender.' : `${sellable[card.id]} ${sellable[card.id] === 1 ? 'cópia vendável' : 'cópias vendáveis'}`}>
+                          <ShopCardTile key={card.id} index={index} cardId={card.id} footnote={blocked ? 'Em uso no deck: remova-a do deck para vender.' : `${sellable[card.id]} ${sellable[card.id] === 1 ? 'cópia vendável' : 'cópias vendáveis'}`}>
                             <StarsAmount value={saleValue(card)} className="shop-tile__price" />
                             <button type="button" className="shop-btn shop-btn--primary" disabled={blocked || busy !== null} onClick={() => setSelling(card.id)}>{blocked ? 'No deck' : 'Vender'}</button>
                           </ShopCardTile>

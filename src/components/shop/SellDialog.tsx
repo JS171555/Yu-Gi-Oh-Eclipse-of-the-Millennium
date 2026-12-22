@@ -29,7 +29,7 @@ export function SellDialog({ cardId, busy, onConfirm, onCancel }: { cardId: numb
         <p className="shop-dialog__kicker">Confirmar venda</p>
         <div className="shop-dialog__stage">
           <div className="shop-dialog__rays" aria-hidden="true" />
-          <div className="shop-dialog__art"><CardView cardId={card.id} /></div>
+          <div className="shop-dialog__art" data-sell-art><CardView cardId={card.id} /></div>
         </div>
         <h2 id="sell-title">{card.name}</h2>
         <p className="shop-dialog__meta">{KIND_LABEL[card.kind]} · Nível {card.level}</p>

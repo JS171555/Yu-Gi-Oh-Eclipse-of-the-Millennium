@@ -24,7 +24,7 @@ const MENU_OPTIONS = [
   { id: 'free-duel', label: 'FREE DUEL', subtitle: 'CUSTOM MATCH', icon: '/assets/menu/icons/free-duel.webp' },
   { id: 'online', label: 'PVP ONLINE', subtitle: 'REAL DUELISTS', icon: '/assets/menu/icons/online.webp' },
   { id: 'deck', label: 'DECK', subtitle: 'CARD LABORATORY', icon: '/assets/menu/icons/deck.webp' },
-  { id: 'card-shop', label: 'DECK SHOP', subtitle: 'SPEND YOUR STARS', icon: '/assets/menu/icons/card-shop.webp' },
+  { id: 'card-shop', label: 'CARD SHOP', subtitle: 'SPEND YOUR STARS', icon: '/assets/menu/icons/card-shop.webp' },
   { id: 'settings', label: 'CONFIGURAÇÕES', subtitle: 'SYSTEM SETTINGS', icon: '/assets/menu/icons/settings.webp' },
   { id: 'special-events', label: 'EXTRA', subtitle: 'ANCIENT MYSTERIES', icon: '/assets/menu/icons/special-events.webp' },
   { id: 'logout', label: 'SAIR', subtitle: 'ENCERRAR SESSÃO', icon: '/assets/menu/icons/logout.webp' },

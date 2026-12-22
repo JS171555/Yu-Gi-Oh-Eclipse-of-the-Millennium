@@ -1,7 +1,7 @@
 import type { Card } from '../types/card';
 
 /**
- * Regras puras da Deck Shop usadas pela interface. O SERVIDOR (funções shop_* no
+ * Regras puras da Card Shop usadas pela interface. O SERVIDOR (funções shop_* no
  * Supabase) é quem decide de verdade; estas funções só espelham as regras para
  * orientar o jogador antes de chamar a RPC. Nunca determinam saldo nem posse.
  */
