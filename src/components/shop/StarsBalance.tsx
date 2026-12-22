@@ -35,7 +35,10 @@ export function StarsBalance({ stars, label = 'Seu saldo', hold = false, pulse =
   return (
     <div className="shop-balance" role="status" aria-label={`${label}: ${stars} Stars`} data-testid="shop-balance" data-shop-balance>
       <span key={pulse} className={pulse ? 'shop-balance__icon is-pulse' : 'shop-balance__icon'} data-shop-balance-icon><StarsIcon size={26} /></span>
-      <span className="shop-balance__text"><strong>{shown.toLocaleString('pt-BR')}<em> Stars</em></strong></span>
+      <span className="shop-balance__text">
+        <small className="shop-balance__label" aria-hidden="true">Saldo</small>
+        <strong>{shown.toLocaleString('pt-BR')}<em>Stars</em></strong>
+      </span>
     </div>
   );
 }
