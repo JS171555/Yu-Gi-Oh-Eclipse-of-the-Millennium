@@ -1,8 +1,9 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { db } from '../data';
 import { DECK_SIZE, MAX_COPIES } from '../engine/deckManager';
 import { isSupported } from '../engine/cardEffects';
 import { useCollectionStore, validateCollectionDeck } from '../store/collectionStore';
+import { useNewCardsStore } from '../store/newCardsStore';
 import { ArrowLeft, Minus, Plus, RefreshCw, X } from '../ui/icons';
 import { KIND_PT } from '../ui/labels';
 import type { Card } from '../types/card';
@@ -22,6 +23,27 @@ function compareCards(a: Card, b: Card, mode: SortMode): number {
 
 function sortCards(cards: Card[], mode: SortMode): Card[] {
   return [...cards].sort((a, b) => compareCards(a, b, mode));
+}
+
+/** Envolve a linha da coleção: depois de ficar visível por um instante, a carta é considerada vista (selo some). */
+const NEW_SEEN_MS = 1800;
+function NewCardWatcher({ active, onSeen, children }: { active: boolean; onSeen: () => void; children: ReactNode }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const seenRef = useRef(onSeen);
+  seenRef.current = onSeen;
+  useEffect(() => {
+    const node = ref.current;
+    if (!active || !node || typeof IntersectionObserver === 'undefined') return undefined;
+    let timer: number | null = null;
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry?.isIntersecting) {
+        if (timer === null) timer = window.setTimeout(() => seenRef.current(), NEW_SEEN_MS);
+      } else if (timer !== null) { window.clearTimeout(timer); timer = null; }
+    }, { threshold: 0.6 });
+    observer.observe(node);
+    return () => { observer.disconnect(); if (timer !== null) window.clearTimeout(timer); };
+  }, [active]);
+  return <div ref={ref} className="deck-collection-item" role="listitem">{children}</div>;
 }
 
 function countById(ids: readonly number[]): Map<number, number> {
@@ -49,6 +71,10 @@ export function DeckEditor({ onBack, backLabel = 'Voltar ao menu' }: { onBack: (
   const saveDraft = useCollectionStore((s) => s.saveDraft);
   const saveDraftChanges = useCollectionStore((s) => s.saveDraftChanges);
   const restoreStarterDeck = useCollectionStore((s) => s.restoreStarterDeck);
+  const fresh = useNewCardsStore((s) => s.fresh);
+  const acknowledgeNew = useNewCardsStore((s) => s.acknowledge);
+  // Ordem fixada ao abrir o editor: as cartas novas ficam no começo mesmo depois de o selo sumir (sem a lista "pular").
+  const [pinnedNew] = useState<number[]>(() => [...useNewCardsStore.getState().fresh]);
   const [draft, setDraft] = useState<number[]>(() => [...draftDeck]);
   const [tab, setTab] = useState<CollectionTab>('drops');
   const [collectionSort, setCollectionSort] = useState<SortMode>('id');
@@ -73,9 +99,20 @@ export function DeckEditor({ onBack, backLabel = 'Voltar ao menu' }: { onBack: (
       .map(Number)
       .filter((id) => (owned[id] ?? 0) > 0);
     const cards = ids.map((id) => db.getCard(id));
-    const filtered = cards.filter((card) => tab !== 'drops' || (dropCounts.get(card.id) ?? 0) > 0);
-    return sortCards(filtered, collectionSort);
-  }, [owned, tab, collectionSort, dropCounts]);
+    const isNew = (id: number) => pinnedNew.includes(id) || fresh.includes(id);
+    const filtered = cards.filter((card) => tab !== 'drops' || (dropCounts.get(card.id) ?? 0) > 0 || isNew(card.id));
+    const rank = (id: number) => {
+      const order = [...fresh, ...pinnedNew.filter((n) => !fresh.includes(n))];
+      const index = order.indexOf(id);
+      return index < 0 ? Number.POSITIVE_INFINITY : index;
+    };
+    // Novas primeiro (mais recentes antes), depois a ordenação escolhida.
+    return sortCards(filtered, collectionSort).sort((a, b) => {
+      const ra = rank(a.id);
+      const rb = rank(b.id);
+      return ra === rb ? 0 : ra < rb ? -1 : 1;
+    });
+  }, [owned, tab, collectionSort, dropCounts, fresh, pinnedNew]);
 
   const sortedDraft = useMemo(() => {
     const seen = new Map<number, number>();
@@ -247,12 +284,13 @@ export function DeckEditor({ onBack, backLabel = 'Voltar ao menu' }: { onBack: (
               const dropped = dropCounts.get(card.id) ?? 0;
               const supported = isSupported(card);
               const canAdd = canAddCardToDeck(ownedCopies, inDeck, draft.length, supported);
+              const isFresh = fresh.includes(card.id);
               return (
+                <NewCardWatcher key={card.id} active={isFresh} onSeen={() => acknowledgeNew(card.id)}>
                 <button
                   type="button"
-                  key={card.id}
-                  className={`deck-collection-row${canAdd ? '' : ' is-disabled'}`}
-                  onClick={() => addCard(card)}
+                  className={`deck-collection-row${canAdd ? '' : ' is-disabled'}${isFresh ? ' is-new' : ''}`}
+                  onClick={() => { acknowledgeNew(card.id); addCard(card); }}
                   disabled={!canAdd}
                   data-testid={`deck-card-${card.id}`}
                   aria-label={`Adicionar ${card.name}. Possui ${ownedCopies}; ${inDeck} no deck.`}
@@ -277,7 +315,9 @@ export function DeckEditor({ onBack, backLabel = 'Voltar ao menu' }: { onBack: (
                   <span className="deck-collection-row__add" aria-hidden>
                     {inDeck > 0 ? <Minus size={14} /> : <Plus size={15} />}
                   </span>
+                  {isFresh ? <span className="deck-new-badge" data-testid={`deck-new-${card.id}`}>NOVA</span> : null}
                 </button>
+                </NewCardWatcher>
               );
             })}
           </div>

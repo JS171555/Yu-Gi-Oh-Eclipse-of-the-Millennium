@@ -3,6 +3,7 @@ import { db } from '../data';
 import { validateDeck } from '../engine/deckManager';
 import { isSupported } from '../engine/cardEffects';
 import { dropTableCardIds } from '../engine/drops';
+import { useNewCardsStore } from './newCardsStore';
 
 /**
  * Coleção do jogador (cartas possuídas) + deck atual.
@@ -231,6 +232,7 @@ export const useCollectionStore = create<CollectionStore>((set, get) => ({
     const deck = get().deck;
     set({ owned, drops });
     persist({ owned, drops, deck, draftDeck: get().draftDeck });
+    useNewCardsStore.getState().markNew(cardId);
     try { dropListener?.(cardId); } catch { /* o registro remoto nunca pode quebrar a recompensa */ }
     return { copies: owned[cardId], isNew: before === 0 };
   },
@@ -289,6 +291,9 @@ export const useCollectionStore = create<CollectionStore>((set, get) => ({
     }
     set({ owned, drops });
     persist({ owned, drops, deck: get().deck, draftDeck: get().draftDeck });
+    // Compra marca a carta como nova; vender a última cópia tira o selo.
+    if (delta > 0) useNewCardsStore.getState().markNew(cardId);
+    else if (next === 0) useNewCardsStore.getState().acknowledge(cardId);
   },
 
   replaceCollection: (snapshot) => {
