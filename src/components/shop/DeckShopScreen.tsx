@@ -120,8 +120,8 @@ export function DeckShopScreen({ onBack }: { onBack: () => void }) {
           <>
             <div className="shop-sticky">
             <nav className="shop-tabs" role="tablist" aria-label="Seções da loja" onKeyDown={onTabKey}>
-              <button type="button" role="tab" id="shop-tab-buy" aria-selected={tab === 'buy'} tabIndex={tab === 'buy' ? 0 : -1} className={tab === 'buy' ? 'is-active' : ''} onClick={() => setTab('buy')}>Comprar</button>
-              <button type="button" role="tab" id="shop-tab-sell" aria-selected={tab === 'sell'} tabIndex={tab === 'sell' ? 0 : -1} className={tab === 'sell' ? 'is-active' : ''} onClick={() => setTab('sell')}>Vender{Object.keys(sellable).length ? <i>{Object.values(sellable).reduce((a, b) => a + b, 0)}</i> : null}</button>
+              <button type="button" role="tab" id="shop-tab-buy" aria-selected={tab === 'buy'} tabIndex={tab === 'buy' ? 0 : -1} className={tab === 'buy' ? 'is-active' : ''} onClick={() => setTab('buy')}><ShoppingBag size={16} strokeWidth={2} aria-hidden="true" /><span>Comprar</span></button>
+              <button type="button" role="tab" id="shop-tab-sell" aria-selected={tab === 'sell'} tabIndex={tab === 'sell' ? 0 : -1} className={tab === 'sell' ? 'is-active' : ''} onClick={() => setTab('sell')}><Coins size={16} strokeWidth={2} aria-hidden="true" /><span>Vender</span>{Object.keys(sellable).length ? <i>{Object.values(sellable).reduce((a, b) => a + b, 0)}</i> : null}</button>
               {isAdmin ? <button type="button" role="tab" id="shop-tab-admin" aria-selected={tab === 'admin'} tabIndex={tab === 'admin' ? 0 : -1} className={`shop-tabs__admin${tab === 'admin' ? ' is-active' : ''}`} onClick={() => setTab('admin')}>Administração</button> : null}
             </nav>
             {(tab === 'admin' && isAdmin) || sellEmpty ? null : (
@@ -163,8 +163,8 @@ export function DeckShopScreen({ onBack }: { onBack: () => void }) {
                           return (
                             <ShopCardTile key={card.id} index={index} fx={boughtId === card.id ? 'bought' : undefined} cardId={card.id} footnote={(owned[card.id] ?? 0) > 0 ? `Você possui ${owned[card.id]}` : undefined}>
                               <StarsAmount value={price} className="shop-tile__price" />
-                              <button type="button" className="shop-btn shop-btn--buy" disabled={!affordable || busy !== null} onClick={() => void confirmBuy(card.id)}>
-                                <ShoppingBag size={16} strokeWidth={2} aria-hidden="true" /><span>{busy === `buy:${card.id}` ? 'Comprando…' : affordable ? 'Comprar' : 'Stars insuficientes'}</span>
+                              <button type="button" className="shop-btn shop-btn--primary" disabled={!affordable || busy !== null} onClick={() => void confirmBuy(card.id)}>
+                                {busy === `buy:${card.id}` ? 'Comprando…' : affordable ? 'Comprar' : 'Stars insuficientes'}
                               </button>
                             </ShopCardTile>
                           );
@@ -180,7 +180,7 @@ export function DeckShopScreen({ onBack }: { onBack: () => void }) {
                         return (
                           <ShopCardTile key={card.id} index={index} cardId={card.id} footnote={blocked ? 'Em uso no deck: remova-a do deck para vender.' : `${sellable[card.id]} ${sellable[card.id] === 1 ? 'cópia vendável' : 'cópias vendáveis'}`}>
                             <StarsAmount value={saleValue(card)} className="shop-tile__price" />
-                            <button type="button" className="shop-btn shop-btn--sell" disabled={blocked || busy !== null} onClick={() => setSelling(card.id)}><Coins size={16} strokeWidth={2} aria-hidden="true" /><span>{blocked ? 'No deck' : 'Vender'}</span></button>
+                            <button type="button" className="shop-btn shop-btn--primary" disabled={blocked || busy !== null} onClick={() => setSelling(card.id)}>{blocked ? 'No deck' : 'Vender'}</button>
                           </ShopCardTile>
                         );
                       })}

@@ -13,6 +13,7 @@ import { Sparkles, X } from '../ui/icons';
 import { useUiStore, type Focus } from '../ui/uiStore';
 import type { GameState } from '../types/game';
 import { CardDetail } from './CardDetail';
+import { FaceDownPreview } from './FaceDownPreview';
 import { MonsterActions } from './MonsterActions';
 import { PlayBuilder } from './PlayBuilder';
 
@@ -69,7 +70,7 @@ export function ActionPanel({ game, embedded = false, mobile = false }: { game: 
     body = <MonsterActions game={game} slot={focus.slot} compact />;
   } else if (focus?.kind === 'spell') {
     title = 'Carta de magia ou equipamento';
-    body = (
+    const spellBody = (
       <div className="card-modal-selection">
         <CardInformation focus={focus} game={game} />
         {canActivateSetSpell
@@ -79,6 +80,10 @@ export function ActionPanel({ game, embedded = false, mobile = false }: { game: 
           : null}
       </div>
     );
+    // Carta própria virada para baixo (magia, armadilha, equip, ritual): prévia no tamanho das cartas do campo.
+    body = focusedSpell?.faceDown && focus.owner === 'player'
+      ? <FaceDownPreview cardId={focusedSpell.cardId}>{spellBody}</FaceDownPreview>
+      : spellBody;
   } else {
     body = <CardInformation focus={focus} game={game} />;
     if (focus?.kind === 'foe') title = 'Carta do oponente';
@@ -208,5 +213,5 @@ function CardInformation({ focus, game }: { focus: Focus | null; game: GameState
   if (!spell) return null;
   return spell.faceDown && focus.owner === 'opponent'
     ? <p className="card-detail-hidden">Carta oculta</p>
-    : <CardDetail cardId={spell.cardId} game={game} compact preview={spell.faceDown && focus.owner === 'player'} />;
+    : <CardDetail cardId={spell.cardId} game={game} compact />;
 }

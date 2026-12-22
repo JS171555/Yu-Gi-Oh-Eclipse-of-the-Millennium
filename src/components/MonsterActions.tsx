@@ -4,6 +4,7 @@ import { dispatchPlayer } from '../ui/actions';
 import { Shield, Sword, Swords, X } from '../ui/icons';
 import { useUiStore } from '../ui/uiStore';
 import { CardDetail } from './CardDetail';
+import { FaceDownPreview } from './FaceDownPreview';
 
 /** Ações sobre um monstro do jogador: atacar e mudar de posição (regras consultadas ao motor). */
 export function MonsterActions({ game, slot, compact }: { game: GameState; slot: number; compact: boolean }) {
@@ -16,9 +17,9 @@ export function MonsterActions({ game, slot, compact }: { game: GameState; slot:
   const attacking = attackerSlot === slot;
   const canAttack = attackReason === null;
   const nextPosition = m.position === 'attack' ? 'defense' : 'attack';
-  return (
+  const body = (
     <div className="space-y-2" data-testid="monster-actions">
-      <CardDetail cardId={m.cardId} game={game} monster={m} compact={compact} preview={compact && m.faceDown} />
+      <CardDetail cardId={m.cardId} game={game} monster={m} compact={compact} />
       <div className="flex gap-2">
         <button
           type="button"
@@ -53,4 +54,6 @@ export function MonsterActions({ game, slot, compact }: { game: GameState; slot:
       {posReason && !attackReason ? <p className="text-xs text-sand/70">{posReason}</p> : null}
     </div>
   );
+  // Monstro próprio virado para baixo: prévia da carta no tamanho das cartas do campo.
+  return compact && m.faceDown ? <FaceDownPreview cardId={m.cardId}>{body}</FaceDownPreview> : body;
 }
