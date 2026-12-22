@@ -319,9 +319,8 @@ export function runEventFx(events: readonly GameEvent[], game: GameState, prev: 
       prev.players[player].spells.forEach((before, slot) => {
         if (!before || game.players[player].spells[slot]) return;
         // No PvP as cartas ocultas do oponente chegam com cardId 0: recupera o id pelo evento de ativação.
-        const cardId = before.cardId
-          || events.find((event) => (event.type === 'magic' && event.player === player) || (event.type === 'trap' && event.player === player && event.slot === slot))?.cardId
-          || 0;
+        const activation = events.find((event): event is Extract<GameEvent, { type: 'magic' | 'trap' }> => (event.type === 'magic' && event.player === player) || (event.type === 'trap' && event.player === player && event.slot === slot));
+        const cardId = before.cardId || activation?.cardId || 0;
         if (!cardId || attachedEquipIds.has(cardId)) return;
         ui.addGhost({ player, slot, cardId, zone: 'spell' });
       });
