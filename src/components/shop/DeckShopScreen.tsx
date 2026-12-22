@@ -63,7 +63,7 @@ export function DeckShopScreen({ onBack }: { onBack: () => void }) {
   }
 
   return (
-    <main className="shop-screen" data-testid="deck-shop" aria-labelledby="shop-title">
+    <main className={`shop-screen${selling !== null ? ' is-modal-open' : ''}`} data-testid="deck-shop" aria-labelledby="shop-title">
       <div className="shop-screen__backdrop" aria-hidden="true" />
       <div className="shop-shell">
         <header className="shop-header">

@@ -63,14 +63,29 @@
 .shop-notice--error { border-color: rgba(214, 90, 90, .6); background: rgba(52, 12, 16, .8); color: #ffd0d0; }
 .shop-notice button { min-width: 32px; min-height: 32px; border: 0; color: inherit; background: none; font-size: 20px; cursor: pointer; }
 
-.shop-dialog { position: fixed; z-index: 90; inset: 0; display: grid; place-items: center; padding: 16px; background: rgba(2, 3, 6, .78); backdrop-filter: blur(4px); }
-.shop-dialog__panel { display: grid; grid-template-columns: 130px minmax(0, 1fr); gap: 18px; width: min(460px, 100%); box-sizing: border-box; padding: 20px; border: 1px solid rgba(245, 217, 143, .5); background: linear-gradient(135deg, #15121d, #08090e); box-shadow: 0 24px 60px rgba(0, 0, 0, .7); }
-.shop-dialog__copy { display: flex; flex-direction: column; gap: 8px; }
-.shop-dialog h2 { margin: 0; font: 700 17px/1.25 var(--font-display); color: #f5d98f; }
-.shop-dialog p { margin: 0; font-size: 13px; color: rgba(241, 230, 202, .8); }
-.shop-dialog__reward b { font-size: 26px; }
-.shop-dialog__hint { font-size: 12px !important; color: rgba(241, 230, 202, .55) !important; }
-.shop-dialog__buttons { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
+.shop-screen.is-modal-open { overflow: hidden; }
+.shop-dialog { position: fixed; z-index: 120; inset: 0; display: grid; place-items: center; overflow: hidden; padding: 16px; box-sizing: border-box; background: radial-gradient(ellipse at 50% 40%, rgba(40, 30, 12, .55), rgba(2, 3, 6, .88)); backdrop-filter: blur(6px); overscroll-behavior: contain; touch-action: none; animation: shop-dialog-fade 200ms ease-out both; }
+.shop-dialog__panel { --cut: 18px; position: relative; display: flex; width: min(380px, 100%); max-height: calc(100dvh - 32px); box-sizing: border-box; flex-direction: column; align-items: center; gap: 6px; overflow: hidden; padding: 22px 24px 20px; color: #f1e6ca; text-align: center; background: linear-gradient(160deg, #1b1626, #0a0a11 60%, #14100a); border: 1px solid rgba(245, 217, 143, .55); clip-path: polygon(var(--cut) 0, calc(100% - var(--cut)) 0, 100% var(--cut), 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, var(--cut) 100%, 0 calc(100% - var(--cut)), 0 var(--cut)); box-shadow: inset 0 0 50px rgba(217, 178, 90, .08); animation: shop-dialog-pop 280ms cubic-bezier(.2, .8, .2, 1) both; }
+.shop-dialog__corner { position: absolute; width: 34px; height: 34px; border: 0 solid #f5d98f; pointer-events: none; }
+.shop-dialog__corner--tl { top: 6px; left: 6px; border-top-width: 2px; border-left-width: 2px; }
+.shop-dialog__corner--br { right: 6px; bottom: 6px; border-right-width: 2px; border-bottom-width: 2px; }
+.shop-dialog__kicker { margin: 0; font: 700 10px/1 var(--font-display); letter-spacing: .3em; text-indent: .3em; text-transform: uppercase; color: rgba(245, 217, 143, .75); }
+.shop-dialog__stage { position: relative; display: grid; width: 100%; place-items: center; padding: 14px 0 10px; }
+.shop-dialog__rays { position: absolute; width: 240px; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle, rgba(245, 217, 143, .32), transparent 62%), repeating-conic-gradient(from 0deg, rgba(245, 217, 143, .16) 0 6deg, transparent 6deg 18deg); mask-image: radial-gradient(circle, #000 20%, transparent 70%); animation: shop-dialog-spin 40s linear infinite; pointer-events: none; }
+.shop-dialog__art { position: relative; container-type: inline-size; width: clamp(120px, 34vw, 150px); filter: drop-shadow(0 14px 22px rgba(0, 0, 0, .65)) drop-shadow(0 0 18px rgba(245, 217, 143, .22)); animation: shop-dialog-float 4.5s ease-in-out infinite; }
+.shop-dialog h2 { margin: 0; max-width: 100%; font: 700 20px/1.2 var(--font-display); color: #f5d98f; text-shadow: 0 0 18px rgba(217, 178, 90, .35); overflow-wrap: anywhere; }
+.shop-dialog__meta { margin: 0; font-size: 12px; letter-spacing: .08em; color: rgba(241, 230, 202, .6); }
+.shop-dialog__reward { display: grid; width: 100%; gap: 4px; margin: 10px 0 2px; padding: 10px 12px; border: 1px solid rgba(245, 217, 143, .28); background: linear-gradient(180deg, rgba(245, 217, 143, .1), rgba(245, 217, 143, .03)); }
+.shop-dialog__reward span { font: 700 9px/1 var(--font-display); letter-spacing: .24em; text-indent: .24em; text-transform: uppercase; color: rgba(241, 230, 202, .65); }
+.shop-dialog__reward strong { display: inline-flex; align-items: center; justify-content: center; gap: 8px; font: 700 34px/1.1 var(--font-display); color: #f5d98f; font-variant-numeric: tabular-nums; text-shadow: 0 0 22px rgba(245, 217, 143, .45); }
+.shop-dialog__reward em { align-self: flex-end; padding-bottom: 5px; font-size: 12px; font-style: normal; letter-spacing: .12em; color: rgba(245, 217, 143, .75); }
+.shop-dialog__hint { margin: 2px 0 8px; font-size: 12px; color: rgba(241, 230, 202, .5); }
+.shop-dialog__buttons { display: grid; width: 100%; grid-template-columns: 1fr 1.3fr; gap: 10px; }
+.shop-dialog__buttons .shop-btn { min-height: 44px; }
+@keyframes shop-dialog-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes shop-dialog-pop { from { opacity: 0; transform: translateY(14px) scale(.94); } to { opacity: 1; transform: none; } }
+@keyframes shop-dialog-spin { to { transform: rotate(360deg); } }
+@keyframes shop-dialog-float { 0%, 100% { transform: translateY(0) rotate(-1deg); } 50% { transform: translateY(-6px) rotate(1deg); } }
 
 .shop-admin { display: flex; flex-direction: column; gap: 14px; }
 .shop-admin__head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 8px 20px; }
@@ -100,6 +115,6 @@
   .shop-admin__row { grid-template-columns: 48px minmax(0, 1fr); }
   .shop-admin__price, .shop-admin__actions { grid-column: 1 / -1; justify-content: stretch; }
   .shop-admin__actions .shop-btn { flex: 1; }
-  .shop-dialog__panel { grid-template-columns: 96px minmax(0, 1fr); gap: 12px; padding: 14px; }
+  .shop-dialog__panel { padding: 18px 16px 16px; }
 }
-@media (prefers-reduced-motion: reduce) { .shop-screen, .shop-notice { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .shop-screen, .shop-notice, .shop-dialog, .shop-dialog__panel, .shop-dialog__rays, .shop-dialog__art { animation: none; } }
