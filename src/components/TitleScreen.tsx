@@ -3,7 +3,7 @@ import { shouldReduceMotion } from '../store/settingsStore';
 import { useRememberedState } from '../ui/useScreenMemory';
 import { TempleOrbBackdrop } from './TempleOrbBackdrop';
 import { PyramidOrbBackdrop } from './PyramidOrbBackdrop';
-import { ExitLoading } from './ExitLoading';
+import { OrbExit } from './ExitLoading';
 import { ChevronLeft, ChevronRight } from '../ui/icons';
 
 const FEEDBACK_DURATION_MS = 1400;
@@ -123,6 +123,7 @@ export function TitleScreen({ onStart, onDeck, onOpenFreeDuel, onOpenSpecialEven
   }
 
   function changeOption(direction: 'next' | 'previous') {
+    if (exiting) return;
     if (navigatingRef.current) return;
     setSelectionDirection(direction);
     setSelectedOption((current) => (current + (direction === 'next' ? 1 : MENU_OPTIONS.length - 1)) % MENU_OPTIONS.length);
@@ -145,11 +146,10 @@ export function TitleScreen({ onStart, onDeck, onOpenFreeDuel, onOpenSpecialEven
 
   return (
     <main
-      className={`main-menu-screen${isEntering ? ' is-entering' : ''}${isAuth ? ' is-auth' : ''}${isEntering || isAuth || swappedRef.current ? ' is-animated' : ''}${leavingTarget ? ` is-leaving is-${leavingTarget}-leaving` : ''}${optionLaunching ? ' is-option-launching' : ''}`}
+      className={`main-menu-screen${isEntering ? ' is-entering' : ''}${isAuth ? ' is-auth' : ''}${isEntering || isAuth || swappedRef.current ? ' is-animated' : ''}${leavingTarget ? ` is-leaving is-${leavingTarget}-leaving` : ''}${optionLaunching ? ' is-option-launching' : ''}${exiting ? ' is-exiting' : ''}`}
       data-testid={isAuth ? 'auth-screen' : 'main-menu'}
       aria-label={isAuth ? 'Entrada do jogo' : 'Menu principal'}
     >
-      {exiting ? <ExitLoading onDone={() => { setExiting(false); onLogout?.(); }} /> : null}
       <div className="main-menu__landscape" aria-hidden="true" />
       <div className="main-menu__vignette" aria-hidden="true" />
 
@@ -178,14 +178,15 @@ export function TitleScreen({ onStart, onDeck, onOpenFreeDuel, onOpenSpecialEven
                     <button
                       type="button"
                       key={MENU_OPTIONS[selectedOption].id}
-                      className={`main-menu__orb-option is-${MENU_OPTIONS[selectedOption].id}${optionLaunching ? ' is-launching' : ''}`}
+                      className={`main-menu__orb-option is-${MENU_OPTIONS[selectedOption].id}${optionLaunching ? ' is-launching' : ''}${exiting ? ' is-exiting' : ''}`}
                       onClick={activateSelectedOption}
                       disabled={leavingTarget !== null}
                       data-testid={`menu-${MENU_OPTIONS[selectedOption].id}`}
                       data-action={MENU_OPTIONS[selectedOption].id === 'demo' ? 'start-battle' : undefined}
                       aria-label={`Selecionar ${MENU_OPTIONS[selectedOption].label}`}
-                      aria-busy={optionLaunching || undefined}
+                      aria-busy={optionLaunching || exiting || undefined}
                     >
+                      {exiting ? <OrbExit onDone={() => onLogout?.()} /> : null}
                       {MENU_OPTIONS[selectedOption].id === 'demo' ? <TempleOrbBackdrop active={launching === 'demo'} /> : null}
                       {MENU_OPTIONS[selectedOption].id === 'special-events' ? <PyramidOrbBackdrop active={launching === 'special-events'} /> : null}
                       <img className="main-menu__orb-mark" src={selectedIconSrc} width={192} height={192} alt="" aria-hidden="true" decoding="async" draggable={false} />
