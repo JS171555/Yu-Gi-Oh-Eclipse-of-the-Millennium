@@ -269,6 +269,17 @@ export class RankEmblemAnimation {
     });
   }
 
+  /** Mostra o emblema já pronto e toca só a animação em loop (sem a entrada). */
+  async playLoop(): Promise<void> {
+    await this.ready;
+    if (this.destroyed) return;
+    this.introTl?.kill();
+    this.stopLoop();
+    this.resetState();
+    this.showFinalState();
+    this.startLoop();
+  }
+
   /** Reinicia tudo do zero. */
   replay(): Promise<void> {
     this.introTl?.kill();
