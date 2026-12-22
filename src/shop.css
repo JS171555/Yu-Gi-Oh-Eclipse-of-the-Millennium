@@ -1,16 +1,16 @@
 /* DECK SHOP — vitrine dourada sobre o noturno do jogo. */
-.shop-screen { --sg: #e7c772; --sg-soft: rgba(231, 199, 114, .3); position: fixed; z-index: 80; inset: 0; overflow-x: hidden; overflow-y: auto; color: #f1e6ca; background: #07080e; isolation: isolate; animation: shop-enter 360ms ease-out both; scroll-padding-top: 150px; }
+.shop-screen { --sg: #e7c772; --sg-soft: rgba(231, 199, 114, .3); position: fixed; z-index: 80; inset: 0; overflow-x: hidden; overflow-y: auto; color: #f1e6ca; background: #07080e; isolation: isolate; animation: shop-enter 360ms ease-out both; scroll-padding-top: 170px; }
 @keyframes shop-enter { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 .shop-screen__backdrop { position: fixed; z-index: -1; inset: 0; pointer-events: none; background: radial-gradient(ellipse at 50% -10%, rgba(217, 178, 90, .2), transparent 58%), radial-gradient(ellipse at 92% 100%, rgba(80, 52, 120, .24), transparent 55%), linear-gradient(180deg, #0a0b12, #05060a); }
-.shop-shell { display: flex; width: min(1180px, 100%); margin: 0 auto; box-sizing: border-box; flex-direction: column; gap: 18px; padding: max(18px, env(safe-area-inset-top)) clamp(16px, 4vw, 40px) 56px; }
+.shop-shell { --shop-header-h: 64px; --shop-header-top: calc(var(--shop-header-h) + env(safe-area-inset-top)); display: flex; width: min(1180px, 100%); margin: 0 auto; box-sizing: border-box; flex-direction: column; gap: 18px; padding: 0 clamp(16px, 4vw, 40px) 56px; }
 .shop-sr { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 /* Cabeçalho: voltar · identidade da loja · saldo */
-.shop-header { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 12px; padding-bottom: 4px; }
+.shop-header { position: sticky; z-index: 6; top: 0; display: grid; height: var(--shop-header-top); box-sizing: border-box; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 12px; margin: 0 calc(clamp(16px, 4vw, 40px) * -1); padding: env(safe-area-inset-top) clamp(16px, 4vw, 40px) 0; background: rgba(7, 8, 14, .94); backdrop-filter: blur(10px); border-bottom: 1px solid rgba(231, 199, 114, .12); }
 .shop-back { display: inline-flex; min-height: 42px; width: fit-content; align-items: center; gap: 9px; padding: 0 14px; border: 1px solid rgba(226, 201, 145, .4); border-radius: 3px; color: #e9dfc8; background: rgba(8, 8, 12, .72); font: 700 10px/1 var(--font-display); letter-spacing: .14em; cursor: pointer; transition: border-color 140ms ease, background 140ms ease; }
 .shop-back:hover { border-color: rgba(245, 217, 143, .8); background: rgba(217, 178, 90, .12); }
 .shop-back:focus-visible { outline: 2px solid #f5d98f; outline-offset: 2px; }
-.shop-title { margin: 0; text-align: center; font: 600 clamp(18px, 2.6vw, 26px)/1 var(--font-display); letter-spacing: .26em; text-indent: .26em; color: #f1dfaa; }
+.shop-title { margin: 0; text-align: center; font: 600 clamp(16px, 2.6vw, 24px)/1 var(--font-display); letter-spacing: .26em; text-indent: .26em; color: #f1dfaa; white-space: nowrap; }
 .shop-header__spacer { display: block; }
 .shop-balance { display: flex; align-items: center; justify-content: flex-end; gap: 8px; justify-self: end; padding: 7px 14px 7px 10px; border: 1px solid rgba(245, 217, 143, .3); border-radius: 3px; background: rgba(10, 10, 16, .7); }
 .shop-balance__text { display: grid; line-height: 1.1; }
@@ -21,7 +21,7 @@
 .shop-stars__icon { display: block; object-fit: contain; filter: drop-shadow(0 0 6px rgba(245, 217, 143, .5)); }
 
 /* Navegação fixa: abas + busca + categorias ficam visíveis ao rolar a vitrine */
-.shop-sticky { position: sticky; z-index: 5; top: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; margin: 0 calc(clamp(16px, 4vw, 40px) * -1); padding: 6px clamp(16px, 4vw, 40px) 12px; background: linear-gradient(180deg, rgba(7, 8, 14, .96) 80%, rgba(7, 8, 14, .7)); backdrop-filter: blur(10px); }
+.shop-sticky { position: sticky; z-index: 5; top: var(--shop-header-top); display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; margin: 0 calc(clamp(16px, 4vw, 40px) * -1); padding: 6px clamp(16px, 4vw, 40px) 12px; background: linear-gradient(180deg, rgba(7, 8, 14, .96) 80%, rgba(7, 8, 14, .7)); backdrop-filter: blur(10px); }
 .shop-tabs { display: flex; gap: 22px; border-bottom: 1px solid rgba(231, 199, 114, .18); }
 .shop-tabs button { position: relative; display: inline-flex; min-height: 42px; align-items: center; gap: 8px; padding: 0 2px; border: 0; color: rgba(241, 230, 202, .55); background: none; font: 600 11px/1 var(--font-display); letter-spacing: .18em; text-transform: uppercase; cursor: pointer; transition: color 140ms ease; }
 .shop-tabs button:hover { color: #f5d98f; background: rgba(217, 178, 90, .07); }
@@ -130,8 +130,8 @@
 .shop-more { align-self: center; }
 
 @media (max-width: 720px) {
-  .shop-header { grid-template-columns: 1fr auto; }
-  .shop-title { grid-column: 1 / -1; grid-row: 1; }
+  .shop-shell { --shop-header-h: 58px; }
+  .shop-title { font-size: 15px; letter-spacing: .16em; text-indent: .16em; }
   .shop-back span { display: none; }
   .shop-tabs { gap: 18px; }
   .shop-sticky { gap: 10px; }
