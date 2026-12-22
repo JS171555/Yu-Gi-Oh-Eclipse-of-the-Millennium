@@ -4,6 +4,7 @@ import { getTierConfig, STARS_PER_TIER } from '../../ranked/rankConfig';
 import { isPromotionReady, xpFraction, xpToNext } from '../../ranked/rankProgression';
 import { useRankedStore } from '../../ranked/rankedStore';
 import type { RankState } from '../../ranked/rankProgression';
+import type { LeaderboardRow } from '../../ranked/rankedApi';
 import { RankEmblem } from './RankEmblem';
 import { RankStars } from './RankStars';
 
@@ -14,6 +15,48 @@ function seasonLabel(key: string): string {
   return text.charAt(0).toUpperCase() + text.slice(1);
 }
 function daysLeft(endsAt: string): number { return Math.max(0, Math.ceil((new Date(endsAt).getTime() - Date.now()) / 86_400_000)); }
+
+const PODIUM_LABEL = ['Campeão', 'Vice', 'Terceiro'] as const;
+const PODIUM_ORDER = [1, 0, 2] as const; // 2º, 1º, 3º: o campeão fica no centro, mais alto
+
+function Podium({ rows }: { rows: LeaderboardRow[] }) {
+  return (
+    <div className="lb-podium" role="list" aria-label="Três primeiros do ranking">
+      {PODIUM_ORDER.map((index) => {
+        const row = rows[index];
+        if (!row) return <span key={index} className="lb-pod lb-pod--empty" aria-hidden="true" />;
+        const tier = getTierConfig(row.tier);
+        return (
+          <div key={row.rank_position} role="listitem" className={`lb-pod lb-pod--${index + 1}${row.is_me ? ' is-me' : ''}`}>
+            <span className="lb-pod__place" aria-label={PODIUM_ARIA[index]}>{index === 0 ? <Crown /> : null}{index + 1}</span>
+            <img className="lb-pod__emblem" src={`/assets/ranked/rank-${tier.key}.webp`} alt={tier.name} width={64} height={62} decoding="async" />
+            <strong className="lb-pod__name">{row.display_name}{row.is_me ? ' (você)' : ''}</strong>
+            <span className="lb-pod__elo">{tier.name} · {row.stars}★</span>
+            <span className="lb-pod__xp">{row.season_xp.toLocaleString('pt-BR')} XP</span>
+            <span className="lb-pod__label">{PODIUM_LABEL[index]}</span>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+const PODIUM_ARIA = ['1º lugar', '2º lugar', '3º lugar'] as const;
+
+function Crown() {
+  return <svg className="lb-crown" viewBox="0 0 24 16" aria-hidden="true"><path d="M2 14 1 4l6 5 5-8 5 8 6-5-1 10z" fill="currentColor" /></svg>;
+}
+
+function LeaderRow({ row }: { row: LeaderboardRow }) {
+  const tier = getTierConfig(row.tier);
+  return (
+    <li className={`lb-row${row.is_me ? ' is-me' : ''}`}>
+      <span className="lb-row__pos">{row.rank_position}</span>
+      <img src={`/assets/ranked/rank-${tier.key}.webp`} alt={tier.name} width={30} height={29} loading="lazy" decoding="async" />
+      <span className="lb-row__who"><strong>{row.display_name}{row.is_me ? ' (você)' : ''}</strong><small>{tier.name} · {row.stars}★ · {row.season_wins}V/{row.season_losses}D</small></span>
+      <span className="lb-row__xp">{row.season_xp.toLocaleString('pt-BR')}<small>XP</small></span>
+    </li>
+  );
+}
 
 type Tab = 'overview' | 'leaderboard' | 'history';
 
@@ -90,21 +133,17 @@ export function RankedPanel({ userId, displayName }: Props) {
       ) : null}
 
       {tab === 'leaderboard' ? (
-        <div className="ranked-board">
-          <table>
-            <thead><tr><th>#</th><th>Duelista</th><th>Elo</th><th>XP temp.</th></tr></thead>
-            <tbody>
-              {store.leaderboard.map((row) => (
-                <tr key={row.rank_position} className={row.is_me ? 'is-me' : undefined}>
-                  <td>{row.rank_position}</td>
-                  <td>{row.display_name}{row.is_me ? ' (você)' : ''}</td>
-                  <td><img src={`/assets/ranked/rank-${getTierConfig(row.tier).key}.webp`} alt={getTierConfig(row.tier).name} width={28} height={27} loading="lazy" decoding="async" /> {row.stars}★</td>
-                  <td>{row.season_xp}</td>
-                </tr>
-              ))}
-              {!store.leaderboard.length ? <tr><td colSpan={4} className="ranked-muted">Nenhum duelista no placar ainda.</td></tr> : null}
-            </tbody>
-          </table>
+        <div className="ranked-board" data-testid="ranked-board">
+          {store.leaderboard.length ? <Podium rows={store.leaderboard.slice(0, 3)} /> : null}
+          {store.leaderboard.length > 3 ? (
+            <ol className="lb-list" start={4}>
+              {store.leaderboard.slice(3).map((row) => <LeaderRow key={row.rank_position} row={row} />)}
+            </ol>
+          ) : null}
+          {!store.leaderboard.length ? <p className="ranked-muted">Nenhum duelista no placar ainda.</p> : null}
+          {position?.rank && !store.leaderboard.some((row) => row.is_me) ? (
+            <p className="lb-me-bar">Sua posição <strong>#{position.rank}</strong>{position.total ? <span> de {position.total}</span> : null}</p>
+          ) : null}
           {!store.leaderboardDone ? <button type="button" className="ranked-more" onClick={() => void store.loadMoreLeaderboard()}>Carregar mais</button> : null}
         </div>
       ) : null}
