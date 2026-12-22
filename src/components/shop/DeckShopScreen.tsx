@@ -1,5 +1,5 @@
-import { useEffect, useMemo, useState } from 'react';
-import { ArrowLeft } from '../../ui/icons';
+import { useEffect, useMemo, useState, type KeyboardEvent } from 'react';
+import { ArrowLeft, ArrowLeftRight, Crown, Gem, Search } from '../../ui/icons';
 import { db } from '../../data';
 import { isSupabaseConfigured, useAuthStore } from '../../store/authStore';
 import { useCollectionStore } from '../../store/collectionStore';
@@ -54,6 +54,16 @@ export function DeckShopScreen({ onBack }: { onBack: () => void }) {
     category, query), [sellable, category, query]);
 
   const signedOut = !user || !isSupabaseConfigured;
+  const tabs: Tab[] = isAdmin ? ['buy', 'sell', 'admin'] : ['buy', 'sell'];
+  // Setas ← → trocam de aba (padrão de abas acessíveis); a aba ativa recebe o foco.
+  function onTabKey(event: KeyboardEvent<HTMLElement>) {
+    if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+    event.preventDefault();
+    const next = tabs[(tabs.indexOf(tab) + (event.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length] as Tab;
+    setTab(next);
+    window.requestAnimationFrame(() => document.getElementById(`shop-tab-${next}`)?.focus());
+  }
+  const resultCount = tab === 'buy' ? storeCards.length : sellCards.length;
   const loading = !signedOut && (status === 'idle' || status === 'loading');
 
   async function confirmSell() {
@@ -68,7 +78,11 @@ export function DeckShopScreen({ onBack }: { onBack: () => void }) {
       <div className="shop-shell">
         <header className="shop-header">
           <button type="button" className="shop-back" onClick={onBack} aria-label="Voltar ao menu"><ArrowLeft size={17} strokeWidth={1.8} aria-hidden="true" /><span>Voltar ao menu</span></button>
-          <h1 id="shop-title" className="shop-title">DECK SHOP</h1>
+          <div className="shop-heading">
+            <p className="shop-eyebrow">VITRINE DO MILÊNIO</p>
+            <h1 id="shop-title" className="shop-title">DECK SHOP</h1>
+            <p className="shop-subtitle">Troque Stars por cartas e transforme recompensas em novas jogadas.</p>
+          </div>
           {!signedOut ? <StarsBalance stars={stars} /> : <span className="shop-header__spacer" />}
         </header>
 
@@ -79,11 +93,27 @@ export function DeckShopScreen({ onBack }: { onBack: () => void }) {
           </section>
         ) : (
           <>
-            <nav className="shop-tabs" role="tablist" aria-label="Seções da loja">
-              <button type="button" role="tab" aria-selected={tab === 'buy'} className={tab === 'buy' ? 'is-active' : ''} onClick={() => setTab('buy')}>Comprar</button>
-              <button type="button" role="tab" aria-selected={tab === 'sell'} className={tab === 'sell' ? 'is-active' : ''} onClick={() => setTab('sell')}>Vender{Object.keys(sellable).length ? <i>{Object.values(sellable).reduce((a, b) => a + b, 0)}</i> : null}</button>
-              {isAdmin ? <button type="button" role="tab" aria-selected={tab === 'admin'} className={`shop-tabs__admin${tab === 'admin' ? ' is-active' : ''}`} onClick={() => setTab('admin')}>Administração</button> : null}
+            <div className="shop-sticky">
+            <nav className="shop-tabs" role="tablist" aria-label="Seções da loja" onKeyDown={onTabKey}>
+              <button type="button" role="tab" id="shop-tab-buy" aria-selected={tab === 'buy'} tabIndex={tab === 'buy' ? 0 : -1} className={tab === 'buy' ? 'is-active' : ''} onClick={() => setTab('buy')}><Gem size={16} strokeWidth={1.7} aria-hidden="true" />Comprar</button>
+              <button type="button" role="tab" id="shop-tab-sell" aria-selected={tab === 'sell'} tabIndex={tab === 'sell' ? 0 : -1} className={tab === 'sell' ? 'is-active' : ''} onClick={() => setTab('sell')}><ArrowLeftRight size={16} strokeWidth={1.7} aria-hidden="true" />Vender{Object.keys(sellable).length ? <i>{Object.values(sellable).reduce((a, b) => a + b, 0)}</i> : null}</button>
+              {isAdmin ? <button type="button" role="tab" id="shop-tab-admin" aria-selected={tab === 'admin'} tabIndex={tab === 'admin' ? 0 : -1} className={`shop-tabs__admin${tab === 'admin' ? ' is-active' : ''}`} onClick={() => setTab('admin')}><Crown size={16} strokeWidth={1.7} aria-hidden="true" />Administração</button> : null}
             </nav>
+            {tab === 'admin' && isAdmin ? null : (
+              <div className="shop-toolbar">
+                <label className="shop-searchbox">
+                  <Search size={16} strokeWidth={1.8} aria-hidden="true" />
+                  <input className="shop-search" type="search" placeholder="Buscar carta…" value={query} onChange={(e) => setQuery(e.target.value)} aria-label="Buscar carta" />
+                </label>
+                <div className="shop-chips" role="group" aria-label="Categoria">
+                  {SHOP_CATEGORIES.map((c) => (
+                    <button key={c.id} type="button" className={`shop-chip${category === c.id ? ' is-active' : ''}`} aria-pressed={category === c.id} onClick={() => setCategory(c.id)}>{c.label}</button>
+                  ))}
+                </div>
+                {!loading && !(status === 'error' && catalog.length === 0) ? <p className="shop-results" aria-live="polite">{resultCount} {resultCount === 1 ? 'carta' : 'cartas'}</p> : null}
+              </div>
+            )}
+            </div>
 
             {notice ? (
               <div className={`shop-notice shop-notice--${notice.kind}`} role={notice.kind === 'error' ? 'alert' : 'status'} data-testid="shop-notice">
@@ -93,16 +123,12 @@ export function DeckShopScreen({ onBack }: { onBack: () => void }) {
 
             {tab === 'admin' && isAdmin ? <AdminPanel /> : (
               <>
-                <div className="shop-toolbar">
-                  <input className="shop-search" type="search" placeholder="Buscar carta…" value={query} onChange={(e) => setQuery(e.target.value)} aria-label="Buscar carta" />
-                  <div className="shop-chips" role="group" aria-label="Categoria">
-                    {SHOP_CATEGORIES.map((c) => (
-                      <button key={c.id} type="button" className={`shop-chip${category === c.id ? ' is-active' : ''}`} aria-pressed={category === c.id} onClick={() => setCategory(c.id)}>{c.label}</button>
-                    ))}
+                {loading ? (
+                  <div className="shop-skeleton" role="status" aria-busy="true">
+                    <span className="shop-sr">Carregando a loja…</span>
+                    {Array.from({ length: 8 }, (_, i) => <i key={i} className="shop-skeleton__tile" aria-hidden="true" />)}
                   </div>
-                </div>
-
-                {loading ? <p className="shop-empty" role="status">Carregando a loja…</p>
+                )
                   : status === 'error' && catalog.length === 0 ? (
                     <div className="shop-empty"><p>Não foi possível carregar a loja.</p><button type="button" className="shop-btn shop-btn--primary" onClick={() => void refresh()}>Tentar novamente</button></div>
                   ) : tab === 'buy' ? (
