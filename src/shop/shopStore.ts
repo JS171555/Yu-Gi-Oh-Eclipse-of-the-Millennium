@@ -3,6 +3,7 @@ import { db } from '../data';
 import { useAuthStore } from '../store/authStore';
 import { useCollectionStore } from '../store/collectionStore';
 import { adminList, adminRemoveItem, adminSetItem, buyCard, fetchShopState, sellCard, type AdminItem } from './shopApi';
+import { flushPendingDrops, onDropSync } from './dropSync';
 import { canAfford, describeShopError, isDefinitiveShopError, parsePrice, saleValue, sellBlockedByDeck } from './shopLogic';
 
 /**
@@ -44,6 +45,8 @@ function requestIdFor(key: string): string {
 }
 
 let generation = 0;
+let inflight: Promise<void> | null = null;
+let rerun = false;
 
 export const useShopStore = create<ShopStore>((set, get) => {
   /** Sincroniza a conta antes de operar para o servidor enxergar o deck atual e os drops novos. */
@@ -64,18 +67,29 @@ export const useShopStore = create<ShopStore>((set, get) => {
   return {
     ...INITIAL,
 
-    refresh: async () => {
+    refresh: () => {
+      // Pedidos simultâneos viram um só; se chegar outro durante o voo, roda mais uma vez ao final.
+      if (inflight) { rerun = true; return inflight; }
       const mine = generation;
-      if (!useAuthStore.getState().user) { set({ ...INITIAL }); return; }
+      const user = useAuthStore.getState().user;
+      if (!user) { set({ ...INITIAL }); return Promise.resolve(); }
       set((state) => ({ status: state.status === 'ready' ? 'ready' : 'loading' }));
-      try {
-        const data = await fetchShopState();
-        if (mine !== generation) return;
-        set({ status: 'ready', stars: data.stars, isAdmin: data.isAdmin, catalog: data.catalog, sellable: data.sellable });
-      } catch (error) {
-        if (mine !== generation) return;
-        set({ status: 'error', notice: { kind: 'error', text: describeShopError(error) } });
-      }
+      inflight = (async () => {
+        try {
+          // Drops recém-ganhos precisam estar no livro-razão do servidor antes de consultar os vendáveis.
+          await flushPendingDrops(user.id).catch(() => undefined);
+          const data = await fetchShopState();
+          if (mine !== generation) return;
+          set({ status: 'ready', stars: data.stars, isAdmin: data.isAdmin, catalog: data.catalog, sellable: data.sellable });
+        } catch (error) {
+          if (mine !== generation) return;
+          set((state) => state.status === 'ready' ? {} : { status: 'error', notice: { kind: 'error', text: describeShopError(error) } });
+        }
+      })().finally(() => {
+        inflight = null;
+        if (rerun) { rerun = false; if (mine === generation) void get().refresh(); }
+      });
+      return inflight;
     },
 
     buy: (cardId) => run(`buy:${cardId}`, async () => {
@@ -139,11 +153,19 @@ export const useShopStore = create<ShopStore>((set, get) => {
     }),
 
     dismissNotice: () => set({ notice: null }),
-    reset: () => { generation += 1; requestIds.clear(); set({ ...INITIAL }); },
+    reset: () => { generation += 1; inflight = null; rerun = false; requestIds.clear(); set({ ...INITIAL }); },
   };
 });
 
 // Troca de conta (ou logout) nunca mistura saldo/inventário de outra pessoa.
 useAuthStore.subscribe((state, previous) => {
   if (state.user?.id !== previous.user?.id || state.dataRevision !== previous.dataRevision) useShopStore.getState().reset();
+});
+
+// Drop novo (ou enviado ao servidor) atualiza a aba "Vender" na hora, sem recarregar o jogo.
+onDropSync(() => {
+  const { status, busy } = useShopStore.getState();
+  if (status === 'idle' || !useAuthStore.getState().user) return;   // ainda não aberta: o próximo acesso já busca
+  if (busy) return;                                                   // compra/venda em curso já termina com refresh
+  void useShopStore.getState().refresh();
 });

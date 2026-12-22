@@ -55,26 +55,49 @@ function scheduleRetry(): void {
 export function enqueueDrop(cardId: number): void {
   if (!currentUserId || !isSupabaseConfigured) return;
   write(currentUserId, [...read(currentUserId), { requestId: uuid(), cardId }]);
+  emit('queued');
+}
+
+type DropSyncListener = (event: 'queued' | 'flushed') => void;
+const listeners = new Set<DropSyncListener>();
+/** Avisa quando um drop entra na fila ou chega ao servidor (a loja usa para atualizar na hora). */
+export function onDropSync(listener: DropSyncListener): () => void {
+  listeners.add(listener);
+  return () => { listeners.delete(listener); };
+}
+function emit(event: 'queued' | 'flushed'): void {
+  listeners.forEach((listener) => { try { listener(event); } catch { /* ouvinte nunca quebra a fila */ } });
+}
+
+function removeFromQueue(userId: string, requestId: string): PendingDrop[] {
+  // Relê o armazenamento: drops enfileirados durante o envio não podem ser sobrescritos.
+  const next = read(userId).filter((item) => item.requestId !== requestId);
+  write(userId, next);
+  return next;
 }
 
 /** Envia a fila em ordem. Retorna quando esvaziou ou quando precisa esperar. */
 export function flushPendingDrops(userId: string): Promise<void> {
   if (flushing) return flushing;
   flushing = (async () => {
+    let sent = false;
     let queue = read(userId);
     while (queue.length > 0 && currentUserId === userId) {
-      const [head, ...rest] = queue;
+      const head = queue[0];
       try {
         await recordDrop(head.requestId, head.cardId);
+        sent = true;
       } catch (error) {
         const message = error instanceof Error ? error.message : '';
         // Rejeições definitivas (carta fora da tabela oficial etc.) não devem travar a fila.
-        if (/invalid_drop|collection_limit|request_id_reuse/.test(message)) { queue = rest; write(userId, queue); continue; }
+        if (/invalid_drop|collection_limit|request_id_reuse/.test(message)) { queue = removeFromQueue(userId, head.requestId); continue; }
+        if (sent) emit('flushed');
         scheduleRetry();   // rate_limited, rede ou migração ainda não aplicada
         return;
       }
-      queue = rest; write(userId, queue);
+      queue = removeFromQueue(userId, head.requestId);
     }
+    if (sent) emit('flushed');
   })().finally(() => { flushing = null; });
   return flushing;
 }

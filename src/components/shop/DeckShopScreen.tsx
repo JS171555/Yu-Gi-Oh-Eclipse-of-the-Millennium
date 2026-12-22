@@ -30,7 +30,8 @@ export function DeckShopScreen({ onBack }: { onBack: () => void }) {
   const [selling, setSelling] = useState<number | null>(null);
 
   // Carrega do servidor ao abrir, ao trocar de conta e quando a aba volta a ficar visível.
-  useEffect(() => { if (user && status === 'idle') void refresh(); }, [user, status, dataRevision, refresh]);
+  // Sempre revalida ao abrir: dados em cache aparecem de imediato e são trocados pelos do servidor.
+  useEffect(() => { if (user) void refresh(); }, [user, dataRevision, refresh]);
   useEffect(() => {
     if (!user) return undefined;
     const onVisible = () => { if (document.visibilityState === 'visible') void refresh(); };
