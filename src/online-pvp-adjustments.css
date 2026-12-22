@@ -173,14 +173,3 @@
     transition: none;
   }
 }
-
-/* Fase de conexão: contador minimalista (sem rótulos nem ícones), com fade para a busca de adversário */
-.online-connect { z-index: 5; animation: online-connect-in 320ms ease-out both; }
-.online-connect.is-leaving { position: fixed; z-index: 30; inset: 0; pointer-events: none; animation: online-connect-out 360ms ease-in forwards; }
-.online-connect__body { position: relative; z-index: 1; display: grid; min-height: 100dvh; place-content: center; justify-items: center; gap: 18px; padding: 24px; }
-.online-connect__time { margin: 0; color: #f1e6ca; font: 200 clamp(56px, 18vw, 104px)/1 var(--font-display); letter-spacing: .06em; text-indent: .06em; font-variant-numeric: tabular-nums; text-shadow: 0 0 28px rgba(217, 178, 90, .28); }
-.online-connect__line { width: 44px; height: 1px; background: linear-gradient(90deg, transparent, rgba(245, 217, 143, .85), transparent); transform-origin: center; animation: online-connect-line 1.8s ease-in-out infinite; }
-@keyframes online-connect-in { from { opacity: 0; } to { opacity: 1; } }
-@keyframes online-connect-out { to { opacity: 0; } }
-@keyframes online-connect-line { 0%, 100% { opacity: .35; transform: scaleX(.5); } 50% { opacity: 1; transform: scaleX(1.6); } }
-@media (prefers-reduced-motion: reduce) { .online-connect, .online-connect__line { animation: none; } .online-connect.is-leaving { opacity: 0; transition: opacity 120ms linear; } }

@@ -9,35 +9,6 @@ import { supabase } from '../lib/supabase';
 import { RankedPanel } from './ranked/RankedPanel';
 import { useRankedStore } from '../ranked/rankedStore';
 
-const CONNECT_FADE_MS = 360;
-
-/** Tempo decorrido em mm:ss, atualizado a cada 250 ms enquanto montado. */
-function useElapsed(): string {
-  const [seconds, setSeconds] = useState(0);
-  useEffect(() => {
-    const start = performance.now();
-    const timer = window.setInterval(() => setSeconds(Math.floor((performance.now() - start) / 1000)), 250);
-    return () => window.clearInterval(timer);
-  }, []);
-  return `${String(Math.floor(seconds / 60)).padStart(2, '0')}:${String(seconds % 60).padStart(2, '0')}`;
-}
-
-/** Fase de conexão: só um contador de tempo, sem rótulos nem ícones. Some com fade quando a busca começa. */
-function ConnectingTimer({ leaving, onCancel }: { leaving: boolean; onCancel: () => void }) {
-  const elapsed = useElapsed();
-  return (
-    <main className={`online-screen online-connect${leaving ? ' is-leaving' : ''}`} data-testid="online-connecting" aria-hidden={leaving || undefined}>
-      <div className="online-screen__backdrop" aria-hidden="true" />
-      <div className="online-screen__grid" aria-hidden="true" />
-      <section className="online-connect__body" aria-label="Tempo decorrido">
-        <p className="online-connect__time" role="timer" aria-live="off">{elapsed}</p>
-        <span className="online-connect__line" aria-hidden="true" />
-        <button type="button" className="online-search-state__cancel" onClick={onCancel} disabled={leaving}>Cancelar</button>
-      </section>
-    </main>
-  );
-}
-
 function statusCopy(status: string): { title: string; detail: string; tone: 'idle' | 'active' | 'warning' } {
   if (status === 'waiting') return { title: 'Procurando duelista', detail: 'Você será conectado automaticamente quando outro jogador entrar na fila.', tone: 'active' };
   if (status === 'matched') return { title: 'Oponente encontrado', detail: 'Preparando a arena e sincronizando os dois decks.', tone: 'active' };
@@ -67,18 +38,6 @@ export function OnlinePvpScreen({ onBack, onOpenDeck }: { onBack: () => void; on
   const deckLabel = useMemo(() => `${deck.length} / 40 cartas`, [deck.length]);
   const isBusy = status === 'waiting' || status === 'connecting' || status === 'matched' || status.includes('disconnected');
   const isSearching = status === 'waiting';
-  const isConnecting = status === 'connecting';
-  // Ao sair de "connecting" o contador permanece por um instante, esmaecendo sobre a tela de busca.
-  const [connectGhost, setConnectGhost] = useState(false);
-  const wasConnecting = useRef(false);
-  useEffect(() => {
-    if (isConnecting) { wasConnecting.current = true; setConnectGhost(false); return undefined; }
-    if (!wasConnecting.current) return undefined;
-    wasConnecting.current = false;
-    setConnectGhost(true);
-    const timer = window.setTimeout(() => setConnectGhost(false), CONNECT_FADE_MS);
-    return () => window.clearTimeout(timer);
-  }, [isConnecting]);
 
   useEffect(() => () => {
     if (keepSessionRef.current) return;
@@ -124,12 +83,8 @@ export function OnlinePvpScreen({ onBack, onOpenDeck }: { onBack: () => void; on
     onBack();
   }
 
-  if (isConnecting) return <ConnectingTimer leaving={false} onCancel={cancelMatchmaking} />;
-
   if (isSearching) {
     return (
-      <>
-      {connectGhost ? <ConnectingTimer leaving onCancel={cancelMatchmaking} /> : null}
       <main className="online-screen online-screen--searching" data-testid="online-pvp-screen">
         <div className="online-screen__backdrop" aria-hidden="true" />
         <div className="online-screen__grid" aria-hidden="true" />
@@ -144,7 +99,6 @@ export function OnlinePvpScreen({ onBack, onOpenDeck }: { onBack: () => void; on
           <button type="button" className="online-search-state__cancel" onClick={cancelMatchmaking}>Cancelar</button>
         </section>
       </main>
-      </>
     );
   }
 
