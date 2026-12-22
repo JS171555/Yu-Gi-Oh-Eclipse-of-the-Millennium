@@ -123,7 +123,7 @@ export function DeckShopScreen({ onBack }: { onBack: () => void }) {
           <>
             <div className="shop-sticky">
             <nav className="shop-tabs" role="tablist" aria-label="Seções da loja" onKeyDown={onTabKey}>
-              <button type="button" role="tab" id="shop-tab-buy" aria-selected={tab === 'buy'} tabIndex={tab === 'buy' ? 0 : -1} className={tab === 'buy' ? 'is-active' : ''} onClick={() => setTab('buy')}><span>Comprar</span></button>
+              <button type="button" role="tab" id="shop-tab-buy" aria-selected={tab === 'buy'} tabIndex={tab === 'buy' ? 0 : -1} className={tab === 'buy' ? 'is-active' : ''} onClick={() => setTab('buy')}><span>Loja</span></button>
               <button type="button" role="tab" id="shop-tab-sell" aria-selected={tab === 'sell'} tabIndex={tab === 'sell' ? 0 : -1} className={tab === 'sell' ? 'is-active' : ''} onClick={() => setTab('sell')}><span>Vender</span>{Object.keys(sellable).length ? <i>{Object.values(sellable).reduce((a, b) => a + b, 0)}</i> : null}</button>
               {isAdmin ? <button type="button" role="tab" id="shop-tab-admin" aria-selected={tab === 'admin'} tabIndex={tab === 'admin' ? 0 : -1} className={`shop-tabs__admin${tab === 'admin' ? ' is-active' : ''}`} onClick={() => setTab('admin')}><span>Administração</span></button> : null}
             </nav>
