@@ -53,6 +53,7 @@ function AdminRow({ cardId, item, disabled }: { cardId: number; item: AdminItem 
   const card = db.getCard(cardId);
   const adminSave = useShopStore((s) => s.adminSave);
   const adminRemove = useShopStore((s) => s.adminRemove);
+  const adminFeature = useShopStore((s) => s.adminFeature);
   const [price, setPrice] = useState(item ? String(item.price) : '');
   useEffect(() => { setPrice(item ? String(item.price) : ''); }, [item?.price]);
   const valid = parsePrice(price) !== null;
@@ -64,7 +65,7 @@ function AdminRow({ cardId, item, disabled }: { cardId: number; item: AdminItem 
       <div className="shop-admin__info">
         <strong title={card.name}>{card.name}</strong>
         <span>#{card.id} · {KIND_LABEL[card.kind]}{card.kind === 'monster' ? ` · Nível ${card.level}` : ''}</span>
-        <span className={`shop-badge shop-badge--${!item ? 'off' : item.published ? 'live' : 'draft'}`}>{status}</span>
+        <span className={`shop-badge shop-badge--${!item ? 'off' : item.published ? 'live' : 'draft'}`}>{status}{item?.featured ? ' · Destaque' : ''}</span>
       </div>
       <label className="shop-admin__price">
         <span>Preço (Stars)</span>
@@ -80,6 +81,7 @@ function AdminRow({ cardId, item, disabled }: { cardId: number; item: AdminItem 
           <button type="button" className="shop-btn shop-btn--primary" disabled={disabled || !valid} onClick={() => void adminSave(card.id, price, true)}>Publicar</button>
         )}
         {item && !item.published ? <button type="button" className="shop-btn shop-btn--ghost" disabled={disabled || !valid || !dirty} onClick={() => void adminSave(card.id, price, false)}>Salvar rascunho</button> : null}
+        {item ? <button type="button" className={`shop-btn shop-btn--ghost shop-btn--feature${item.featured ? ' is-on' : ''}`} aria-pressed={item.featured} disabled={disabled} onClick={() => void adminFeature(card.id, !item.featured)}>{item.featured ? '★ Em destaque' : '☆ Destacar'}</button> : null}
         {item ? <button type="button" className="shop-btn shop-btn--danger" disabled={disabled} onClick={() => void adminRemove(card.id)}>Remover</button> : null}
       </div>
     </li>

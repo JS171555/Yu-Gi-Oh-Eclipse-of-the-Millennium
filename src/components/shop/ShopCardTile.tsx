@@ -4,12 +4,17 @@ import { CardView } from '../CardView';
 import { KIND_LABEL } from '../../shop/shopLogic';
 
 /** Cartão da vitrine: arte existente do jogo em um palco iluminado + nome, categoria, nível e ação. */
-export function ShopCardTile({ cardId, children, footnote, status, fx, index = 0 }: { cardId: number; children: ReactNode; footnote?: ReactNode; status?: ReactNode; fx?: 'bought'; index?: number }) {
+export function ShopCardTile({ cardId, children, footnote, status, fx, index = 0, featured = false }: { cardId: number; children: ReactNode; footnote?: ReactNode; status?: ReactNode; fx?: 'bought'; index?: number; featured?: boolean }) {
   const card = db.getCard(cardId);
   return (
-    <li className={`shop-tile${fx ? ' is-bought' : ''}`} style={{ '--i': Math.min(index, 11) } as CSSProperties} data-testid="shop-tile" data-card-id={card.id} data-kind={card.kind}>
+    <li className={`shop-tile${fx ? ' is-bought' : ''}${featured ? ' is-featured' : ''}`} style={{ '--i': Math.min(index, 11) } as CSSProperties} data-testid="shop-tile" data-card-id={card.id} data-kind={card.kind}>
       <div className="shop-tile__stage">
-        <div className="shop-tile__art"><CardView cardId={card.id} /></div>
+        {featured ? <><span className="shop-tile__halo" aria-hidden="true" /><span className="shop-tile__ribbon">★ Destaque</span></> : null}
+        <div className="shop-tile__art">
+          <CardView cardId={card.id} />
+          {featured ? <span className="shop-tile__sheen" aria-hidden="true"><i /></span> : null}
+        </div>
+        {featured ? <>{[0, 1, 2, 3].map((n) => <i key={n} className={`shop-tile__spark shop-tile__spark--${n}`} aria-hidden="true" />)}</> : null}
         {fx ? <><span className="shop-tile__burst" aria-hidden="true" /><span className="shop-tile__badge" role="status">Adquirida</span></> : null}
       </div>
       <div className="shop-tile__body">

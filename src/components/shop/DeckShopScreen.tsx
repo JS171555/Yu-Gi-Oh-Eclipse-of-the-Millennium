@@ -64,8 +64,11 @@ export function DeckShopScreen({ onBack }: { onBack: () => void }) {
 
   const storeCards = useMemo(() => {
     const prices = new Map(catalog.map((item) => [item.cardId, item.price]));
+    const featured = new Set(catalog.filter((item) => item.featured).map((item) => item.cardId));
+    // Cartas em destaque vêm primeiro (a ordem do catálogo é mantida dentro de cada grupo).
     return filterCards(catalog.map((item) => db.findCard(item.cardId)).filter((c): c is NonNullable<typeof c> => !!c), category, query)
-      .map((card) => ({ card, price: prices.get(card.id) ?? 0 }));
+      .map((card) => ({ card, price: prices.get(card.id) ?? 0, featured: featured.has(card.id) }))
+      .sort((a, b) => Number(b.featured) - Number(a.featured));
   }, [catalog, category, query]);
   const sellCards = useMemo(() => filterCards(
     Object.entries(sellable).filter(([, n]) => n > 0).map(([id]) => db.findCard(Number(id))).filter((c): c is NonNullable<typeof c> => !!c),
@@ -158,10 +161,10 @@ export function DeckShopScreen({ onBack }: { onBack: () => void }) {
                   ) : tab === 'buy' ? (
                     storeCards.length === 0 ? <p className="shop-empty" data-testid="shop-empty-buy">{catalog.length === 0 ? 'Nenhuma carta está à venda no momento. Volte em breve!' : 'Nenhuma carta encontrada com esse filtro.'}</p> : (
                       <ul className="shop-grid" data-testid="shop-grid">
-                        {storeCards.map(({ card, price }, index) => {
+                        {storeCards.map(({ card, price, featured }, index) => {
                           const affordable = canAfford(stars, price);
                           return (
-                            <ShopCardTile key={card.id} index={index} fx={boughtId === card.id ? 'bought' : undefined} cardId={card.id} footnote={(owned[card.id] ?? 0) > 0 ? `Você possui ${owned[card.id]}` : undefined}>
+                            <ShopCardTile key={card.id} index={index} featured={featured} fx={boughtId === card.id ? 'bought' : undefined} cardId={card.id} footnote={(owned[card.id] ?? 0) > 0 ? `Você possui ${owned[card.id]}` : undefined}>
                               <StarsAmount value={price} className="shop-tile__price" />
                               <button type="button" className="shop-btn shop-btn--primary" disabled={!affordable || busy !== null} onClick={() => void confirmBuy(card.id)}>
                                 {busy === `buy:${card.id}` ? 'Comprando…' : affordable ? 'Comprar' : 'Stars insuficientes'}

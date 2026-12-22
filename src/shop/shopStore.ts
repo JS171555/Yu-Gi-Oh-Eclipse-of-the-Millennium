@@ -2,7 +2,7 @@ import { create } from 'zustand';
 import { db } from '../data';
 import { useAuthStore } from '../store/authStore';
 import { useCollectionStore } from '../store/collectionStore';
-import { adminList, adminRemoveItem, adminSetItem, buyCard, fetchShopState, sellCard, type AdminItem } from './shopApi';
+import { adminList, adminRemoveItem, adminSetFeatured, adminSetItem, buyCard, fetchShopState, sellCard, type AdminItem } from './shopApi';
 import { flushPendingDrops, onDropSync } from './dropSync';
 import { canAfford, describeShopError, isDefinitiveShopError, parsePrice, saleValue, sellBlockedByDeck } from './shopLogic';
 
@@ -18,7 +18,7 @@ interface ShopStore {
   status: ShopStatus;
   stars: number;
   isAdmin: boolean;
-  catalog: { cardId: number; price: number }[];
+  catalog: { cardId: number; price: number; featured: boolean }[];
   sellable: Record<number, number>;
   adminItems: AdminItem[];
   /** Identificador da operação em andamento (impede cliques duplos). */
@@ -30,6 +30,7 @@ interface ShopStore {
   loadAdmin: () => Promise<void>;
   adminSave: (cardId: number, priceText: string, published: boolean) => Promise<boolean>;
   adminRemove: (cardId: number) => Promise<boolean>;
+  adminFeature: (cardId: number, featured: boolean) => Promise<boolean>;
   dismissNotice: () => void;
   reset: () => void;
 }
@@ -138,6 +139,15 @@ export const useShopStore = create<ShopStore>((set, get) => {
       try {
         await adminSetItem(cardId, price, published);
         set({ adminItems: await adminList(), notice: { kind: 'success', text: published ? `${db.getCard(cardId).name} publicada por ${price} Stars.` : `${db.getCard(cardId).name} salva sem publicar.` } });
+        await get().refresh();
+        return true;
+      } catch (error) { return fail('admin', error); }
+    }),
+
+    adminFeature: (cardId, featured) => run(`admin:${cardId}`, async () => {
+      try {
+        await adminSetFeatured(cardId, featured);
+        set({ adminItems: await adminList(), notice: { kind: 'success', text: featured ? `${db.getCard(cardId).name} agora está em destaque.` : `Destaque removido de ${db.getCard(cardId).name}.` } });
         await get().refresh();
         return true;
       } catch (error) { return fail('admin', error); }

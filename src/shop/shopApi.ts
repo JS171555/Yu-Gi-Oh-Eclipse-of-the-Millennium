@@ -3,13 +3,13 @@ import { supabase } from '../lib/supabase';
 export interface ShopStateDto {
   stars: number;
   isAdmin: boolean;
-  catalog: { cardId: number; price: number }[];
+  catalog: { cardId: number; price: number; featured: boolean }[];
   /** Cópias vendáveis por carta (drops de monstros ainda possuídos). */
   sellable: Record<number, number>;
 }
 export interface BuyResult { status: 'ok' | 'duplicate'; stars: number; cardId: number; owned: number; price: number }
 export interface SellResult { status: 'ok' | 'duplicate'; stars: number; cardId: number; owned: number; received: number }
-export interface AdminItem { cardId: number; price: number; published: boolean; updatedAt: string }
+export interface AdminItem { cardId: number; price: number; published: boolean; featured: boolean; updatedAt: string }
 
 function client() {
   if (!supabase) throw new Error('Supabase não configurado');
@@ -22,11 +22,11 @@ async function rpc<T>(fn: string, args?: Record<string, unknown>): Promise<T> {
 }
 
 export async function fetchShopState(): Promise<ShopStateDto> {
-  const raw = await rpc<{ stars: number; is_admin: boolean; catalog: { card_id: number; price: number }[]; sellable: Record<string, number> }>('shop_state');
+  const raw = await rpc<{ stars: number; is_admin: boolean; catalog: { card_id: number; price: number; featured?: boolean }[]; sellable: Record<string, number> }>('shop_state');
   return {
     stars: Number(raw.stars),
     isAdmin: raw.is_admin === true,
-    catalog: (raw.catalog ?? []).map((item) => ({ cardId: Number(item.card_id), price: Number(item.price) })),
+    catalog: (raw.catalog ?? []).map((item) => ({ cardId: Number(item.card_id), price: Number(item.price), featured: item.featured === true })),
     sellable: Object.fromEntries(Object.entries(raw.sellable ?? {}).map(([id, copies]) => [Number(id), Number(copies)])),
   };
 }
@@ -42,8 +42,8 @@ export async function recordDrop(requestId: string, cardId: number): Promise<voi
   await rpc('shop_record_drop', { p_request_id: requestId, p_card_id: cardId });
 }
 
-type RawAdminItem = { card_id: number; price: number; published: boolean; updated_at: string };
-const toAdminItem = (r: RawAdminItem): AdminItem => ({ cardId: Number(r.card_id), price: Number(r.price), published: r.published === true, updatedAt: r.updated_at });
+type RawAdminItem = { card_id: number; price: number; published: boolean; featured?: boolean; updated_at: string };
+const toAdminItem = (r: RawAdminItem): AdminItem => ({ cardId: Number(r.card_id), price: Number(r.price), published: r.published === true, featured: r.featured === true, updatedAt: r.updated_at });
 export async function adminList(): Promise<AdminItem[]> {
   return (await rpc<RawAdminItem[]>('shop_admin_list')).map(toAdminItem);
 }
@@ -52,4 +52,7 @@ export async function adminSetItem(cardId: number, price: number, published: boo
 }
 export async function adminRemoveItem(cardId: number): Promise<void> {
   await rpc('shop_admin_remove_item', { p_card_id: cardId });
+}
+export async function adminSetFeatured(cardId: number, featured: boolean): Promise<void> {
+  await rpc('shop_admin_set_featured', { p_card_id: cardId, p_featured: featured });
 }
