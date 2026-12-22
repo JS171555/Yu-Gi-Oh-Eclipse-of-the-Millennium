@@ -7,7 +7,7 @@ export function StarsBalance({ stars, label = 'Seu saldo' }: { stars: number; la
   return (
     <div className="shop-balance" role="status" aria-label={`${label}: ${stars} Stars`} data-testid="shop-balance">
       <StarsIcon size={26} />
-      <span className="shop-balance__text"><small>{label}</small><strong>{stars.toLocaleString('pt-BR')}<em> Stars</em></strong></span>
+      <span className="shop-balance__text"><strong>{stars.toLocaleString('pt-BR')}<em> Stars</em></strong></span>
     </div>
   );
 }

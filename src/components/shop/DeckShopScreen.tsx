@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState, type KeyboardEvent } from 'react';
-import { ArrowLeft, ArrowLeftRight, Crown, Gem, Search } from '../../ui/icons';
+import { ArrowLeft, Search } from '../../ui/icons';
 import { db } from '../../data';
 import { isSupabaseConfigured, useAuthStore } from '../../store/authStore';
 import { useCollectionStore } from '../../store/collectionStore';
@@ -63,7 +63,6 @@ export function DeckShopScreen({ onBack }: { onBack: () => void }) {
     setTab(next);
     window.requestAnimationFrame(() => document.getElementById(`shop-tab-${next}`)?.focus());
   }
-  const resultCount = tab === 'buy' ? storeCards.length : sellCards.length;
   const loading = !signedOut && (status === 'idle' || status === 'loading');
 
   async function confirmSell() {
@@ -78,11 +77,7 @@ export function DeckShopScreen({ onBack }: { onBack: () => void }) {
       <div className="shop-shell">
         <header className="shop-header">
           <button type="button" className="shop-back" onClick={onBack} aria-label="Voltar ao menu"><ArrowLeft size={17} strokeWidth={1.8} aria-hidden="true" /><span>Voltar ao menu</span></button>
-          <div className="shop-heading">
-            <p className="shop-eyebrow">VITRINE DO MILÊNIO</p>
-            <h1 id="shop-title" className="shop-title">DECK SHOP</h1>
-            <p className="shop-subtitle">Troque Stars por cartas e transforme recompensas em novas jogadas.</p>
-          </div>
+          <h1 id="shop-title" className="shop-title">DECK SHOP</h1>
           {!signedOut ? <StarsBalance stars={stars} /> : <span className="shop-header__spacer" />}
         </header>
 
@@ -95,9 +90,9 @@ export function DeckShopScreen({ onBack }: { onBack: () => void }) {
           <>
             <div className="shop-sticky">
             <nav className="shop-tabs" role="tablist" aria-label="Seções da loja" onKeyDown={onTabKey}>
-              <button type="button" role="tab" id="shop-tab-buy" aria-selected={tab === 'buy'} tabIndex={tab === 'buy' ? 0 : -1} className={tab === 'buy' ? 'is-active' : ''} onClick={() => setTab('buy')}><Gem size={16} strokeWidth={1.7} aria-hidden="true" />Comprar</button>
-              <button type="button" role="tab" id="shop-tab-sell" aria-selected={tab === 'sell'} tabIndex={tab === 'sell' ? 0 : -1} className={tab === 'sell' ? 'is-active' : ''} onClick={() => setTab('sell')}><ArrowLeftRight size={16} strokeWidth={1.7} aria-hidden="true" />Vender{Object.keys(sellable).length ? <i>{Object.values(sellable).reduce((a, b) => a + b, 0)}</i> : null}</button>
-              {isAdmin ? <button type="button" role="tab" id="shop-tab-admin" aria-selected={tab === 'admin'} tabIndex={tab === 'admin' ? 0 : -1} className={`shop-tabs__admin${tab === 'admin' ? ' is-active' : ''}`} onClick={() => setTab('admin')}><Crown size={16} strokeWidth={1.7} aria-hidden="true" />Administração</button> : null}
+              <button type="button" role="tab" id="shop-tab-buy" aria-selected={tab === 'buy'} tabIndex={tab === 'buy' ? 0 : -1} className={tab === 'buy' ? 'is-active' : ''} onClick={() => setTab('buy')}>Comprar</button>
+              <button type="button" role="tab" id="shop-tab-sell" aria-selected={tab === 'sell'} tabIndex={tab === 'sell' ? 0 : -1} className={tab === 'sell' ? 'is-active' : ''} onClick={() => setTab('sell')}>Vender{Object.keys(sellable).length ? <i>{Object.values(sellable).reduce((a, b) => a + b, 0)}</i> : null}</button>
+              {isAdmin ? <button type="button" role="tab" id="shop-tab-admin" aria-selected={tab === 'admin'} tabIndex={tab === 'admin' ? 0 : -1} className={`shop-tabs__admin${tab === 'admin' ? ' is-active' : ''}`} onClick={() => setTab('admin')}>Administração</button> : null}
             </nav>
             {tab === 'admin' && isAdmin ? null : (
               <div className="shop-toolbar">
@@ -110,7 +105,6 @@ export function DeckShopScreen({ onBack }: { onBack: () => void }) {
                     <button key={c.id} type="button" className={`shop-chip${category === c.id ? ' is-active' : ''}`} aria-pressed={category === c.id} onClick={() => setCategory(c.id)}>{c.label}</button>
                   ))}
                 </div>
-                {!loading && !(status === 'error' && catalog.length === 0) ? <p className="shop-results" aria-live="polite">{resultCount} {resultCount === 1 ? 'carta' : 'cartas'}</p> : null}
               </div>
             )}
             </div>
@@ -137,7 +131,7 @@ export function DeckShopScreen({ onBack }: { onBack: () => void }) {
                         {storeCards.map(({ card, price }) => {
                           const affordable = canAfford(stars, price);
                           return (
-                            <ShopCardTile key={card.id} cardId={card.id} footnote={`Você possui ${owned[card.id] ?? 0}`}>
+                            <ShopCardTile key={card.id} cardId={card.id} footnote={(owned[card.id] ?? 0) > 0 ? `Você possui ${owned[card.id]}` : undefined}>
                               <StarsAmount value={price} className="shop-tile__price" />
                               <button type="button" className="shop-btn shop-btn--primary" disabled={!affordable || busy !== null} onClick={() => void buy(card.id)}>
                                 {busy === `buy:${card.id}` ? 'Comprando…' : affordable ? 'Comprar' : 'Stars insuficientes'}
