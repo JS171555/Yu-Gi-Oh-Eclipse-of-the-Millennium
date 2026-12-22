@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { db } from '../data';
 import { DECK_SIZE, MAX_COPIES } from '../engine/deckManager';
 import { isSupported } from '../engine/cardEffects';
@@ -23,27 +23,6 @@ function compareCards(a: Card, b: Card, mode: SortMode): number {
 
 function sortCards(cards: Card[], mode: SortMode): Card[] {
   return [...cards].sort((a, b) => compareCards(a, b, mode));
-}
-
-/** Envolve a linha da coleção: depois de ficar visível por um instante, a carta é considerada vista (selo some). */
-const NEW_SEEN_MS = 1800;
-function NewCardWatcher({ active, onSeen, children }: { active: boolean; onSeen: () => void; children: ReactNode }) {
-  const ref = useRef<HTMLDivElement>(null);
-  const seenRef = useRef(onSeen);
-  seenRef.current = onSeen;
-  useEffect(() => {
-    const node = ref.current;
-    if (!active || !node || typeof IntersectionObserver === 'undefined') return undefined;
-    let timer: number | null = null;
-    const observer = new IntersectionObserver(([entry]) => {
-      if (entry?.isIntersecting) {
-        if (timer === null) timer = window.setTimeout(() => seenRef.current(), NEW_SEEN_MS);
-      } else if (timer !== null) { window.clearTimeout(timer); timer = null; }
-    }, { threshold: 0.6 });
-    observer.observe(node);
-    return () => { observer.disconnect(); if (timer !== null) window.clearTimeout(timer); };
-  }, [active]);
-  return <div ref={ref} className="deck-collection-item" role="listitem">{children}</div>;
 }
 
 function countById(ids: readonly number[]): Map<number, number> {
@@ -286,9 +265,9 @@ export function DeckEditor({ onBack, backLabel = 'Voltar ao menu' }: { onBack: (
               const canAdd = canAddCardToDeck(ownedCopies, inDeck, draft.length, supported);
               const isFresh = fresh.includes(card.id);
               return (
-                <NewCardWatcher key={card.id} active={isFresh} onSeen={() => acknowledgeNew(card.id)}>
                 <button
                   type="button"
+                  key={card.id}
                   className={`deck-collection-row${canAdd ? '' : ' is-disabled'}${isFresh ? ' is-new' : ''}`}
                   onClick={() => { acknowledgeNew(card.id); addCard(card); }}
                   disabled={!canAdd}
@@ -317,7 +296,6 @@ export function DeckEditor({ onBack, backLabel = 'Voltar ao menu' }: { onBack: (
                   </span>
                   {isFresh ? <span className="deck-new-badge" data-testid={`deck-new-${card.id}`}>NOVA</span> : null}
                 </button>
-                </NewCardWatcher>
               );
             })}
           </div>
