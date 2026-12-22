@@ -29,7 +29,6 @@ export function AdminPanel() {
     <section className="shop-admin" aria-labelledby="shop-admin-title" data-testid="shop-admin">
       <header className="shop-admin__head">
         <div><h2 id="shop-admin-title">Gestão da loja</h2><p>{published} {published === 1 ? "publicada" : "publicadas"} · {items.length - published} em rascunho · {db.cards.length} cartas no banco</p></div>
-        <p className="shop-admin__warn">Publicar só coloca a carta à venda; nada é entregue aos jogadores.</p>
       </header>
       <div className="shop-toolbar">
         <input className="shop-search" type="search" placeholder="Buscar por nome ou número…" value={query} onChange={(e) => { setQuery(e.target.value); setLimit(PAGE); }} aria-label="Buscar cartas" />
