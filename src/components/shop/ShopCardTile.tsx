@@ -9,7 +9,7 @@ export function ShopCardTile({ cardId, children, footnote, status }: { cardId: n
   return (
     <li className="shop-tile" data-testid="shop-tile" data-card-id={card.id} data-kind={card.kind}>
       <div className="shop-tile__stage">
-        <div className="shop-tile__art"><CardView cardId={card.id} showIcons={false} /></div>
+        <div className="shop-tile__art"><CardView cardId={card.id} /></div>
       </div>
       <div className="shop-tile__body">
         <h3 title={card.name}>{card.name}</h3>
