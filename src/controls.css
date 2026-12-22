@@ -1663,9 +1663,12 @@ button:focus-visible {
 .facedown-preview { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: start; gap: 10px; min-width: 0; }
 .facedown-preview__card { width: calc(var(--field-slot-w, var(--slot-w)) * 0.686); flex: none; border-radius: 3px; box-shadow: 0 0 0 1px rgba(217, 178, 90, 0.6), 0 4px 10px rgba(0, 0, 0, 0.55); }
 .facedown-preview__card .card-wrap { width: 100%; }
-.facedown-preview__body { min-width: 0; }
-/* Ao lado da carta há pouco espaço: informações e ações em coluna única. */
-.facedown-preview .card-modal-selection { grid-template-columns: minmax(0, 1fr); gap: 5px; }
-.facedown-preview .card-modal-actions { border-left: 0; padding-left: 0; padding-top: 5px; }
+.facedown-preview__card { grid-column: 1; grid-row: 1; }
+/* Informações ao lado da carta; botões e avisos ocupam a largura total do painel, abaixo dela. */
+.facedown-preview__body, .facedown-preview__body > *, .facedown-preview .card-modal-selection { display: contents; }
+.facedown-preview__body > * > :first-child { grid-column: 2; grid-row: 1; min-width: 0; }
+.facedown-preview__body > * > :not(:first-child) { grid-column: 1 / -1; min-width: 0; margin-top: 0; }
+.facedown-preview .card-modal-actions { border-left: 0; padding-left: 0; padding-top: 0; }
+.facedown-preview { row-gap: 6px; }
 .card-modal [data-testid="monster-actions"] > .flex { gap: 6px; }
 .card-modal [data-testid="monster-actions"] > p { margin: 0; line-height: 1.2; }
