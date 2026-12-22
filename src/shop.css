@@ -97,22 +97,25 @@
 
 .shop-screen.is-modal-open { overflow: hidden; }
 .shop-dialog { position: fixed; z-index: 120; inset: 0; display: grid; place-items: center; overflow: hidden; padding: 16px; box-sizing: border-box; background: radial-gradient(ellipse at 50% 40%, rgba(40, 30, 12, .55), rgba(2, 3, 6, .88)); backdrop-filter: blur(6px); overscroll-behavior: contain; touch-action: none; animation: shop-dialog-fade 200ms ease-out both; }
-.shop-dialog__panel { --cut: 18px; position: relative; display: flex; width: min(380px, 100%); max-height: calc(100dvh - 32px); box-sizing: border-box; flex-direction: column; align-items: center; gap: 6px; overflow: hidden; padding: 22px 24px 20px; color: #f1e6ca; text-align: center; background: linear-gradient(160deg, #1b1626, #0a0a11 60%, #14100a); border: 1px solid rgba(245, 217, 143, .55); clip-path: polygon(var(--cut) 0, calc(100% - var(--cut)) 0, 100% var(--cut), 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, var(--cut) 100%, 0 calc(100% - var(--cut)), 0 var(--cut)); box-shadow: inset 0 0 50px rgba(217, 178, 90, .08); animation: shop-dialog-pop 280ms cubic-bezier(.2, .8, .2, 1) both; }
-.shop-dialog__corner { position: absolute; width: 34px; height: 34px; border: 0 solid #f5d98f; pointer-events: none; }
-.shop-dialog__corner--tl { top: 6px; left: 6px; border-top-width: 2px; border-left-width: 2px; }
-.shop-dialog__corner--br { right: 6px; bottom: 6px; border-right-width: 2px; border-bottom-width: 2px; }
+.shop-dialog__panel { position: relative; display: flex; width: min(380px, 100%); max-height: calc(100dvh - 32px); box-sizing: border-box; flex-direction: column; align-items: center; gap: 6px; overflow: hidden; padding: 26px 26px 26px; color: #f1e6ca; text-align: center; background: linear-gradient(160deg, #1b1626, #0a0a11 60%, #14100a); border: 1px solid rgba(245, 217, 143, .6); border-radius: 16px; box-shadow: inset 0 0 50px rgba(217, 178, 90, .08), 0 0 0 1px rgba(0, 0, 0, .6), 0 18px 44px -10px rgba(0, 0, 0, .85), 0 0 30px -6px rgba(245, 217, 143, .25); animation: shop-dialog-pop 280ms cubic-bezier(.2, .8, .2, 1) both; }
+.shop-dialog__panel::before { position: absolute; inset: 6px; content: ''; border: 1px solid rgba(245, 217, 143, .22); border-radius: 11px; pointer-events: none; }
+.shop-dialog__corner { position: absolute; width: 22px; height: 22px; border: 0 solid #f5d98f; pointer-events: none; filter: drop-shadow(0 0 4px rgba(245, 217, 143, .55)); }
+.shop-dialog__corner--tl { top: 6px; left: 6px; border-top-width: 2px; border-left-width: 2px; border-top-left-radius: 11px; }
+.shop-dialog__corner--tr { top: 6px; right: 6px; border-top-width: 2px; border-right-width: 2px; border-top-right-radius: 11px; }
+.shop-dialog__corner--bl { bottom: 6px; left: 6px; border-bottom-width: 2px; border-left-width: 2px; border-bottom-left-radius: 11px; }
+.shop-dialog__corner--br { right: 6px; bottom: 6px; border-right-width: 2px; border-bottom-width: 2px; border-bottom-right-radius: 11px; }
 .shop-dialog__kicker { margin: 0; font: 700 10px/1 var(--font-display); letter-spacing: .3em; text-indent: .3em; text-transform: uppercase; color: rgba(245, 217, 143, .75); }
 .shop-dialog__stage { position: relative; display: grid; width: 100%; place-items: center; padding: 14px 0 10px; }
 .shop-dialog__rays { position: absolute; width: 240px; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle, rgba(245, 217, 143, .32), transparent 62%), repeating-conic-gradient(from 0deg, rgba(245, 217, 143, .16) 0 6deg, transparent 6deg 18deg); mask-image: radial-gradient(circle, #000 20%, transparent 70%); animation: shop-dialog-spin 40s linear infinite; pointer-events: none; }
 .shop-dialog__art { position: relative; container-type: inline-size; width: clamp(120px, 34vw, 150px); filter: drop-shadow(0 14px 22px rgba(0, 0, 0, .65)) drop-shadow(0 0 18px rgba(245, 217, 143, .22)); animation: shop-dialog-float 4.5s ease-in-out infinite; }
 .shop-dialog h2 { margin: 0; max-width: 100%; font: 700 20px/1.2 var(--font-display); color: #f5d98f; text-shadow: 0 0 18px rgba(217, 178, 90, .35); overflow-wrap: anywhere; }
 .shop-dialog__meta { margin: 0; font-size: 12px; letter-spacing: .08em; color: rgba(241, 230, 202, .6); }
-.shop-dialog__reward { display: grid; width: 100%; gap: 4px; margin: 10px 0 2px; padding: 10px 12px; border: 1px solid rgba(245, 217, 143, .28); background: linear-gradient(180deg, rgba(245, 217, 143, .1), rgba(245, 217, 143, .03)); }
+.shop-dialog__reward { display: grid; box-sizing: border-box; width: 100%; border-radius: 8px; gap: 4px; margin: 10px 0 2px; padding: 10px 12px; border: 1px solid rgba(245, 217, 143, .28); background: linear-gradient(180deg, rgba(245, 217, 143, .1), rgba(245, 217, 143, .03)); }
 .shop-dialog__reward span { font: 700 9px/1 var(--font-display); letter-spacing: .24em; text-indent: .24em; text-transform: uppercase; color: rgba(241, 230, 202, .65); }
 .shop-dialog__reward strong { display: inline-flex; align-items: center; justify-content: center; gap: 8px; font: 700 34px/1.1 var(--font-display); color: #f5d98f; font-variant-numeric: tabular-nums; text-shadow: 0 0 22px rgba(245, 217, 143, .45); }
 .shop-dialog__reward em { align-self: flex-end; padding-bottom: 5px; font-size: 12px; font-style: normal; letter-spacing: .12em; color: rgba(245, 217, 143, .75); }
 .shop-dialog__hint { margin: 2px 0 8px; font-size: 12px; color: rgba(241, 230, 202, .5); }
-.shop-dialog__buttons { display: grid; width: 100%; grid-template-columns: 1fr 1.3fr; gap: 10px; }
+.shop-dialog__buttons { display: grid; box-sizing: border-box; width: 100%; grid-template-columns: 1fr 1.3fr; gap: 10px; }
 .shop-dialog__buttons .shop-btn { min-height: 44px; }
 @keyframes shop-dialog-fade { from { opacity: 0; } to { opacity: 1; } }
 @keyframes shop-dialog-pop { from { opacity: 0; transform: translateY(14px) scale(.94); } to { opacity: 1; transform: none; } }
@@ -155,7 +158,7 @@
   .shop-admin__row { grid-template-columns: 48px minmax(0, 1fr); }
   .shop-admin__price, .shop-admin__actions { grid-column: 1 / -1; justify-content: stretch; }
   .shop-admin__actions .shop-btn { flex: 1; }
-  .shop-dialog__panel { padding: 18px 16px 16px; }
+  .shop-dialog__panel { padding: 22px 20px 22px; }
 }
 @media (max-width: 720px) { .shop-screen > .main-menu__landscape { background-position: 38% 50%; } .shop-shell { --shop-header-h: 64px; } .shop-title { font-size: clamp(19px, 6vw, 24px); } .shop-tile__desc { font-size: 10.5px; -webkit-line-clamp: 3; line-clamp: 3; } .shop-tile { contain-intrinsic-size: auto 420px; } }
 @media (hover: none) { .shop-tile:hover { transform: none; } .shop-tile:hover .shop-tile__art { transform: none; } }
