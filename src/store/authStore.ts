@@ -4,6 +4,7 @@ import { getCollectionSnapshot, defaultCollection, useCollectionStore, type Coll
 import { getSettingsSnapshot, useSettingsStore, type SettingsSnapshot } from './settingsStore';
 import { applyProgress, clearProgress, hasCompletedMillenniumWelcome, readProgress, type ProgressSnapshot } from '../ui/freeDuelProgress';
 import { supabase, isSupabaseConfigured, type RemotePlayerSave } from '../lib/supabase';
+import { flushPendingDrops, setDropSyncUser } from '../shop/dropSync';
 
 export type AuthView = 'login' | 'signup' | 'recovery' | 'update-password';
 export type SyncState = 'idle' | 'syncing' | 'synced' | 'error';
@@ -129,6 +130,10 @@ async function syncUserData(userId: string, hydrate = false): Promise<boolean> {
   if (hydrate) autoSyncBlocked = true;
   useAuthStore.setState({ syncState: 'syncing', error: null });
   try {
+    // Drops novos precisam estar no livro-razão do servidor ANTES de a coleção ser gravada,
+    // senão o servidor não os reconhece (e não os aceita no save).
+    await flushPendingDrops(userId);
+    if (generation !== syncGeneration || activeUserId !== userId) return false;
     const { data, error } = await supabase.from('player_saves').select('user_id,collection,progress,settings,pvp_name,updated_at').eq('user_id', userId).maybeSingle();
     if (error) throw error;
     if (generation !== syncGeneration || activeUserId !== userId || useAuthStore.getState().user?.id !== userId) return false;
@@ -160,6 +165,7 @@ function beginUserSession(userId: string): void {
   syncGeneration += 1;
   activeUserId = userId;
   autoSyncBlocked = true;
+  setDropSyncUser(userId, () => { void useAuthStore.getState().syncNow(); });
   clearLocalPlayerData();
   useAuthStore.setState((state) => ({ syncState: 'idle', dataRevision: state.dataRevision + 1 }));
 }
@@ -189,6 +195,7 @@ export const useAuthStore = create<AuthStore>((set, get) => ({
         void syncUserData(data.session.user.id, true);
       } else {
         activeUserId = null;
+        setDropSyncUser(null);
         clearLocalPlayerData();
       }
     });
@@ -203,6 +210,7 @@ export const useAuthStore = create<AuthStore>((set, get) => ({
       if (!session?.user && event === 'SIGNED_OUT') {
         syncGeneration += 1;
         activeUserId = null;
+        setDropSyncUser(null);
         clearLocalPlayerData();
         set((state) => ({ syncState: 'idle', dataRevision: state.dataRevision + 1 }));
       }
@@ -266,6 +274,7 @@ export const useAuthStore = create<AuthStore>((set, get) => ({
       }
       syncGeneration += 1;
       activeUserId = null;
+      setDropSyncUser(null);
       autoSyncBlocked = false;
       clearLocalPlayerData();
       set((state) => ({ user: null, session: null, syncState: 'idle', authView: 'login', dataRevision: state.dataRevision + 1, message: 'Você saiu da conta. Os dados locais foram desvinculados.' }));

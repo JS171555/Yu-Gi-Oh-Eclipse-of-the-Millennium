@@ -9,6 +9,7 @@ import { BootIntroScreen, type BootIntroVariant } from './components/BootIntroSc
 import { IonaTransformation } from './components/IonaTransformation';
 import { SimonIntro } from './components/SimonIntro';
 import { SpecialEventsScreen } from './components/SpecialEventsScreen';
+import { DeckShopScreen } from './components/shop/DeckShopScreen';
 import { TitleScreen } from './components/TitleScreen';
 import { OnlinePvpScreen } from './components/OnlinePvpScreen';
 import { DuelErrorBoundary } from './components/DuelErrorBoundary';
@@ -29,7 +30,7 @@ import { forgetAllScreens, forgetScreen, popHistory, pushHistory } from './ui/na
 import { useScrollMemory } from './ui/useScreenMemory';
 
 type EntryPhase = 'idle' | 'duelists' | 'field' | 'scene' | 'lp';
-type OpeningStep = 'splash' | 'intro-video' | 'auth' | 'welcome' | 'menu' | 'settings' | 'special-events' | 'deck' | 'free-duel' | 'online' | 'simon' | 'iona-intro' | 'simon-post-duel' | 'royal-guard-dialogue' | 'iona-post-duel';
+type OpeningStep = 'splash' | 'intro-video' | 'auth' | 'welcome' | 'menu' | 'settings' | 'special-events' | 'card-shop' | 'deck' | 'free-duel' | 'online' | 'simon' | 'iona-intro' | 'simon-post-duel' | 'royal-guard-dialogue' | 'iona-post-duel';
 
 const SIMON_RESULT_HOLD_MS = 3_000;
 const POST_DUEL_TRANSITION_SWAP_MS = 900;
@@ -198,6 +199,9 @@ export function App() {
   const enterSpecialEvents = useCallback(() => {
     openSection('special-events');
   }, [openSection]);
+  const enterCardShop = useCallback(() => {
+    openSection('card-shop');
+  }, [openSection]);
   const enterRoyalGuardDialogue = useCallback(() => {
     if (postDuelTransitionFallbackRef.current !== null) {
       window.clearTimeout(postDuelTransitionFallbackRef.current);
@@ -330,7 +334,7 @@ export function App() {
     />
   ) : null;
 
-  useScrollMemory(!game && ['menu', 'settings', 'special-events', 'deck', 'free-duel', 'online'].includes(openingStep) ? openingStep : null);
+  useScrollMemory(!game && ['menu', 'settings', 'special-events', 'card-shop', 'deck', 'free-duel', 'online'].includes(openingStep) ? openingStep : null);
 
   if (game) {
     if (entryPhase === 'duelists' || (online && entryPhase === 'idle' && presentedMatchSeq !== onlineMatchSeq && !game.winner)) {
@@ -394,12 +398,13 @@ export function App() {
     // Mesma árvore nas duas etapas: o título não é remontado nem muda de lugar.
     return <TitleScreen
       authContent={openingStep === 'auth' ? <AuthPanel onGuest={requestPlayerEntry} /> : null}
-      onStart={enterSimonIntro} onDeck={enterDeckEditor} onOpenFreeDuel={enterFreeDuel} onOpenSpecialEvents={enterSpecialEvents} onOpenOnline={enterOnline} onOpenSettings={enterSettings} onLogout={logout}
+      onStart={enterSimonIntro} onDeck={enterDeckEditor} onOpenFreeDuel={enterFreeDuel} onOpenSpecialEvents={enterSpecialEvents} onOpenCardShop={enterCardShop} onOpenOnline={enterOnline} onOpenSettings={enterSettings} onLogout={logout}
       entering={!menuEnteredRef.current}
     />;
   }
   if (openingStep === 'settings') return <SettingsScreen onBack={goBack} onLogout={logout} />;
   if (openingStep === 'special-events') return <SpecialEventsScreen ionaUnlocked={ionaUnlocked} ionaDefeatCount={ionaDefeatCount} onBack={goBack} onStartEvent={enterIonaIntro} />;
+  if (openingStep === 'card-shop') return <DeckShopScreen onBack={goBack} />;
   if (openingStep === 'deck') return <DeckEditor onBack={goBack} backLabel={navStackRef.current[navStackRef.current.length - 1] === 'online' ? 'Voltar ao PvP online' : undefined} />;
   if (openingStep === 'free-duel') {
     return <FreeDuelScreen simonUnlocked={simonUnlocked} simonDefeatCount={simonDefeatCount} ionaUnlocked={ionaUnlocked} ionaDefeatCount={ionaDefeatCount} royalGuardUnlocked={royalGuardUnlocked} royalGuardDefeatCount={royalGuardDefeatCount} onBack={goBack} onSelectDuelist={startFreeDuel} />;
