@@ -44,7 +44,18 @@ export interface CollectionStore extends CollectionSnapshot {
   saveDeck: (cardIds: readonly number[]) => string[];
   restoreStarterDeck: () => void;
   replaceCollection: (snapshot: CollectionSnapshot) => void;
+  /**
+   * Espelha localmente uma compra (+1) ou venda (-1) JÁ confirmada pelo servidor.
+   * Uma venda também remove uma ocorrência do histórico de drops. Nunca altera
+   * o deck: o servidor recusa vendas que deixariam o deck sem cópias.
+   */
+  applyShopChange: (change: { cardId: number; delta: 1 | -1 }) => void;
 }
+
+type DropListener = (cardId: number) => void;
+let dropListener: DropListener | null = null;
+/** A loja registra aqui o envio de drops ao servidor (livro-razão de proveniência). */
+export function setDropListener(listener: DropListener | null): void { dropListener = listener; }
 
 /** Quantidade inicial: cada cópia do deck inicial é uma carta possuída. */
 export function starterOwned(): Record<number, number> {
@@ -220,6 +231,7 @@ export const useCollectionStore = create<CollectionStore>((set, get) => ({
     const deck = get().deck;
     set({ owned, drops });
     persist({ owned, drops, deck, draftDeck: get().draftDeck });
+    try { dropListener?.(cardId); } catch { /* o registro remoto nunca pode quebrar a recompensa */ }
     return { copies: owned[cardId], isNew: before === 0 };
   },
 
@@ -263,6 +275,20 @@ export const useCollectionStore = create<CollectionStore>((set, get) => ({
     const draftDeck = [...deck];
     set({ owned, deck, draftDeck });
     persist({ owned, drops: get().drops, deck, draftDeck });
+  },
+
+  applyShopChange: ({ cardId, delta }) => {
+    db.getCard(cardId);
+    const owned = { ...get().owned };
+    const next = Math.max(0, Math.min(MAX_OWNED_COPIES, (owned[cardId] ?? 0) + delta));
+    if (next > 0) owned[cardId] = next; else delete owned[cardId];
+    let drops = get().drops;
+    if (delta < 0) {
+      const index = drops.indexOf(cardId);
+      if (index >= 0) drops = [...drops.slice(0, index), ...drops.slice(index + 1)];
+    }
+    set({ owned, drops });
+    persist({ owned, drops, deck: get().deck, draftDeck: get().draftDeck });
   },
 
   replaceCollection: (snapshot) => {

@@ -24,19 +24,20 @@ const MENU_OPTIONS = [
   { id: 'free-duel', label: 'FREE DUEL', subtitle: 'CUSTOM MATCH', icon: '/assets/menu/icons/free-duel.webp' },
   { id: 'online', label: 'PVP ONLINE', subtitle: 'REAL DUELISTS', icon: '/assets/menu/icons/online.webp' },
   { id: 'deck', label: 'DECK', subtitle: 'CARD LABORATORY', icon: '/assets/menu/icons/deck.webp' },
-  { id: 'card-shop', label: 'CARD SHOP', subtitle: 'COMING SOON', icon: '/assets/menu/icons/card-shop.webp' },
+  { id: 'card-shop', label: 'CARD SHOP', subtitle: 'SPEND YOUR STARS', icon: '/assets/menu/icons/card-shop.webp' },
   { id: 'settings', label: 'CONFIGURAÇÕES', subtitle: 'SYSTEM SETTINGS', icon: '/assets/menu/icons/settings.webp' },
   { id: 'special-events', label: 'EXTRA', subtitle: 'ANCIENT MYSTERIES', icon: '/assets/menu/icons/special-events.webp' },
   { id: 'logout', label: 'SAIR', subtitle: 'ENCERRAR SESSÃO', icon: '/assets/menu/icons/logout.webp' },
 ] as const;
 
 /** Tela única de entrada: autenticação e menu principal compartilham cenário e título. */
-export function TitleScreen({ onStart, onDeck, onOpenFreeDuel, onOpenSpecialEvents, onOpenOnline, onOpenSettings, onLogout, entering = false, authContent = null }: {
+export function TitleScreen({ onStart, onDeck, onOpenFreeDuel, onOpenSpecialEvents, onOpenOnline, onOpenCardShop, onOpenSettings, onLogout, entering = false, authContent = null }: {
   onStart: () => void;
   onDeck: () => void;
   onOpenFreeDuel: () => void;
   onOpenSpecialEvents: () => void;
   onOpenOnline?: () => void;
+  onOpenCardShop?: () => void;
   onOpenSettings?: () => void;
   onLogout?: () => void;
   /** Entrada suave vinda da logo de abertura. */
@@ -57,7 +58,7 @@ export function TitleScreen({ onStart, onDeck, onOpenFreeDuel, onOpenSpecialEven
   // Lembra a opção selecionada: ao voltar de uma seção, o menu reabre onde o jogador estava.
   const [selectedOption, setSelectedOption] = useRememberedState('menu', 'selectedOption', 0);
   const [selectionDirection, setSelectionDirection] = useState<'next' | 'previous'>('next');
-  const [leavingTarget, setLeavingTarget] = useState<'deck' | 'free-duel' | 'online' | 'settings' | null>(null);
+  const [leavingTarget, setLeavingTarget] = useState<'deck' | 'free-duel' | 'online' | 'settings' | 'card-shop' | null>(null);
   const [launching, setLaunching] = useState<'demo' | 'special-events' | null>(null);
   const optionLaunching = launching !== null;
   const navigatingRef = useRef(false);
@@ -92,7 +93,7 @@ export function TitleScreen({ onStart, onDeck, onOpenFreeDuel, onOpenSpecialEven
     }, FEEDBACK_DURATION_MS);
   }
 
-  function navigate(action: () => void, target?: 'deck' | 'free-duel' | 'online' | 'settings') {
+  function navigate(action: () => void, target?: 'deck' | 'free-duel' | 'online' | 'settings' | 'card-shop') {
     if (navigatingRef.current) return;
     navigatingRef.current = true;
     if (!target) {
@@ -128,7 +129,8 @@ export function TitleScreen({ onStart, onDeck, onOpenFreeDuel, onOpenSpecialEven
   function activateSelectedOption() {
     const option = MENU_OPTIONS[selectedOption];
     if (option.id === 'demo') return launchDemo();
-    if (option.id === 'campaign' || option.id === 'card-shop') return showComingSoonNotice();
+    if (option.id === 'campaign') return showComingSoonNotice();
+    if (option.id === 'card-shop') return onOpenCardShop ? navigate(onOpenCardShop, 'card-shop') : undefined;
     if (option.id === 'free-duel') return navigate(onOpenFreeDuel, 'free-duel');
     if (option.id === 'online') return onOpenOnline ? navigate(onOpenOnline, 'online') : undefined;
     if (option.id === 'deck') return navigate(onDeck, 'deck');

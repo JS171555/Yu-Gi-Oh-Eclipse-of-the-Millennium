@@ -648,3 +648,7 @@ Resumo operacional; detalhes completos em `docs/ONLINE-PVP.md` (seção "PvP Ran
 - **Render**: definir `SUPABASE_URL` e `SUPABASE_SERVICE_ROLE_KEY` (somente servidor) e regenerar `server/pvp-server.cjs` com `npx esbuild server/authoritative-server.ts --bundle --platform=node --format=cjs --external:node:* --outfile=server/pvp-server.cjs` sempre que o código do servidor mudar.
 - **Ajustar balanceamento**: edite `RANKED_CONFIG`/`RANK_TIERS`; testes em `src/tests/rankedProgression.test.ts` cobrem as invariantes. Mudanças só valem para partidas futuras (o histórico guarda antes/depois).
 - **Diagnóstico**: `GET /` do servidor mostra `rankedEnabled`. `RANKED_UNAVAILABLE` = faltam as variáveis; `INVALID_TOKEN` = sessão expirada.
+
+## 19. Deck Shop (Stars)
+
+O item **CARD SHOP** do menu abre a loja (`DeckShopScreen`). Saldo, catálogo, preços, proveniência das cartas e administração vivem no Supabase (`supabase/migrations/20261221000000_deck_shop.sql`) e só mudam por RPCs `SECURITY DEFINER`; um gatilho em `player_saves` impede o cliente de se dar cartas. Detalhes, modelo de segurança e operação em `docs/DECK-SHOP.md`.
