@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
-import { ArrowLeft, Coins, Search, ShoppingBag } from '../../ui/icons';
+import { ArrowLeft, Coins, Search, ShieldCheck, ShoppingBag } from '../../ui/icons';
 import { db } from '../../data';
 import { isSupabaseConfigured, useAuthStore } from '../../store/authStore';
 import { useCollectionStore } from '../../store/collectionStore';
@@ -122,7 +122,7 @@ export function DeckShopScreen({ onBack }: { onBack: () => void }) {
             <nav className="shop-tabs" role="tablist" aria-label="Seções da loja" onKeyDown={onTabKey}>
               <button type="button" role="tab" id="shop-tab-buy" aria-selected={tab === 'buy'} tabIndex={tab === 'buy' ? 0 : -1} className={tab === 'buy' ? 'is-active' : ''} onClick={() => setTab('buy')}><ShoppingBag size={16} strokeWidth={2} aria-hidden="true" /><span>Comprar</span></button>
               <button type="button" role="tab" id="shop-tab-sell" aria-selected={tab === 'sell'} tabIndex={tab === 'sell' ? 0 : -1} className={tab === 'sell' ? 'is-active' : ''} onClick={() => setTab('sell')}><Coins size={16} strokeWidth={2} aria-hidden="true" /><span>Vender</span>{Object.keys(sellable).length ? <i>{Object.values(sellable).reduce((a, b) => a + b, 0)}</i> : null}</button>
-              {isAdmin ? <button type="button" role="tab" id="shop-tab-admin" aria-selected={tab === 'admin'} tabIndex={tab === 'admin' ? 0 : -1} className={`shop-tabs__admin${tab === 'admin' ? ' is-active' : ''}`} onClick={() => setTab('admin')}>Administração</button> : null}
+              {isAdmin ? <button type="button" role="tab" id="shop-tab-admin" aria-selected={tab === 'admin'} tabIndex={tab === 'admin' ? 0 : -1} className={`shop-tabs__admin${tab === 'admin' ? ' is-active' : ''}`} onClick={() => setTab('admin')}><ShieldCheck size={16} strokeWidth={2} aria-hidden="true" /><span>Administração</span></button> : null}
             </nav>
             {(tab === 'admin' && isAdmin) || sellEmpty ? null : (
               <div className="shop-toolbar">

@@ -39,6 +39,7 @@ export {
   Search,
   Shield,
   Skull,
+  ShieldCheck,
   ShoppingBag,
   Sparkles,
   Star,
