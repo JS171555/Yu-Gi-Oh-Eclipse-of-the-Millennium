@@ -3,6 +3,7 @@ import { shouldReduceMotion } from '../store/settingsStore';
 import { useRememberedState } from '../ui/useScreenMemory';
 import { TempleOrbBackdrop } from './TempleOrbBackdrop';
 import { PyramidOrbBackdrop } from './PyramidOrbBackdrop';
+import { ExitLoading } from './ExitLoading';
 import { ChevronLeft, ChevronRight } from '../ui/icons';
 
 const FEEDBACK_DURATION_MS = 1400;
@@ -61,6 +62,7 @@ export function TitleScreen({ onStart, onDeck, onOpenFreeDuel, onOpenSpecialEven
   const [leavingTarget, setLeavingTarget] = useState<'deck' | 'free-duel' | 'online' | 'settings' | 'card-shop' | null>(null);
   const [launching, setLaunching] = useState<'demo' | 'special-events' | null>(null);
   const optionLaunching = launching !== null;
+  const [exiting, setExiting] = useState(false);
   const navigatingRef = useRef(false);
   const feedbackTimer = useRef<number | null>(null);
   const exitTimer = useRef<number | null>(null);
@@ -135,7 +137,7 @@ export function TitleScreen({ onStart, onDeck, onOpenFreeDuel, onOpenSpecialEven
     if (option.id === 'online') return onOpenOnline ? navigate(onOpenOnline, 'online') : undefined;
     if (option.id === 'deck') return navigate(onDeck, 'deck');
     if (option.id === 'settings') return onOpenSettings ? navigate(onOpenSettings, 'settings') : undefined;
-    if (option.id === 'logout') return onLogout?.();
+    if (option.id === 'logout') { if (onLogout && !exiting) setExiting(true); return undefined; }
     return launchSpecialEvents();
   }
 
@@ -147,6 +149,7 @@ export function TitleScreen({ onStart, onDeck, onOpenFreeDuel, onOpenSpecialEven
       data-testid={isAuth ? 'auth-screen' : 'main-menu'}
       aria-label={isAuth ? 'Entrada do jogo' : 'Menu principal'}
     >
+      {exiting ? <ExitLoading onDone={() => { setExiting(false); onLogout?.(); }} /> : null}
       <div className="main-menu__landscape" aria-hidden="true" />
       <div className="main-menu__vignette" aria-hidden="true" />
 

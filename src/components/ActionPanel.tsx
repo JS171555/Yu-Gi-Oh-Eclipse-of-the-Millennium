@@ -208,5 +208,5 @@ function CardInformation({ focus, game }: { focus: Focus | null; game: GameState
   if (!spell) return null;
   return spell.faceDown && focus.owner === 'opponent'
     ? <p className="card-detail-hidden">Carta oculta</p>
-    : <CardDetail cardId={spell.cardId} game={game} compact />;
+    : <CardDetail cardId={spell.cardId} game={game} compact preview={spell.faceDown && focus.owner === 'player'} />;
 }

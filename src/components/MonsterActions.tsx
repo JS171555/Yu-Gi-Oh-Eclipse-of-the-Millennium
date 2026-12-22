@@ -18,7 +18,7 @@ export function MonsterActions({ game, slot, compact }: { game: GameState; slot:
   const nextPosition = m.position === 'attack' ? 'defense' : 'attack';
   return (
     <div className="space-y-2" data-testid="monster-actions">
-      <CardDetail cardId={m.cardId} game={game} monster={m} compact={compact} />
+      <CardDetail cardId={m.cardId} game={game} monster={m} compact={compact} preview={compact && m.faceDown} />
       <div className="flex gap-2">
         <button
           type="button"

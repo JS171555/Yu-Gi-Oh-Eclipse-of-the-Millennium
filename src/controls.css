@@ -1658,3 +1658,39 @@ button:focus-visible {
 @media (prefers-reduced-motion: reduce) {
   .millennium-welcome__buttons .millennium-plate { transition: none; }
 }
+
+/* Painel de informações: prévia da própria carta virada para baixo (miniatura + dados, altura praticamente igual à do painel compacto). */
+.card-detail.has-preview {
+  grid-template-columns: 38px minmax(0, 1fr) auto;
+  grid-template-areas:
+    'art copy stats'
+    'art copy star'
+    'art state state';
+  align-items: center;
+  gap: 1px 10px;
+}
+.card-detail.has-preview .card-detail-art {
+  grid-row: 1 / span 3;
+  align-self: start;
+  width: 38px;
+  container-type: inline-size;
+  border-radius: 3px;
+  box-shadow: 0 0 0 1px rgba(217, 178, 90, 0.6), 0 4px 10px rgba(0, 0, 0, 0.55);
+}
+.card-detail.has-preview .card-detail-name { font-size: clamp(14px, 1.9dvh, 17px); }
+.card-detail.has-preview .card-detail-state { -webkit-line-clamp: 2; margin: 0; }
+@container card-panel (max-width: 320px) {
+  .card-detail.has-preview {
+    grid-template-columns: 38px minmax(0, 1fr);
+    grid-template-areas:
+      'art copy'
+      'art stats'
+      'art star'
+      'art state';
+    align-items: start;
+    gap: 2px 8px;
+  }
+}
+/* Botões do painel: linha única, mesma altura, sem texto sobrando entre as ações. */
+.card-modal [data-testid="monster-actions"] > .flex { gap: 6px; }
+.card-modal [data-testid="monster-actions"] > p { margin: 0; line-height: 1.2; }

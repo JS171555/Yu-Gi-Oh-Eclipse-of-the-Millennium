@@ -18,7 +18,7 @@ import { ResultOverlay } from './ResultOverlay';
 import { RaigekiLightningEffect } from './RaigekiLightningEffect';
 import { fakeTrapActivation, type FakeTrapEvent } from '../ui/trapFx';
 import { SwordsOfRevealingLightEffect } from './SwordsOfRevealingLightEffect';
-import type { GameEvent } from '../types/game';
+import type { GameEvent, GameState } from '../types/game';
 import type { Terrain } from '../types/field';
 
 const SWORDS_OF_REVEALING_LIGHT_ID = 348;
@@ -26,6 +26,20 @@ const RAIGEKI_ID = 337;
 const FIELD_ENTRY_FALLBACK_MS = 7_000;
 
 type MagicEvent = Extract<GameEvent, { type: 'magic' }>;
+
+/** Duração do giro (`fx-flip`) antes da animação de ativação de uma magia que estava virada para baixo. */
+const SET_SPELL_FLIP_MS = 480;
+
+/** Índice do espaço de magia virada para baixo que acabou de ser ativada (ou null se veio da mão). */
+function faceDownSpellSlot(event: MagicEvent, before: GameState | null | undefined, after: GameState | null | undefined): number | null {
+  if (!before || !after) return null;
+  const was = before.players[event.player].spells;
+  const now = after.players[event.player].spells;
+  const index = was.findIndex((spell, i) => spell?.faceDown
+    && (spell.cardId === event.cardId || spell.cardId === 0)
+    && (!now[i] || !now[i]?.faceDown));
+  return index >= 0 ? index : null;
+}
 
 interface MagicActivation {
   id: number;
@@ -259,6 +273,9 @@ export function Arena({ onRestart, onMenu, resultAutoContinueAfterMs, onResultAu
   const tabletLayout = useMediaQuery('(min-width: 768px)');
   const desktopLayout = useMediaQuery('(min-width: 1280px)');
   const spellActivationSequence = useRef(0);
+  const flipRevealRef = useRef(false);
+  const prevGameRef = useRef(prevGame);
+  prevGameRef.current = prevGame;
   const trapSequence = useRef(0);
   const [spellActivation, setSpellActivation] = useState<MagicActivation | null>(null);
   const [releasedTrapEvent, setReleasedTrapEvent] = useState<FakeTrapEvent | null>(null);
@@ -367,15 +384,33 @@ export function Arena({ onRestart, onMenu, resultAutoContinueAfterMs, onResultAu
   useEffect(() => {
     const terrainEvent = lastEvents.find((event) => event.type === 'terrain');
     const magicEvent = lastEvents.find((event): event is MagicEvent => event.type === 'magic') ?? null;
-    if (!terrainEvent && !magicEvent) return;
-    spellActivationSequence.current += 1;
-    setSpellActivation({
-      id: spellActivationSequence.current,
-      terrain: terrainEvent?.terrain ?? null,
-      cardId: magicEvent?.cardId ?? null,
-      magicEvent,
-    });
+    if (!terrainEvent && !magicEvent) return undefined;
+    const start = () => {
+      spellActivationSequence.current += 1;
+      setSpellActivation({
+        id: spellActivationSequence.current,
+        terrain: terrainEvent?.terrain ?? null,
+        cardId: magicEvent?.cardId ?? null,
+        magicEvent,
+      });
+    };
+    // Magia virada para baixo: primeiro gira para mostrar a face (mesmo `fx-flip` da Fake Trap);
+    // só depois da rotação a animação de ativação existente começa.
+    const flipSlot = magicEvent ? faceDownSpellSlot(magicEvent, prevGameRef.current, useGameStore.getState().game) : null;
+    if (!magicEvent || flipSlot === null) { start(); return undefined; }
+    useUiStore.getState().setTrapReveal({ owner: magicEvent.player, slot: flipSlot, cardId: magicEvent.cardId });
+    flipRevealRef.current = true;
+    const timer = window.setTimeout(start, SET_SPELL_FLIP_MS);
+    return () => window.clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [lastEvents]);
+
+  // A carta revelada fica no campo durante toda a ativação e só então volta ao estado normal.
+  useEffect(() => {
+    if (isSpellCinematicPending || !flipRevealRef.current) return;
+    flipRevealRef.current = false;
+    useUiStore.getState().setTrapReveal(null);
+  }, [isSpellCinematicPending]);
 
   const latestSwordsEvent = lastEvents.find(
     (event): event is MagicEvent => event.type === 'magic' && event.cardId === SWORDS_OF_REVEALING_LIGHT_ID,

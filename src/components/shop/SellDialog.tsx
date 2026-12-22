@@ -40,7 +40,7 @@ export function SellDialog({ cardId, busy, onConfirm, onCancel }: { cardId: numb
         <p className="shop-dialog__hint">1 cópia sai da sua coleção. A venda não pode ser desfeita.</p>
         <div className="shop-dialog__buttons">
           <button ref={cancelRef} type="button" className="shop-btn shop-btn--ghost" onClick={onCancel} disabled={busy}>Cancelar</button>
-          <button type="button" className="shop-btn shop-btn--primary" onClick={onConfirm} disabled={busy}>{busy ? 'Vendendo…' : 'Confirmar venda'}</button>
+          <button type="button" className="shop-btn shop-btn--sell" onClick={onConfirm} disabled={busy}>{busy ? 'Vendendo…' : 'Confirmar venda'}</button>
         </div>
       </div>
     </div>,

@@ -11,9 +11,11 @@ interface Props {
   /** Instância no campo: mostra estatísticas efetivas e estado de batalha. */
   monster?: MonsterInstance;
   compact: boolean;
+  /** Miniatura da carta (própria e virada para baixo) ao lado das informações, sem aumentar a altura do painel. */
+  preview?: boolean;
 }
 
-export function CardDetail({ cardId, game, monster, compact }: Props) {
+export function CardDetail({ cardId, game, monster, compact, preview = false }: Props) {
   const card = db.findCard(cardId);
   if (!card) {
     return (
@@ -35,9 +37,9 @@ export function CardDetail({ cardId, game, monster, compact }: Props) {
   );
 
   return (
-    <div className={`card-detail ${compact ? 'is-compact' : 'has-art'}`} data-testid="card-detail">
-      {compact ? null : (
-        <div className="card-detail-art">
+    <div className={`card-detail ${compact && !preview ? 'is-compact' : 'has-art'}${preview ? ' has-preview' : ''}`} data-testid="card-detail">
+      {compact && !preview ? null : (
+        <div className="card-detail-art" data-testid={preview ? 'card-detail-preview' : undefined}>
           <CardView cardId={cardId} stats={isMonster ? stats : undefined} star={monster?.star} isFusionResult={monster?.isFusionResult} />
         </div>
       )}

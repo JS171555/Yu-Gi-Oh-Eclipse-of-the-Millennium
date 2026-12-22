@@ -25,7 +25,7 @@ export function SpellSlot({ game, owner, slot }: Props) {
         <button
           type="button"
           disabled
-          aria-label="Fake Trap"
+          aria-label={db.findCard(reveal.cardId)?.name ?? 'Carta revelada'}
           className="absolute inset-0 grid place-items-center overflow-hidden rounded-md text-[9px] leading-tight fx-flip"
           style={{ background: 'transparent', border: 0 }}
         >
