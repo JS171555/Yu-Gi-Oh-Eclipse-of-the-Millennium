@@ -37,7 +37,7 @@ export function MonsterSlot({ game, owner, slot }: Props) {
   const focused = (focus?.kind === 'own' && isOwn && focus.slot === slot)
     || (focus?.kind === 'foe' && !isOwn && focus.slot === slot)
     || (isOwn && equipActivationTarget === slot);
-  const myGhosts = ghosts.filter((g) => g.player === owner && g.slot === slot);
+  const myGhosts = ghosts.filter((g) => g.zone !== 'spell' && g.player === owner && g.slot === slot);
 
   const onClick = () => {
     if (!m) return;

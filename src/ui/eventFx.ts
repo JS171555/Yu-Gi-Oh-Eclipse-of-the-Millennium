@@ -310,6 +310,22 @@ export function runEventFx(events: readonly GameEvent[], game: GameState, prev: 
     }
   }
   if (prev) {
+    // Magia/armadilha que saiu do campo depois de ativada: mesma animação de destruição dos monstros.
+    for (const player of ['player', 'opponent'] as const) {
+      const attachedEquipIds = new Set([
+        ...newlyAttachedEquips(prev, game, player).map((equip) => equip.equipId),
+        ...events.filter((event): event is Extract<GameEvent, { type: 'equip' }> => event.type === 'equip' && event.player === player).map((event) => event.equipId),
+      ]);
+      prev.players[player].spells.forEach((before, slot) => {
+        if (!before || game.players[player].spells[slot]) return;
+        // No PvP as cartas ocultas do oponente chegam com cardId 0: recupera o id pelo evento de ativação.
+        const cardId = before.cardId
+          || events.find((event) => (event.type === 'magic' && event.player === player) || (event.type === 'trap' && event.player === player && event.slot === slot))?.cardId
+          || 0;
+        if (!cardId || attachedEquipIds.has(cardId)) return;
+        ui.addGhost({ player, slot, cardId, zone: 'spell' });
+      });
+    }
     const explicitEquips = new Set(events
       .filter((event): event is Extract<GameEvent, { type: 'equip' }> => event.type === 'equip')
       .map((event) => `${event.player}:${event.slot}:${event.equipId}`));

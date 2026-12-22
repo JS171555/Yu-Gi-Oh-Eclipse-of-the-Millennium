@@ -14,6 +14,8 @@ export type FusionPreviewPhase = 'idle' | 'combining' | 'result';
 
 export interface Ghost {
   id: number;
+  /** Zona onde o fantasma aparece; padrão: espaço de monstro. */
+  zone?: 'monster' | 'spell';
   player: PlayerId;
   slot: number;
   cardId: number;

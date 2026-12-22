@@ -18,6 +18,13 @@ export function SpellSlot({ game, owner, slot }: Props) {
   const focus = useUiStore((s) => s.focus);
   const fxClass = useUiStore((s) => s.fx[`${owner}:spell:${slot}`]);
   const reveal = useUiStore((s) => s.trapReveal);
+  const allGhosts = useUiStore((s) => s.ghosts);
+  // Magia/armadilha destruída após ativação: mesmo fantasma (`fx-ghost`) usado nos monstros destruídos.
+  const ghosts = allGhosts.filter((g) => g.zone === 'spell' && g.player === owner && g.slot === slot).map((g) => (
+    <div key={g.id} className="fx-ghost absolute inset-0 z-10" style={{ animationDelay: '0.3s' }}>
+      <CardView cardId={g.cardId} useLocalArt showIcons={false} />
+    </div>
+  ));
   // Fake Trap: a carta do campo é revelada com a mesma rotação (`fx-flip`) das demais cartas viradas.
   if (reveal && reveal.owner === owner && reveal.slot === slot) {
     return (
@@ -34,7 +41,7 @@ export function SpellSlot({ game, owner, slot }: Props) {
       </div>
     );
   }
-  if (!spell) return <div className="slot slot-spell is-empty" data-testid={`${owner}-spell-${slot}`} />;
+  if (!spell) return <div className="slot slot-spell is-empty" data-testid={`${owner}-spell-${slot}`}>{ghosts}</div>;
   const hidden = spell.faceDown;
   // No PvP o servidor envia as cartas ocultas do oponente com cardId 0 (redactForSeat).
   // Só consulte o catálogo para cartas visíveis; db.getCard(0) lança e derruba a Arena (tela preta).
@@ -52,6 +59,7 @@ export function SpellSlot({ game, owner, slot }: Props) {
       >
         {hidden || !card ? <CardView cardId={null} /> : <CardView cardId={spell.cardId} useLocalArt showIcons={false} isFusionResult={spell.isFusionResult} />}
       </button>
+      {ghosts}
     </div>
   );
 }
