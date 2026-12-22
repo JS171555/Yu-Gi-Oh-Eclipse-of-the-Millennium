@@ -164,8 +164,7 @@ export function DeckShopScreen({ onBack }: { onBack: () => void }) {
                         {storeCards.map(({ card, price, featured }, index) => {
                           const affordable = canAfford(stars, price);
                           return (
-                            <ShopCardTile key={card.id} index={index} featured={featured} fx={boughtId === card.id ? 'bought' : undefined} cardId={card.id} footnote={(owned[card.id] ?? 0) > 0 ? `Você possui ${owned[card.id]}` : undefined}>
-                              <StarsAmount value={price} className="shop-tile__price" />
+                            <ShopCardTile key={card.id} index={index} featured={featured} fx={boughtId === card.id ? 'bought' : undefined} cardId={card.id} price={<StarsAmount value={price} className="shop-tile__price" />} footnote={(owned[card.id] ?? 0) > 0 ? `Você possui ${owned[card.id]}` : undefined}>
                               <button type="button" className="shop-btn shop-btn--primary" disabled={!affordable || busy !== null} onClick={() => void confirmBuy(card.id)}>
                                 {busy === `buy:${card.id}` ? 'Comprando…' : affordable ? 'Comprar' : 'Stars insuficientes'}
                               </button>
@@ -181,8 +180,7 @@ export function DeckShopScreen({ onBack }: { onBack: () => void }) {
                       {sellCards.map((card, index) => {
                         const blocked = sellBlockedByDeck(card.id, owned[card.id] ?? 0, deck, draftDeck);
                         return (
-                          <ShopCardTile key={card.id} index={index} cardId={card.id} footnote={blocked ? 'Em uso no deck: remova-a do deck para vender.' : `${sellable[card.id]} ${sellable[card.id] === 1 ? 'cópia vendável' : 'cópias vendáveis'}`}>
-                            <StarsAmount value={saleValue(card)} className="shop-tile__price" />
+                          <ShopCardTile key={card.id} index={index} cardId={card.id} price={<StarsAmount value={saleValue(card)} className="shop-tile__price" />} footnote={blocked ? 'Em uso no deck: remova-a do deck para vender.' : `${sellable[card.id]} ${sellable[card.id] === 1 ? 'cópia vendável' : 'cópias vendáveis'}`}>
                             <button type="button" className="shop-btn shop-btn--primary" disabled={blocked || busy !== null} onClick={() => setSelling(card.id)}>{blocked ? 'No deck' : 'Vender'}</button>
                           </ShopCardTile>
                         );
