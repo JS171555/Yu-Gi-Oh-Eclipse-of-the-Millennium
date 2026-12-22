@@ -124,11 +124,9 @@
 .lb-pod--2 { --medal: #c9d3e3; --medal-2: #6b7587; padding-bottom: 12px; }
 .lb-pod--empty { visibility: hidden; }
 .lb-pod.is-me { outline: 2px solid #f5d98f; outline-offset: 2px; }
-.lb-pod__place { position: absolute; top: -14px; left: 50%; display: grid; min-width: 30px; height: 30px; place-items: center; padding: 0 6px; border-radius: 15px; transform: translateX(-50%); color: #20160a; background: linear-gradient(180deg, var(--medal), var(--medal-2)); box-shadow: 0 0 0 2px rgba(8, 8, 14, .9), 0 4px 10px rgba(0, 0, 0, .5); font: 800 15px/1 var(--font-display); }
-.lb-pod--1 .lb-pod__place { min-width: 36px; height: 36px; font-size: 18px; top: -18px; }
-.lb-crown { position: absolute; top: -22px; left: 50%; width: 22px; color: #f5d98f; transform: translateX(-50%); filter: drop-shadow(0 0 6px rgba(245, 217, 143, .8)); }
-.lb-pod--1 .lb-pod__place { margin-top: 0; }
-.lb-pod--1 .lb-crown { top: -28px; }
+.lb-pod__place { position: absolute; top: -26px; left: 50%; display: block; width: 44px; height: 44px; transform: translateX(-50%); filter: drop-shadow(0 4px 6px rgba(0, 0, 0, .6)); pointer-events: none; }
+.lb-pod--1 .lb-pod__place { top: -34px; width: 52px; height: 52px; }
+.lb-pod__place img { display: block; width: 100%; height: 100%; object-fit: contain; }
 .lb-pod__emblem { flex: none; }
 .lb-pod__name { max-width: 100%; overflow: hidden; color: #f1e6ca; font: 700 13px/1.2 var(--font-display); text-overflow: ellipsis; white-space: nowrap; }
 .lb-pod--1 .lb-pod__name { color: #f5d98f; font-size: 15px; }

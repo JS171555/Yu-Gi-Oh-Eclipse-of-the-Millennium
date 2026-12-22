@@ -28,7 +28,7 @@ function Podium({ rows }: { rows: LeaderboardRow[] }) {
         const tier = getTierConfig(row.tier);
         return (
           <div key={row.rank_position} role="listitem" className={`lb-pod lb-pod--${index + 1}${row.is_me ? ' is-me' : ''}`}>
-            <span className="lb-pod__place" aria-label={PODIUM_ARIA[index]}>{index === 0 ? <Crown /> : null}{index + 1}</span>
+            <span className="lb-pod__place" role="img" aria-label={PODIUM_ARIA[index]}><img src={`/assets/ranked/medal-${index + 1}.webp`} alt="" width={index === 0 ? 52 : 44} height={index === 0 ? 52 : 44} decoding="async" draggable={false} /></span>
             <RankEmblem tier={row.tier} size={index === 0 ? 'clamp(64px, 19vw, 96px)' : 'clamp(52px, 14vw, 74px)'} className="lb-pod__emblem" loopOnly />
             <strong className="lb-pod__name">{row.display_name}{row.is_me ? ' (você)' : ''}</strong>
             <span className="lb-pod__elo">{tier.name} · {row.stars}★</span>
@@ -42,9 +42,6 @@ function Podium({ rows }: { rows: LeaderboardRow[] }) {
 }
 const PODIUM_ARIA = ['1º lugar', '2º lugar', '3º lugar'] as const;
 
-function Crown() {
-  return <svg className="lb-crown" viewBox="0 0 24 16" aria-hidden="true"><path d="M2 14 1 4l6 5 5-8 5 8 6-5-1 10z" fill="currentColor" /></svg>;
-}
 
 function LeaderRow({ row }: { row: LeaderboardRow }) {
   const tier = getTierConfig(row.tier);
