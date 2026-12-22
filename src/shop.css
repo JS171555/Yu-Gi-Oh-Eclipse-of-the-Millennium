@@ -182,17 +182,15 @@
   position: absolute; right: 14px; bottom: 0; left: 14px; height: 2px; content: ''; background: rgb(var(--accent)); box-shadow: 0 0 12px rgba(var(--accent), .7);
   transform: scaleX(0); transform-origin: 50% 50%; transition: transform 200ms cubic-bezier(.2, .8, .2, 1);
 }
-.shop-tabs button svg { flex: none; opacity: .85; }
 .shop-tabs button > span { position: relative; }
 .shop-tabs button:hover:not(.is-active) { color: rgb(var(--accent)); background: rgba(var(--accent), .55); }
 .shop-tabs button:hover:not(.is-active)::before { background: linear-gradient(180deg, rgba(34, 29, 44, .95), rgba(14, 12, 20, .95)); }
 .shop-tabs button:active::before { background: linear-gradient(180deg, rgba(6, 5, 9, .98), rgba(14, 12, 20, .96)); }
-.shop-tabs button:active > span, .shop-tabs button:active > svg { transform: translateY(1px); }
+.shop-tabs button:active > span { transform: translateY(1px); }
 .shop-tabs button:focus-visible { outline: 2px solid rgb(var(--accent)); outline-offset: 2px; clip-path: none; }
 .shop-tabs button.is-active { color: #fff1c2; color: rgb(255, 244, 214); background: rgba(var(--accent), .9); }
 .shop-tabs button.is-active::before { background: linear-gradient(180deg, rgba(var(--accent), .2), rgba(var(--accent), .06) 70%, rgba(12, 10, 16, .96)), rgb(12, 10, 16); }
 .shop-tabs button.is-active::after { transform: scaleX(1); }
-.shop-tabs button.is-active svg { opacity: 1; color: rgb(var(--accent)); }
 .shop-tabs i { min-width: 18px; padding: 3px 6px; border-radius: 9px; color: rgb(var(--accent)); background: rgba(var(--accent), .14); box-shadow: inset 0 0 0 1px rgba(var(--accent), .35); font: 700 10px/1 var(--font-body); font-style: normal; letter-spacing: 0; text-align: center; text-indent: 0; }
 .shop-tabs .shop-tabs__admin { --accent: 185, 168, 230; --ink: 226, 218, 250; flex: 0 1 auto; margin-left: auto; }
 @media (max-width: 720px) {
@@ -200,6 +198,5 @@
   .shop-tabs button { --cut: 8px; max-width: none; padding: 0 8px; gap: 6px; font-size: 10.5px; letter-spacing: .12em; text-indent: .12em; }
   .shop-tabs .shop-tabs__admin { flex: 1.35 1 0; }
 }
-@media (max-width: 480px) { .shop-tabs .shop-tabs__admin { letter-spacing: .08em; text-indent: .08em; } .shop-tabs .shop-tabs__admin svg { display: none; } }
-@media (max-width: 360px) { .shop-tabs button svg { display: none; } }
+@media (max-width: 480px) { .shop-tabs .shop-tabs__admin { letter-spacing: .1em; text-indent: .1em; } }
 @media (prefers-reduced-motion: reduce) { .shop-tabs button, .shop-tabs button::before, .shop-tabs button::after { transition: none; } }
