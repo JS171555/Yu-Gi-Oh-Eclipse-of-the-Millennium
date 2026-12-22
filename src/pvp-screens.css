@@ -149,3 +149,35 @@
 .lb-me-bar { position: sticky; bottom: 0; margin: 0; padding: 10px 14px; border: 1px solid rgba(245, 217, 143, .6); border-radius: 8px; color: rgba(241, 230, 202, .8); background: rgba(14, 12, 22, .96); font-size: 12px; text-align: center; }
 .lb-me-bar strong { color: #f5d98f; font: 800 16px var(--font-display); }
 @media (max-width: 420px) { .lb-podium { gap: 5px; } .lb-pod__name { font-size: 11.5px; } .lb-pod--1 .lb-pod__name { font-size: 13px; } .lb-pod__elo { font-size: 10px; } .lb-pod__label { letter-spacing: .1em; } }
+
+/* Pódio premium — raios de luz atrás do emblema, ondas de energia, brasas subindo e base luminosa na cor de cada medalha.
+   Só transform/opacity são animados (compositor); o campeão tem o efeito mais intenso. */
+.lb-pod { isolation: isolate; }
+.lb-pod__aura { position: absolute; z-index: 0; top: var(--aura-top, 30px); left: 50%; width: var(--aura-size, 64px); aspect-ratio: 1; pointer-events: none; transform: translateX(-50%); }
+.lb-pod--1 { --aura-top: 40px; --aura-size: clamp(56px, 16vw, 82px); }
+.lb-pod--2, .lb-pod--3 { --aura-top: 28px; --aura-size: clamp(44px, 12vw, 64px); }
+.lb-pod > :not(.lb-pod__aura):not(.lb-pod__place) { position: relative; z-index: 1; }
+.lb-pod > .lb-pod__place { z-index: 3; }
+.lb-pod__rays { position: absolute; top: 50%; left: 50%; width: 260%; aspect-ratio: 1; border-radius: 50%; background: repeating-conic-gradient(from 0deg, color-mix(in srgb, var(--medal) 38%, transparent) 0 7deg, transparent 7deg 22deg); -webkit-mask-image: radial-gradient(circle, #000 12%, transparent 62%); mask-image: radial-gradient(circle, #000 12%, transparent 62%); opacity: .55; transform: translate(-50%, -50%) rotate(0deg); animation: lb-rays 18s linear infinite; }
+.lb-pod--1 .lb-pod__rays { opacity: .85; animation-duration: 12s; }
+.lb-pod__ripple { position: absolute; inset: 0; border: 2px solid var(--medal); border-radius: 50%; opacity: 0; animation: lb-ripple 3.2s ease-out infinite; }
+.lb-pod__ripple--b { animation-delay: 1.6s; }
+.lb-pod--1 .lb-pod__ripple { border-width: 3px; animation-duration: 2.6s; }
+.lb-pod--1 .lb-pod__ripple--b { animation-delay: 1.3s; }
+.lb-pod__ember { position: absolute; bottom: 10%; width: 4px; height: 4px; border-radius: 50%; background: color-mix(in srgb, var(--medal) 50%, white); box-shadow: 0 0 6px 1px var(--medal); opacity: 0; animation: lb-ember 3.4s ease-in infinite; }
+.lb-pod__ember--0 { left: 4%; }
+.lb-pod__ember--1 { left: 34%; animation-delay: .9s; width: 3px; height: 3px; }
+.lb-pod__ember--2 { left: 64%; animation-delay: 1.7s; }
+.lb-pod__ember--3 { left: 92%; animation-delay: 2.5s; width: 3px; height: 3px; }
+/* Base luminosa que "respira" sob a placa */
+.lb-pod::after { position: absolute; z-index: 0; right: 12%; bottom: -1px; left: 12%; height: 2px; content: ''; pointer-events: none; background: linear-gradient(90deg, transparent, var(--medal), transparent); box-shadow: 0 0 12px 2px var(--medal); animation: lb-base 2.8s ease-in-out infinite; }
+.lb-pod--1 { box-shadow: inset 0 1px 0 rgba(255, 241, 194, .55), 0 0 28px -6px rgba(245, 217, 143, .5); }
+.lb-pod--1 .lb-pod__emblem { animation: lb-float 3.2s ease-in-out infinite; }
+.lb-pod--1 .lb-pod__place { animation: lb-badge 2.8s ease-in-out infinite; }
+@keyframes lb-rays { to { transform: translate(-50%, -50%) rotate(360deg); } }
+@keyframes lb-ripple { 0% { opacity: .7; transform: scale(.7); } 100% { opacity: 0; transform: scale(2.1); } }
+@keyframes lb-ember { 0% { opacity: 0; transform: translateY(0) scale(1); } 20% { opacity: 1; } 100% { opacity: 0; transform: translateY(-70px) scale(.3); } }
+@keyframes lb-base { 0%, 100% { opacity: .35; } 50% { opacity: 1; } }
+@keyframes lb-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
+@keyframes lb-badge { 0%, 100% { transform: translateX(-50%) scale(1); } 50% { transform: translateX(-50%) scale(1.07); } }
+@media (prefers-reduced-motion: reduce) { .lb-pod__rays, .lb-pod__ripple, .lb-pod__ember, .lb-pod::after, .lb-pod--1 .lb-pod__emblem, .lb-pod--1 .lb-pod__place { animation: none !important; } .lb-pod__ripple, .lb-pod__ember { display: none; } }

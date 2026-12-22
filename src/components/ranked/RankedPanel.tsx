@@ -29,6 +29,10 @@ function Podium({ rows }: { rows: LeaderboardRow[] }) {
         return (
           <div key={row.rank_position} role="listitem" className={`lb-pod lb-pod--${index + 1}${row.is_me ? ' is-me' : ''}`}>
             <span className="lb-pod__place" aria-label={PODIUM_ARIA[index]}>{index === 0 ? <Crown /> : null}{index + 1}</span>
+            <span className="lb-pod__aura" aria-hidden="true">
+              <i className="lb-pod__rays" /><i className="lb-pod__ripple" /><i className="lb-pod__ripple lb-pod__ripple--b" />
+              {[0, 1, 2, 3].map((n) => <i key={n} className={`lb-pod__ember lb-pod__ember--${n}`} />)}
+            </span>
             <img className="lb-pod__emblem" src={`/assets/ranked/rank-${tier.key}.webp`} alt={tier.name} width={64} height={62} decoding="async" />
             <strong className="lb-pod__name">{row.display_name}{row.is_me ? ' (você)' : ''}</strong>
             <span className="lb-pod__elo">{tier.name} · {row.stars}★</span>
