@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { shouldReduceMotion } from '../store/settingsStore';
 import { useRememberedState } from '../ui/useScreenMemory';
 import { TempleOrbBackdrop } from './TempleOrbBackdrop';
@@ -19,6 +19,31 @@ const EXTRA_PYRAMID_SEQUENCE_MS = 1700;
 /** Depois da ignição, a pirâmide fica em loop (cristal girando, ondas de luz) por mais tempo que a Demo. */
 const EXTRA_PYRAMID_LOOP_MS = 3500;
 const EXTRA_LAUNCH_MS = EXTRA_PYRAMID_SEQUENCE_MS + EXTRA_PYRAMID_LOOP_MS;
+/** Menu móvel: grade de atalhos no lugar do carrossel circular (somente telas estreitas). */
+const MOBILE_MENU_QUERY = '(max-width: 600px)';
+function useMobileMenu(): boolean {
+  const [mobile, setMobile] = useState(() => typeof window !== 'undefined' && !!window.matchMedia?.(MOBILE_MENU_QUERY).matches);
+  useEffect(() => {
+    const query = window.matchMedia?.(MOBILE_MENU_QUERY);
+    if (!query) return undefined;
+    const sync = () => setMobile(query.matches);
+    sync();
+    query.addEventListener?.('change', sync);
+    return () => query.removeEventListener?.('change', sync);
+  }, []);
+  return mobile;
+}
+/** Distribuição do menu móvel: destaque, modos online, atalhos, em breve e utilitários. */
+const MOBILE_ROWS = [
+  ['demo'],
+  ['online', 'free-duel'],
+  ['deck', 'card-shop', 'special-events'],
+  ['campaign', 'oracle'],
+  ['settings', 'logout'],
+] as const;
+const MOBILE_ROW_KIND = ['hero', 'wide', 'tile', 'soon', 'util'] as const;
+const SOON_IDS: readonly string[] = ['campaign', 'oracle'];
+
 const MENU_OPTIONS = [
   { id: 'demo', label: 'DEMO', subtitle: 'STORY DUEL', icon: '/assets/menu/icons/demo.webp' },
   { id: 'campaign', label: 'CAMPAIGN', subtitle: 'COMING SOON', icon: '/assets/menu/icons/campaign.webp' },
@@ -131,7 +156,11 @@ export function TitleScreen({ onStart, onDeck, onOpenFreeDuel, onOpenSpecialEven
   }
 
   function activateSelectedOption() {
-    const option = MENU_OPTIONS[selectedOption];
+    activateOption(MENU_OPTIONS[selectedOption].id);
+  }
+
+  function activateOption(id: (typeof MENU_OPTIONS)[number]['id']) {
+    const option = { id };
     if (option.id === 'demo') return launchDemo();
     if (option.id === 'campaign' || option.id === 'oracle') return showComingSoonNotice();
     if (option.id === 'card-shop') return onOpenCardShop ? navigate(onOpenCardShop, 'card-shop') : undefined;
@@ -144,6 +173,9 @@ export function TitleScreen({ onStart, onDeck, onOpenFreeDuel, onOpenSpecialEven
   }
 
   const selectedIconSrc = MENU_OPTIONS[selectedOption].icon;
+  const isMobileMenu = useMobileMenu();
+  const launchId = exiting ? 'logout' : launching;
+  const launchOption = launchId ? MENU_OPTIONS.find((o) => o.id === launchId) : undefined;
 
   return (
     <main
@@ -169,7 +201,38 @@ export function TitleScreen({ onStart, onDeck, onOpenFreeDuel, onOpenSpecialEven
           </header>
           <div className={`main-menu__stage${stageLeaving ? ' is-stage-leaving' : ''}`} inert={stageLeaving}>
             <div className="main-menu__stage-content" key={shownStage}>
-              {isAuth ? lastAuthRef.current : (
+              {isAuth ? lastAuthRef.current : isMobileMenu ? (
+                <nav className="main-menu__mobile" aria-label="Navegação principal" data-menu-order={MENU_OPTIONS.map(({ id }) => id).join(',')}>
+                  {MOBILE_ROWS.map((row, rowIndex) => (
+                    <div key={rowIndex} className={`mm-row mm-row--${MOBILE_ROW_KIND[rowIndex]}`}>
+                      {row.map((id, colIndex) => {
+                        const option = MENU_OPTIONS.find((o) => o.id === id)!;
+                        const soon = SOON_IDS.includes(id);
+                        return (
+                          <button
+                            key={id}
+                            type="button"
+                            className={`mm-tile mm-tile--${MOBILE_ROW_KIND[rowIndex]} is-${id}${soon ? ' is-soon' : ''}`}
+                            style={{ '--mm-i': rowIndex * 3 + colIndex } as CSSProperties}
+                            onClick={() => activateOption(id)}
+                            disabled={leavingTarget !== null || optionLaunching || exiting}
+                            data-testid={`menu-${id}`}
+                            data-action={id === 'demo' ? 'start-battle' : undefined}
+                            aria-label={`Selecionar ${option.label}`}
+                          >
+                            <img className="mm-tile__icon" src={option.icon} width={192} height={192} alt="" aria-hidden="true" decoding="async" draggable={false} />
+                            <span className="mm-tile__copy">
+                              <strong>{option.label}</strong>
+                              <small>{option.subtitle}</small>
+                            </span>
+                            {soon ? <em className="mm-tile__soon">EM BREVE</em> : null}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  ))}
+                </nav>
+              ) : (
                 <nav className={`main-menu__circular-nav is-${selectionDirection}`} aria-label="Navegação principal" data-menu-order={MENU_OPTIONS.map(({ id }) => id).join(',')}>
                   <div className="main-menu__orb-wrap">
                     <span className="main-menu__orb-halo" aria-hidden="true" />
@@ -205,6 +268,21 @@ export function TitleScreen({ onStart, onDeck, onOpenFreeDuel, onOpenSpecialEven
           </div>
         </section>
       </div>
+      {isMobileMenu && launchOption ? (
+        <div className="main-menu__launch" aria-hidden="true">
+          <div className="main-menu__orb-wrap">
+            <span className="main-menu__orb-halo" aria-hidden="true" />
+            <div className={`main-menu__orb-option is-${launchOption.id} is-launching${exiting ? ' is-exiting' : ''}`}>
+              {exiting ? <OrbExit onDone={() => onLogout?.()} /> : null}
+              {launchOption.id === 'demo' ? <TempleOrbBackdrop active={launching === 'demo'} /> : null}
+              {launchOption.id === 'special-events' ? <PyramidOrbBackdrop active={launching === 'special-events'} /> : null}
+              <img className="main-menu__orb-mark" src={launchOption.icon} width={192} height={192} alt="" decoding="async" draggable={false} />
+              <strong>{launchOption.label}</strong>
+              <small>{launchOption.subtitle}</small>
+            </div>
+          </div>
+        </div>
+      ) : null}
       {showComingSoon ? (
         <div
           className="main-menu__feedback"
