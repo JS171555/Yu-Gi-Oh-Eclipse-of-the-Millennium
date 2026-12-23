@@ -28,6 +28,7 @@ const MENU_OPTIONS = [
   { id: 'card-shop', label: 'CARD SHOP', subtitle: 'SPEND YOUR STARS', icon: '/assets/menu/icons/card-shop.webp' },
   { id: 'settings', label: 'CONFIGURAÇÕES', subtitle: 'SYSTEM SETTINGS', icon: '/assets/menu/icons/settings.webp' },
   { id: 'special-events', label: 'EXTRA', subtitle: 'ANCIENT MYSTERIES', icon: '/assets/menu/icons/special-events.webp' },
+  { id: 'oracle', label: 'ORACLE', subtitle: 'COMING SOON', icon: '/assets/menu/icons/oracle.webp' },
   { id: 'logout', label: 'SAIR', subtitle: 'ENCERRAR SESSÃO', icon: '/assets/menu/icons/logout.webp' },
 ] as const;
 
@@ -132,7 +133,7 @@ export function TitleScreen({ onStart, onDeck, onOpenFreeDuel, onOpenSpecialEven
   function activateSelectedOption() {
     const option = MENU_OPTIONS[selectedOption];
     if (option.id === 'demo') return launchDemo();
-    if (option.id === 'campaign') return showComingSoonNotice();
+    if (option.id === 'campaign' || option.id === 'oracle') return showComingSoonNotice();
     if (option.id === 'card-shop') return onOpenCardShop ? navigate(onOpenCardShop, 'card-shop') : undefined;
     if (option.id === 'free-duel') return navigate(onOpenFreeDuel, 'free-duel');
     if (option.id === 'online') return onOpenOnline ? navigate(onOpenOnline, 'online') : undefined;
