@@ -5,6 +5,26 @@ import { TempleOrbBackdrop } from './TempleOrbBackdrop';
 import { PyramidOrbBackdrop } from './PyramidOrbBackdrop';
 import { OrbExit } from './ExitLoading';
 import { ChevronLeft, ChevronRight } from '../ui/icons';
+import '../mobile-menu.css';
+
+const MOBILE_MENU_QUERY = '(max-width: 767px) and (orientation: portrait)';
+
+/** Layout compacto de celular (retrato). No desktop e nos testes de renderização continua o carrossel circular. */
+function useMobileMenuLayout(): boolean {
+  const [mobile, setMobile] = useState(() => typeof window !== 'undefined' && (window.matchMedia?.(MOBILE_MENU_QUERY).matches ?? false));
+  useEffect(() => {
+    const query = window.matchMedia?.(MOBILE_MENU_QUERY);
+    if (!query) return undefined;
+    const update = () => setMobile(query.matches);
+    update();
+    query.addEventListener?.('change', update);
+    return () => query.removeEventListener?.('change', update);
+  }, []);
+  return mobile;
+}
+
+type MenuOptionId = (typeof MENU_OPTIONS)[number]['id'];
+const optionById = (id: MenuOptionId) => MENU_OPTIONS.find((option) => option.id === id)!;
 
 const FEEDBACK_DURATION_MS = 1400;
 const ROUTE_EXIT_MS = 260;
@@ -131,7 +151,11 @@ export function TitleScreen({ onStart, onDeck, onOpenFreeDuel, onOpenSpecialEven
   }
 
   function activateSelectedOption() {
-    const option = MENU_OPTIONS[selectedOption];
+    return activateOption(MENU_OPTIONS[selectedOption].id);
+  }
+
+  function activateOption(id: MenuOptionId) {
+    const option = optionById(id);
     if (option.id === 'demo') return launchDemo();
     if (option.id === 'campaign' || option.id === 'oracle') return showComingSoonNotice();
     if (option.id === 'card-shop') return onOpenCardShop ? navigate(onOpenCardShop, 'card-shop') : undefined;
@@ -139,15 +163,20 @@ export function TitleScreen({ onStart, onDeck, onOpenFreeDuel, onOpenSpecialEven
     if (option.id === 'online') return onOpenOnline ? navigate(onOpenOnline, 'online') : undefined;
     if (option.id === 'deck') return navigate(onDeck, 'deck');
     if (option.id === 'settings') return onOpenSettings ? navigate(onOpenSettings, 'settings') : undefined;
-    if (option.id === 'logout') { if (onLogout && !exiting) setExiting(true); return undefined; }
+    if (option.id === 'logout') {
+      if (isMobileLayout) { onLogout?.(); return undefined; }
+      if (onLogout && !exiting) setExiting(true);
+      return undefined;
+    }
     return launchSpecialEvents();
   }
 
+  const isMobileLayout = useMobileMenuLayout();
   const selectedIconSrc = MENU_OPTIONS[selectedOption].icon;
 
   return (
     <main
-      className={`main-menu-screen${isEntering ? ' is-entering' : ''}${isAuth ? ' is-auth' : ''}${isEntering || isAuth || swappedRef.current ? ' is-animated' : ''}${leavingTarget ? ` is-leaving is-${leavingTarget}-leaving` : ''}${optionLaunching ? ' is-option-launching' : ''}${exiting ? ' is-exiting' : ''}`}
+      className={`main-menu-screen${isEntering ? ' is-entering' : ''}${isAuth ? ' is-auth' : ''}${isMobileLayout && !isAuth ? ' is-mobile-layout' : ''}${isEntering || isAuth || swappedRef.current ? ' is-animated' : ''}${leavingTarget ? ` is-leaving is-${leavingTarget}-leaving` : ''}${optionLaunching ? ' is-option-launching' : ''}${exiting ? ' is-exiting' : ''}`}
       data-testid={isAuth ? 'auth-screen' : 'main-menu'}
       aria-label={isAuth ? 'Entrada do jogo' : 'Menu principal'}
     >
@@ -169,7 +198,13 @@ export function TitleScreen({ onStart, onDeck, onOpenFreeDuel, onOpenSpecialEven
           </header>
           <div className={`main-menu__stage${stageLeaving ? ' is-stage-leaving' : ''}`} inert={stageLeaving}>
             <div className="main-menu__stage-content" key={shownStage}>
-              {isAuth ? lastAuthRef.current : (
+              {isAuth ? lastAuthRef.current : isMobileLayout ? (
+                <MobileMenu
+                  launching={launching}
+                  disabled={leavingTarget !== null || optionLaunching}
+                  onSelect={activateOption}
+                />
+              ) : (
                 <nav className={`main-menu__circular-nav is-${selectionDirection}`} aria-label="Navegação principal" data-menu-order={MENU_OPTIONS.map(({ id }) => id).join(',')}>
                   <div className="main-menu__orb-wrap">
                     <span className="main-menu__orb-halo" aria-hidden="true" />
@@ -215,5 +250,69 @@ export function TitleScreen({ onStart, onDeck, onOpenFreeDuel, onOpenSpecialEven
         </div>
       ) : null}
     </main>
+  );
+}
+
+const MOBILE_DOCK: readonly MenuOptionId[] = ['deck', 'card-shop', 'campaign', 'oracle'];
+const LOCKED: readonly MenuOptionId[] = ['campaign', 'oracle'];
+
+/** Menu principal para celular: destaque da história, modos de duelo em cartões e barra de atalhos inferior. */
+function MobileMenu({ launching, disabled, onSelect }: { launching: 'demo' | 'special-events' | null; disabled: boolean; onSelect: (id: MenuOptionId) => void }) {
+  const demo = optionById('demo');
+  const freeDuel = optionById('free-duel');
+  const online = optionById('online');
+  const extra = optionById('special-events');
+  return (
+    <nav className="mmenu" aria-label="Navegação principal" data-testid="mobile-menu">
+      <div className="mmenu__utilities">
+        {(['settings', 'logout'] as const).map((id) => (
+          <button key={id} type="button" className={`mmenu__util is-${id}`} onClick={() => onSelect(id)} disabled={disabled} aria-label={optionById(id).label} data-testid={`mobile-menu-${id}`}>
+            <img src={optionById(id).icon} alt="" width={28} height={28} draggable={false} decoding="async" />
+          </button>
+        ))}
+      </div>
+
+      <button type="button" className={`mmenu__hero${launching === 'demo' ? ' is-launching' : ''}`} onClick={() => onSelect('demo')} disabled={disabled} data-testid="mobile-menu-demo" data-action="start-battle" aria-label={`Selecionar ${demo.label}`}>
+        {launching === 'demo' ? <TempleOrbBackdrop active /> : null}
+        <img className="mmenu__hero-icon" src={demo.icon} alt="" width={96} height={96} draggable={false} decoding="async" />
+        <span className="mmenu__hero-copy">
+          <small>MODO HISTÓRIA</small>
+          <strong>{demo.label}</strong>
+          <em>{demo.subtitle}</em>
+        </span>
+        <span className="mmenu__hero-cta" aria-hidden="true">JOGAR <i>›</i></span>
+      </button>
+
+      <div className="mmenu__duels">
+        {[freeDuel, online].map((option) => (
+          <button key={option.id} type="button" className={`mmenu__tile is-${option.id}`} onClick={() => onSelect(option.id)} disabled={disabled} data-testid={`mobile-menu-${option.id}`} aria-label={`Selecionar ${option.label}`}>
+            <img src={option.icon} alt="" width={64} height={64} draggable={false} decoding="async" />
+            <strong>{option.label}</strong>
+            <small>{option.subtitle}</small>
+          </button>
+        ))}
+      </div>
+
+      <button type="button" className={`mmenu__banner${launching === 'special-events' ? ' is-launching' : ''}`} onClick={() => onSelect('special-events')} disabled={disabled} data-testid="mobile-menu-special-events" aria-label={`Selecionar ${extra.label}`}>
+        {launching === 'special-events' ? <PyramidOrbBackdrop active /> : null}
+        <img src={extra.icon} alt="" width={52} height={52} draggable={false} decoding="async" />
+        <span><strong>{extra.label}</strong><small>{extra.subtitle}</small></span>
+        <i aria-hidden="true">›</i>
+      </button>
+
+      <div className="mmenu__dock" role="group" aria-label="Atalhos">
+        {MOBILE_DOCK.map((id) => {
+          const option = optionById(id);
+          const locked = LOCKED.includes(id);
+          return (
+            <button key={id} type="button" className={`mmenu__dock-item${locked ? ' is-locked' : ''}`} onClick={() => onSelect(id)} disabled={disabled} data-testid={`mobile-menu-${id}`} aria-label={locked ? `${option.label} (em breve)` : `Selecionar ${option.label}`}>
+              <img src={option.icon} alt="" width={40} height={40} draggable={false} decoding="async" />
+              <span>{option.label}</span>
+              {locked ? <em>EM BREVE</em> : null}
+            </button>
+          );
+        })}
+      </div>
+    </nav>
   );
 }
