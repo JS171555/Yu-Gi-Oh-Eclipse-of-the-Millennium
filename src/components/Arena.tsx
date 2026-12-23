@@ -11,6 +11,7 @@ import { CenterStrip } from './CenterStrip';
 import { CardPreviewOverlay } from './CardPreviewOverlay';
 import { DuelistBar } from './DuelistBar';
 import { FieldSide } from './FieldSide';
+import { EquipBeam } from './EquipBeam';
 import { Hand } from './Hand';
 import { OnlinePeerBanner } from './OnlinePeerBanner';
 import { OnlineRecoveryPanel } from './OnlineRecoveryPanel';
@@ -630,6 +631,7 @@ export function Arena({ onRestart, onMenu, resultAutoContinueAfterMs, onResultAu
           onComplete={(id) => { if (id === trapSequenceId) setReleasedTrapEvent(currentTrapEvent); }}
         />
       ) : null}
+      <EquipBeam game={game} />
       {banner ? <TurnBannerAnchor banner={banner} /> : null}
       {toast ? (
         <div key={toast.id} className="fx-shake fixed left-1/2 top-3 z-[80] w-[min(92vw,420px)] -translate-x-1/2 rounded-lg border border-crimson bg-night/95 px-4 py-2 text-center text-sm text-red-200 shadow-xl" role="alert" data-testid="toast">

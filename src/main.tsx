@@ -10,6 +10,7 @@ import './pvp-screens.css';
 import './special-events.css';
 import './shop.css';
 import './exit-loading.css';
+import './equip-beam.css';
 import { App } from './App';
 
 const container = document.getElementById('root');
