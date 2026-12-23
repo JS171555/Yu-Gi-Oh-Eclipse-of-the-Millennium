@@ -47,7 +47,8 @@ Duelos são locais, então o servidor não prova que uma vitória aconteceu. Cad
 ## Ordem das abas e migrações adicionais
 
 Aplicar, nesta ordem: `20261221000000_deck_shop.sql`, `20261222000000_shop_featured.sql` (destaques) e
-`20261223000000_shop_catalog_added_at.sql` (data de adição).
+`20261223000000_shop_catalog_added_at.sql` (data de adição) e `20261224000000_shop_dartz_drops.sql`
+(registra as cartas dos drops do Dartz como dropáveis; idempotente).
 
 - **Loja:** destaques primeiro, depois as cartas adicionadas há menos tempo; empates seguem a ordem do catálogo.
   `shop_catalog.added_at` é definida pelo servidor (gatilho): nasce na inserção e só é renovada quando a carta passa de

@@ -1,0 +1,30 @@
+/* Epílogo de Dartz · cena contemplativa sob o céu estrelado de Atlântida. */
+.dartz-sky { position: fixed; z-index: 90; inset: 0; overflow: hidden; background: #05040d; cursor: pointer; isolation: isolate; animation: dartz-sky-in 1600ms ease-out both; }
+.dartz-sky.is-leaving { opacity: 0; transition: opacity 900ms ease; }
+.dartz-sky:focus-visible { outline: 2px solid #dbe5ff; outline-offset: -6px; }
+.dartz-sky__scene { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 40%; filter: saturate(.8) brightness(.55) contrast(1.05); transform: scale(1.04); animation: dartz-sky-drift 26s ease-in-out infinite alternate; user-select: none; pointer-events: none; }
+.dartz-sky__night { position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 30%, rgba(40, 30, 90, .15), rgba(4, 3, 12, .72) 100%), linear-gradient(180deg, rgba(6, 5, 24, .55), rgba(5, 4, 14, .2) 45%, rgba(3, 2, 9, .78)); }
+.dartz-sky__stars { position: absolute; inset: 0; pointer-events: none; }
+.dartz-sky__stars i { position: absolute; width: var(--star-size); height: var(--star-size); border-radius: 50%; background: #f5f8ff; box-shadow: 0 0 8px 1px rgba(200, 215, 255, .8); opacity: .2; animation: dartz-twinkle var(--star-time) ease-in-out var(--star-delay) infinite; }
+.dartz-sky__shooting { position: absolute; top: 12%; left: 62%; width: 120px; height: 2px; border-radius: 2px; background: linear-gradient(90deg, rgba(255, 255, 255, .9), transparent); opacity: 0; transform: rotate(-24deg); animation: dartz-shoot 9s ease-in 3s infinite; }
+.dartz-sky__dartz { position: absolute; bottom: -3%; left: 50%; height: min(56dvh, 560px); width: auto; max-width: 92vw; object-fit: contain; filter: brightness(.3) saturate(.65) drop-shadow(0 0 22px rgba(150, 160, 255, .28)); transform: translateX(-50%); animation: dartz-sky-breathe 7s ease-in-out infinite; user-select: none; pointer-events: none; }
+.dartz-sky__snow { position: absolute; inset: 0; pointer-events: none; background-image: radial-gradient(circle, rgba(255, 255, 255, .85) 0 1.2px, transparent 2px), radial-gradient(circle, rgba(255, 255, 255, .6) 0 1px, transparent 2px); background-size: 140px 190px, 210px 260px; background-position: 0 0, 60px 90px; opacity: .55; animation: dartz-snow 18s linear infinite; }
+.dartz-sky__caption { position: absolute; top: max(28px, calc(env(safe-area-inset-top) + 18px)); right: 0; left: 0; margin: 0; text-align: center; color: rgba(226, 236, 255, .9); font: 700 clamp(10px, 1.6vw, 14px)/1 var(--font-display); letter-spacing: .3em; text-indent: .3em; text-shadow: 0 2px 14px #000, 0 0 18px rgba(130, 110, 210, .5); animation: dartz-sky-caption 2400ms ease-out 900ms both; }
+.dartz-sky__hint { position: absolute; z-index: 3; right: 0; bottom: max(20px, env(safe-area-inset-bottom)); left: 0; text-align: center; color: rgba(214, 226, 252, .7); font: 700 9px/1 var(--font-display); letter-spacing: .24em; animation: dartz-twinkle 2.8s ease-in-out infinite; }
+
+@keyframes dartz-sky-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes dartz-sky-caption { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+@keyframes dartz-sky-drift { from { transform: scale(1.04) translate3d(-1%, 0, 0); } to { transform: scale(1.1) translate3d(1%, -1%, 0); } }
+@keyframes dartz-sky-breathe { 0%, 100% { transform: translateX(-50%) translateY(0); } 50% { transform: translateX(-50%) translateY(-5px); } }
+@keyframes dartz-twinkle { 0%, 100% { opacity: .15; transform: scale(.8); } 50% { opacity: 1; transform: scale(1.15); } }
+@keyframes dartz-shoot { 0% { opacity: 0; transform: translate3d(0, 0, 0) rotate(-24deg); } 4% { opacity: 1; } 12% { opacity: 0; transform: translate3d(-260px, 118px, 0) rotate(-24deg); } 100% { opacity: 0; } }
+@keyframes dartz-snow { to { background-position: 40px 190px, 20px 350px; } }
+
+@media (max-width: 760px) and (orientation: portrait) {
+  .dartz-sky__dartz { height: min(44dvh, 440px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dartz-sky, .dartz-sky__scene, .dartz-sky__dartz, .dartz-sky__snow, .dartz-sky__shooting, .dartz-sky__caption, .dartz-sky__hint, .dartz-sky__stars i { animation: none; }
+  .dartz-sky__stars i { opacity: .8; }
+  .dartz-sky__snow { opacity: .3; }
+}

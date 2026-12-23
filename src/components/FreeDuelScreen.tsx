@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type AnimationEvent } from 'react';
-import { ROYAL_GUARD_DUELIST_ID } from '../data';
+import { DARTZ_DUELIST_ID, ROYAL_GUARD_DUELIST_ID } from '../data';
 import { ArrowLeft } from '../ui/icons';
 
 const ATTACK_ICON = '/assets/duel-buttons/mobile/attack.webp';
@@ -14,12 +14,14 @@ interface Props {
   ionaDefeatCount?: number;
   royalGuardUnlocked?: boolean;
   royalGuardDefeatCount?: number;
+  dartzUnlocked?: boolean;
+  dartzDefeatCount?: number;
   onBack: () => void;
   onSelectDuelist: (duelistId: number) => void;
 }
 
 /** Lista de oponentes disponíveis no Free Duel; todos usam o fluxo normal de partida. */
-export function FreeDuelScreen({ simonUnlocked, simonDefeatCount, ionaUnlocked = false, ionaDefeatCount = 0, royalGuardUnlocked = false, royalGuardDefeatCount = 0, onBack, onSelectDuelist }: Props) {
+export function FreeDuelScreen({ simonUnlocked, simonDefeatCount, ionaUnlocked = false, ionaDefeatCount = 0, royalGuardUnlocked = false, royalGuardDefeatCount = 0, dartzUnlocked = false, dartzDefeatCount = 0, onBack, onSelectDuelist }: Props) {
   const [leaving, setLeaving] = useState(false);
   const navigatingRef = useRef(false);
   const transitionTimer = useRef<number | null>(null);
@@ -55,7 +57,7 @@ export function FreeDuelScreen({ simonUnlocked, simonDefeatCount, ionaUnlocked =
     transitionTimer.current = window.setTimeout(finishNavigation, ROUTE_SETTLE_MS);
   }
 
-  const hasAvailableDuelists = ionaUnlocked || simonUnlocked || royalGuardUnlocked;
+  const hasAvailableDuelists = ionaUnlocked || simonUnlocked || royalGuardUnlocked || dartzUnlocked;
 
   return (
     <main
@@ -158,6 +160,32 @@ export function FreeDuelScreen({ simonUnlocked, simonDefeatCount, ionaUnlocked =
                 aria-hidden="true"
               >
                 {royalGuardDefeatCount}
+              </span>
+              <img className="free-duelist-card__action" src={ATTACK_ICON} alt="" aria-hidden="true" draggable={false} />
+            </button>
+          )}
+
+          {dartzUnlocked && (
+            <button
+              type="button"
+              className="free-duelist-card"
+              onClick={() => leaveTo(() => onSelectDuelist(DARTZ_DUELIST_ID), true)}
+              data-testid="free-duel-dartz"
+              aria-label={`Iniciar duelo contra Dartz, Rei de Atlântida. Derrotado ${dartzDefeatCount} ${dartzDefeatCount === 1 ? 'vez' : 'vezes'}`}
+            >
+              <span className="free-duelist-card__portrait">
+                <img src="/assets/portraits/dartz-centered.webp" alt="" draggable={false} />
+              </span>
+              <span className="free-duelist-card__copy">
+                <strong>DARTZ</strong>
+                <small>REI DE ATLÂNTIDA</small>
+              </span>
+              <span
+                className="free-duelist-card__wins"
+                data-testid="free-duel-dartz-defeats"
+                aria-hidden="true"
+              >
+                {dartzDefeatCount}
               </span>
               <img className="free-duelist-card__action" src={ATTACK_ICON} alt="" aria-hidden="true" draggable={false} />
             </button>

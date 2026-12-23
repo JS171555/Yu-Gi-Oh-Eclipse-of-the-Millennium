@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Arena } from './components/Arena';
-import { IONA_DUEL_SCENERY } from './components/ArenaScenery';
+import { DARTZ_DUEL_SCENERY, IONA_DUEL_SCENERY } from './components/ArenaScenery';
+import { DartzStarrySky } from './components/DartzStarrySky';
 import { DeckEditor } from './components/DeckEditor';
 import { DuelEntry } from './components/DuelEntry';
 import { FreeDuelScreen } from './components/FreeDuelScreen';
@@ -19,23 +20,26 @@ import { MillenniumWelcomeScreen } from './components/MillenniumWelcomeScreen';
 import { SIMON_POST_DUEL_DIALOGUES } from './data/simonIntro';
 import { ROYAL_GUARD_INTRO_DIALOGUES } from './data/royalGuardIntro';
 import { IONA_INTRO_DIALOGUES, IONA_REDEMPTION_DIALOGUES } from './data/ionaIntro';
-import { IONA_DUELIST_ID, ROYAL_GUARD_DUELIST_ID } from './data';
+import { DARTZ_INTRO_DIALOGUES, DARTZ_INTRO_PROMPT, DARTZ_INTRO_TITLE } from './data/dartzIntro';
+import { DARTZ_DUELIST_ID, IONA_DUELIST_ID, ROYAL_GUARD_DUELIST_ID } from './data';
+import { getOpponentPortraitSrc } from './ui/duelistPortraits';
 import { FIRST_OPPONENT_ID, useGameStore } from './store/gameStore';
 import { startNewDuel } from './ui/actions';
-import { getIonaDefeatCount, getRoyalGuardDefeatCount, getSimonDefeatCount, hasCompletedMillenniumWelcome, hasDefeatedIona, hasDefeatedRoyalGuard, hasDefeatedSimon, markMillenniumWelcomeComplete, recordIonaVictory, recordRoyalGuardVictory, recordSimonVictory } from './ui/freeDuelProgress';
-import { getDuelReturnStep, shouldShowIonaRedemptionDialogue, shouldShowSimonPostDuelDialogue, type DuelOrigin } from './ui/storyFlow';
+import { getDartzDefeatCount, hasDefeatedDartz, recordDartzVictory, getIonaDefeatCount, getRoyalGuardDefeatCount, getSimonDefeatCount, hasCompletedMillenniumWelcome, hasDefeatedIona, hasDefeatedRoyalGuard, hasDefeatedSimon, markMillenniumWelcomeComplete, recordIonaVictory, recordRoyalGuardVictory, recordSimonVictory } from './ui/freeDuelProgress';
+import { getDuelReturnStep, shouldShowDartzEpilogue, shouldShowIonaRedemptionDialogue, shouldShowSimonPostDuelDialogue, type DuelOrigin } from './ui/storyFlow';
 import { useUiStore } from './ui/uiStore';
 import { useAuthStore } from './store/authStore';
 import { forgetAllScreens, forgetScreen, popHistory, pushHistory } from './ui/navigationHistory';
 import { useScrollMemory } from './ui/useScreenMemory';
 
 type EntryPhase = 'idle' | 'duelists' | 'field' | 'scene' | 'lp';
-type OpeningStep = 'splash' | 'intro-video' | 'auth' | 'welcome' | 'menu' | 'settings' | 'special-events' | 'card-shop' | 'deck' | 'free-duel' | 'online' | 'simon' | 'iona-intro' | 'simon-post-duel' | 'royal-guard-dialogue' | 'iona-post-duel';
+type OpeningStep = 'splash' | 'intro-video' | 'auth' | 'welcome' | 'menu' | 'settings' | 'special-events' | 'card-shop' | 'deck' | 'free-duel' | 'online' | 'simon' | 'iona-intro' | 'simon-post-duel' | 'royal-guard-dialogue' | 'iona-post-duel' | 'dartz-intro' | 'dartz-post-duel';
 
 const SIMON_RESULT_HOLD_MS = 3_000;
 const POST_DUEL_TRANSITION_SWAP_MS = 900;
 const POST_DUEL_TRANSITION_FALLBACK_MS = 2_300;
 const IONA_RESULT_HOLD_MS = 3_000;
+const DARTZ_RESULT_HOLD_MS = 3_000;
 
 /** Fluxo inicial e telas do menu; o Free Duel reutiliza o fluxo normal de duelo. */
 export function App() {
@@ -71,6 +75,10 @@ export function App() {
   const [ionaDefeatCount, setIonaDefeatCount] = useState(() => getIonaDefeatCount());
   const [royalGuardUnlocked, setRoyalGuardUnlocked] = useState(() => hasDefeatedRoyalGuard());
   const [royalGuardDefeatCount, setRoyalGuardDefeatCount] = useState(() => getRoyalGuardDefeatCount());
+  const [dartzUnlocked, setDartzUnlocked] = useState(() => hasDefeatedDartz());
+  const [dartzDefeatCount, setDartzDefeatCount] = useState(() => getDartzDefeatCount());
+  const [firstDartzVictory, setFirstDartzVictory] = useState(false);
+  const dartzPostDuelReturnStepRef = useRef<'menu' | 'free-duel'>('menu');
   const [firstIonaVictory, setFirstIonaVictory] = useState(false);
   const [ionaTransformationActive, setIonaTransformationActive] = useState(false);
   const victoryRecordedForCurrentGame = useRef(false);
@@ -84,6 +92,7 @@ export function App() {
   const [presentedMatchSeq, setPresentedMatchSeq] = useState(0);
   const [postDuelTransition, setPostDuelTransition] = useState(false);
   const showSimonPostDuelDialogue = shouldShowSimonPostDuelDialogue(duelOriginRef.current, game);
+  const showDartzEpilogue = shouldShowDartzEpilogue(firstDartzVictory, game);
   const showIonaRedemptionDialogue = shouldShowIonaRedemptionDialogue(firstIonaVictory, game);
 
   useEffect(() => { initAuth(); }, [initAuth]);
@@ -112,6 +121,8 @@ export function App() {
     setIonaDefeatCount(getIonaDefeatCount());
     setRoyalGuardUnlocked(hasDefeatedRoyalGuard());
     setRoyalGuardDefeatCount(getRoyalGuardDefeatCount());
+    setDartzUnlocked(hasDefeatedDartz());
+    setDartzDefeatCount(getDartzDefeatCount());
   }, [authUser?.id, authDataRevision]);
 
   useEffect(() => {
@@ -128,6 +139,7 @@ export function App() {
     if (!game?.winner) {
       victoryRecordedForCurrentGame.current = false;
       setFirstIonaVictory(false);
+      setFirstDartzVictory(false);
       return;
     }
     if (victoryRecordedForCurrentGame.current) return;
@@ -142,6 +154,13 @@ export function App() {
       setIonaUnlocked(true);
       setIonaDefeatCount((count) => Math.max(count + 1, getIonaDefeatCount()));
       setFirstIonaVictory(wasIonaFirstVictory);
+      progressRecorded = true;
+    }
+    const wasDartzFirstVictory = dartzDefeatCount === 0;
+    if (recordDartzVictory(game)) {
+      setDartzUnlocked(true);
+      setDartzDefeatCount((count) => Math.max(count + 1, getDartzDefeatCount()));
+      setFirstDartzVictory(wasDartzFirstVictory);
       progressRecorded = true;
     }
     if (recordRoyalGuardVictory(game)) {
@@ -171,6 +190,7 @@ export function App() {
 
   const startDuel = useCallback((duelistId = FIRST_OPPONENT_ID) => {
     setFirstIonaVictory(false);
+    setFirstDartzVictory(false);
     setIonaTransformationActive(false);
     ionaTransformationStartedRef.current = false;
     setEntryPhase('duelists');
@@ -180,6 +200,10 @@ export function App() {
     duelOriginRef.current = 'demo';
     setOpeningStep('simon');
   }, []);
+  const enterDartzIntro = useCallback(() => {
+    duelOriginRef.current = 'dartz-intro';
+    setOpeningStep('dartz-intro');
+  }, [setOpeningStep]);
   const enterIonaIntro = useCallback(() => {
     duelOriginRef.current = 'iona-intro';
     setOpeningStep('iona-intro');
@@ -215,6 +239,22 @@ export function App() {
     duelOriginRef.current = 'iona-intro';
     startDuel(IONA_DUELIST_ID);
   }, [startDuel]);
+  const startDartzDuel = useCallback(() => {
+    duelOriginRef.current = 'dartz-intro';
+    startDuel(DARTZ_DUELIST_ID);
+  }, [startDuel]);
+  const startDartzPostDuel = useCallback(() => {
+    if (!showDartzEpilogue) return;
+    dartzPostDuelReturnStepRef.current = duelOriginRef.current === 'free-duel' ? 'free-duel' : 'menu';
+    duelOriginRef.current = null;
+    useGameStore.getState().leaveGame();
+    setEntryPhase('idle');
+    setOpeningStep('dartz-post-duel');
+  }, [showDartzEpilogue, setOpeningStep]);
+  const finishDartzPostDuel = useCallback(() => {
+    setFirstDartzVictory(false);
+    setOpeningStep(dartzPostDuelReturnStepRef.current);
+  }, [setOpeningStep]);
   const startRoyalGuardDuel = useCallback(() => {
     duelOriginRef.current = 'royal-guard-story';
     startDuel(ROYAL_GUARD_DUELIST_ID);
@@ -343,11 +383,7 @@ export function App() {
           playerName={game.players.player.name}
           opponentName={game.players.opponent.name}
           playerPortraitSrc={online ? '/assets/portraits/yugi-muto-centered.webp' : undefined}
-          opponentPortraitSrc={online ? '/assets/portraits/yugi-muto-centered.webp' : (game.opponentId === ROYAL_GUARD_DUELIST_ID
-            ? '/assets/portraits/royal-guard-centered.webp'
-            : game.opponentId === IONA_DUELIST_ID
-              ? '/assets/portraits/iona-demon-centered.webp'
-              : '/assets/portraits/simon-muran-centered.webp')}
+          opponentPortraitSrc={online ? '/assets/portraits/yugi-muto-centered.webp' : getOpponentPortraitSrc(game.opponentId)}
           onComplete={finishDuelistPresentation}
         />
       );
@@ -360,10 +396,10 @@ export function App() {
           onMenu={online ? returnToOnline : returnToMenu}
           resultAutoContinueAfterMs={showSimonPostDuelDialogue
             ? SIMON_RESULT_HOLD_MS
-            : showIonaRedemptionDialogue ? IONA_RESULT_HOLD_MS : undefined}
+            : showIonaRedemptionDialogue ? IONA_RESULT_HOLD_MS : showDartzEpilogue ? DARTZ_RESULT_HOLD_MS : undefined}
           onResultAutoContinue={showSimonPostDuelDialogue
             ? startSimonPostDuelTransition
-            : showIonaRedemptionDialogue ? startIonaPostDuelTransition : undefined}
+            : showIonaRedemptionDialogue ? startIonaPostDuelTransition : showDartzEpilogue ? startDartzPostDuel : undefined}
           introActive={entryPhase === 'field'}
           onIntroComplete={finishFieldEntry}
           sceneRevealActive={entryPhase === 'scene'}
@@ -403,11 +439,11 @@ export function App() {
     />;
   }
   if (openingStep === 'settings') return <SettingsScreen onBack={goBack} onLogout={logout} />;
-  if (openingStep === 'special-events') return <SpecialEventsScreen ionaUnlocked={ionaUnlocked} ionaDefeatCount={ionaDefeatCount} onBack={goBack} onStartEvent={enterIonaIntro} />;
+  if (openingStep === 'special-events') return <SpecialEventsScreen ionaUnlocked={ionaUnlocked} ionaDefeatCount={ionaDefeatCount} dartzUnlocked={dartzUnlocked} dartzDefeatCount={dartzDefeatCount} onBack={goBack} onStartEvent={enterIonaIntro} onStartDartzEvent={enterDartzIntro} />;
   if (openingStep === 'card-shop') return <DeckShopScreen onBack={goBack} />;
   if (openingStep === 'deck') return <DeckEditor onBack={goBack} backLabel={navStackRef.current[navStackRef.current.length - 1] === 'online' ? 'Voltar ao PvP online' : undefined} />;
   if (openingStep === 'free-duel') {
-    return <FreeDuelScreen simonUnlocked={simonUnlocked} simonDefeatCount={simonDefeatCount} ionaUnlocked={ionaUnlocked} ionaDefeatCount={ionaDefeatCount} royalGuardUnlocked={royalGuardUnlocked} royalGuardDefeatCount={royalGuardDefeatCount} onBack={goBack} onSelectDuelist={startFreeDuel} />;
+    return <FreeDuelScreen simonUnlocked={simonUnlocked} simonDefeatCount={simonDefeatCount} ionaUnlocked={ionaUnlocked} ionaDefeatCount={ionaDefeatCount} royalGuardUnlocked={royalGuardUnlocked} royalGuardDefeatCount={royalGuardDefeatCount} dartzUnlocked={dartzUnlocked} dartzDefeatCount={dartzDefeatCount} onBack={goBack} onSelectDuelist={startFreeDuel} />;
   }
   if (openingStep === 'online') return <OnlinePvpScreen onBack={goBack} onOpenDeck={enterDeckEditor} />;
   if (openingStep === 'simon') return <SimonIntro onComplete={startDuel} cinematicEntry />;
@@ -425,6 +461,22 @@ export function App() {
       variant="iona"
     />;
   }
+  if (openingStep === 'dartz-intro') {
+    return <SimonIntro
+      key="dartz-intro"
+      onComplete={startDartzDuel}
+      dialogues={DARTZ_INTRO_DIALOGUES}
+      sceneLabel="Introdução narrativa de Dartz"
+      dataTestId="dartz-intro-dialogue"
+      finalPrompt={DARTZ_INTRO_PROMPT}
+      backgroundSrc={DARTZ_DUEL_SCENERY.desktopSrc}
+      mobileBackgroundSrc={DARTZ_DUEL_SCENERY.mobileSrc}
+      characterSrc="/assets/intro/dartz-winter.webp"
+      chapterTitle={DARTZ_INTRO_TITLE}
+      variant="dartz"
+    />;
+  }
+  if (openingStep === 'dartz-post-duel') return <DartzStarrySky onComplete={finishDartzPostDuel} />;
   if (openingStep === 'iona-post-duel') {
     return <SimonIntro
       onComplete={finishIonaPostDuelDialogue}

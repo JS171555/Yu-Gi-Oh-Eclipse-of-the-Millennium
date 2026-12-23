@@ -6,6 +6,8 @@ const IONA_DEFEATED_KEY = 'eclipse-millennium:iona-defeated';
 const IONA_DEFEAT_COUNT_KEY = 'eclipse-millennium:iona-defeat-count';
 const ROYAL_GUARD_DEFEATED_KEY = 'eclipse-millennium:royal-guard-defeated';
 const ROYAL_GUARD_DEFEAT_COUNT_KEY = 'eclipse-millennium:royal-guard-defeat-count';
+const DARTZ_DEFEATED_KEY = 'eclipse-millennium:dartz-defeated';
+const DARTZ_DEFEAT_COUNT_KEY = 'eclipse-millennium:dartz-defeat-count';
 const GUEST_WELCOME_COMPLETE_KEY = 'eclipse-millennium:millennium-chest-complete';
 const USER_WELCOME_COMPLETE_KEY_PREFIX = `${GUEST_WELCOME_COMPLETE_KEY}:user:`;
 
@@ -13,6 +15,7 @@ export interface ProgressSnapshot {
   simonDefeatCount: number;
   ionaDefeatCount: number;
   royalGuardDefeatCount: number;
+  dartzDefeatCount: number;
   millenniumChestComplete: boolean;
 }
 
@@ -55,6 +58,7 @@ export function readProgress(storage: ProgressStorage | null = browserStorage(),
     simonDefeatCount: readCount(SIMON_DEFEAT_COUNT_KEY, SIMON_DEFEATED_KEY, storage),
     ionaDefeatCount: readCount(IONA_DEFEAT_COUNT_KEY, IONA_DEFEATED_KEY, storage),
     royalGuardDefeatCount: readCount(ROYAL_GUARD_DEFEAT_COUNT_KEY, ROYAL_GUARD_DEFEATED_KEY, storage),
+    dartzDefeatCount: readCount(DARTZ_DEFEAT_COUNT_KEY, DARTZ_DEFEATED_KEY, storage),
     millenniumChestComplete: hasCompletedMillenniumWelcome(userId, storage),
   };
 }
@@ -64,9 +68,11 @@ export function applyProgress(progress: ProgressSnapshot, storage: ProgressStora
     storage?.setItem(SIMON_DEFEAT_COUNT_KEY, String(progress.simonDefeatCount));
     storage?.setItem(IONA_DEFEAT_COUNT_KEY, String(progress.ionaDefeatCount));
     storage?.setItem(ROYAL_GUARD_DEFEAT_COUNT_KEY, String(progress.royalGuardDefeatCount));
+    storage?.setItem(DARTZ_DEFEAT_COUNT_KEY, String(progress.dartzDefeatCount ?? 0));
     storage?.setItem(SIMON_DEFEATED_KEY, String(progress.simonDefeatCount > 0));
     storage?.setItem(IONA_DEFEATED_KEY, String(progress.ionaDefeatCount > 0));
     storage?.setItem(ROYAL_GUARD_DEFEATED_KEY, String(progress.royalGuardDefeatCount > 0));
+    storage?.setItem(DARTZ_DEFEATED_KEY, String((progress.dartzDefeatCount ?? 0) > 0));
   } catch { /* a sessão continua válida */ }
   if (progress.millenniumChestComplete || hasCompletedMillenniumWelcome(userId, storage)) {
     markMillenniumWelcomeComplete(userId, storage);
@@ -82,6 +88,8 @@ export function clearProgress(storage: ClearProgressStorage | null = browserClea
       IONA_DEFEAT_COUNT_KEY,
       ROYAL_GUARD_DEFEATED_KEY,
       ROYAL_GUARD_DEFEAT_COUNT_KEY,
+      DARTZ_DEFEATED_KEY,
+      DARTZ_DEFEAT_COUNT_KEY,
     ]) storage?.removeItem(key);
   } catch { /* a sessão continua válida */ }
 }
@@ -116,6 +124,18 @@ export function recordRoyalGuardVictory(game: Pick<GameState, 'winner' | 'player
   try {
     storage?.setItem(ROYAL_GUARD_DEFEATED_KEY, 'true');
     storage?.setItem(ROYAL_GUARD_DEFEAT_COUNT_KEY, String(nextCount));
+  } catch { /* sessão continua */ }
+  return true;
+}
+
+export function hasDefeatedDartz(storage: ProgressStorage | null = browserStorage()): boolean { return getDartzDefeatCount(storage) > 0; }
+export function getDartzDefeatCount(storage: ProgressStorage | null = browserStorage()): number { return readCount(DARTZ_DEFEAT_COUNT_KEY, DARTZ_DEFEATED_KEY, storage); }
+export function recordDartzVictory(game: Pick<GameState, 'winner' | 'players'>, dartzName = 'Dartz', storage: ProgressStorage | null = browserStorage()): boolean {
+  if (game.winner !== 'player' || game.players.opponent.name !== dartzName) return false;
+  const nextCount = getDartzDefeatCount(storage) + 1;
+  try {
+    storage?.setItem(DARTZ_DEFEATED_KEY, 'true');
+    storage?.setItem(DARTZ_DEFEAT_COUNT_KEY, String(nextCount));
   } catch { /* sessão continua */ }
   return true;
 }

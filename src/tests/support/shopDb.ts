@@ -39,6 +39,7 @@ export async function createShopDb(options: { applyMigration?: boolean } = {}): 
     '20261221000000_deck_shop.sql',
     '20261222000000_shop_featured.sql',
     '20261223000000_shop_catalog_added_at.sql',
+    '20261224000000_shop_dartz_drops.sql',
   ].map((file) => readFileSync(`supabase/migrations/${file}`, 'utf8')).join('\n');
   const applyMigration = async () => { await db.exec(migration); };
   if (options.applyMigration !== false) await applyMigration();

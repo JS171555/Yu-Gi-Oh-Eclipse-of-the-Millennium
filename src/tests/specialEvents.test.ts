@@ -44,6 +44,7 @@ describe('tela de Eventos Especiais', () => {
     const markup = renderToStaticMarkup(createElement(SpecialEventsScreen, eventProps({
       ionaUnlocked: true,
       ionaDefeatCount: 2,
+      dartzUnlocked: true,
     })));
 
     expect(markup).toContain('ALMA LIBERTA · 2 VITÓRIAS');
