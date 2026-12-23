@@ -33,15 +33,9 @@ function useMobileMenu(): boolean {
   }, []);
   return mobile;
 }
-/** Distribuição do menu móvel: destaque, modos online, atalhos, em breve e utilitários. */
-const MOBILE_ROWS = [
-  ['demo'],
-  ['online', 'free-duel'],
-  ['deck', 'card-shop', 'special-events'],
-  ['campaign', 'oracle'],
-  ['settings', 'logout'],
-] as const;
-const MOBILE_ROW_KIND = ['hero', 'wide', 'tile', 'soon', 'util'] as const;
+/** Menu móvel: ícones de sistema/extras no topo e barra inferior com os modos principais (DEMO ao centro). */
+const MOBILE_TOP = ['special-events', 'campaign', 'oracle', 'settings', 'logout'] as const;
+const MOBILE_DOCK = ['online', 'free-duel', 'demo', 'deck', 'card-shop'] as const;
 const SOON_IDS: readonly string[] = ['campaign', 'oracle'];
 
 const MENU_OPTIONS = [
@@ -179,7 +173,7 @@ export function TitleScreen({ onStart, onDeck, onOpenFreeDuel, onOpenSpecialEven
 
   return (
     <main
-      className={`main-menu-screen${isEntering ? ' is-entering' : ''}${isAuth ? ' is-auth' : ''}${isEntering || isAuth || swappedRef.current ? ' is-animated' : ''}${leavingTarget ? ` is-leaving is-${leavingTarget}-leaving` : ''}${optionLaunching ? ' is-option-launching' : ''}${exiting ? ' is-exiting' : ''}`}
+      className={`main-menu-screen${isMobileMenu && !isAuth ? ' is-mobile-menu' : ''}${isEntering ? ' is-entering' : ''}${isAuth ? ' is-auth' : ''}${isEntering || isAuth || swappedRef.current ? ' is-animated' : ''}${leavingTarget ? ` is-leaving is-${leavingTarget}-leaving` : ''}${optionLaunching ? ' is-option-launching' : ''}${exiting ? ' is-exiting' : ''}`}
       data-testid={isAuth ? 'auth-screen' : 'main-menu'}
       aria-label={isAuth ? 'Entrada do jogo' : 'Menu principal'}
     >
@@ -201,38 +195,7 @@ export function TitleScreen({ onStart, onDeck, onOpenFreeDuel, onOpenSpecialEven
           </header>
           <div className={`main-menu__stage${stageLeaving ? ' is-stage-leaving' : ''}`} inert={stageLeaving}>
             <div className="main-menu__stage-content" key={shownStage}>
-              {isAuth ? lastAuthRef.current : isMobileMenu ? (
-                <nav className="main-menu__mobile" aria-label="Navegação principal" data-menu-order={MENU_OPTIONS.map(({ id }) => id).join(',')}>
-                  {MOBILE_ROWS.map((row, rowIndex) => (
-                    <div key={rowIndex} className={`mm-row mm-row--${MOBILE_ROW_KIND[rowIndex]}`}>
-                      {row.map((id, colIndex) => {
-                        const option = MENU_OPTIONS.find((o) => o.id === id)!;
-                        const soon = SOON_IDS.includes(id);
-                        return (
-                          <button
-                            key={id}
-                            type="button"
-                            className={`mm-tile mm-tile--${MOBILE_ROW_KIND[rowIndex]} is-${id}${soon ? ' is-soon' : ''}`}
-                            style={{ '--mm-i': rowIndex * 3 + colIndex } as CSSProperties}
-                            onClick={() => activateOption(id)}
-                            disabled={leavingTarget !== null || optionLaunching || exiting}
-                            data-testid={`menu-${id}`}
-                            data-action={id === 'demo' ? 'start-battle' : undefined}
-                            aria-label={`Selecionar ${option.label}`}
-                          >
-                            <img className="mm-tile__icon" src={option.icon} width={192} height={192} alt="" aria-hidden="true" decoding="async" draggable={false} />
-                            <span className="mm-tile__copy">
-                              <strong>{option.label}</strong>
-                              <small>{option.subtitle}</small>
-                            </span>
-                            {soon ? <em className="mm-tile__soon">EM BREVE</em> : null}
-                          </button>
-                        );
-                      })}
-                    </div>
-                  ))}
-                </nav>
-              ) : (
+              {isAuth ? lastAuthRef.current : isMobileMenu ? null : (
                 <nav className={`main-menu__circular-nav is-${selectionDirection}`} aria-label="Navegação principal" data-menu-order={MENU_OPTIONS.map(({ id }) => id).join(',')}>
                   <div className="main-menu__orb-wrap">
                     <span className="main-menu__orb-halo" aria-hidden="true" />
@@ -268,6 +231,50 @@ export function TitleScreen({ onStart, onDeck, onOpenFreeDuel, onOpenSpecialEven
           </div>
         </section>
       </div>
+      {isMobileMenu && !isAuth ? (
+        <nav className="main-menu__mobile" aria-label="Navegação principal" data-menu-order={MENU_OPTIONS.map(({ id }) => id).join(',')}>
+          <div className="mm-top">
+            {MOBILE_TOP.map((id, i) => {
+              const option = MENU_OPTIONS.find((o) => o.id === id)!;
+              return (
+                <button
+                  key={id}
+                  type="button"
+                  className={`mm-chip is-${id}${SOON_IDS.includes(id) ? ' is-soon' : ''}`}
+                  style={{ '--mm-i': i } as CSSProperties}
+                  onClick={() => activateOption(id)}
+                  disabled={leavingTarget !== null || optionLaunching || exiting}
+                  data-testid={`menu-${id}`}
+                  aria-label={`Selecionar ${option.label}`}
+                >
+                  <img src={option.icon} width={192} height={192} alt="" aria-hidden="true" decoding="async" draggable={false} />
+                </button>
+              );
+            })}
+          </div>
+          <div className="mm-dock">
+            {MOBILE_DOCK.map((id, i) => {
+              const option = MENU_OPTIONS.find((o) => o.id === id)!;
+              return (
+                <button
+                  key={id}
+                  type="button"
+                  className={`mm-tab is-${id}`}
+                  style={{ '--mm-i': i } as CSSProperties}
+                  onClick={() => activateOption(id)}
+                  disabled={leavingTarget !== null || optionLaunching || exiting}
+                  data-testid={`menu-${id}`}
+                  data-action={id === 'demo' ? 'start-battle' : undefined}
+                  aria-label={`Selecionar ${option.label}`}
+                >
+                  <span className="mm-tab__art"><img src={option.icon} width={192} height={192} alt="" aria-hidden="true" decoding="async" draggable={false} /></span>
+                  <strong>{option.label}</strong>
+                </button>
+              );
+            })}
+          </div>
+        </nav>
+      ) : null}
       {isMobileMenu && launchOption ? (
         <div className="main-menu__launch" aria-hidden="true">
           <div className="main-menu__orb-wrap">
