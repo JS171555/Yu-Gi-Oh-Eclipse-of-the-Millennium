@@ -1673,9 +1673,14 @@ button:focus-visible {
 .card-modal [data-testid="monster-actions"] > .flex { gap: 6px; }
 .card-modal [data-testid="monster-actions"] > p { margin: 0; line-height: 1.2; }
 
-/* Selo NOVA nas cartas recém-adquiridas (drop ou compra); some ao tocar na carta */
+/* Indicador NOVA nas cartas recém-adquiridas (drop ou compra); some ao tocar na carta.
+   Barra de acento + brilho estático suave na linha, e um selo dourado com cintilar leve (só transform/opacity). */
 .deck-collection-row { position: relative; }
-.deck-collection-row.is-new { border-color: rgba(245, 217, 143, .85); background: linear-gradient(90deg, rgba(245, 217, 143, .18), rgba(245, 217, 143, .04)); box-shadow: 0 0 14px -4px rgba(245, 217, 143, .6); animation: deck-new-pulse 2.4s ease-in-out infinite; }
-.deck-new-badge { position: absolute; top: -6px; left: 8px; padding: 3px 8px; border-radius: 8px; color: #2a1a02; background: linear-gradient(180deg, #fff1c2, #d9b25a); font: 800 9px/1 var(--font-display); letter-spacing: .14em; box-shadow: 0 2px 6px rgba(0, 0, 0, .5); pointer-events: none; }
-@keyframes deck-new-pulse { 0%, 100% { box-shadow: 0 0 10px -4px rgba(245, 217, 143, .45); } 50% { box-shadow: 0 0 18px -2px rgba(245, 217, 143, .85); } }
-@media (prefers-reduced-motion: reduce) { .deck-collection-row.is-new { animation: none; } }
+.deck-collection-row.is-new { border-color: rgba(245, 217, 143, .7); background: linear-gradient(90deg, rgba(245, 217, 143, .16), rgba(245, 217, 143, .03) 70%); box-shadow: 0 0 16px -8px rgba(245, 217, 143, .7), inset 0 1px 0 rgba(255, 236, 184, .12); }
+.deck-collection-row.is-new::before { content: ""; position: absolute; top: 6px; bottom: 6px; left: 0; width: 3px; border-radius: 0 3px 3px 0; background: linear-gradient(180deg, #fff1c2, #d9b25a 60%, #a97a22); box-shadow: 0 0 8px rgba(245, 217, 143, .7); pointer-events: none; }
+.deck-new-badge { position: absolute; z-index: 2; top: -8px; left: 10px; display: inline-flex; align-items: center; gap: 4px; overflow: hidden; padding: 4px 9px 4px 7px; border: 1px solid rgba(255, 241, 194, .85); border-radius: 999px; color: #2a1a02; background: linear-gradient(180deg, #fff3c9, #e2bd68 55%, #c4953a); font: 800 9px/1 var(--font-display); letter-spacing: .16em; text-shadow: 0 1px 0 rgba(255, 255, 255, .35); box-shadow: 0 3px 8px rgba(0, 0, 0, .55), 0 0 10px -2px rgba(245, 217, 143, .65); pointer-events: none; animation: deck-new-pop 360ms cubic-bezier(.2, .9, .25, 1.3) both; }
+.deck-new-badge::before { content: ""; width: 6px; height: 6px; background: #2a1a02; clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%); }
+.deck-new-badge::after { content: ""; position: absolute; inset: 0; background: linear-gradient(100deg, transparent 35%, rgba(255, 255, 255, .75) 50%, transparent 65%); transform: translateX(-120%); animation: deck-new-shine 3.2s ease-in-out 600ms infinite; }
+@keyframes deck-new-pop { from { opacity: 0; transform: translateY(4px) scale(.8); } to { opacity: 1; transform: none; } }
+@keyframes deck-new-shine { 0%, 60% { transform: translateX(-120%); } 100% { transform: translateX(120%); } }
+@media (prefers-reduced-motion: reduce) { .deck-new-badge, .deck-new-badge::after { animation: none; } .deck-new-badge::after { display: none; } }
