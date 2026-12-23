@@ -1079,7 +1079,11 @@ button:focus-visible {
   left: max(18px, env(safe-area-inset-left));
 }
 
+/* O título acompanha o botão Voltar: mesma linha, centro vertical comum. */
+.settings-header .screen-title { position: fixed; z-index: 2; top: max(18px, env(safe-area-inset-top)); left: 50%; display: flex; height: 42px; align-items: center; justify-content: center; transform: translateX(-50%); pointer-events: none; }
+
 @media (max-width: 767px) {
+  .settings-header .screen-title { top: max(12px, env(safe-area-inset-top)); }
   .btn-menu-return {
     width: 42px;
     min-width: 42px;
