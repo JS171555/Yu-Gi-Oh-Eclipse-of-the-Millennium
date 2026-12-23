@@ -3290,7 +3290,7 @@ button:focus-visible {
     linear-gradient(180deg, rgba(5, 4, 14, .04), rgba(5, 4, 14, .04) 48%, rgba(4, 3, 12, .46) 100%),
     radial-gradient(ellipse at 50% 30%, transparent 30%, rgba(3, 2, 9, .42) 100%);
 }
-.simon-intro--dartz .simon-intro__character { aspect-ratio: 1002 / 1452; object-fit: contain; }
+.simon-intro--dartz .simon-intro__character { aspect-ratio: 810 / 993; object-fit: contain; }
 .simon-intro--dartz .simon-intro__chapter { color: rgba(226, 236, 255, .9); text-shadow: 0 2px 14px #000, 0 0 18px rgba(130, 110, 210, .5); }
 .simon-intro--dartz .simon-intro__dialogue {
   width: min(57vw, 780px);
