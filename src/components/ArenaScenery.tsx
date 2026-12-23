@@ -1,6 +1,6 @@
-import { IONA_DUELIST_ID, ROYAL_GUARD_DUELIST_ID } from '../data';
+import { DARTZ_DUELIST_ID, IONA_DUELIST_ID, ROYAL_GUARD_DUELIST_ID } from '../data';
 
-export type DuelSceneryId = 'simon' | 'iona' | 'royal-guard';
+export type DuelSceneryId = 'simon' | 'iona' | 'royal-guard' | 'dartz';
 
 export interface DuelScenery {
   id: DuelSceneryId;
@@ -26,7 +26,14 @@ export const ROYAL_GUARD_DUEL_SCENERY: DuelScenery = {
   mobileSrc: '/assets/intro/palace-main-corridor.webp',
 };
 
+export const DARTZ_DUEL_SCENERY: DuelScenery = {
+  id: 'dartz',
+  desktopSrc: '/assets/intro/dartz-winter-desktop.webp',
+  mobileSrc: '/assets/intro/dartz-winter-mobile.webp',
+};
+
 export function getDuelScenery(opponentId: number): DuelScenery {
+  if (opponentId === DARTZ_DUELIST_ID) return DARTZ_DUEL_SCENERY;
   if (opponentId === ROYAL_GUARD_DUELIST_ID) return ROYAL_GUARD_DUEL_SCENERY;
   return opponentId === IONA_DUELIST_ID ? IONA_DUEL_SCENERY : SIMON_DUEL_SCENERY;
 }

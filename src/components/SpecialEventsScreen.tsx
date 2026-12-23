@@ -1,15 +1,21 @@
-import { useCallback, useEffect, useRef, useState, type AnimationEvent, type CSSProperties } from 'react';
+import { useCallback, useEffect, useRef, useState, type AnimationEvent, type CSSProperties, type ReactNode } from 'react';
 import { ArrowLeft } from '../ui/icons';
 
 interface Props {
   ionaUnlocked: boolean;
   ionaDefeatCount: number;
+  dartzUnlocked?: boolean;
+  dartzDefeatCount?: number;
   onBack: () => void;
   onStartEvent: () => void;
+  onStartDartzEvent?: () => void;
 }
 
+type EventId = 'iona' | 'dartz';
+
 const EVENT_SUMMARY = 'Nas ruínas submersas da antiga Atlântida, uma alma permanece aprisionada pela escuridão. Enfrente Iona em sua forma demoníaca e liberte-a da maldição.';
-/** Deve acompanhar a duração de `special-event-red-suspense` em index.css. */
+const DARTZ_EVENT_SUMMARY = 'Uma noite especial desperta antigas lembranças nas ruínas de Atlântida. Entre a neve e as luzes de um reino esquecido, Dartz relembra aquilo que o tempo jamais conseguiu apagar.';
+/** Deve acompanhar a duração de `special-event-red-suspense` em index.css (a cor é configurável; o tempo é o mesmo). */
 const EVENT_TRANSITION_MS = 2_800;
 const REDUCED_TRANSITION_MS = 500;
 const TRANSITION_FALLBACK_MS = 150;
@@ -22,35 +28,35 @@ const MOTES = Array.from({ length: 14 }, (_, index) => ({
   '--mote-time': `${11 + (index % 5) * 2.2}s`,
 }) as CSSProperties);
 
-/** Catálogo de eventos especiais; a aventura de Iona reutiliza o fluxo narrativo já existente. */
-export function SpecialEventsScreen({ ionaUnlocked, ionaDefeatCount, onBack, onStartEvent }: Props) {
-  const [transitioning, setTransitioning] = useState(false);
+function progressText(completed: boolean, count: number, doneLabel: string, doneWithCount: string) {
+  if (!completed) return 'DESAFIO DISPONÍVEL';
+  return count > 0 ? `${doneWithCount} · ${count} ${count === 1 ? 'VITÓRIA' : 'VITÓRIAS'}` : doneLabel;
+}
+
+/** Catálogo de eventos especiais; cada evento reutiliza o fluxo narrativo e a transição de cortina já existentes. */
+export function SpecialEventsScreen({ ionaUnlocked, ionaDefeatCount, dartzUnlocked = false, dartzDefeatCount = 0, onBack, onStartEvent, onStartDartzEvent }: Props) {
+  const [transitioningEvent, setTransitioningEvent] = useState<EventId | null>(null);
   const transitionStarted = useRef(false);
   const eventStarted = useRef(false);
-  const startEventCallback = useRef(onStartEvent);
-  const eventCompleted = ionaUnlocked || ionaDefeatCount > 0;
-  const progressLabel = eventCompleted
-    ? ionaDefeatCount > 0
-      ? `ALMA LIBERTA · ${ionaDefeatCount} ${ionaDefeatCount === 1 ? 'VITÓRIA' : 'VITÓRIAS'}`
-      : 'ALMA LIBERTA'
-    : 'DESAFIO DISPONÍVEL';
-  const startLabel = eventCompleted ? 'JOGAR NOVAMENTE' : 'INICIAR EVENTO';
-  const mapLabel = eventCompleted ? 'Jogar novamente A Maldição de Atlântida' : 'Iniciar A Maldição de Atlântida';
-  const beginEventTransition = () => {
+  const startEventCallbacks = useRef({ iona: onStartEvent, dartz: onStartDartzEvent });
+  const transitioning = transitioningEvent !== null;
+  const ionaCompleted = ionaUnlocked || ionaDefeatCount > 0;
+  const dartzCompleted = dartzUnlocked || dartzDefeatCount > 0;
+  const beginEventTransition = (event: EventId) => {
     if (transitionStarted.current) return;
     transitionStarted.current = true;
-    setTransitioning(true);
+    setTransitioningEvent(event);
   };
 
   useEffect(() => {
-    startEventCallback.current = onStartEvent;
-  }, [onStartEvent]);
+    startEventCallbacks.current = { iona: onStartEvent, dartz: onStartDartzEvent };
+  }, [onStartEvent, onStartDartzEvent]);
 
   const finishTransition = useCallback(() => {
-    if (eventStarted.current) return;
+    if (eventStarted.current || !transitioningEvent) return;
     eventStarted.current = true;
-    startEventCallback.current();
-  }, []);
+    startEventCallbacks.current[transitioningEvent]?.();
+  }, [transitioningEvent]);
 
   // Garante a troca de tela mesmo se o evento de animação for interrompido.
   useEffect(() => {
@@ -64,7 +70,7 @@ export function SpecialEventsScreen({ ionaUnlocked, ionaDefeatCount, onBack, onS
   }, [finishTransition, transitioning]);
 
   const handleTransitionEnd = (event: AnimationEvent<HTMLDivElement>) => {
-    if (event.animationName === 'special-event-red-suspense') finishTransition();
+    if (event.target === event.currentTarget && event.animationName === 'special-event-red-suspense') finishTransition();
   };
 
   return (
@@ -88,51 +94,86 @@ export function SpecialEventsScreen({ ionaUnlocked, ionaDefeatCount, onBack, onS
           <div className="special-events-screen__rule" aria-hidden="true"><span /></div>
         </header>
 
-        <article className="special-event-card" aria-labelledby="atlantis-event-title">
-          <button
-            type="button"
-            className="special-event-card__map-launch"
-            onClick={beginEventTransition}
-            disabled={transitioning}
-            aria-label={mapLabel}
-            data-testid="special-event-map"
-          >
-            <span className="special-event-card__map-frame">
-              <span className="special-event-card__map-glow" aria-hidden="true" />
-              <span className="special-event-card__map-orbit" aria-hidden="true" />
-              <span className="special-event-card__map-orbit special-event-card__map-orbit--outer" aria-hidden="true" />
-              <img
-                className="special-event-card__map-image"
-                src="/assets/events/atlantis-minimap.webp"
-                alt="Mini mapa flutuante das ruínas antigas de Atlântida"
-                draggable={false}
-                decoding="async"
-              />
-            </span>
-          </button>
-
-          <div className="special-event-card__copy">
-            <h2 id="atlantis-event-title">A Maldição <span>de Atlântida</span></h2>
-            <p className="special-event-card__description">{EVENT_SUMMARY}</p>
-            <div className={`special-event-card__progress${eventCompleted ? ' is-completed' : ''}`} role="status" data-testid="special-event-progress">
-              <span className="special-event-card__progress-mark" aria-hidden="true" />
-              <span>{progressLabel}</span>
-            </div>
-            <button type="button" className="special-event-card__start" onClick={beginEventTransition} disabled={transitioning} data-testid="special-event-start">
-              <span>{startLabel}</span>
-              <span className="special-event-card__start-arrow" aria-hidden="true">›</span>
-            </button>
-          </div>
-        </article>
+        <EventCard
+          id="atlantis-event-title"
+          testPrefix="special-event"
+          title={<>A Maldição <span>de Atlântida</span></>}
+          summary={EVENT_SUMMARY}
+          mapSrc="/assets/events/atlantis-minimap.webp"
+          mapAlt="Mini mapa flutuante das ruínas antigas de Atlântida"
+          mapLabel={ionaCompleted ? 'Jogar novamente A Maldição de Atlântida' : 'Iniciar A Maldição de Atlântida'}
+          completed={ionaCompleted}
+          progressLabel={progressText(ionaCompleted, ionaDefeatCount, 'ALMA LIBERTA', 'ALMA LIBERTA')}
+          startLabel={ionaCompleted ? 'JOGAR NOVAMENTE' : 'INICIAR EVENTO'}
+          disabled={transitioning}
+          onStart={() => beginEventTransition('iona')}
+        />
+        <EventCard
+          id="dartz-event-title"
+          testPrefix="special-event-dartz"
+          title={<>O Natal Perdido <span>de Atlântida</span></>}
+          summary={DARTZ_EVENT_SUMMARY}
+          mapSrc="/assets/events/dartz-winter-minimap.webp"
+          mapAlt="Mini mapa flutuante de Atlântida coberta de neve e luzes de Natal"
+          mapLabel={dartzCompleted ? 'Jogar novamente O Natal Perdido de Atlântida' : 'Iniciar O Natal Perdido de Atlântida'}
+          completed={dartzCompleted}
+          progressLabel={progressText(dartzCompleted, dartzDefeatCount, 'NATAL RECORDADO', 'NATAL RECORDADO')}
+          startLabel={dartzCompleted ? 'JOGAR NOVAMENTE' : 'INICIAR EVENTO'}
+          disabled={transitioning}
+          onStart={() => beginEventTransition('dartz')}
+        />
       </div>
       {transitioning && (
         <div
-          className="special-event-transition"
+          className={`special-event-transition${transitioningEvent === 'dartz' ? ' special-event-transition--white' : ''}`}
+          data-variant={transitioningEvent === 'dartz' ? 'white' : 'red'}
           data-testid="special-event-transition"
           aria-hidden="true"
           onAnimationEnd={handleTransitionEnd}
         />
       )}
     </main>
+  );
+}
+
+interface EventCardProps {
+  id: string;
+  testPrefix: string;
+  title: ReactNode;
+  summary: string;
+  mapSrc: string;
+  mapAlt: string;
+  mapLabel: string;
+  completed: boolean;
+  progressLabel: string;
+  startLabel: string;
+  disabled: boolean;
+  onStart: () => void;
+}
+
+function EventCard({ id, testPrefix, title, summary, mapSrc, mapAlt, mapLabel, completed, progressLabel, startLabel, disabled, onStart }: EventCardProps) {
+  return (
+    <article className="special-event-card" aria-labelledby={id} data-testid={`${testPrefix}-card`}>
+      <button type="button" className="special-event-card__map-launch" onClick={onStart} disabled={disabled} aria-label={mapLabel} data-testid={`${testPrefix}-map`}>
+        <span className="special-event-card__map-frame">
+          <span className="special-event-card__map-glow" aria-hidden="true" />
+          <span className="special-event-card__map-orbit" aria-hidden="true" />
+          <span className="special-event-card__map-orbit special-event-card__map-orbit--outer" aria-hidden="true" />
+          <img className="special-event-card__map-image" src={mapSrc} alt={mapAlt} draggable={false} decoding="async" />
+        </span>
+      </button>
+      <div className="special-event-card__copy">
+        <h2 id={id}>{title}</h2>
+        <p className="special-event-card__description">{summary}</p>
+        <div className={`special-event-card__progress${completed ? ' is-completed' : ''}`} role="status" data-testid={`${testPrefix}-progress`}>
+          <span className="special-event-card__progress-mark" aria-hidden="true" />
+          <span>{progressLabel}</span>
+        </div>
+        <button type="button" className="special-event-card__start" onClick={onStart} disabled={disabled} data-testid={`${testPrefix}-start`}>
+          <span>{startLabel}</span>
+          <span className="special-event-card__start-arrow" aria-hidden="true">›</span>
+        </button>
+      </div>
+    </article>
   );
 }

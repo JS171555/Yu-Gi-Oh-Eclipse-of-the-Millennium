@@ -3189,8 +3189,15 @@ button:focus-visible {
 
 /* ---------- Eventos especiais ---------- */
 /* A mesma cortina entrega a intro de Iona: o vermelho se dissolve na cena em vez de cortar para o preto. */
-.special-event-transition { position: absolute; z-index: 4; inset: 0; overflow: hidden; pointer-events: auto; background: radial-gradient(ellipse at 50% 46%, rgba(119, 8, 27, .9) 0%, rgba(55, 1, 13, .96) 50%, rgba(2, 0, 3, .99) 100%), linear-gradient(160deg, rgba(132, 8, 30, .32), rgba(2, 1, 4, .96)); opacity: 0; animation: special-event-red-suspense 2800ms cubic-bezier(.35, .15, .65, .85) forwards; backface-visibility: hidden; will-change: opacity; }
-.special-event-transition::before { position: absolute; inset: -20%; background: radial-gradient(circle at 50% 46%, rgba(196, 20, 48, .5) 0%, rgba(120, 6, 26, .2) 36%, transparent 68%); content: ''; opacity: 0; transform: scale(.72); animation: special-event-red-bloom 2800ms linear forwards; will-change: opacity, transform; }
+.special-event-transition {
+  --event-transition-bg: radial-gradient(ellipse at 50% 46%, rgba(119, 8, 27, .9) 0%, rgba(55, 1, 13, .96) 50%, rgba(2, 0, 3, .99) 100%), linear-gradient(160deg, rgba(132, 8, 30, .32), rgba(2, 1, 4, .96));
+  --event-transition-bloom: radial-gradient(circle at 50% 46%, rgba(196, 20, 48, .5) 0%, rgba(120, 6, 26, .2) 36%, transparent 68%);
+  position: absolute; z-index: 4; inset: 0; overflow: hidden; pointer-events: auto; background: var(--event-transition-bg); opacity: 0; animation: special-event-red-suspense 2800ms cubic-bezier(.35, .15, .65, .85) forwards; backface-visibility: hidden; will-change: opacity; }
+.special-event-transition::before { position: absolute; inset: -20%; background: var(--event-transition-bloom); content: ''; opacity: 0; transform: scale(.72); animation: special-event-red-bloom 2800ms linear forwards; will-change: opacity, transform; }
+.special-event-transition--white {
+  --event-transition-bg: radial-gradient(ellipse at 50% 46%, rgba(255, 255, 255, .97) 0%, rgba(236, 244, 255, .98) 52%, rgba(205, 222, 244, .99) 100%), linear-gradient(160deg, rgba(255, 255, 255, .4), rgba(214, 228, 248, .96));
+  --event-transition-bloom: radial-gradient(circle at 50% 46%, rgba(255, 255, 255, .7) 0%, rgba(190, 222, 255, .32) 38%, transparent 70%);
+}
 /* Uma única curva por propriedade evita as micro-pausas que as paradas intermediárias criavam. */
 @keyframes special-event-red-suspense { from { opacity: 0; } to { opacity: 1; } }
 /* O brilho nasce, expande e é engolido até sumir: o último quadro é idêntico ao fade vermelho da intro. */
@@ -3264,6 +3271,49 @@ button:focus-visible {
     display: block;
     object-position: center center;
   }
+}
+
+/* Dartz · O Natal Perdido: a intro nasce do mesmo branco da transição e se dissolve na cena nevada. */
+.simon-intro--dartz {
+  background:
+    radial-gradient(ellipse at 50% 18%, rgba(120, 90, 190, .26), transparent 50%),
+    radial-gradient(ellipse at 50% 0%, rgba(210, 230, 255, .1), transparent 62%),
+    #070611;
+}
+.simon-intro--dartz:not(.is-leaving) .simon-intro__fade {
+  background: radial-gradient(ellipse at 50% 46%, rgba(255, 255, 255, .97) 0%, rgba(236, 244, 255, .98) 52%, rgba(205, 222, 244, .99) 100%), linear-gradient(160deg, rgba(255, 255, 255, .4), rgba(214, 228, 248, .96));
+  transition-duration: 1400ms;
+}
+.simon-intro--dartz.is-leaving .simon-intro__fade { background: #000; }
+.simon-intro--dartz .simon-intro__atmosphere {
+  background:
+    linear-gradient(180deg, rgba(5, 4, 14, .04), rgba(5, 4, 14, .04) 48%, rgba(4, 3, 12, .46) 100%),
+    radial-gradient(ellipse at 50% 30%, transparent 30%, rgba(3, 2, 9, .42) 100%);
+}
+.simon-intro--dartz .simon-intro__character { aspect-ratio: 1002 / 1452; object-fit: contain; }
+.simon-intro--dartz .simon-intro__chapter { color: rgba(226, 236, 255, .9); text-shadow: 0 2px 14px #000, 0 0 18px rgba(130, 110, 210, .5); }
+.simon-intro--dartz .simon-intro__dialogue {
+  width: min(57vw, 780px);
+  border-color: rgba(190, 205, 242, .72);
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .72), inset 0 0 34px rgba(120, 110, 200, .12), 0 16px 46px rgba(0, 0, 0, .62), 0 0 28px rgba(140, 150, 230, .14);
+}
+.simon-intro--dartz .simon-intro__eyebrow { color: rgba(200, 212, 245, .78); }
+.simon-intro--dartz .simon-intro__speaker { color: #e3ebff; text-shadow: 0 0 18px rgba(150, 160, 240, .4); }
+.simon-intro--dartz .simon-intro__progress > span { background: linear-gradient(90deg, #5a5fb0, #e1e9ff); box-shadow: 0 0 9px rgba(170, 185, 245, .62); }
+.simon-intro--dartz .simon-intro__caret { background: #dbe5ff; }
+@media (max-width: 760px) {
+  .simon-intro--dartz .simon-intro__dialogue { right: 14px; bottom: max(14px, env(safe-area-inset-bottom)); left: 14px; width: auto; padding: 15px 16px 13px; }
+  .simon-intro--dartz .simon-intro__text { min-height: 4.4em; margin: 11px 0 10px; font-size: clamp(13px, 3.9vw, 16px); line-height: 1.48; }
+  .simon-intro--dartz .simon-intro__chapter { top: max(18px, env(safe-area-inset-top)); left: 16px; font-size: 8px; letter-spacing: .17em; }
+  .simon-intro--dartz .simon-intro__continue { font-size: 8px; }
+}
+@media (max-height: 520px) and (orientation: landscape) {
+  .simon-intro--dartz .simon-intro__dialogue { right: 18px; bottom: max(10px, env(safe-area-inset-bottom)); left: auto; width: min(65vw, 760px); max-height: 70dvh; overflow-y: auto; }
+  .simon-intro--dartz .simon-intro__text { min-height: 2.8em; margin: 8px 0; font-size: 14px; line-height: 1.42; }
+}
+@media (max-width: 760px) and (orientation: portrait) {
+  .simon-intro--dartz .simon-intro__background--desktop { display: none; }
+  .simon-intro--dartz .simon-intro__background--mobile { display: block; object-position: center center; }
 }
 
 .card-modal [data-testid="placement-picker"] .preview-face-toggle {

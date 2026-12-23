@@ -36,7 +36,7 @@ describe('autenticação e isolamento de conta', () => {
     clearLocalPlayerData();
 
     expect(values.get('eclipse:pvp-name')).toBeUndefined();
-    expect(readProgress(localStorage)).toEqual({ simonDefeatCount: 0, ionaDefeatCount: 0, royalGuardDefeatCount: 0, millenniumChestComplete: false });
+    expect(readProgress(localStorage)).toEqual({ simonDefeatCount: 0, ionaDefeatCount: 0, royalGuardDefeatCount: 0, dartzDefeatCount: 0, millenniumChestComplete: false });
     expect(getCollectionSnapshot().drops).toEqual([]);
     expect(getCollectionSnapshot().deck.length).toBe(40);
   });
