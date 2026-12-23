@@ -3,7 +3,6 @@ import { shouldReduceMotion } from '../store/settingsStore';
 import { useRememberedState } from '../ui/useScreenMemory';
 import { TempleOrbBackdrop } from './TempleOrbBackdrop';
 import { PyramidOrbBackdrop } from './PyramidOrbBackdrop';
-import { MenuAmbience } from './MenuAmbience';
 import { OrbExit } from './ExitLoading';
 import { ChevronLeft, ChevronRight } from '../ui/icons';
 
@@ -163,8 +162,7 @@ export function TitleScreen({ onStart, onDeck, onOpenFreeDuel, onOpenSpecialEven
       data-testid={isAuth ? 'auth-screen' : 'main-menu'}
       aria-label={isAuth ? 'Entrada do jogo' : 'Menu principal'}
     >
-      <div className="main-menu__landscape main-menu__landscape--hall" aria-hidden="true" />
-      <MenuAmbience />
+      <div className="main-menu__landscape" aria-hidden="true" />
       <div className="main-menu__vignette" aria-hidden="true" />
       {isAuth ? null : (
         <div className="main-menu__utilities" role="group" aria-label="Oracle, configurações e sair">
