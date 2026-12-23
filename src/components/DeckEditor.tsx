@@ -269,8 +269,8 @@ export function DeckEditor({ onBack, backLabel = 'Voltar ao menu' }: { onBack: (
                   type="button"
                   key={card.id}
                   className={`deck-collection-row${canAdd ? '' : ' is-disabled'}${isFresh ? ' is-new' : ''}`}
-                  onClick={() => { acknowledgeNew(card.id); addCard(card); }}
-                  disabled={!canAdd}
+                  onClick={() => { acknowledgeNew(card.id); if (canAdd) addCard(card); }}
+                  aria-disabled={!canAdd || undefined}
                   data-testid={`deck-card-${card.id}`}
                   aria-label={`Adicionar ${card.name}. Possui ${ownedCopies}; ${inDeck} no deck.`}
                   title={supported ? undefined : 'Efeito ainda não implementado nesta demo'}
