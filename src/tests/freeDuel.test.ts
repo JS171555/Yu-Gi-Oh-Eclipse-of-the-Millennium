@@ -22,7 +22,7 @@ describe('Free Duel', () => {
 
     expect(markup).not.toContain('data-testid="free-duel-iona"');
     expect(markup).toContain('data-testid="free-duel-empty-state"');
-    expect(markup).toContain('Enfrente Iona pelo presente no menu principal');
+    expect(markup).toContain('NENHUM DUELISTA LIBERADO');
     expect(markup).not.toContain('data-testid="free-duel-simon"');
     expect(markup).not.toContain('data-testid="free-duel-royal-guard"');
   });
@@ -140,14 +140,15 @@ describe('Free Duel', () => {
     }
   });
 
-  it('sorteia em todos os ranks apenas drops de nível inicial do deck do jogador', () => {
-    const starterCards = new Set(db.starterDeck.cards);
+  it('sorteia em todos os ranks apenas drops do pool oficial do Guarda Real', () => {
     for (const kind of ['SAPow', 'BCD', 'SATec'] as const) {
       const pool = db.getDropPool(ROYAL_GUARD_DUELIST_ID, kind);
       expect(pool.reduce((total, [, weight]) => total + weight, 0)).toBe(2048);
-      expect(pool.every(([cardId]) => starterCards.has(cardId))).toBe(true);
+      const poolCards = new Set(pool.map(([cardId]) => cardId));
+      expect(poolCards.size).toBe(pool.length);
+      for (const cardId of poolCards) expect(db.getCard(cardId)).toBeDefined();
       for (let seed = 1; seed <= 100; seed += 1) {
-        expect(starterCards.has(drawDropCard(ROYAL_GUARD_DUELIST_ID, kind, createRng(seed)))).toBe(true);
+        expect(poolCards.has(drawDropCard(ROYAL_GUARD_DUELIST_ID, kind, createRng(seed)))).toBe(true);
       }
     }
   });

@@ -71,11 +71,10 @@ describe('coleção e deck', () => {
   it('restaurar o deck inicial garante todas as cópias necessárias na coleção', () => {
     const counts = new Map<number, number>();
     for (const id of db.starterDeck.cards) counts.set(id, (counts.get(id) ?? 0) + 1);
-    const duplicate = [...counts].find(([, copies]) => copies > 1);
-    expect(duplicate).toBeDefined();
-    const [id, copies] = duplicate as [number, number];
+    // Prefere uma carta com cópias repetidas; o deck inicial atual tem 40 cartas distintas (1 cópia cada).
+    const [id, copies] = [...counts].sort((a, b) => b[1] - a[1])[0] as [number, number];
     useCollectionStore.setState({
-      owned: { ...useCollectionStore.getState().owned, [id]: 1 },
+      owned: { ...useCollectionStore.getState().owned, [id]: 0 },
     });
     useCollectionStore.getState().restoreStarterDeck();
     expect(useCollectionStore.getState().owned[id]).toBeGreaterThanOrEqual(copies);
@@ -175,7 +174,8 @@ describe('editor de deck', () => {
     expect(markup).not.toContain('data-testid="deck-search"');
     expect(markup).not.toContain('Buscar carta');
     expect(markup).not.toMatch(/ordenar|organizar/i);
-    expect(markup).not.toContain('/card-icons/');
+    // Magias e equips mostram o ícone de atributo; nada de ícones de estrela/nível.
+    expect(markup).toContain('/card-icons/attributes/att_spell.png');
     expect(markup).not.toContain('fm-card-star');
     expect(markup).toContain('data-testid="deck-sort"');
     expect(markup.indexOf('data-testid="deck-collection"')).toBeLessThan(markup.indexOf('data-testid="deck-list"'));
