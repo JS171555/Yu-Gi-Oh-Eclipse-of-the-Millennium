@@ -33,9 +33,9 @@ function useMobileMenu(): boolean {
   }, []);
   return mobile;
 }
-/** Menu móvel: ícones de sistema/extras no topo e barra inferior com os modos principais (DEMO ao centro). */
-const MOBILE_TOP = ['special-events', 'campaign', 'oracle', 'settings', 'logout'] as const;
-const MOBILE_DOCK = ['online', 'free-duel', 'demo', 'deck', 'card-shop'] as const;
+/** Menu móvel: ícones de sistema no topo, DEMO como chamada principal e barra inferior com os demais modos. */
+const MOBILE_TOP = ['campaign', 'oracle', 'settings', 'logout'] as const;
+const MOBILE_DOCK = ['online', 'free-duel', 'deck', 'card-shop', 'special-events'] as const;
 const SOON_IDS: readonly string[] = ['campaign', 'oracle'];
 
 const MENU_OPTIONS = [
@@ -252,6 +252,19 @@ export function TitleScreen({ onStart, onDeck, onOpenFreeDuel, onOpenSpecialEven
               );
             })}
           </div>
+          <button
+            type="button"
+            className="mm-hero is-demo"
+            onClick={() => activateOption('demo')}
+            disabled={leavingTarget !== null || optionLaunching || exiting}
+            data-testid="menu-demo"
+            data-action="start-battle"
+            aria-label="Selecionar DEMO"
+          >
+            <span className="mm-hero__medal"><img src={MENU_OPTIONS.find((o) => o.id === 'demo')!.icon} width={192} height={192} alt="" aria-hidden="true" decoding="async" draggable={false} /></span>
+            <span className="mm-hero__copy"><strong>DEMO</strong><small>STORY DUEL</small></span>
+            <ChevronRight className="mm-hero__go" size={22} strokeWidth={2} aria-hidden="true" />
+          </button>
           <div className="mm-dock">
             {MOBILE_DOCK.map((id, i) => {
               const option = MENU_OPTIONS.find((o) => o.id === id)!;
@@ -264,7 +277,6 @@ export function TitleScreen({ onStart, onDeck, onOpenFreeDuel, onOpenSpecialEven
                   onClick={() => activateOption(id)}
                   disabled={leavingTarget !== null || optionLaunching || exiting}
                   data-testid={`menu-${id}`}
-                  data-action={id === 'demo' ? 'start-battle' : undefined}
                   aria-label={`Selecionar ${option.label}`}
                 >
                   <span className="mm-tab__art"><img src={option.icon} width={192} height={192} alt="" aria-hidden="true" decoding="async" draggable={false} /></span>
