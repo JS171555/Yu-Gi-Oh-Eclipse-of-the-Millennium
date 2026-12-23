@@ -115,6 +115,18 @@ describe('evento de Natal do Dartz', () => {
     }
   });
 
+  it('tem um deck mediano: sem cartas muito fortes em quantidade e ATK médio moderado', () => {
+    const pool = db.getDeckPool(DARTZ_DUELIST_ID);
+    const monsters = pool.filter(([id]) => db.getCard(id).kind === 'monster');
+    const strong = monsters.filter(([id]) => (db.getCard(id).atk ?? 0) >= 1900).reduce((sum, [, w]) => sum + w, 0);
+    expect(strong).toBeLessThanOrEqual(2048 * 0.02);
+    const totalW = monsters.reduce((sum, [, w]) => sum + w, 0);
+    const avg = monsters.reduce((sum, [id, w]) => sum + (db.getCard(id).atk ?? 0) * w, 0) / totalW;
+    expect(avg).toBeGreaterThan(1100);
+    expect(avg).toBeLessThan(1500);
+    for (const banned of [348, 657, 304, 710]) expect(pool.some(([id]) => id === banned)).toBe(false);
+  });
+
   it('tem os três pools de drop somando 2048, todos dentro do deck de Dartz', () => {
     const deckIds = new Set(db.getDeckPool(DARTZ_DUELIST_ID).map(([id]) => id));
     for (const kind of POOLS) {
