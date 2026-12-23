@@ -1114,7 +1114,7 @@ button:focus-visible {
   right: max(28px, env(safe-area-inset-right));
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 18px;
 }
 .main-menu__utility {
   position: relative;
@@ -1180,15 +1180,44 @@ button:focus-visible {
 @keyframes menu-corner-glow { 0%, 100% { box-shadow: 0 0 18px rgba(237, 190, 90, .32), 0 10px 22px rgba(0, 0, 0, .55), inset 0 1px 0 rgba(255, 240, 189, .35); } 50% { box-shadow: 0 0 30px rgba(237, 190, 90, .6), 0 10px 22px rgba(0, 0, 0, .55), inset 0 1px 0 rgba(255, 240, 189, .35); } }
 @media (prefers-reduced-motion: reduce) { .main-menu__corner { animation: none; transition: none; } }
 
+/* Botões fora do carrossel: sem fundo preenchido, só o aro dourado fino e o ícone, como o menu circular. */
+.main-menu__utility,
+.main-menu__corner {
+  border: 1px solid rgba(231, 199, 114, .62);
+  background: transparent;
+  box-shadow: 0 0 0 4px rgba(231, 199, 114, .06), inset 0 0 12px rgba(231, 199, 114, .1);
+  backdrop-filter: none;
+}
+.main-menu__utility::after,
+.main-menu__corner::after {
+  content: '';
+  position: absolute;
+  inset: -7px;
+  border: 1px solid rgba(231, 199, 114, .2);
+  border-radius: 50%;
+  pointer-events: none;
+}
+.main-menu__utility img,
+.main-menu__corner img { filter: drop-shadow(0 2px 5px rgba(0, 0, 0, .85)) drop-shadow(0 0 8px rgba(237, 190, 90, .35)); }
+.main-menu__corner { animation: menu-corner-ring 3.2s ease-in-out infinite; }
+.main-menu__utility:hover:not(:disabled),
+.main-menu__corner:hover:not(:disabled) { border-color: #fff0bd; box-shadow: 0 0 0 4px rgba(231, 199, 114, .12), 0 0 20px rgba(237, 197, 100, .45), inset 0 0 14px rgba(237, 197, 100, .2); }
+.main-menu__utility.is-logout { border-color: rgba(255, 160, 140, .62); }
+@keyframes menu-corner-ring {
+  0%, 100% { box-shadow: 0 0 0 4px rgba(231, 199, 114, .05), 0 0 10px rgba(237, 190, 90, .14), inset 0 0 12px rgba(231, 199, 114, .08); }
+  50% { box-shadow: 0 0 0 4px rgba(231, 199, 114, .1), 0 0 22px rgba(237, 190, 90, .38), inset 0 0 16px rgba(231, 199, 114, .18); }
+}
+@media (prefers-reduced-motion: reduce) { .main-menu__corner { animation: none; } }
+
 @media (max-width: 767px) {
   .main-menu__corner { bottom: max(18px, env(safe-area-inset-bottom)); width: 62px; height: 62px; }
   .main-menu__corner--left { left: max(14px, env(safe-area-inset-left)); }
   .main-menu__corner--right { right: max(14px, env(safe-area-inset-right)); }
   .main-menu__corner img { width: 42px; height: 42px; }
   .main-menu__utilities {
-    top: max(12px, env(safe-area-inset-top));
-    right: max(12px, env(safe-area-inset-right));
-    gap: 8px;
+    top: max(18px, env(safe-area-inset-top));
+    right: max(18px, env(safe-area-inset-right));
+    gap: 16px;
   }
 }
 
