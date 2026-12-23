@@ -1818,3 +1818,13 @@ button:focus-visible {
   .main-menu__corner img { width: 52px; height: 52px; }
   .main-menu__corner-label { font-size: 11px; }
 }
+
+/* Título dentro do aro, com ícone menor acima. */
+.main-menu__corner-ring { grid-auto-flow: row; align-content: center; justify-items: center; gap: 5px; width: 92px; height: 92px; }
+.main-menu__corner img { width: 38px; height: 38px; }
+.main-menu__corner-label { font-size: 11px; letter-spacing: .16em; margin-right: -.16em; }
+@media (max-width: 767px) {
+  .main-menu__corner-ring { width: 82px; height: 82px; gap: 4px; }
+  .main-menu__corner img { width: 34px; height: 34px; }
+  .main-menu__corner-label { font-size: 10px; }
+}
