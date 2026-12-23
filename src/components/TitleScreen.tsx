@@ -26,8 +26,10 @@ const MENU_OPTIONS = [
   { id: 'online', label: 'PVP ONLINE', subtitle: 'REAL DUELISTS', icon: '/assets/menu/icons/online.webp' },
   { id: 'deck', label: 'DECK', subtitle: 'CARD LABORATORY', icon: '/assets/menu/icons/deck.webp' },
   { id: 'card-shop', label: 'CARD SHOP', subtitle: 'SPEND YOUR STARS', icon: '/assets/menu/icons/card-shop.webp' },
-  { id: 'special-events', label: 'EXTRA', subtitle: 'ANCIENT MYSTERIES', icon: '/assets/menu/icons/special-events.webp' },
 ] as const;
+
+/** EXTRA fica fora do carrossel: botão de destaque no canto inferior direito. A pirâmide acende no orbe ao abrir. */
+const EXTRA_OPTION = { id: 'special-events', label: 'EXTRA', subtitle: 'ANCIENT MYSTERIES', icon: '/assets/menu/icons/special-events.webp' } as const;
 
 /** Ações de conta e sistema: ficam fixas no canto superior direito, fora do carrossel. */
 const UTILITY_OPTIONS = [
@@ -76,7 +78,7 @@ export function TitleScreen({ onStart, onDeck, onOpenFreeDuel, onOpenSpecialEven
 
   useEffect(() => {
     // Pré-carrega os ícones do orbe para a troca entre opções não piscar.
-    [...MENU_OPTIONS, ...UTILITY_OPTIONS].forEach((option) => { const img = new Image(); img.src = option.icon; });
+    [...MENU_OPTIONS, ...UTILITY_OPTIONS, EXTRA_OPTION].forEach((option) => { const img = new Image(); img.src = option.icon; });
   }, []);
 
   useEffect(() => {
@@ -144,7 +146,7 @@ export function TitleScreen({ onStart, onDeck, onOpenFreeDuel, onOpenSpecialEven
     if (option.id === 'free-duel') return navigate(onOpenFreeDuel, 'free-duel');
     if (option.id === 'online') return onOpenOnline ? navigate(onOpenOnline, 'online') : undefined;
     if (option.id === 'deck') return navigate(onDeck, 'deck');
-    return launchSpecialEvents();
+    return undefined;
   }
 
   function activateUtility(id: (typeof UTILITY_OPTIONS)[number]['id']) {
@@ -154,7 +156,9 @@ export function TitleScreen({ onStart, onDeck, onOpenFreeDuel, onOpenSpecialEven
     return undefined;
   }
 
-  const selectedIconSrc = MENU_OPTIONS[activeIndex].icon;
+  // Durante a abertura do EXTRA o orbe vira a pirâmide; fora disso mostra a opção do carrossel.
+  const shownOption: { id: string; label: string; subtitle: string; icon: string } = launching === 'special-events' ? EXTRA_OPTION : MENU_OPTIONS[activeIndex];
+  const selectedIconSrc = shownOption.icon;
 
   return (
     <main
@@ -182,6 +186,19 @@ export function TitleScreen({ onStart, onDeck, onOpenFreeDuel, onOpenSpecialEven
           ))}
         </div>
       )}
+      {isAuth ? null : (
+        <button
+          type="button"
+          className="main-menu__extra"
+          onClick={launchSpecialEvents}
+          disabled={leavingTarget !== null || optionLaunching || exiting}
+          aria-label="Extra: eventos especiais"
+          data-testid="menu-special-events"
+        >
+          <span className="main-menu__extra-icon"><img src={EXTRA_OPTION.icon} alt="" width={44} height={44} draggable={false} decoding="async" /></span>
+          <span className="main-menu__extra-text"><strong>{EXTRA_OPTION.label}</strong><small>{EXTRA_OPTION.subtitle}</small></span>
+        </button>
+      )}
 
       <div className="main-menu__layout">
         <section className="main-menu__panel" aria-label={isAuth ? 'Autenticação' : 'Seleção de modos de jogo'}>
@@ -207,22 +224,22 @@ export function TitleScreen({ onStart, onDeck, onOpenFreeDuel, onOpenSpecialEven
                     </button>
                     <button
                       type="button"
-                      key={MENU_OPTIONS[activeIndex].id}
-                      className={`main-menu__orb-option is-${MENU_OPTIONS[activeIndex].id}${optionLaunching ? ' is-launching' : ''}${exiting ? ' is-exiting' : ''}`}
-                      onClick={activateSelectedOption}
+                      key={shownOption.id}
+                      className={`main-menu__orb-option is-${shownOption.id}${optionLaunching ? ' is-launching' : ''}${exiting ? ' is-exiting' : ''}`}
+                      onClick={launching === 'special-events' ? undefined : activateSelectedOption}
                       disabled={leavingTarget !== null}
-                      data-testid={`menu-${MENU_OPTIONS[activeIndex].id}`}
-                      data-action={MENU_OPTIONS[activeIndex].id === 'demo' ? 'start-battle' : undefined}
-                      aria-label={`Selecionar ${MENU_OPTIONS[activeIndex].label}`}
+                      data-testid={`menu-${shownOption.id}`}
+                      data-action={shownOption.id === 'demo' ? 'start-battle' : undefined}
+                      aria-label={`Selecionar ${shownOption.label}`}
                       aria-busy={optionLaunching || exiting || undefined}
                     >
                       {exiting ? <OrbExit onDone={() => onLogout?.()} /> : null}
-                      {MENU_OPTIONS[activeIndex].id === 'demo' ? <TempleOrbBackdrop active={launching === 'demo'} /> : null}
-                      {MENU_OPTIONS[activeIndex].id === 'special-events' ? <PyramidOrbBackdrop active={launching === 'special-events'} /> : null}
+                      {shownOption.id === 'demo' ? <TempleOrbBackdrop active={launching === 'demo'} /> : null}
+                      {shownOption.id === 'special-events' ? <PyramidOrbBackdrop active={launching === 'special-events'} /> : null}
                       <img className="main-menu__orb-mark" src={selectedIconSrc} width={192} height={192} alt="" aria-hidden="true" decoding="async" draggable={false} />
-                      <span className="main-menu__orb-kicker">OPÇÃO {String(activeIndex + 1).padStart(2, '0')} / {String(MENU_OPTIONS.length).padStart(2, '0')}</span>
-                      <strong>{MENU_OPTIONS[activeIndex].label}</strong>
-                      <small>{MENU_OPTIONS[activeIndex].subtitle}</small>
+                      <span className="main-menu__orb-kicker">{shownOption.id === 'special-events' ? 'ESPECIAL' : `OPÇÃO ${String(activeIndex + 1).padStart(2, '0')} / ${String(MENU_OPTIONS.length).padStart(2, '0')}`}</span>
+                      <strong>{shownOption.label}</strong>
+                      <small>{shownOption.subtitle}</small>
                     </button>
                     <button type="button" className="main-menu__nav-arrow main-menu__nav-arrow--next" onClick={() => changeOption('next')} aria-label="Próxima opção" data-testid="menu-next">
                       <ChevronRight size={25} strokeWidth={1.4} aria-hidden="true" />
