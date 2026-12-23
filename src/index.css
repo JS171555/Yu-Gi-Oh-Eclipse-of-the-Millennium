@@ -4524,7 +4524,7 @@ html[data-motion='reduced'] .settings-screen { animation-duration: 180ms !import
 .auth-panel--gate .auth-panel__view > :nth-child(n+4) { animation-delay: 210ms; }
 
 .main-menu-screen.is-animated .main-menu__utilities { animation: entry-fade 500ms ease 200ms backwards; }
-.main-menu-screen.is-animated .main-menu__corner { animation: entry-fade 500ms ease 260ms backwards, menu-corner-ring 3.2s ease-in-out 760ms infinite; }
+.main-menu-screen.is-animated .main-menu__corner { animation: entry-fade 500ms ease 260ms backwards; }
 
 @keyframes entry-fade { from { opacity: 0; } }
 @keyframes entry-fade-out { to { opacity: 0; } }

@@ -200,7 +200,8 @@ export function TitleScreen({ onStart, onDeck, onOpenFreeDuel, onOpenSpecialEven
             aria-label="Card Shop"
             data-testid="menu-card-shop"
           >
-            <img src={SHOP_OPTION.icon} alt="" width={46} height={46} draggable={false} decoding="async" />
+            <span className="main-menu__corner-ring"><img src={SHOP_OPTION.icon} alt="" width={58} height={58} draggable={false} decoding="async" /></span>
+            <span className="main-menu__corner-label">SHOP</span>
           </button>
           <button
             type="button"
@@ -210,7 +211,8 @@ export function TitleScreen({ onStart, onDeck, onOpenFreeDuel, onOpenSpecialEven
             aria-label="Extra: eventos especiais"
             data-testid="menu-special-events"
           >
-            <img src={EXTRA_OPTION.icon} alt="" width={46} height={46} draggable={false} decoding="async" />
+            <span className="main-menu__corner-ring"><img src={EXTRA_OPTION.icon} alt="" width={58} height={58} draggable={false} decoding="async" /></span>
+            <span className="main-menu__corner-label">EXTRA</span>
           </button>
         </>
       )}
