@@ -46,7 +46,7 @@
 .pvp-status small { color: #8f98b3; font-size: 11px; }
 .pvp-status--active svg { color: #65c69f; animation: online-globe-pulse 1.8s ease-in-out infinite; }
 .pvp-status--warning svg, .pvp-status--warning strong { color: #dc9b61; }
-.pvp-cta { width: 100%; min-height: 56px; margin: 0; }
+.pvp-cta { width: 100%; min-height: 56px; margin: 0; border-radius: 10px; }
 .pvp-cta:disabled { opacity: .5; cursor: not-allowed; }
 
 /* Painel ranqueado — sem caixa, hierarquia: emblema/elo > barra > números */
