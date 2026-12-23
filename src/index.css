@@ -2235,7 +2235,7 @@ button:focus-visible {
 .free-duelist-card__copy strong { color: #f4e6c2; font: 700 15px/1.2 var(--font-display); letter-spacing: .13em; }
 .free-duelist-card__copy small { color: rgba(230, 207, 151, .62); font: 600 8px/1.2 var(--font-display); letter-spacing: .2em; }
 .free-duelist-card__wins { flex: 0 0 auto; color: #e7c772; font: 700 13px/1 var(--font-display); }
-.free-duelist-card__action { flex: 0 0 auto; color: #e7c772; }
+.free-duelist-card__action { display: block; flex: 0 0 auto; width: 28px; height: 28px; object-fit: contain; pointer-events: none; user-select: none; }
 
 /* ---------- Resultado do duelo: moldura e atmosfera do menu principal ---------- */
 .result-screen { position: fixed; z-index: 70; inset: 0; display: grid; place-items: center; box-sizing: border-box; overflow: hidden; padding: max(18px, env(safe-area-inset-top)) 16px max(18px, env(safe-area-inset-bottom)); color: #f1e6ca; background: transparent; isolation: isolate; }

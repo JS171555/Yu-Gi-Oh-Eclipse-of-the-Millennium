@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState, type AnimationEvent } from 'react';
 import { ROYAL_GUARD_DUELIST_ID } from '../data';
-import { ArrowLeft, Swords } from '../ui/icons';
+import { ArrowLeft } from '../ui/icons';
+
+const ATTACK_ICON = '/assets/duel-buttons/mobile/attack.webp';
 
 const ROUTE_EXIT_MS = 260;
 const ROUTE_SETTLE_MS = 140;
@@ -106,7 +108,7 @@ export function FreeDuelScreen({ simonUnlocked, simonDefeatCount, ionaUnlocked =
             >
               {ionaDefeatCount}
             </span>
-            <Swords className="free-duelist-card__action" size={20} aria-hidden="true" />
+            <img className="free-duelist-card__action" src={ATTACK_ICON} alt="" aria-hidden="true" draggable={false} />
           </button>}
 
           {simonUnlocked && (
@@ -131,7 +133,7 @@ export function FreeDuelScreen({ simonUnlocked, simonDefeatCount, ionaUnlocked =
               >
                 {simonDefeatCount}
               </span>
-              <Swords className="free-duelist-card__action" size={20} aria-hidden="true" />
+              <img className="free-duelist-card__action" src={ATTACK_ICON} alt="" aria-hidden="true" draggable={false} />
             </button>
           )}
 
@@ -157,7 +159,7 @@ export function FreeDuelScreen({ simonUnlocked, simonDefeatCount, ionaUnlocked =
               >
                 {royalGuardDefeatCount}
               </span>
-              <Swords className="free-duelist-card__action" size={20} aria-hidden="true" />
+              <img className="free-duelist-card__action" src={ATTACK_ICON} alt="" aria-hidden="true" draggable={false} />
             </button>
           )}
 
