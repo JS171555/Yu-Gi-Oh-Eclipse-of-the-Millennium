@@ -26,10 +26,14 @@ const MENU_OPTIONS = [
   { id: 'online', label: 'PVP ONLINE', subtitle: 'REAL DUELISTS', icon: '/assets/menu/icons/online.webp' },
   { id: 'deck', label: 'DECK', subtitle: 'CARD LABORATORY', icon: '/assets/menu/icons/deck.webp' },
   { id: 'card-shop', label: 'CARD SHOP', subtitle: 'SPEND YOUR STARS', icon: '/assets/menu/icons/card-shop.webp' },
-  { id: 'settings', label: 'CONFIGURAÇÕES', subtitle: 'SYSTEM SETTINGS', icon: '/assets/menu/icons/settings.webp' },
   { id: 'special-events', label: 'EXTRA', subtitle: 'ANCIENT MYSTERIES', icon: '/assets/menu/icons/special-events.webp' },
-  { id: 'oracle', label: 'ORACLE', subtitle: 'COMING SOON', icon: '/assets/menu/icons/oracle.webp' },
-  { id: 'logout', label: 'SAIR', subtitle: 'ENCERRAR SESSÃO', icon: '/assets/menu/icons/logout.webp' },
+] as const;
+
+/** Ações de conta e sistema: ficam fixas no canto superior direito, fora do carrossel. */
+const UTILITY_OPTIONS = [
+  { id: 'oracle', label: 'ORACLE', hint: 'Oracle (em breve)', icon: '/assets/menu/icons/oracle.webp' },
+  { id: 'settings', label: 'CONFIGURAÇÕES', hint: 'Configurações', icon: '/assets/menu/icons/settings.webp' },
+  { id: 'logout', label: 'SAIR', hint: 'Sair da conta', icon: '/assets/menu/icons/logout.webp' },
 ] as const;
 
 /** Tela única de entrada: autenticação e menu principal compartilham cenário e título. */
@@ -59,6 +63,8 @@ export function TitleScreen({ onStart, onDeck, onOpenFreeDuel, onOpenSpecialEven
   const [showComingSoon, setShowComingSoon] = useState(false);
   // Lembra a opção selecionada: ao voltar de uma seção, o menu reabre onde o jogador estava.
   const [selectedOption, setSelectedOption] = useRememberedState('menu', 'selectedOption', 0);
+  // A lista encolheu (configurações, Oracle e sair saíram do carrossel): índices salvos antes disso podem estar fora do intervalo.
+  const activeIndex = selectedOption >= 0 && selectedOption < MENU_OPTIONS.length ? selectedOption : 0;
   const [selectionDirection, setSelectionDirection] = useState<'next' | 'previous'>('next');
   const [leavingTarget, setLeavingTarget] = useState<'deck' | 'free-duel' | 'online' | 'settings' | 'card-shop' | null>(null);
   const [launching, setLaunching] = useState<'demo' | 'special-events' | null>(null);
@@ -70,7 +76,7 @@ export function TitleScreen({ onStart, onDeck, onOpenFreeDuel, onOpenSpecialEven
 
   useEffect(() => {
     // Pré-carrega os ícones do orbe para a troca entre opções não piscar.
-    MENU_OPTIONS.forEach((option) => { const img = new Image(); img.src = option.icon; });
+    [...MENU_OPTIONS, ...UTILITY_OPTIONS].forEach((option) => { const img = new Image(); img.src = option.icon; });
   }, []);
 
   useEffect(() => {
@@ -127,23 +133,28 @@ export function TitleScreen({ onStart, onDeck, onOpenFreeDuel, onOpenSpecialEven
     if (exiting) return;
     if (navigatingRef.current) return;
     setSelectionDirection(direction);
-    setSelectedOption((current) => (current + (direction === 'next' ? 1 : MENU_OPTIONS.length - 1)) % MENU_OPTIONS.length);
+    setSelectedOption(() => (activeIndex + (direction === 'next' ? 1 : MENU_OPTIONS.length - 1)) % MENU_OPTIONS.length);
   }
 
   function activateSelectedOption() {
-    const option = MENU_OPTIONS[selectedOption];
+    const option = MENU_OPTIONS[activeIndex];
     if (option.id === 'demo') return launchDemo();
-    if (option.id === 'campaign' || option.id === 'oracle') return showComingSoonNotice();
+    if (option.id === 'campaign') return showComingSoonNotice();
     if (option.id === 'card-shop') return onOpenCardShop ? navigate(onOpenCardShop, 'card-shop') : undefined;
     if (option.id === 'free-duel') return navigate(onOpenFreeDuel, 'free-duel');
     if (option.id === 'online') return onOpenOnline ? navigate(onOpenOnline, 'online') : undefined;
     if (option.id === 'deck') return navigate(onDeck, 'deck');
-    if (option.id === 'settings') return onOpenSettings ? navigate(onOpenSettings, 'settings') : undefined;
-    if (option.id === 'logout') { if (onLogout && !exiting) setExiting(true); return undefined; }
     return launchSpecialEvents();
   }
 
-  const selectedIconSrc = MENU_OPTIONS[selectedOption].icon;
+  function activateUtility(id: (typeof UTILITY_OPTIONS)[number]['id']) {
+    if (id === 'oracle') return showComingSoonNotice();
+    if (id === 'settings') return onOpenSettings ? navigate(onOpenSettings, 'settings') : undefined;
+    if (onLogout && !exiting && !navigatingRef.current) setExiting(true);
+    return undefined;
+  }
+
+  const selectedIconSrc = MENU_OPTIONS[activeIndex].icon;
 
   return (
     <main
@@ -153,6 +164,24 @@ export function TitleScreen({ onStart, onDeck, onOpenFreeDuel, onOpenSpecialEven
     >
       <div className="main-menu__landscape" aria-hidden="true" />
       <div className="main-menu__vignette" aria-hidden="true" />
+      {isAuth ? null : (
+        <div className="main-menu__utilities" role="group" aria-label="Oracle, configurações e sair">
+          {UTILITY_OPTIONS.map((option) => (
+            <button
+              key={option.id}
+              type="button"
+              className={`main-menu__utility is-${option.id}`}
+              onClick={() => activateUtility(option.id)}
+              disabled={leavingTarget !== null || optionLaunching || exiting}
+              aria-label={option.hint}
+              data-testid={`menu-${option.id}`}
+            >
+              <img src={option.icon} alt="" width={26} height={26} draggable={false} decoding="async" />
+              {option.id === 'oracle' ? <em aria-hidden="true">EM BREVE</em> : null}
+            </button>
+          ))}
+        </div>
+      )}
 
       <div className="main-menu__layout">
         <section className="main-menu__panel" aria-label={isAuth ? 'Autenticação' : 'Seleção de modos de jogo'}>
@@ -178,22 +207,22 @@ export function TitleScreen({ onStart, onDeck, onOpenFreeDuel, onOpenSpecialEven
                     </button>
                     <button
                       type="button"
-                      key={MENU_OPTIONS[selectedOption].id}
-                      className={`main-menu__orb-option is-${MENU_OPTIONS[selectedOption].id}${optionLaunching ? ' is-launching' : ''}${exiting ? ' is-exiting' : ''}`}
+                      key={MENU_OPTIONS[activeIndex].id}
+                      className={`main-menu__orb-option is-${MENU_OPTIONS[activeIndex].id}${optionLaunching ? ' is-launching' : ''}${exiting ? ' is-exiting' : ''}`}
                       onClick={activateSelectedOption}
                       disabled={leavingTarget !== null}
-                      data-testid={`menu-${MENU_OPTIONS[selectedOption].id}`}
-                      data-action={MENU_OPTIONS[selectedOption].id === 'demo' ? 'start-battle' : undefined}
-                      aria-label={`Selecionar ${MENU_OPTIONS[selectedOption].label}`}
+                      data-testid={`menu-${MENU_OPTIONS[activeIndex].id}`}
+                      data-action={MENU_OPTIONS[activeIndex].id === 'demo' ? 'start-battle' : undefined}
+                      aria-label={`Selecionar ${MENU_OPTIONS[activeIndex].label}`}
                       aria-busy={optionLaunching || exiting || undefined}
                     >
                       {exiting ? <OrbExit onDone={() => onLogout?.()} /> : null}
-                      {MENU_OPTIONS[selectedOption].id === 'demo' ? <TempleOrbBackdrop active={launching === 'demo'} /> : null}
-                      {MENU_OPTIONS[selectedOption].id === 'special-events' ? <PyramidOrbBackdrop active={launching === 'special-events'} /> : null}
+                      {MENU_OPTIONS[activeIndex].id === 'demo' ? <TempleOrbBackdrop active={launching === 'demo'} /> : null}
+                      {MENU_OPTIONS[activeIndex].id === 'special-events' ? <PyramidOrbBackdrop active={launching === 'special-events'} /> : null}
                       <img className="main-menu__orb-mark" src={selectedIconSrc} width={192} height={192} alt="" aria-hidden="true" decoding="async" draggable={false} />
-                      <span className="main-menu__orb-kicker">OPÇÃO {String(selectedOption + 1).padStart(2, '0')} / {String(MENU_OPTIONS.length).padStart(2, '0')}</span>
-                      <strong>{MENU_OPTIONS[selectedOption].label}</strong>
-                      <small>{MENU_OPTIONS[selectedOption].subtitle}</small>
+                      <span className="main-menu__orb-kicker">OPÇÃO {String(activeIndex + 1).padStart(2, '0')} / {String(MENU_OPTIONS.length).padStart(2, '0')}</span>
+                      <strong>{MENU_OPTIONS[activeIndex].label}</strong>
+                      <small>{MENU_OPTIONS[activeIndex].subtitle}</small>
                     </button>
                     <button type="button" className="main-menu__nav-arrow main-menu__nav-arrow--next" onClick={() => changeOption('next')} aria-label="Próxima opção" data-testid="menu-next">
                       <ChevronRight size={25} strokeWidth={1.4} aria-hidden="true" />

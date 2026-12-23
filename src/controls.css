@@ -1116,6 +1116,32 @@ button:focus-visible {
   align-items: center;
   gap: 10px;
 }
+.main-menu__utility {
+  position: relative;
+  display: grid;
+  flex: 0 0 42px;
+  width: 42px;
+  height: 42px;
+  place-items: center;
+  padding: 0;
+  border: 1px solid rgba(231, 199, 114, .5);
+  border-radius: 50%;
+  background: radial-gradient(circle at 38% 28%, rgba(113, 81, 34, .82), rgba(12, 10, 12, .93) 72%);
+  box-shadow: 0 0 14px rgba(225, 180, 82, .2), 0 6px 14px rgba(0, 0, 0, .45);
+  cursor: pointer;
+  transition: transform 200ms cubic-bezier(.2, .8, .2, 1), border-color 160ms ease, box-shadow 160ms ease;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+.main-menu__utility img { width: 26px; height: 26px; object-fit: contain; }
+.main-menu__utility:hover:not(:disabled) { border-color: #fff0bd; box-shadow: 0 0 18px rgba(237, 197, 100, .4), 0 6px 14px rgba(0, 0, 0, .45); }
+.main-menu__utility:active:not(:disabled) { transform: scale(.92); transition-duration: 70ms; }
+.main-menu__utility:focus-visible { outline: 2px solid #f5d98f; outline-offset: 3px; }
+.main-menu__utility:disabled { cursor: default; opacity: .6; }
+.main-menu__utility.is-oracle { opacity: .78; }
+.main-menu__utility.is-oracle em { position: absolute; bottom: -6px; left: 50%; padding: 2px 4px; border-radius: 4px; color: #1b1509; background: rgba(231, 199, 114, .9); font: 800 5.5px/1 var(--font-display); font-style: normal; letter-spacing: .08em; transform: translateX(-50%); white-space: nowrap; }
+.main-menu__utility.is-logout { border-color: rgba(255, 150, 130, .5); }
+@media (prefers-reduced-motion: reduce) { .main-menu__utility { transition: none; } }
 .main-menu__utilities .main-menu__settings,
 .main-menu__utilities .main-menu__gift {
   position: relative;

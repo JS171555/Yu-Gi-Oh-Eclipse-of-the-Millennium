@@ -23,19 +23,21 @@ describe('fluxo do menu principal e abertura do duelo', () => {
   it('exibe a marca e a navegação circular com as nove opções na ordem correta', () => {
     const markup = renderToStaticMarkup(createElement(TitleScreen, menuProps()));
     const buttons = [...markup.matchAll(/<button\b[^>]*>/g)].map(([button]) => button);
+    const carousel = buttons.filter((button) => !button.includes('main-menu__utility'));
 
-    expect(buttons).toHaveLength(3);
-    expect(buttons[0]).toContain('data-testid="menu-previous"');
-    expect(buttons[1]).toContain('data-testid="menu-demo"');
-    expect(buttons[2]).toContain('data-testid="menu-next"');
+    expect(carousel).toHaveLength(3);
+    expect(carousel[0]).toContain('data-testid="menu-previous"');
+    expect(carousel[1]).toContain('data-testid="menu-demo"');
+    expect(carousel[2]).toContain('data-testid="menu-next"');
+    expect(buttons.filter((button) => button.includes('main-menu__utility')).map((button) => /data-testid="menu-(\w+)"/.exec(button)?.[1])).toEqual(['oracle', 'settings', 'logout']);
     expect(markup).toContain('src="/assets/menu/duel-title-logo.webp"');
     expect(markup).toContain('alt="Yu-Gi-Oh Eclipse of the Millennium"');
-    expect(markup).toContain('data-menu-order="demo,campaign,free-duel,online,deck,card-shop,settings,special-events,oracle,logout"');
+    expect(markup).toContain('data-menu-order="demo,campaign,free-duel,online,deck,card-shop,special-events"');
     expect(markup).toContain('aria-label="Navegação principal"');
     expect(markup).toContain('<strong>DEMO</strong>');
     expect(markup).toContain('data-action="start-battle"');
     expect(markup).not.toContain('main-menu__option');
-    expect(markup).not.toContain('main-menu__utilities');
+    expect(markup).toContain('main-menu__utilities');
     expect(markup).not.toContain('COMEÇAR BATALHA');
     expect(markup).toContain('aria-label="Seleção de modos de jogo"');
     expect(markup).not.toContain('SELECT A MODE TO CONTINUE');
@@ -62,7 +64,7 @@ describe('fluxo do menu principal e abertura do duelo', () => {
   it('mantém Eventos Especiais na navegação circular após a vitória sobre Iona', () => {
     const markup = renderToStaticMarkup(createElement(TitleScreen, menuProps()));
     expect(markup).toContain('special-events');
-    expect(markup).toContain('data-menu-order="demo,campaign,free-duel,online,deck,card-shop,settings,special-events,oracle,logout"');
+    expect(markup).toContain('data-menu-order="demo,campaign,free-duel,online,deck,card-shop,special-events"');
   });
 
   it('renderiza o acesso ao PvP com aviso de testes, fila e retorno ao menu', () => {
