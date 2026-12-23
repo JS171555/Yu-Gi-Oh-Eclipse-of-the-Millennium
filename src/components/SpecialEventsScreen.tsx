@@ -101,6 +101,7 @@ export function SpecialEventsScreen({ ionaUnlocked, ionaDefeatCount, dartzUnlock
           summary={EVENT_SUMMARY}
           mapSrc="/assets/events/atlantis-minimap.webp"
           mapAlt="Mini mapa flutuante das ruínas antigas de Atlântida"
+          mapImageClass="special-event-card__map-image--fit-art"
           mapLabel={ionaCompleted ? 'Jogar novamente A Maldição de Atlântida' : 'Iniciar A Maldição de Atlântida'}
           completed={ionaCompleted}
           progressLabel={progressText(ionaCompleted, ionaDefeatCount, 'ALMA LIBERTA', 'ALMA LIBERTA')}
@@ -143,6 +144,7 @@ interface EventCardProps {
   summary: string;
   mapSrc: string;
   mapAlt: string;
+  mapImageClass?: string;
   mapLabel: string;
   completed: boolean;
   progressLabel: string;
@@ -151,7 +153,7 @@ interface EventCardProps {
   onStart: () => void;
 }
 
-function EventCard({ id, testPrefix, title, summary, mapSrc, mapAlt, mapLabel, completed, progressLabel, startLabel, disabled, onStart }: EventCardProps) {
+function EventCard({ id, testPrefix, title, summary, mapSrc, mapAlt, mapImageClass, mapLabel, completed, progressLabel, startLabel, disabled, onStart }: EventCardProps) {
   return (
     <article className="special-event-card" aria-labelledby={id} data-testid={`${testPrefix}-card`}>
       <button type="button" className="special-event-card__map-launch" onClick={onStart} disabled={disabled} aria-label={mapLabel} data-testid={`${testPrefix}-map`}>
@@ -159,7 +161,7 @@ function EventCard({ id, testPrefix, title, summary, mapSrc, mapAlt, mapLabel, c
           <span className="special-event-card__map-glow" aria-hidden="true" />
           <span className="special-event-card__map-orbit" aria-hidden="true" />
           <span className="special-event-card__map-orbit special-event-card__map-orbit--outer" aria-hidden="true" />
-          <img className="special-event-card__map-image" src={mapSrc} alt={mapAlt} draggable={false} decoding="async" />
+          <img className={`special-event-card__map-image${mapImageClass ? ` ${mapImageClass}` : ''}`} src={mapSrc} alt={mapAlt} draggable={false} decoding="async" />
         </span>
       </button>
       <div className="special-event-card__copy">

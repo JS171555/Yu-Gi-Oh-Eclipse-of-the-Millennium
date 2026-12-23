@@ -1,5 +1,5 @@
 /* EXTRA · Eventos especiais — vitrine imersiva em Atlântida (azul-abissal + ouro do jogo). */
-.special-events-screen { --se-gold: #e7c772; --se-gold-soft: rgba(231, 199, 114, .28); --se-water: #6fd1c4; position: fixed; z-index: 80; inset: 0; display: flex; box-sizing: border-box; min-height: 100dvh; align-items: center; justify-content: center; overflow-x: hidden; overflow-y: auto; padding: clamp(84px, 12vh, 112px) clamp(18px, 4vw, 44px) clamp(32px, 6vh, 56px); color: #f1e6ca; background: #05070d; isolation: isolate; animation: special-events-enter 420ms ease-out both; }
+.special-events-screen { --se-gold: #e7c772; --se-gold-soft: rgba(231, 199, 114, .28); --se-water: #6fd1c4; position: fixed; z-index: 80; inset: 0; display: flex; box-sizing: border-box; min-height: 100dvh; align-items: center; justify-content: center; overflow-x: hidden; overflow-y: auto; padding: clamp(84px, 12vh, 112px) clamp(18px, 4vw, 44px) clamp(32px, 6vh, 56px); color: #f1e6ca; background: #05070d; isolation: isolate; animation: special-events-enter 420ms ease-out backwards; }
 .special-events-screen__landscape, .special-events-screen__veil, .special-events-screen__rays, .special-events-screen__motes { position: fixed; z-index: -1; inset: 0; pointer-events: none; }
 .special-events-screen__landscape { background: url('/assets/intro/iona-atlantis-desktop.webp') center / cover no-repeat; filter: saturate(.8) contrast(1.1) brightness(.6); transform: scale(1.04); animation: se-drift 26s ease-in-out infinite alternate; }
 .special-events-screen__veil { background: radial-gradient(ellipse at 50% 46%, rgba(10, 32, 40, .0), rgba(3, 5, 11, .5) 56%, rgba(1, 2, 6, .9) 100%), linear-gradient(180deg, rgba(3, 5, 12, .4), rgba(3, 5, 12, .66)); }
@@ -58,6 +58,9 @@
 .special-event-card__start:disabled { cursor: default; opacity: .75; }
 .special-event-card__start-arrow { color: #1b1509; font-size: 24px; line-height: .6; transition: transform 180ms ease; }
 .special-event-card__start:hover:not(:disabled) .special-event-card__start-arrow { transform: translateX(4px); }
+
+/* A arte do mapa de Iona tem margem transparente maior; amplia a imagem para o desenho ocupar o mesmo espaço do minimapa do Dartz. */
+.special-event-card__map-image--fit-art { width: 109%; height: 109%; max-width: none; }
 
 @keyframes special-events-enter { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
 @keyframes special-events-map-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }

@@ -3192,7 +3192,7 @@ button:focus-visible {
 .special-event-transition {
   --event-transition-bg: radial-gradient(ellipse at 50% 46%, rgba(119, 8, 27, .9) 0%, rgba(55, 1, 13, .96) 50%, rgba(2, 0, 3, .99) 100%), linear-gradient(160deg, rgba(132, 8, 30, .32), rgba(2, 1, 4, .96));
   --event-transition-bloom: radial-gradient(circle at 50% 46%, rgba(196, 20, 48, .5) 0%, rgba(120, 6, 26, .2) 36%, transparent 68%);
-  position: absolute; z-index: 4; inset: 0; overflow: hidden; pointer-events: auto; background: var(--event-transition-bg); opacity: 0; animation: special-event-red-suspense 2800ms cubic-bezier(.35, .15, .65, .85) forwards; backface-visibility: hidden; will-change: opacity; }
+  position: fixed; z-index: 4; inset: 0; overflow: hidden; pointer-events: auto; background: var(--event-transition-bg); opacity: 0; animation: special-event-red-suspense 2800ms cubic-bezier(.35, .15, .65, .85) forwards; backface-visibility: hidden; will-change: opacity; }
 .special-event-transition::before { position: absolute; inset: -20%; background: var(--event-transition-bloom); content: ''; opacity: 0; transform: scale(.72); animation: special-event-red-bloom 2800ms linear forwards; will-change: opacity, transform; }
 .special-event-transition--white {
   --event-transition-bg: radial-gradient(ellipse at 50% 46%, rgba(255, 255, 255, .97) 0%, rgba(236, 244, 255, .98) 52%, rgba(205, 222, 244, .99) 100%), linear-gradient(160deg, rgba(255, 255, 255, .4), rgba(214, 228, 248, .96));
