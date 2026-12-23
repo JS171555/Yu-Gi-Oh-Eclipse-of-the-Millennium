@@ -253,7 +253,7 @@ export function TitleScreen({ onStart, onDeck, onOpenFreeDuel, onOpenSpecialEven
   );
 }
 
-const MOBILE_DOCK: readonly MenuOptionId[] = ['deck', 'card-shop', 'campaign', 'oracle'];
+const MOBILE_DOCK: readonly MenuOptionId[] = ['campaign', 'deck', 'card-shop'];
 const LOCKED: readonly MenuOptionId[] = ['campaign', 'oracle'];
 
 /** Menu principal para celular: destaque da história, modos de duelo em cartões e barra de atalhos inferior. */
@@ -265,22 +265,21 @@ function MobileMenu({ launching, disabled, onSelect }: { launching: 'demo' | 'sp
   return (
     <nav className="mmenu" aria-label="Navegação principal" data-testid="mobile-menu">
       <div className="mmenu__utilities">
-        {(['settings', 'logout'] as const).map((id) => (
-          <button key={id} type="button" className={`mmenu__util is-${id}`} onClick={() => onSelect(id)} disabled={disabled} aria-label={optionById(id).label} data-testid={`mobile-menu-${id}`}>
+        {(['oracle', 'settings', 'logout'] as const).map((id) => (
+          <button key={id} type="button" className={`mmenu__util is-${id}`} onClick={() => onSelect(id)} disabled={disabled} aria-label={id === 'oracle' ? 'ORACLE (em breve)' : optionById(id).label} data-testid={`mobile-menu-${id}`}>
             <img src={optionById(id).icon} alt="" width={28} height={28} draggable={false} decoding="async" />
           </button>
         ))}
       </div>
 
       <button type="button" className={`mmenu__hero${launching === 'demo' ? ' is-launching' : ''}`} onClick={() => onSelect('demo')} disabled={disabled} data-testid="mobile-menu-demo" data-action="start-battle" aria-label={`Selecionar ${demo.label}`}>
-        {launching === 'demo' ? <TempleOrbBackdrop active /> : null}
+        {launching === 'demo' ? <TempleOrbBackdrop active /> : <span className="mmenu__hero-sheen" aria-hidden="true" />}
         <img className="mmenu__hero-icon" src={demo.icon} alt="" width={96} height={96} draggable={false} decoding="async" />
         <span className="mmenu__hero-copy">
           <small>MODO HISTÓRIA</small>
           <strong>{demo.label}</strong>
           <em>{demo.subtitle}</em>
         </span>
-        <span className="mmenu__hero-cta" aria-hidden="true">JOGAR <i>›</i></span>
       </button>
 
       <div className="mmenu__duels">
@@ -305,7 +304,7 @@ function MobileMenu({ launching, disabled, onSelect }: { launching: 'demo' | 'sp
           const option = optionById(id);
           const locked = LOCKED.includes(id);
           return (
-            <button key={id} type="button" className={`mmenu__dock-item${locked ? ' is-locked' : ''}`} onClick={() => onSelect(id)} disabled={disabled} data-testid={`mobile-menu-${id}`} aria-label={locked ? `${option.label} (em breve)` : `Selecionar ${option.label}`}>
+            <button key={id} type="button" className={`mmenu__dock-item${locked ? ' is-locked' : ''}${id === 'campaign' ? ' is-featured' : ''}`} onClick={() => onSelect(id)} disabled={disabled} data-testid={`mobile-menu-${id}`} aria-label={locked ? `${option.label} (em breve)` : `Selecionar ${option.label}`}>
               <img src={option.icon} alt="" width={40} height={40} draggable={false} decoding="async" />
               <span>{option.label}</span>
               {locked ? <em>EM BREVE</em> : null}

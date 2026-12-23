@@ -1,16 +1,37 @@
 /* Menu principal · layout de celular (retrato): destaque, modos de duelo, banner EXTRA e dock de atalhos. */
 .main-menu-screen.is-mobile-layout { --mm-gold: #e7c772; --mm-gold-soft: rgba(231, 199, 114, .3); display: flex; flex-direction: column; align-items: stretch; padding: max(14px, env(safe-area-inset-top)) 14px max(14px, env(safe-area-inset-bottom)); }
 .is-mobile-layout .main-menu__layout { display: flex; flex: 1 1 auto; width: 100%; max-width: 460px; min-height: 0; margin: 0 auto; max-height: none; overflow: visible; }
-.is-mobile-layout .main-menu__panel { display: flex; flex: 1; flex-direction: column; justify-content: flex-start; gap: 0; padding-top: clamp(34px, 7dvh, 64px); }
+.is-mobile-layout .main-menu__panel { display: flex; flex: 1; flex-direction: column; justify-content: flex-start; gap: 0; padding-top: calc(max(12px, env(safe-area-inset-top)) + 54px); }
 .is-mobile-layout .main-menu__brand { margin: 0 0 14px; }
 .is-mobile-layout .main-menu__eyebrow, .is-mobile-layout .main-menu__caption { display: none; }
-.is-mobile-layout .main-menu__brand img { width: min(74%, 290px); }
+.is-mobile-layout .main-menu__brand img { width: min(96%, 380px); }
 .is-mobile-layout .main-menu__stage, .is-mobile-layout .main-menu__stage-content { display: flex; flex: 1 1 auto; flex-direction: column; width: 100%; min-height: 0; }
 
 .mmenu { position: relative; display: flex; flex: 1 1 auto; flex-direction: column; gap: 12px; width: 100%; }
 .mmenu button { box-sizing: border-box; font-family: var(--font-display); color: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .mmenu button:disabled { cursor: wait; opacity: .7; }
-.mmenu button:active:not(:disabled) { filter: brightness(.92); transform: scale(.985); }
+/* Toque: só transform/opacity (composição na GPU), resposta imediata e retorno suave. */
+.mmenu button { transition: transform 220ms cubic-bezier(.2, .8, .2, 1); touch-action: manipulation; }
+.mmenu button:active:not(:disabled) { transform: scale(.965); transition-duration: 70ms; }
+.mmenu__hero::after, .mmenu__tile::after, .mmenu__banner::after { position: absolute; inset: 0; z-index: 2; content: ''; pointer-events: none; background: radial-gradient(ellipse at 50% 50%, rgba(255, 226, 150, .24), transparent 70%); opacity: 0; transition: opacity 260ms ease; }
+.mmenu__hero:active:not(:disabled)::after, .mmenu__tile:active:not(:disabled)::after, .mmenu__banner:active:not(:disabled)::after { opacity: 1; transition-duration: 60ms; }
+.mmenu__hero img, .mmenu__tile img, .mmenu__banner img, .mmenu__dock-item img, .mmenu__util img { transition: transform 260ms cubic-bezier(.2, .8, .2, 1); }
+.mmenu__hero:active:not(:disabled) img, .mmenu__tile:active:not(:disabled) img, .mmenu__banner:active:not(:disabled) img, .mmenu__dock-item:active:not(:disabled) img { transform: scale(1.1) translateY(-2px); transition-duration: 90ms; }
+.mmenu__dock-item:active:not(:disabled) { background: rgba(231, 199, 114, .12); }
+.mmenu__util:active:not(:disabled) { transform: scale(.92); }
+
+/* Entrada escalonada (opacity/transform apenas) */
+.mmenu > * { animation: mmenu-rise 520ms cubic-bezier(.2, .8, .2, 1) backwards; }
+.mmenu__hero { animation-delay: 60ms; }
+.mmenu__duels { animation-delay: 140ms; }
+.mmenu__banner { animation-delay: 220ms; }
+.mmenu__dock { animation-delay: 300ms; }
+.mmenu__utilities { animation-delay: 40ms; animation-name: mmenu-fade; }
+@keyframes mmenu-rise { from { opacity: 0; transform: translate3d(0, 14px, 0); } to { opacity: 1; transform: none; } }
+@keyframes mmenu-fade { from { opacity: 0; } to { opacity: 1; } }
+/* Brilho suave que percorre o destaque */
+.mmenu__hero-sheen { position: absolute; inset: 0; z-index: 2; pointer-events: none; background: linear-gradient(105deg, transparent 38%, rgba(255, 234, 170, .16) 50%, transparent 62%); transform: translate3d(-120%, 0, 0); animation: mmenu-sheen 5.5s ease-in-out 1.2s infinite; will-change: transform; }
+@keyframes mmenu-sheen { 0%, 55% { transform: translate3d(-120%, 0, 0); } 100% { transform: translate3d(120%, 0, 0); } }
 .mmenu button:focus-visible { outline: 2px solid #f5d98f; outline-offset: 2px; }
 
 /* Configurações e sair: ações discretas no canto superior */
@@ -24,15 +45,13 @@
 .mmenu__hero::before, .mmenu__tile::before, .mmenu__banner::before { --w: 1.5px; --k: calc(var(--cut) + var(--w) * .4142); position: absolute; inset: 0; z-index: 3; content: ''; pointer-events: none; background: linear-gradient(135deg, #f1d78f, rgba(231, 199, 114, .35) 45%, #c4973f); clip-path: polygon(evenodd, var(--cut) 0, calc(100% - var(--cut)) 0, 100% var(--cut), 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, var(--cut) 100%, 0 calc(100% - var(--cut)), 0 var(--cut), var(--cut) 0, var(--k) var(--w), calc(100% - var(--k)) var(--w), calc(100% - var(--w)) var(--k), calc(100% - var(--w)) calc(100% - var(--k)), calc(100% - var(--k)) calc(100% - var(--w)), var(--k) calc(100% - var(--w)), var(--w) calc(100% - var(--k)), var(--w) var(--k), var(--k) var(--w)); }
 
 /* Destaque: DEMO */
-.mmenu__hero { --cut: 20px; grid-template-columns: 78px minmax(0, 1fr) auto; align-items: center; gap: 12px; min-height: 124px; padding: 14px 16px; background: radial-gradient(ellipse at 18% 50%, rgba(168, 124, 48, .34), transparent 58%), linear-gradient(135deg, rgba(34, 24, 12, .94), rgba(8, 7, 12, .94) 62%, rgba(26, 14, 8, .94)); }
-.mmenu__hero-icon { position: relative; z-index: 1; width: 78px; height: 78px; object-fit: contain; filter: drop-shadow(0 6px 14px rgba(0, 0, 0, .6)); }
+.mmenu__hero { --cut: 20px; grid-template-columns: 84px minmax(0, 1fr); align-items: center; gap: 12px; min-height: 124px; padding: 14px 16px; background: radial-gradient(ellipse at 18% 50%, rgba(168, 124, 48, .34), transparent 58%), linear-gradient(135deg, rgba(34, 24, 12, .94), rgba(8, 7, 12, .94) 62%, rgba(26, 14, 8, .94)); }
+.mmenu__hero-icon { position: relative; z-index: 1; width: 84px; height: 84px; object-fit: contain; filter: drop-shadow(0 6px 14px rgba(0, 0, 0, .6)); }
 .mmenu__hero-copy { position: relative; z-index: 1; display: grid; gap: 4px; min-width: 0; }
 .mmenu__hero-copy small { color: rgba(239, 213, 157, .72); font: 700 8px/1 var(--font-display); letter-spacing: .24em; }
-.mmenu__hero-copy strong { color: #ffecb0; font: 900 25px/1 var(--font-display); letter-spacing: .1em; text-shadow: 0 2px 12px rgba(0, 0, 0, .7); }
+.mmenu__hero-copy strong { color: #ffecb0; font: 900 28px/1 var(--font-display); letter-spacing: .12em; text-shadow: 0 2px 12px rgba(0, 0, 0, .7); }
 .mmenu__hero-copy em { color: rgba(220, 226, 202, .66); font: 700 9px/1.2 var(--font-display); font-style: normal; letter-spacing: .2em; }
-.mmenu__hero-cta { position: relative; z-index: 1; display: inline-flex; align-items: center; gap: 6px; padding: 10px 11px; color: #1b1509; background: linear-gradient(135deg, #f7e1a0, #c4973f 55%, #a87d33); clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px); font: 800 9px/1 var(--font-display); letter-spacing: .14em; }
-.mmenu__hero-cta i { font-size: 18px; font-style: normal; line-height: .6; }
-.mmenu__hero.is-launching .mmenu__hero-copy, .mmenu__hero.is-launching .mmenu__hero-icon, .mmenu__hero.is-launching .mmenu__hero-cta { opacity: .0; }
+.mmenu__hero.is-launching .mmenu__hero-copy, .mmenu__hero.is-launching .mmenu__hero-icon { opacity: 0; }
 
 /* Modos de duelo */
 .mmenu__duels { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
@@ -53,7 +72,7 @@
 .mmenu__banner i { position: relative; z-index: 1; color: var(--mm-gold, #e7c772); font-size: 26px; font-style: normal; line-height: .6; }
 
 /* Dock inferior de atalhos */
-.mmenu__dock { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; margin-top: auto; padding: 8px 6px; border: 1px solid rgba(231, 199, 114, .32); border-radius: 14px; background: linear-gradient(180deg, rgba(20, 16, 10, .9), rgba(6, 6, 10, .95)); box-shadow: 0 10px 24px rgba(0, 0, 0, .45), inset 0 1px 0 rgba(255, 233, 170, .08); }
+.mmenu__dock { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; margin-top: auto; padding: 8px 6px; border: 1px solid rgba(231, 199, 114, .32); border-radius: 14px; background: linear-gradient(180deg, rgba(20, 16, 10, .9), rgba(6, 6, 10, .95)); box-shadow: 0 10px 24px rgba(0, 0, 0, .45), inset 0 1px 0 rgba(255, 233, 170, .08); }
 .mmenu__dock-item { position: relative; display: grid; justify-items: center; gap: 4px; padding: 6px 2px 4px; border: 0; border-radius: 10px; background: none; }
 .mmenu__dock-item img { width: 40px; height: 40px; object-fit: contain; filter: drop-shadow(0 3px 6px rgba(0, 0, 0, .55)); }
 .mmenu__dock-item span { color: #e6d6ae; font: 700 8px/1 var(--font-display); letter-spacing: .1em; text-align: center; }
@@ -61,9 +80,24 @@
 .mmenu__dock-item.is-locked { opacity: .55; }
 
 @media (max-height: 700px) {
-  .is-mobile-layout .main-menu__brand img { width: min(60%, 220px); }
+  .is-mobile-layout .main-menu__brand img { width: min(72%, 270px); }
   .mmenu { gap: 9px; }
-  .mmenu__hero { min-height: 104px; }
-  .mmenu__tile { min-height: 108px; }
+  .mmenu__hero { min-height: 88px; padding-block: 10px; }
+  .mmenu__hero-icon { width: 68px; height: 68px; }
+  .mmenu__tile { min-height: 94px; padding-block: 8px; }
+  .mmenu__tile img { width: 50px; height: 50px; }
+  .mmenu__banner { min-height: 60px; padding-block: 6px; }
+  .mmenu__banner img { width: 42px; height: 42px; }
+  .is-mobile-layout .main-menu__brand { margin-bottom: 10px; }
 }
-@media (prefers-reduced-motion: reduce) { .mmenu button { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .mmenu button, .mmenu img { transition: none; } .mmenu > *, .mmenu__hero-sheen { animation: none; } }
+
+/* Oracle no topo, ao lado de Configurações */
+.mmenu__util.is-oracle { opacity: .72; }
+.mmenu__util.is-oracle::after { position: absolute; bottom: -5px; left: 50%; padding: 2px 4px; border-radius: 4px; color: #1b1509; background: rgba(231, 199, 114, .88); content: 'EM BREVE'; font: 800 5px/1 var(--font-display); letter-spacing: .08em; transform: translateX(-50%); white-space: nowrap; }
+.mmenu__util { position: relative; }
+
+/* Campaign em destaque (primeiro da esquerda) */
+.mmenu__dock-item.is-featured { opacity: 1; background: radial-gradient(ellipse at 50% 30%, rgba(231, 199, 114, .26), transparent 72%); box-shadow: inset 0 0 0 1px rgba(231, 199, 114, .5), 0 0 16px rgba(231, 199, 114, .16); }
+.mmenu__dock-item.is-featured span { color: #ffecb0; }
+.mmenu__dock-item.is-featured img { filter: drop-shadow(0 0 8px rgba(231, 199, 114, .55)) drop-shadow(0 3px 6px rgba(0, 0, 0, .55)); }
