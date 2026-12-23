@@ -60,7 +60,7 @@
 .special-event-card__start:hover:not(:disabled) .special-event-card__start-arrow { transform: translateX(4px); }
 
 /* A arte do mapa de Iona tem margem transparente maior; amplia a imagem para o desenho ocupar o mesmo espaço do minimapa do Dartz. */
-.special-event-card__map-image--fit-art { top: -3.4%; width: 109%; height: 109%; max-width: none; }
+.special-event-card__map-image--fit-art { position: absolute; top: -7.9%; left: -4.5%; width: 109%; height: 109%; max-width: none; }
 
 @keyframes special-events-enter { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
 @keyframes special-events-map-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
