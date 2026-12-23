@@ -227,11 +227,11 @@
 /* Contador de Stars: placa compacta com a estrela num encaixe circular, rótulo discreto e valor em destaque */
 
 /* Contador de Stars: placa plana, sem brilho; só o ícone pulsa ao receber Stars. */
-.shop-balance { display: inline-flex; align-items: center; justify-content: flex-end; gap: 8px; justify-self: end; height: 36px; padding: 0 14px 0 10px; border: 1px solid rgba(255, 255, 255, .12); border-radius: 8px; background: rgba(255, 255, 255, .04); }
+.shop-balance { display: inline-flex; align-items: center; justify-content: flex-end; gap: 8px; justify-self: end; box-sizing: border-box; height: 42px; padding: 0 14px 0 10px; border: 1px solid rgba(255, 255, 255, .12); border-radius: 8px; background: rgba(255, 255, 255, .04); }
 .shop-balance__icon { display: grid; place-items: center; flex: none; width: 20px; height: 20px; }
 .shop-balance__icon img { width: 20px; height: 20px; }
 .shop-balance__icon.is-pulse { animation: shop-star-pulse 360ms cubic-bezier(.2, .8, .2, 1); }
 .shop-balance__text { display: block; min-width: 0; }
 .shop-balance strong { display: inline-flex; align-items: baseline; gap: 6px; font: 600 17px/1 var(--font-display); letter-spacing: .01em; color: #f3e3b3; font-variant-numeric: tabular-nums; }
 .shop-balance em { font: 500 10px/1 var(--font-display); font-style: normal; letter-spacing: .16em; text-transform: uppercase; color: rgba(243, 227, 179, .5); }
-@media (max-width: 720px) { .shop-balance { height: 32px; gap: 6px; padding: 0 11px 0 8px; } .shop-balance__icon, .shop-balance__icon img { width: 18px; height: 18px; } .shop-balance strong { font-size: 15px; } .shop-balance em { display: none; } }
+@media (max-width: 720px) { .shop-balance { gap: 6px; padding: 0 11px 0 8px; } .shop-balance__icon, .shop-balance__icon img { width: 18px; height: 18px; } .shop-balance strong { font-size: 15px; } .shop-balance em { display: none; } }
