@@ -1150,47 +1150,41 @@ button:focus-visible {
   flex: 0 0 42px;
 }
 
-/* EXTRA: destaque no canto inferior direito, maior que as utilidades e fora do carrossel. */
-.main-menu__extra {
+/* Card Shop (esquerda) e EXTRA (direita): botões de destaque nos cantos inferiores, fora do carrossel. */
+.main-menu__corner {
   position: fixed;
   z-index: 5;
-  right: max(28px, env(safe-area-inset-right));
   bottom: max(28px, env(safe-area-inset-bottom));
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  min-height: 64px;
-  padding: 8px 20px 8px 8px;
+  display: grid;
+  width: 68px;
+  height: 68px;
+  place-items: center;
+  padding: 0;
   border: 1.5px solid rgba(245, 217, 143, .85);
-  border-radius: 999px;
-  color: #fff0bd;
-  background: linear-gradient(135deg, rgba(122, 82, 28, .92), rgba(24, 16, 12, .94) 70%);
+  border-radius: 50%;
+  background: radial-gradient(circle at 38% 28%, rgba(150, 106, 40, .92), rgba(14, 11, 12, .95) 74%);
   box-shadow: 0 0 22px rgba(237, 190, 90, .42), 0 10px 22px rgba(0, 0, 0, .55), inset 0 1px 0 rgba(255, 240, 189, .35);
   cursor: pointer;
   transition: transform 200ms cubic-bezier(.2, .8, .2, 1), box-shadow 180ms ease, border-color 160ms ease;
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
-  animation: menu-extra-glow 3.2s ease-in-out infinite;
+  animation: menu-corner-glow 3.2s ease-in-out infinite;
 }
-.main-menu__extra-icon { display: grid; flex: 0 0 48px; width: 48px; height: 48px; place-items: center; border-radius: 50%; background: radial-gradient(circle at 38% 28%, rgba(168, 120, 46, .9), rgba(12, 10, 12, .95) 75%); border: 1px solid rgba(245, 217, 143, .6); }
-.main-menu__extra-icon img { width: 34px; height: 34px; object-fit: contain; }
-.main-menu__extra-text { display: grid; gap: 2px; text-align: left; }
-.main-menu__extra-text strong { font: 800 15px/1 var(--font-display); letter-spacing: .14em; }
-.main-menu__extra-text small { font: 600 8px/1 var(--font-display); letter-spacing: .16em; color: rgba(255, 240, 189, .72); }
-.main-menu__extra:hover:not(:disabled) { border-color: #fff6d2; box-shadow: 0 0 30px rgba(237, 190, 90, .6), 0 10px 22px rgba(0, 0, 0, .55), inset 0 1px 0 rgba(255, 240, 189, .45); transform: translateY(-2px); }
-.main-menu__extra:active:not(:disabled) { transform: scale(.95); transition-duration: 70ms; }
-.main-menu__extra:focus-visible { outline: 2px solid #f5d98f; outline-offset: 3px; }
-.main-menu__extra:disabled { cursor: default; }
-@keyframes menu-extra-glow { 0%, 100% { box-shadow: 0 0 18px rgba(237, 190, 90, .32), 0 10px 22px rgba(0, 0, 0, .55), inset 0 1px 0 rgba(255, 240, 189, .35); } 50% { box-shadow: 0 0 30px rgba(237, 190, 90, .6), 0 10px 22px rgba(0, 0, 0, .55), inset 0 1px 0 rgba(255, 240, 189, .35); } }
-@media (prefers-reduced-motion: reduce) { .main-menu__extra { animation: none; transition: none; } }
+.main-menu__corner--left { left: max(28px, env(safe-area-inset-left)); }
+.main-menu__corner--right { right: max(28px, env(safe-area-inset-right)); animation-delay: -1.6s; }
+.main-menu__corner img { width: 46px; height: 46px; object-fit: contain; pointer-events: none; }
+.main-menu__corner:hover:not(:disabled) { border-color: #fff6d2; box-shadow: 0 0 30px rgba(237, 190, 90, .6), 0 10px 22px rgba(0, 0, 0, .55), inset 0 1px 0 rgba(255, 240, 189, .45); transform: translateY(-2px); }
+.main-menu__corner:active:not(:disabled) { transform: scale(.92); transition-duration: 70ms; }
+.main-menu__corner:focus-visible { outline: 2px solid #f5d98f; outline-offset: 3px; }
+.main-menu__corner:disabled { cursor: default; }
+@keyframes menu-corner-glow { 0%, 100% { box-shadow: 0 0 18px rgba(237, 190, 90, .32), 0 10px 22px rgba(0, 0, 0, .55), inset 0 1px 0 rgba(255, 240, 189, .35); } 50% { box-shadow: 0 0 30px rgba(237, 190, 90, .6), 0 10px 22px rgba(0, 0, 0, .55), inset 0 1px 0 rgba(255, 240, 189, .35); } }
+@media (prefers-reduced-motion: reduce) { .main-menu__corner { animation: none; transition: none; } }
 
 @media (max-width: 767px) {
-  .main-menu__extra {
-    right: max(14px, env(safe-area-inset-right));
-    bottom: max(18px, env(safe-area-inset-bottom));
-    min-height: 58px;
-    padding-right: 16px;
-  }
+  .main-menu__corner { bottom: max(18px, env(safe-area-inset-bottom)); width: 62px; height: 62px; }
+  .main-menu__corner--left { left: max(14px, env(safe-area-inset-left)); }
+  .main-menu__corner--right { right: max(14px, env(safe-area-inset-right)); }
+  .main-menu__corner img { width: 42px; height: 42px; }
   .main-menu__utilities {
     top: max(12px, env(safe-area-inset-top));
     right: max(12px, env(safe-area-inset-right));

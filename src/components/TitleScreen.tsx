@@ -25,8 +25,9 @@ const MENU_OPTIONS = [
   { id: 'free-duel', label: 'FREE DUEL', subtitle: 'CUSTOM MATCH', icon: '/assets/menu/icons/free-duel.webp' },
   { id: 'online', label: 'PVP ONLINE', subtitle: 'REAL DUELISTS', icon: '/assets/menu/icons/online.webp' },
   { id: 'deck', label: 'DECK', subtitle: 'CARD LABORATORY', icon: '/assets/menu/icons/deck.webp' },
-  { id: 'card-shop', label: 'CARD SHOP', subtitle: 'SPEND YOUR STARS', icon: '/assets/menu/icons/card-shop.webp' },
 ] as const;
+
+const SHOP_OPTION = { id: 'card-shop', label: 'CARD SHOP', hint: 'Card Shop', icon: '/assets/menu/icons/card-shop.webp' } as const;
 
 /** EXTRA fica fora do carrossel: botão de destaque no canto inferior direito. A pirâmide acende no orbe ao abrir. */
 const EXTRA_OPTION = { id: 'special-events', label: 'EXTRA', subtitle: 'ANCIENT MYSTERIES', icon: '/assets/menu/icons/special-events.webp' } as const;
@@ -78,7 +79,7 @@ export function TitleScreen({ onStart, onDeck, onOpenFreeDuel, onOpenSpecialEven
 
   useEffect(() => {
     // Pré-carrega os ícones do orbe para a troca entre opções não piscar.
-    [...MENU_OPTIONS, ...UTILITY_OPTIONS, EXTRA_OPTION].forEach((option) => { const img = new Image(); img.src = option.icon; });
+    [...MENU_OPTIONS, ...UTILITY_OPTIONS, EXTRA_OPTION, SHOP_OPTION].forEach((option) => { const img = new Image(); img.src = option.icon; });
   }, []);
 
   useEffect(() => {
@@ -142,11 +143,14 @@ export function TitleScreen({ onStart, onDeck, onOpenFreeDuel, onOpenSpecialEven
     const option = MENU_OPTIONS[activeIndex];
     if (option.id === 'demo') return launchDemo();
     if (option.id === 'campaign') return showComingSoonNotice();
-    if (option.id === 'card-shop') return onOpenCardShop ? navigate(onOpenCardShop, 'card-shop') : undefined;
     if (option.id === 'free-duel') return navigate(onOpenFreeDuel, 'free-duel');
     if (option.id === 'online') return onOpenOnline ? navigate(onOpenOnline, 'online') : undefined;
     if (option.id === 'deck') return navigate(onDeck, 'deck');
     return undefined;
+  }
+
+  function openCardShop() {
+    return onOpenCardShop ? navigate(onOpenCardShop, 'card-shop') : undefined;
   }
 
   function activateUtility(id: (typeof UTILITY_OPTIONS)[number]['id']) {
@@ -187,17 +191,28 @@ export function TitleScreen({ onStart, onDeck, onOpenFreeDuel, onOpenSpecialEven
         </div>
       )}
       {isAuth ? null : (
-        <button
-          type="button"
-          className="main-menu__extra"
-          onClick={launchSpecialEvents}
-          disabled={leavingTarget !== null || optionLaunching || exiting}
-          aria-label="Extra: eventos especiais"
-          data-testid="menu-special-events"
-        >
-          <span className="main-menu__extra-icon"><img src={EXTRA_OPTION.icon} alt="" width={44} height={44} draggable={false} decoding="async" /></span>
-          <span className="main-menu__extra-text"><strong>{EXTRA_OPTION.label}</strong><small>{EXTRA_OPTION.subtitle}</small></span>
-        </button>
+        <>
+          <button
+            type="button"
+            className="main-menu__corner main-menu__corner--left is-card-shop"
+            onClick={openCardShop}
+            disabled={leavingTarget !== null || optionLaunching || exiting || !onOpenCardShop}
+            aria-label="Card Shop"
+            data-testid="menu-card-shop"
+          >
+            <img src={SHOP_OPTION.icon} alt="" width={46} height={46} draggable={false} decoding="async" />
+          </button>
+          <button
+            type="button"
+            className="main-menu__corner main-menu__corner--right is-special-events"
+            onClick={launchSpecialEvents}
+            disabled={leavingTarget !== null || optionLaunching || exiting}
+            aria-label="Extra: eventos especiais"
+            data-testid="menu-special-events"
+          >
+            <img src={EXTRA_OPTION.icon} alt="" width={46} height={46} draggable={false} decoding="async" />
+          </button>
+        </>
       )}
 
       <div className="main-menu__layout">

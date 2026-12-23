@@ -259,7 +259,7 @@ describe('interface', () => {
   });
   it('o menu abre a loja (sem COMING SOON) e o App roteia para ela', () => {
     const title = readFileSync('src/components/TitleScreen.tsx', 'utf8');
-    expect(title).toContain("option.id === 'card-shop'");
+    expect(title).toContain("navigate(onOpenCardShop, 'card-shop')");
     expect(title).not.toMatch(/card-shop[^\n]*COMING SOON/);
     expect(readFileSync('src/App.tsx', 'utf8')).toContain("<DeckShopScreen onBack={goBack} />");
   });

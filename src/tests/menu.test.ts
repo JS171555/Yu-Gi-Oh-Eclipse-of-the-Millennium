@@ -23,18 +23,18 @@ describe('fluxo do menu principal e abertura do duelo', () => {
   it('exibe a marca e a navegação circular com as nove opções na ordem correta', () => {
     const markup = renderToStaticMarkup(createElement(TitleScreen, menuProps()));
     const buttons = [...markup.matchAll(/<button\b[^>]*>/g)].map(([button]) => button);
-    const carousel = buttons.filter((button) => !button.includes('main-menu__utility') && !button.includes('main-menu__extra'));
+    const carousel = buttons.filter((button) => !button.includes('main-menu__utility') && !button.includes('main-menu__corner'));
 
     expect(carousel).toHaveLength(3);
     expect(carousel[0]).toContain('data-testid="menu-previous"');
     expect(carousel[1]).toContain('data-testid="menu-demo"');
     expect(carousel[2]).toContain('data-testid="menu-next"');
     expect(buttons.filter((button) => button.includes('main-menu__utility')).map((button) => /data-testid="menu-(\w+)"/.exec(button)?.[1])).toEqual(['oracle', 'settings', 'logout']);
-    expect(buttons.filter((button) => button.includes('main-menu__extra'))).toHaveLength(1);
+    expect(buttons.filter((button) => button.includes('main-menu__corner')).map((button) => /data-testid="menu-([\w-]+)"/.exec(button)?.[1])).toEqual(['card-shop', 'special-events']);
     expect(markup).toContain('data-testid="menu-special-events"');
     expect(markup).toContain('src="/assets/menu/duel-title-logo.webp"');
     expect(markup).toContain('alt="Yu-Gi-Oh Eclipse of the Millennium"');
-    expect(markup).toContain('data-menu-order="demo,campaign,free-duel,online,deck,card-shop"');
+    expect(markup).toContain('data-menu-order="demo,campaign,free-duel,online,deck"');
     expect(markup).toContain('aria-label="Navegação principal"');
     expect(markup).toContain('<strong>DEMO</strong>');
     expect(markup).toContain('data-action="start-battle"');
@@ -63,10 +63,10 @@ describe('fluxo do menu principal e abertura do duelo', () => {
     expect(returning).not.toContain('is-entering');
   });
 
-  it('mantém Eventos Especiais como botão fixo no canto inferior direito, fora do carrossel', () => {
+  it('mantém Card Shop e Eventos Especiais como botões fixos nos cantos inferiores, fora do carrossel', () => {
     const markup = renderToStaticMarkup(createElement(TitleScreen, menuProps()));
     expect(markup).toContain('special-events');
-    expect(markup).toContain('data-menu-order="demo,campaign,free-duel,online,deck,card-shop"');
+    expect(markup).toContain('data-menu-order="demo,campaign,free-duel,online,deck"');
   });
 
   it('renderiza o acesso ao PvP com aviso de testes, fila e retorno ao menu', () => {
