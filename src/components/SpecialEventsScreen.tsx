@@ -89,8 +89,6 @@ export function SpecialEventsScreen({ ionaUnlocked, ionaDefeatCount, onBack, onS
         </header>
 
         <article className="special-event-card" aria-labelledby="atlantis-event-title">
-          <span className="special-event-card__corner special-event-card__corner--tl" aria-hidden="true" />
-          <span className="special-event-card__corner special-event-card__corner--br" aria-hidden="true" />
           <button
             type="button"
             className="special-event-card__map-launch"
