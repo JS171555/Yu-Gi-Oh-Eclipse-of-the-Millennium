@@ -12,6 +12,7 @@ interface Props {
 }
 
 type EventId = 'iona' | 'dartz';
+const EVENT_TITLES = ['A Maldição de Atlântida', 'O Natal Perdido de Atlântida'] as const;
 
 const EVENT_SUMMARY = 'Nas ruínas submersas da antiga Atlântida, uma alma permanece aprisionada pela escuridão. Enfrente Iona em sua forma demoníaca e liberte-a da maldição.';
 const DARTZ_EVENT_SUMMARY = 'Uma noite especial desperta antigas lembranças nas ruínas de Atlântida. Entre a neve e as luzes de um reino esquecido, Dartz relembra aquilo que o tempo jamais conseguiu apagar.';
@@ -69,6 +70,21 @@ export function SpecialEventsScreen({ ionaUnlocked, ionaDefeatCount, dartzUnlock
     return () => window.clearTimeout(timer);
   }, [finishTransition, transitioning]);
 
+  const pagerRef = useRef<HTMLDivElement>(null);
+  const [activePage, setActivePage] = useState(0);
+  const handlePagerScroll = () => {
+    const pager = pagerRef.current;
+    if (!pager || pager.clientWidth === 0) return;
+    setActivePage(Math.max(0, Math.min(EVENT_TITLES.length - 1, Math.round(pager.scrollLeft / pager.clientWidth))));
+  };
+  const goToPage = (index: number) => {
+    const pager = pagerRef.current;
+    if (!pager) return;
+    setActivePage(index);
+    const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+    pager.scrollTo({ left: index * pager.clientWidth, behavior: reducedMotion ? 'auto' : 'smooth' });
+  };
+
   const handleTransitionEnd = (event: AnimationEvent<HTMLDivElement>) => {
     if (event.target === event.currentTarget && event.animationName === 'special-event-red-suspense') finishTransition();
   };
@@ -94,6 +110,8 @@ export function SpecialEventsScreen({ ionaUnlocked, ionaDefeatCount, dartzUnlock
           <div className="special-events-screen__rule" aria-hidden="true"><span /></div>
         </header>
 
+        <div className="special-events-screen__pager" ref={pagerRef} onScroll={handlePagerScroll} data-testid="special-events-pager">
+        <div className="special-events-screen__slide" data-testid="special-events-slide-0">
         <EventCard
           id="atlantis-event-title"
           testPrefix="special-event"
@@ -109,6 +127,8 @@ export function SpecialEventsScreen({ ionaUnlocked, ionaDefeatCount, dartzUnlock
           disabled={transitioning}
           onStart={() => beginEventTransition('iona')}
         />
+        </div>
+        <div className="special-events-screen__slide" data-testid="special-events-slide-1">
         <EventCard
           id="dartz-event-title"
           testPrefix="special-event-dartz"
@@ -123,6 +143,21 @@ export function SpecialEventsScreen({ ionaUnlocked, ionaDefeatCount, dartzUnlock
           disabled={transitioning}
           onStart={() => beginEventTransition('dartz')}
         />
+        </div>
+        </div>
+        <nav className="special-events-screen__dots" aria-label="Eventos">
+          {EVENT_TITLES.map((title, index) => (
+            <button
+              key={title}
+              type="button"
+              className={`special-events-screen__dot${activePage === index ? ' is-active' : ''}`}
+              aria-label={`Evento ${index + 1} de ${EVENT_TITLES.length}: ${title}`}
+              aria-current={activePage === index ? 'true' : undefined}
+              data-testid={`special-events-dot-${index}`}
+              onClick={() => goToPage(index)}
+            />
+          ))}
+        </nav>
       </div>
       {transitioning && (
         <div
