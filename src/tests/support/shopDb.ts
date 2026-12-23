@@ -35,7 +35,11 @@ export interface ShopDb {
 export async function createShopDb(options: { applyMigration?: boolean } = {}): Promise<ShopDb> {
   const db = new PGlite();
   await db.exec(PRELUDE);
-  const migration = readFileSync('supabase/migrations/20261221000000_deck_shop.sql', 'utf8');
+  const migration = [
+    '20261221000000_deck_shop.sql',
+    '20261222000000_shop_featured.sql',
+    '20261223000000_shop_catalog_added_at.sql',
+  ].map((file) => readFileSync(`supabase/migrations/${file}`, 'utf8')).join('\n');
   const applyMigration = async () => { await db.exec(migration); };
   if (options.applyMigration !== false) await applyMigration();
 

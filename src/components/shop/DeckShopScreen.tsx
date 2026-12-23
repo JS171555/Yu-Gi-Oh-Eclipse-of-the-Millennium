@@ -4,7 +4,7 @@ import { db } from '../../data';
 import { isSupabaseConfigured, useAuthStore } from '../../store/authStore';
 import { useCollectionStore } from '../../store/collectionStore';
 import { useShopStore } from '../../shop/shopStore';
-import { SHOP_CATEGORIES, canAfford, filterCards, sellBlockedByDeck, saleValue, type ShopCategory } from '../../shop/shopLogic';
+import { SHOP_CATEGORIES, canAfford, filterCards, sellBlockedByDeck, saleValue, sortSellEntries, sortStoreEntries, type ShopCategory } from '../../shop/shopLogic';
 import { ShopCardTile } from './ShopCardTile';
 import { StarsAmount, StarsBalance } from './StarsBalance';
 import { SellDialog } from './SellDialog';
@@ -65,14 +65,15 @@ export function DeckShopScreen({ onBack }: { onBack: () => void }) {
   const storeCards = useMemo(() => {
     const prices = new Map(catalog.map((item) => [item.cardId, item.price]));
     const featured = new Set(catalog.filter((item) => item.featured).map((item) => item.cardId));
-    // Cartas em destaque vêm primeiro (a ordem do catálogo é mantida dentro de cada grupo).
-    return filterCards(catalog.map((item) => db.findCard(item.cardId)).filter((c): c is NonNullable<typeof c> => !!c), category, query)
-      .map((card) => ({ card, price: prices.get(card.id) ?? 0, featured: featured.has(card.id) }))
-      .sort((a, b) => Number(b.featured) - Number(a.featured));
+    const addedAt = new Map(catalog.map((item) => [item.cardId, item.addedAt ?? 0]));
+    // Destaques primeiro, depois as cartas adicionadas há menos tempo (empates seguem a ordem do catálogo).
+    return sortStoreEntries(filterCards(catalog.map((item) => db.findCard(item.cardId)).filter((c): c is NonNullable<typeof c> => !!c), category, query)
+      .map((card) => ({ card, price: prices.get(card.id) ?? 0, featured: featured.has(card.id), addedAt: addedAt.get(card.id) ?? 0 })));
   }, [catalog, category, query]);
-  const sellCards = useMemo(() => filterCards(
+  // Cartas vendáveis agora ficam sempre no topo; as bloqueadas pelo deck vão para o fim.
+  const sellCards = useMemo(() => sortSellEntries(filterCards(
     Object.entries(sellable).filter(([, n]) => n > 0).map(([id]) => db.findCard(Number(id))).filter((c): c is NonNullable<typeof c> => !!c),
-    category, query), [sellable, category, query]);
+    category, query), (card) => sellBlockedByDeck(card.id, owned[card.id] ?? 0, deck, draftDeck)), [sellable, category, query, owned, deck, draftDeck]);
 
   const signedOut = !user || !isSupabaseConfigured;
   const tabs: Tab[] = isAdmin ? ['buy', 'sell', 'admin'] : ['buy', 'sell'];

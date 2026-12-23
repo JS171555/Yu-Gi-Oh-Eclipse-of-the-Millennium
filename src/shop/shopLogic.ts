@@ -90,3 +90,16 @@ export function isDefinitiveShopError(error: unknown): boolean {
   const raw = error instanceof Error ? error.message : '';
   return Object.keys(ERROR_MESSAGES).some((code) => raw.includes(code));
 }
+
+/**
+ * Ordem da aba Loja: destaques primeiro, depois as adições mais recentes; empates mantêm a ordem do catálogo.
+ * (`Array.prototype.sort` é estável.)
+ */
+export function sortStoreEntries<T extends { featured: boolean; addedAt?: number }>(entries: readonly T[]): T[] {
+  return [...entries].sort((a, b) => Number(b.featured) - Number(a.featured) || (b.addedAt ?? 0) - (a.addedAt ?? 0));
+}
+
+/** Ordem da aba Vender: cartas que podem ser vendidas agora vêm antes das bloqueadas pelo deck; o resto mantém a ordem. */
+export function sortSellEntries<T>(entries: readonly T[], isBlocked: (entry: T) => boolean): T[] {
+  return [...entries].sort((a, b) => Number(isBlocked(a)) - Number(isBlocked(b)));
+}

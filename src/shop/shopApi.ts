@@ -3,7 +3,7 @@ import { supabase } from '../lib/supabase';
 export interface ShopStateDto {
   stars: number;
   isAdmin: boolean;
-  catalog: { cardId: number; price: number; featured: boolean }[];
+  catalog: { cardId: number; price: number; featured: boolean; addedAt?: number }[];
   /** Cópias vendáveis por carta (drops de monstros ainda possuídos). */
   sellable: Record<number, number>;
 }
@@ -21,12 +21,18 @@ async function rpc<T>(fn: string, args?: Record<string, unknown>): Promise<T> {
   return data as T;
 }
 
+/** Data de entrada na loja em ms; ausente (servidor sem a migração) ou inválida vira 0. */
+function parseAddedAt(value: unknown): number {
+  const time = typeof value === 'string' ? Date.parse(value) : Number.NaN;
+  return Number.isFinite(time) ? time : 0;
+}
+
 export async function fetchShopState(): Promise<ShopStateDto> {
-  const raw = await rpc<{ stars: number; is_admin: boolean; catalog: { card_id: number; price: number; featured?: boolean }[]; sellable: Record<string, number> }>('shop_state');
+  const raw = await rpc<{ stars: number; is_admin: boolean; catalog: { card_id: number; price: number; featured?: boolean; added_at?: string }[]; sellable: Record<string, number> }>('shop_state');
   return {
     stars: Number(raw.stars),
     isAdmin: raw.is_admin === true,
-    catalog: (raw.catalog ?? []).map((item) => ({ cardId: Number(item.card_id), price: Number(item.price), featured: item.featured === true })),
+    catalog: (raw.catalog ?? []).map((item) => ({ cardId: Number(item.card_id), price: Number(item.price), featured: item.featured === true, addedAt: parseAddedAt(item.added_at) })),
     sellable: Object.fromEntries(Object.entries(raw.sellable ?? {}).map(([id, copies]) => [Number(id), Number(copies)])),
   };
 }

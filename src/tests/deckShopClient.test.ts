@@ -15,7 +15,7 @@ import { useAuthStore } from '../store/authStore';
 import { defaultCollection, useCollectionStore } from '../store/collectionStore';
 import { useNewCardsStore } from '../store/newCardsStore';
 import { useShopStore } from '../shop/shopStore';
-import { canAfford, describeShopError, filterCards, isSaleEligibleKind, parsePrice, saleValue, sellBlockedByDeck } from '../shop/shopLogic';
+import { canAfford, describeShopError, filterCards, isSaleEligibleKind, parsePrice, saleValue, sellBlockedByDeck, sortSellEntries, sortStoreEntries } from '../shop/shopLogic';
 import { enqueueDrop, flushPendingDrops, pendingDropCount, setDropSyncUser } from '../shop/dropSync';
 import { DeckShopScreen } from '../components/shop/DeckShopScreen';
 
@@ -267,5 +267,21 @@ describe('interface', () => {
     const files = ['shopStore.ts', 'shopApi.ts', 'dropSync.ts'].map((f) => readFileSync(`src/shop/${f}`, 'utf8')).join('\n');
     expect(files).not.toMatch(/service_role|SERVICE_ROLE/);
     expect(readFileSync('src/shop/shopStore.ts', 'utf8')).not.toMatch(/localStorage/);
+  });
+
+  it('Loja: destaques primeiro, depois as adições mais recentes; empates mantêm a ordem do catálogo', () => {
+    const entries = [
+      { id: 1, featured: false, addedAt: 100 },
+      { id: 2, featured: false, addedAt: 300 },
+      { id: 3, featured: true, addedAt: 50 },
+      { id: 4, featured: false, addedAt: 300 },
+      { id: 5, featured: false },
+    ];
+    expect(sortStoreEntries(entries).map((e) => e.id)).toEqual([3, 2, 4, 1, 5]);
+    expect(entries.map((e) => e.id)).toEqual([1, 2, 3, 4, 5]);
+  });
+  it('Vender: cartas vendáveis no topo, bloqueadas pelo deck no fim, ordem preservada', () => {
+    const blocked = new Set([2, 4]);
+    expect(sortSellEntries([1, 2, 3, 4, 5], (id) => blocked.has(id))).toEqual([1, 3, 5, 2, 4]);
   });
 });

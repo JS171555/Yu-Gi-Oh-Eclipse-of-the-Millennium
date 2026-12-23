@@ -43,3 +43,15 @@ Duelos são locais, então o servidor não prova que uma vitória aconteceu. Cad
 
 ## Testes
 `src/tests/deckShopBackend.test.ts` (Postgres real via PGlite: RLS, RPCs, idempotência, concorrência, admin, backfill) e `src/tests/deckShopClient.test.ts` (regras, store, fila de drops, interface).
+
+## Ordem das abas e migrações adicionais
+
+Aplicar, nesta ordem: `20261221000000_deck_shop.sql`, `20261222000000_shop_featured.sql` (destaques) e
+`20261223000000_shop_catalog_added_at.sql` (data de adição).
+
+- **Loja:** destaques primeiro, depois as cartas adicionadas há menos tempo; empates seguem a ordem do catálogo.
+  `shop_catalog.added_at` é definida pelo servidor (gatilho): nasce na inserção e só é renovada quando a carta passa de
+  não publicada para publicada. Mudar preço ou destaque não altera a data, e o frontend não escreve nesse campo.
+  Sem a migração, a ordem da Loja continua a do catálogo (o cliente trata `added_at` ausente como 0).
+- **Vender:** cartas que podem ser vendidas agora ficam no topo; as bloqueadas por estarem no deck vão para o fim.
+  É só ordenação no cliente: as regras de venda continuam sendo validadas no servidor.

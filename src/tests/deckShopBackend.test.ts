@@ -41,7 +41,7 @@ describe('loja: catálogo e leitura', () => {
     await publish(a, 30, 5);
     await s.call(a, 'shop_admin_set_item', [magic.id, 9, false]);
     const st = await state(u);
-    expect(st.catalog).toEqual(expect.arrayContaining([{ card_id: 30, price: 5 }]));
+    expect(st.catalog).toEqual(expect.arrayContaining([expect.objectContaining({ card_id: 30, price: 5 })]));
     expect(st.catalog.find((c) => c.card_id === magic.id)).toBeUndefined();
     expect(await s.asUser(u, 'select card_id from public.shop_catalog')).toEqual(expect.not.arrayContaining([{ card_id: magic.id }]));
   });
@@ -287,5 +287,22 @@ describe('migração e dados de referência', () => {
     await m.db.query('update public.player_saves set updated_at = now(), collection = collection where user_id = $1', [u]);
     expect((await m.db.query<any>('select collection from public.player_saves where user_id = $1', [u])).rows[0].collection.owned).toEqual(after.owned);
     await expect(m.applyMigration()).resolves.not.toThrow();
+  }, 60_000);
+
+  it('catálogo informa added_at: nasce na publicação, não muda com preço e renova ao republicar', async () => {
+    const a = await admin(); const u = await player();
+    await publish(a, 31, 7);
+    const at = async (id: number) => (await s.db.query<any>('select added_at from public.shop_catalog where card_id = $1', [id])).rows[0].added_at as Date;
+    const first = await at(31);
+    const item = (await state(u) as any).catalog.find((c: any) => c.card_id === 31);
+    expect(new Date(item.added_at).getTime()).toBe(first.getTime());
+    await s.db.query("update public.shop_catalog set added_at = now() - interval '2 days' where card_id = 31");
+    const old = await at(31);
+    await s.call(a, 'shop_admin_set_item', [31, 9, true]); // só preço
+    expect((await at(31)).getTime()).toBe(old.getTime());
+    await s.call(a, 'shop_admin_set_item', [31, 9, false]); // despublica
+    expect((await at(31)).getTime()).toBe(old.getTime());
+    await s.call(a, 'shop_admin_set_item', [31, 9, true]); // republica
+    expect((await at(31)).getTime()).toBeGreaterThan(old.getTime());
   }, 60_000);
 });

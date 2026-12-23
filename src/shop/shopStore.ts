@@ -18,7 +18,7 @@ interface ShopStore {
   status: ShopStatus;
   stars: number;
   isAdmin: boolean;
-  catalog: { cardId: number; price: number; featured: boolean }[];
+  catalog: { cardId: number; price: number; featured: boolean; addedAt?: number }[];
   sellable: Record<number, number>;
   adminItems: AdminItem[];
   /** Identificador da operação em andamento (impede cliques duplos). */
