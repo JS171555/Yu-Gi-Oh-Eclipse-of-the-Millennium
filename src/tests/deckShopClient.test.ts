@@ -13,6 +13,7 @@ vi.mock('../lib/supabase', () => ({ supabase: null, isSupabaseConfigured: true }
 import { db } from '../data';
 import { useAuthStore } from '../store/authStore';
 import { defaultCollection, useCollectionStore } from '../store/collectionStore';
+import { useNewCardsStore } from '../store/newCardsStore';
 import { useShopStore } from '../shop/shopStore';
 import { canAfford, describeShopError, filterCards, isSaleEligibleKind, parsePrice, saleValue, sellBlockedByDeck } from '../shop/shopLogic';
 import { enqueueDrop, flushPendingDrops, pendingDropCount, setDropSyncUser } from '../shop/dropSync';
@@ -79,6 +80,20 @@ describe('coleção local (17: funcionalidade existente preservada)', () => {
     const after = useCollectionStore.getState();
     expect(after.owned[monster.id]).toBeUndefined();
     expect(after.drops).toEqual([5, monster.id]);
+  });
+  it('vender uma carta marcada como NOVA tira o selo, mesmo sobrando cópias', () => {
+    const c = useCollectionStore.getState();
+    c.applyShopChange({ cardId: monster.id, delta: 1 });
+    c.applyShopChange({ cardId: monster.id, delta: 1 });
+    expect(useNewCardsStore.getState().fresh).toContain(monster.id);
+    c.applyShopChange({ cardId: monster.id, delta: -1 });
+    expect(useCollectionStore.getState().owned[monster.id]).toBe(1);
+    expect(useNewCardsStore.getState().fresh).not.toContain(monster.id);
+  });
+  it('trocar a coleção remove o selo NOVA de cartas que o jogador não possui mais', () => {
+    useNewCardsStore.setState({ fresh: [monster.id] });
+    useCollectionStore.getState().replaceCollection({ owned: {}, drops: [], deck: [], draftDeck: [] } as never);
+    expect(useNewCardsStore.getState().fresh).not.toContain(monster.id);
   });
   it('cartas compradas ficam disponíveis para o deck (propriedade validada pelo editor)', () => {
     useCollectionStore.getState().applyShopChange({ cardId: monster.id, delta: 1 });

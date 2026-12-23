@@ -34,6 +34,8 @@ export interface NewCardsStore {
   markNew: (cardId: number) => void;
   /** Remove o selo de uma carta vista/reconhecida. */
   acknowledge: (cardId: number) => void;
+  /** Mantém o selo só nas cartas que o jogador ainda possui (ex.: após vender ou trocar de conta). */
+  retainOwned: (owned: Readonly<Record<number, number>>) => void;
 }
 
 export const useNewCardsStore = create<NewCardsStore>((set, get) => ({
@@ -46,6 +48,12 @@ export const useNewCardsStore = create<NewCardsStore>((set, get) => ({
   acknowledge: (cardId) => {
     if (!get().fresh.includes(cardId)) return;
     const fresh = get().fresh.filter((id) => id !== cardId);
+    set({ fresh });
+    save(fresh);
+  },
+  retainOwned: (owned) => {
+    const fresh = get().fresh.filter((id) => (owned[id] ?? 0) > 0);
+    if (fresh.length === get().fresh.length) return;
     set({ fresh });
     save(fresh);
   },

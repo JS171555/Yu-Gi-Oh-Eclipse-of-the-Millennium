@@ -291,9 +291,9 @@ export const useCollectionStore = create<CollectionStore>((set, get) => ({
     }
     set({ owned, drops });
     persist({ owned, drops, deck: get().deck, draftDeck: get().draftDeck });
-    // Compra marca a carta como nova; vender a última cópia tira o selo.
+    // Compra marca a carta como nova; qualquer venda tira o selo.
     if (delta > 0) useNewCardsStore.getState().markNew(cardId);
-    else if (next === 0) useNewCardsStore.getState().acknowledge(cardId);
+    else useNewCardsStore.getState().acknowledge(cardId);
   },
 
   replaceCollection: (snapshot) => {
@@ -303,5 +303,6 @@ export const useCollectionStore = create<CollectionStore>((set, get) => ({
     const draftDeck = validateCollectionDraft(snapshot.draftDeck, owned).length === 0 ? [...snapshot.draftDeck] : [...deck];
     set({ owned, drops, deck, draftDeck });
     persist({ owned, drops, deck, draftDeck });
+    useNewCardsStore.getState().retainOwned(owned);
   },
 }));
