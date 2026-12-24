@@ -68,6 +68,8 @@ export const RANKED_CONFIG = {
     timezone: 'UTC',
   },
   leaderboard: {
+    /** Placar exibido: apenas os 10 primeiros (a posição do jogador fora do top 10 aparece em linha separada). */
+    top: 10,
     pageSize: 25,
     maxPageSize: 100,
   },

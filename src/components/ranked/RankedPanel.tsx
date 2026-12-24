@@ -5,6 +5,7 @@ import { isPromotionReady, xpFraction, xpToNext } from '../../ranked/rankProgres
 import { useRankedStore } from '../../ranked/rankedStore';
 import type { RankState } from '../../ranked/rankProgression';
 import type { LeaderboardRow } from '../../ranked/rankedApi';
+import { useProfileStore } from '../../store/profileStore';
 import { RankEmblem } from './RankEmblem';
 import { FriendAvatar } from '../friends/friendUi';
 import type { AvatarId } from '../../ui/profileAvatars';
@@ -95,6 +96,11 @@ export function RankedPanel({ userId, displayName, onOpenPlayer }: Props) {
   const tier = state ? getTierConfig(state.tier) : null;
   const ready = state ? isPromotionReady(state) : false;
   const isMax = state?.tier === 6;
+  const myAvatar = useProfileStore((s) => s.avatar);
+  // Fora do top 10: mostra a linha do próprio jogador com a posição real (dados do servidor).
+  const myRow: LeaderboardRow | null = profile && position?.rank && !store.leaderboard.some((row) => row.is_me)
+    ? { rank_position: position.rank, display_name: profile.display_name, tier: profile.tier, stars: profile.stars, xp: profile.xp, season_xp: profile.season_xp, season_wins: profile.season_wins, season_losses: profile.season_losses, is_me: true, avatar: myAvatar }
+    : null;
   const winRate = useMemo(() => (profile && profile.total_matches ? Math.round((profile.wins / profile.total_matches) * 100) : 0), [profile]);
 
   if (store.error && !profile) {
@@ -163,10 +169,14 @@ export function RankedPanel({ userId, displayName, onOpenPlayer }: Props) {
             </ol>
           ) : null}
           {!store.leaderboard.length ? <p className="ranked-muted">Nenhum duelista no placar ainda.</p> : null}
-          {position?.rank && !store.leaderboard.some((row) => row.is_me) ? (
-            <p className="lb-me-bar">Sua posição <strong>#{position.rank}</strong>{position.total ? <span> de {position.total}</span> : null}</p>
+          {myRow ? (
+            <>
+              <p className="lb-gap" aria-hidden="true">···</p>
+              <ol className="lb-list lb-list--me" start={myRow.rank_position}>
+                <LeaderRow row={myRow} onOpen={onOpenPlayer} />
+              </ol>
+            </>
           ) : null}
-          {!store.leaderboardDone ? <button type="button" className="ranked-more" onClick={() => void store.loadMoreLeaderboard()}>Carregar mais</button> : null}
         </div>
       ) : null}
 

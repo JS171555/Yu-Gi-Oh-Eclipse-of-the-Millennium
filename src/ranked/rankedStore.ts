@@ -34,10 +34,10 @@ export const useRankedStore = create<RankedStore>((set, get) => ({
     try {
       const [profile, season, position, leaderboard, history, pastSeasons] = await Promise.all([
         loadMyProfile(displayName), loadSeason(), loadMyPosition(),
-        loadLeaderboard(RANKED_CONFIG.leaderboard.pageSize, 0), loadHistory(RANKED_CONFIG.history.pageSize, 0), loadPastSeasons(),
+        loadLeaderboard(RANKED_CONFIG.leaderboard.top, 0), loadHistory(RANKED_CONFIG.history.pageSize, 0), loadPastSeasons(),
       ]);
       if (mine !== requestId || get().userId !== userId) return;
-      set({ profile, season, position, leaderboard, leaderboardDone: leaderboard.length < RANKED_CONFIG.leaderboard.pageSize, history, historyDone: history.length < RANKED_CONFIG.history.pageSize, pastSeasons, loading: false });
+      set({ profile, season, position, leaderboard, leaderboardDone: true, history, historyDone: history.length < RANKED_CONFIG.history.pageSize, pastSeasons, loading: false });
     } catch (cause) {
       if (mine !== requestId) return;
       set({ loading: false, error: cause instanceof Error ? cause.message : 'Falha ao carregar o ranqueado' });

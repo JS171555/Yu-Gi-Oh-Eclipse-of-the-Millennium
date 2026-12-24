@@ -170,3 +170,6 @@
 .lb-row__text strong { overflow: hidden; color: #f1e6ca; font: 700 13px/1.2 var(--font-display); text-overflow: ellipsis; white-space: nowrap; transition: color 140ms ease; }
 .lb-row__text small { overflow: hidden; color: rgba(241, 230, 202, .55); font-size: 11px; text-overflow: ellipsis; white-space: nowrap; }
 
+
+.lb-gap { margin: 2px 0; color: rgba(241, 230, 202, .45); font: 700 16px/1 var(--font-display); letter-spacing: .4em; text-align: center; }
+.lb-list--me { margin-top: 0; }
