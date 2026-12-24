@@ -233,3 +233,14 @@ describe('animação do baú: gate opcional da revelação', () => {
     expect(onAbort).toHaveBeenCalledTimes(1);
   });
 });
+
+describe('neve no diálogo do evento de Natal (Dartz)', () => {
+  it('só a variante do Dartz tem neve; os demais diálogos continuam sem', async () => {
+    const { SimonIntro } = await import('../components/SimonIntro');
+    const dialogues = [{ speaker: 'DARTZ', text: 'x' }] as never;
+    const render = (variant: 'dartz' | 'iona' | 'simon') => renderToStaticMarkup(createElement(SimonIntro, { onComplete: vi.fn(), dialogues, variant }));
+    expect(render('dartz')).toContain('simon-intro__snow');
+    expect(render('iona')).not.toContain('simon-intro__snow');
+    expect(render('simon')).not.toContain('simon-intro__snow');
+  });
+});

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type KeyboardEvent, type TransitionEvent } from 'react';
 import { SIMON_INTRO_DIALOGUES, type DialogueLine } from '../data/simonIntro';
 import { SIMON_DUEL_SCENERY } from './ArenaScenery';
+import { SnowFall } from './SnowFall';
 
 const ENTRY_DURATION_MS = 1_450;
 const CINEMATIC_ENTRY_DURATION_MS = 2_300;
@@ -164,6 +165,8 @@ export function SimonIntro({
         />
       ) : null}
       <div className="simon-intro__atmosphere" aria-hidden="true" />
+      {/* Evento de Natal do Dartz: a neve do cenário também cai durante o diálogo. */}
+      {variant === 'dartz' ? <SnowFall className="simon-intro__snow" /> : null}
 
       <div className="simon-intro__chapter" aria-hidden="true">
         <span className="simon-intro__chapter-mark" />
