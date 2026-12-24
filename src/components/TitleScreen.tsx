@@ -6,6 +6,7 @@ import { selectPendingRequestCount, useFriendsStore } from '../friends/friendsSt
 import { useNewCardsStore } from '../store/newCardsStore';
 import { hasUnseenShopCards, useShopAlertStore } from '../store/shopAlertStore';
 import { useShopStore } from '../shop/shopStore';
+import { StarsBalance } from './shop/StarsBalance';
 import { useRememberedState } from '../ui/useScreenMemory';
 import { TempleOrbBackdrop } from './TempleOrbBackdrop';
 import { PyramidOrbBackdrop } from './PyramidOrbBackdrop';
@@ -100,6 +101,7 @@ export function TitleScreen({ onStart, onDeck, onOpenFreeDuel, onOpenSpecialEven
   const friendAlerts = useFriendsStore(selectPendingRequestCount);
   const user = useAuthStore((state) => state.user);
   const shopStatus = useShopStore((state) => state.status);
+  const shopStars = useShopStore((state) => state.stars);
   const shopCatalog = useShopStore((state) => state.catalog);
   const refreshShop = useShopStore((state) => state.refresh);
   const seenShopCards = useShopAlertStore((state) => state.seen);
@@ -230,7 +232,7 @@ export function TitleScreen({ onStart, onDeck, onOpenFreeDuel, onOpenSpecialEven
       <div className="main-menu__vignette main-menu__vignette--hub" aria-hidden="true" />
       <SnowFall />
       {isAuth ? null : (
-        <div className="main-menu__utilities main-menu__utilities--left" role="group" aria-label="Deck">
+        <div className="main-menu__utilities main-menu__utilities--left" role="group" aria-label="Deck, perfil, amigos, oracle, configurações e sair">
           <button
             type="button"
             className="main-menu__utility is-deck"
@@ -242,10 +244,6 @@ export function TitleScreen({ onStart, onDeck, onOpenFreeDuel, onOpenSpecialEven
             <img src={DECK_OPTION.icon} alt="" width={26} height={26} draggable={false} decoding="async" />
             {deckAlert ? <i className="main-menu__alert" data-testid="menu-deck-alert" aria-hidden="true" /> : null}
           </button>
-        </div>
-      )}
-      {isAuth ? null : (
-        <div className="main-menu__utilities" role="group" aria-label="Perfil, amigos, oracle, configurações e sair">
           {UTILITY_OPTIONS.map((option) => (
             <button
               key={option.id}
@@ -261,6 +259,11 @@ export function TitleScreen({ onStart, onDeck, onOpenFreeDuel, onOpenSpecialEven
               {option.id === 'friends' && friendAlerts > 0 ? <i className="main-menu__alert" data-testid="menu-friends-alert" aria-hidden="true" /> : null}
             </button>
           ))}
+        </div>
+      )}
+      {isAuth || !user || shopStatus !== 'ready' ? null : (
+        <div className="main-menu__stars-slot">
+          <StarsBalance stars={shopStars} label="Seu saldo" />
         </div>
       )}
       {isAuth ? null : (

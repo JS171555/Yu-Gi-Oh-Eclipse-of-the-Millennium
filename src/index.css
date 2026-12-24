@@ -5329,12 +5329,12 @@ html[data-motion='reduced'] .millennium-welcome__actions { animation-duration: 1
 .main-menu-screen.is-reveal .main-menu__circular-nav { animation: menu-reveal-orb 900ms cubic-bezier(.16, 1, .3, 1) 140ms both; will-change: opacity, translate, scale; }
 .main-menu-screen.is-reveal .main-menu__utilities, .main-menu-screen.is-reveal .main-menu__corner { animation: none; }
 .main-menu-screen.is-reveal .main-menu__utility { animation: menu-reveal-down 560ms cubic-bezier(.16, 1, .3, 1) both; animation-delay: calc(380ms + var(--i, 0) * 60ms); will-change: opacity, translate; }
-.main-menu-screen.is-reveal .main-menu__utilities--left .main-menu__utility { --i: 0; }
-.main-menu-screen.is-reveal .main-menu__utilities:not(.main-menu__utilities--left) .main-menu__utility:nth-child(1) { --i: 1; }
-.main-menu-screen.is-reveal .main-menu__utilities:not(.main-menu__utilities--left) .main-menu__utility:nth-child(2) { --i: 2; }
-.main-menu-screen.is-reveal .main-menu__utilities:not(.main-menu__utilities--left) .main-menu__utility:nth-child(3) { --i: 3; }
-.main-menu-screen.is-reveal .main-menu__utilities:not(.main-menu__utilities--left) .main-menu__utility:nth-child(4) { --i: 4; }
-.main-menu-screen.is-reveal .main-menu__utilities:not(.main-menu__utilities--left) .main-menu__utility:nth-child(5) { --i: 5; }
+.main-menu-screen.is-reveal .main-menu__utilities .main-menu__utility:nth-child(1) { --i: 0; }
+.main-menu-screen.is-reveal .main-menu__utilities .main-menu__utility:nth-child(2) { --i: 1; }
+.main-menu-screen.is-reveal .main-menu__utilities .main-menu__utility:nth-child(3) { --i: 2; }
+.main-menu-screen.is-reveal .main-menu__utilities .main-menu__utility:nth-child(4) { --i: 3; }
+.main-menu-screen.is-reveal .main-menu__utilities .main-menu__utility:nth-child(5) { --i: 4; }
+.main-menu-screen.is-reveal .main-menu__utilities .main-menu__utility:nth-child(6) { --i: 5; }
 .main-menu-screen.is-reveal .main-menu__corner { animation: menu-reveal-up 700ms cubic-bezier(.16, 1, .3, 1) 520ms both; will-change: opacity, translate; }
 .main-menu-screen.is-reveal .main-menu__corner--right { animation-delay: 600ms; }
 .main-menu-screen.is-reveal .main-menu__xmas-gift { animation: menu-xmas-gift-bob 2.8s ease-in-out infinite, menu-reveal-pop 640ms cubic-bezier(.16, 1, .3, 1) 700ms both; }
@@ -5343,3 +5343,4 @@ html[data-motion='reduced'] .millennium-welcome__actions { animation-duration: 1
   .main-menu-screen.is-reveal .main-menu__xmas-gift { animation: none; }
 }
 :root[data-motion='reduced'] .main-menu-screen.is-reveal :is(.main-menu__brand, .main-menu__circular-nav, .main-menu__utility, .main-menu__corner, .main-menu__xmas-gift) { animation: none; }
+.main-menu-screen.is-reveal .main-menu__stars-slot { animation: menu-reveal-down 560ms cubic-bezier(.16, 1, .3, 1) 380ms both; }
