@@ -53,11 +53,11 @@ export function SettingsScreen({ onBack, onLogout }: { onBack: () => void; onLog
               <h2 id="google-save-title">Salvar seu progresso</h2>
               <p>Convidado: vincule o Google para sincronizar suas cartas, deck e vitórias sem perder o save local.</p>
             </div>
-            <LegalConsent />
             <button type="button" className="settings-google-button" onClick={() => void signInWithGoogle()} disabled={!isSupabaseConfigured || !legalAccepted}>
               <img className="settings-google-button__icon" src="/icons/google.webp" alt="" aria-hidden="true" />
               <span><strong>Salvar dados com Google</strong><small>{isSupabaseConfigured ? 'Vincular e sincronizar agora' : 'Supabase indisponível neste ambiente'}</small></span>
             </button>
+            <LegalConsent />
           </section>
           ) : null}
 

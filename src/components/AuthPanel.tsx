@@ -91,15 +91,15 @@ export function AuthPanel({ onGuest }: { onGuest?: () => void }) {
         {showEmail && (gate || authView !== 'login') ? <button type="button" className="auth-back" onClick={gate ? goBack : () => setAuthView('login')} aria-label="Voltar"><ArrowLeft size={15} /></button> : null}
         <h3 id={gate ? 'account-title' : undefined}>{view === 'choices' ? 'Como deseja entrar?' : titles[authView]}</h3>
       </div>
-      {!gate && needsConsent ? <LegalConsent /> : null}
       {!gate && (authView === 'login' || authView === 'signup') ? <button type="button" className="google-button" onClick={() => void signInWithGoogle()} disabled={loading || !isSupabaseConfigured || consentBlocked}><img src="/icons/google.webp" alt="" aria-hidden="true" />Entrar com o Google</button> : null}
+      {!gate && needsConsent ? <LegalConsent /> : null}
       {view === 'choices' ? <>
-        <LegalConsent />
         <div className="auth-choice-list">
           <button type="button" className="google-button email-button" onClick={() => setEmailOpen(true)} disabled={!legalAccepted}><Mail className="auth-choice-icon" size={17} strokeWidth={1.8} aria-hidden="true" />Entrar com e-mail</button>
           <button type="button" className="guest-button" onClick={onGuest}><UserRound className="auth-choice-icon" size={17} strokeWidth={1.8} aria-hidden="true" />Jogar como convidado</button>
           <div className="auth-divider auth-choice-divider" aria-hidden="true"><span>ou</span></div>
           <button type="button" className="google-button" onClick={() => void signInWithGoogle()} disabled={loading || !isSupabaseConfigured || !legalAccepted}><img src="/icons/google.webp" alt="" aria-hidden="true" />Entrar com o Google</button>
+          <LegalConsent />
         </div>
       </> : null}
       {!gate && (authView === 'login' || authView === 'signup') ? <div className="auth-divider"><span>ou use seu e-mail</span></div> : null}

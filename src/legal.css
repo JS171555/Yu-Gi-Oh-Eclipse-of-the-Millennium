@@ -12,7 +12,8 @@
 .legal-consent__link:hover, .legal-links button:hover { color: #fff1c4; }
 .legal-consent__link:focus-visible, .legal-links button:focus-visible { outline: 2px solid #f5d98f; outline-offset: 2px; border-radius: 3px; }
 .auth-panel--gate .google-button:disabled, .auth-panel--gate .email-button:disabled { opacity: .45; cursor: not-allowed; }
-.settings-google-card .legal-consent { margin: 14px 0; }
+.settings-google-card .legal-consent { margin: 14px 0 0; }
+.auth-choice-list .legal-consent, .account-card > .auth-panel__view > .legal-consent { margin: 14px 0 0; }
 .legal-links { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0; color: rgba(241, 230, 202, .45); font-size: 12px; }
 
 .legal-dialog { position: fixed; inset: 0; z-index: 400; display: grid; place-items: center; padding: 16px; background: rgba(3, 4, 8, .78); backdrop-filter: blur(4px); }
