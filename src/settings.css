@@ -1,0 +1,71 @@
+/* ---------- Configurações: mesmo padrão visual de Perfil, Amigos e Card Shop ----------
+   Painel único com filete fino e cantos dourados, divisórias de 1 px, controles planos e dourado só como acento. */
+.settings-screen.profile-screen {
+  --pf-hair: rgba(241, 230, 202, .08);
+  --pf-danger: #f0a090;
+  --st-pad: 20px;
+  display: block; place-items: initial; padding: max(18px, env(safe-area-inset-top)) 16px max(28px, env(safe-area-inset-bottom));
+}
+.settings-screen .profile-header { margin: 0; }
+.settings-screen .profile-header { position: relative; min-height: 42px; }
+.settings-screen .settings-back { width: auto; min-height: 42px; padding: 0 14px; }
+.st-shell { gap: 16px; }
+
+.st-tablet { position: relative; display: flex; flex-direction: column; box-sizing: border-box; padding: 6px; border: 1px solid var(--pf-gold-soft); border-radius: 3px; background: linear-gradient(180deg, rgba(20, 18, 16, .88), rgba(9, 10, 15, .92)); box-shadow: 0 18px 40px rgba(0, 0, 0, .45); text-align: left; }
+.st-tablet::before { content: ''; position: absolute; inset: 5px; border: 1px solid var(--pf-hair); border-radius: 1px; pointer-events: none; }
+.st-tablet::after { content: ''; position: absolute; inset: -1px; pointer-events: none; background:
+  linear-gradient(var(--pf-gold), var(--pf-gold)) top left / 14px 2px no-repeat, linear-gradient(var(--pf-gold), var(--pf-gold)) top left / 2px 14px no-repeat,
+  linear-gradient(var(--pf-gold), var(--pf-gold)) top right / 14px 2px no-repeat, linear-gradient(var(--pf-gold), var(--pf-gold)) top right / 2px 14px no-repeat,
+  linear-gradient(var(--pf-gold), var(--pf-gold)) bottom left / 14px 2px no-repeat, linear-gradient(var(--pf-gold), var(--pf-gold)) bottom left / 2px 14px no-repeat,
+  linear-gradient(var(--pf-gold), var(--pf-gold)) bottom right / 14px 2px no-repeat, linear-gradient(var(--pf-gold), var(--pf-gold)) bottom right / 2px 14px no-repeat; }
+.st-section { position: relative; display: grid; gap: 14px; padding: var(--st-pad); }
+.st-section + .st-section { border-top: 1px solid var(--pf-hair); }
+.st-head { display: grid; gap: 6px; }
+.st-head p, .st-switch small, .st-option small { margin: 0; color: var(--pf-muted); font: 400 12.5px/1.5 var(--font-body); }
+.st-head p { max-width: 58ch; }
+.st-label { margin: 0; color: var(--pf-gold); font: 700 11px/1.3 var(--font-display); letter-spacing: .22em; text-transform: uppercase; }
+
+/* Efeitos: três opções lado a lado (rádio) */
+.st-options { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.st-option { display: flex; align-items: flex-start; gap: 10px; min-width: 0; box-sizing: border-box; padding: 12px 14px; border: 1px solid var(--pf-line); border-radius: 12px; color: var(--pf-text); background: rgba(255, 255, 255, .025); text-align: left; cursor: pointer; transition: border-color 140ms ease, background 140ms ease; -webkit-tap-highlight-color: transparent; }
+.st-option:hover { border-color: var(--pf-gold-soft); }
+.st-option:focus-visible { outline: 2px solid var(--pf-gold); outline-offset: 2px; }
+.st-option.is-active { border-color: var(--pf-gold); background: rgba(231, 199, 114, .07); }
+.st-option__mark { display: grid; flex: none; place-items: center; width: 18px; height: 18px; margin-top: 1px; box-sizing: border-box; border: 1px solid var(--pf-gold-soft); border-radius: 50%; color: #17120a; }
+.st-option.is-active .st-option__mark { border-color: var(--pf-gold); background: var(--pf-gold); }
+.st-option__text { display: grid; gap: 4px; min-width: 0; }
+.st-option strong { color: var(--pf-text); font: 700 13px/1.2 var(--font-display); letter-spacing: .04em; }
+.st-option.is-active strong { color: var(--pf-gold); }
+
+/* Interruptor */
+.st-switch { display: flex; align-items: center; justify-content: space-between; gap: 16px; width: 100%; box-sizing: border-box; padding: 0; border: 0; color: var(--pf-text); background: none; text-align: left; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.st-switch__text { display: grid; gap: 6px; min-width: 0; }
+.st-switch:focus-visible { outline: 2px solid var(--pf-gold); outline-offset: 6px; border-radius: 8px; }
+.st-switch__track { position: relative; flex: none; width: 44px; height: 24px; box-sizing: border-box; border: 1px solid var(--pf-line); border-radius: 999px; background: rgba(255, 255, 255, .06); transition: background 160ms ease, border-color 160ms ease; }
+.st-switch__track > span { position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 50%; background: var(--pf-muted); transition: transform 180ms cubic-bezier(.2, .8, .2, 1), background 160ms ease; }
+.st-switch.is-active .st-switch__track { border-color: var(--pf-gold); background: rgba(231, 199, 114, .22); }
+.st-switch.is-active .st-switch__track > span { background: var(--pf-gold); transform: translateX(20px); }
+
+/* Login com Google */
+.st-google { display: flex; align-items: center; gap: 14px; width: 100%; box-sizing: border-box; padding: 12px 14px; border: 1px solid var(--pf-gold-soft); border-radius: 12px; color: var(--pf-text); background: rgba(231, 199, 114, .05); text-align: left; cursor: pointer; transition: border-color 140ms ease, background 140ms ease; }
+.st-google:hover:not(:disabled) { border-color: var(--pf-gold); background: rgba(231, 199, 114, .1); }
+.st-google:focus-visible { outline: 2px solid var(--pf-gold); outline-offset: 2px; }
+.st-google:disabled { cursor: not-allowed; opacity: .5; }
+.st-google img { width: 20px; height: 20px; flex: none; object-fit: contain; }
+.st-google span { display: grid; gap: 4px; min-width: 0; }
+.st-google strong { color: var(--pf-text); font: 700 12px/1.2 var(--font-display); letter-spacing: .08em; text-transform: uppercase; }
+.st-google small { color: var(--pf-muted); font-size: 12px; line-height: 1.4; }
+.st-session .friends-btn { justify-self: start; }
+
+/* Rodapé */
+.st-footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; padding: 0 4px; color: var(--pf-muted); font-size: 12px; }
+.st-footer .legal-links { margin: 0; }
+.st-footer .friends-btn { height: 34px; }
+
+@media (max-width: 640px) {
+  .settings-screen.profile-screen { padding-inline: 12px; }
+  .st-section { --st-pad: 16px; padding: 16px; }
+  .st-options { grid-template-columns: 1fr; gap: 8px; }
+  .st-footer { flex-direction: column; align-items: flex-start; }
+}
+@media (prefers-reduced-motion: reduce) { .st-option, .st-switch__track, .st-switch__track > span { transition: none; } }

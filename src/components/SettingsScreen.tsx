@@ -34,91 +34,77 @@ export function SettingsScreen({ onBack, onLogout }: { onBack: () => void; onLog
   }
 
   return (
-    <main className={`settings-screen${exiting ? ' is-leaving' : ''}`} data-testid="settings-screen" aria-labelledby="settings-title">
-      <div className="settings-screen__backdrop" aria-hidden="true" />
-      <div className="settings-shell">
-        <header className="screen-header settings-header">
+    <main className={`settings-screen profile-screen${exiting ? ' is-leaving' : ''}`} data-testid="settings-screen" aria-labelledby="settings-title">
+      <div className="profile-screen__backdrop" aria-hidden="true" />
+      <div className="profile-shell st-shell">
+        <header className="screen-header profile-header">
           <button type="button" className="settings-back btn-ghost btn-menu-return screen-return" onClick={handleBack} disabled={exiting} aria-label="Voltar ao menu">
             <ArrowLeft size={17} strokeWidth={1.8} aria-hidden="true" />
             <span>Voltar ao menu</span>
           </button>
-          <h1 id="settings-title" className="screen-title settings-heading">
-            <span>CONFIGURAÇÕES</span>
-          </h1>
+          <h1 id="settings-title" className="screen-title profile-heading">CONFIGURAÇÕES</h1>
         </header>
-        <div className="settings-card-stack">
+
+        <div className="st-tablet">
           {!user ? (
-          <section className="settings-card settings-card--full settings-google-card" aria-labelledby="google-save-title" data-testid="guest-google-save">
-            <div className="settings-card__title">
-              <h2 id="google-save-title">Salvar seu progresso</h2>
-              <p>Convidado: vincule o Google para sincronizar suas cartas, deck e vitórias sem perder o save local.</p>
-            </div>
-            <button type="button" className="settings-google-button" onClick={() => void signInWithGoogle()} disabled={!isSupabaseConfigured || !legalAccepted}>
-              <img className="settings-google-button__icon" src="/icons/google.webp" alt="" aria-hidden="true" />
-              <span><strong>Salvar dados com Google</strong><small>{isSupabaseConfigured ? 'Vincular e sincronizar agora' : 'Supabase indisponível neste ambiente'}</small></span>
-            </button>
-            <LegalConsent />
-          </section>
+            <section className="st-section" aria-labelledby="google-save-title" data-testid="guest-google-save">
+              <div className="st-head">
+                <h2 id="google-save-title" className="st-label">Salvar seu progresso</h2>
+                <p>Convidado: vincule o Google para sincronizar suas cartas, deck e vitórias sem perder o save local.</p>
+              </div>
+              <button type="button" className="st-google" onClick={() => void signInWithGoogle()} disabled={!isSupabaseConfigured || !legalAccepted}>
+                <img src="/icons/google.webp" alt="" aria-hidden="true" />
+                <span><strong>Salvar dados com Google</strong><small>{isSupabaseConfigured ? 'Vincular e sincronizar agora' : 'Supabase indisponível neste ambiente'}</small></span>
+              </button>
+              <LegalConsent />
+            </section>
           ) : null}
 
-        <section className="settings-card settings-card--full" aria-labelledby="performance-title">
-          <div className="settings-card__title">
-            <h2 id="performance-title">Efeitos visuais</h2>
-            <p>Aplicado ao jogo inteiro, incluindo o Online PvP.</p>
-          </div>
-          <div className="settings-choice-grid" role="radiogroup" aria-label="Nível de efeitos visuais">
-            {EFFECT_OPTIONS.map((option) => {
-              const active = effectsMode === option.value;
-              return (
-                <button
-                  type="button"
-                  key={option.value}
-                  className={`settings-choice${active ? ' is-active' : ''}`}
-                  role="radio"
-                  aria-checked={active}
-                  onClick={() => setEffectsMode(option.value)}
-                >
-                  <span className="settings-choice__mark">{active ? <Check size={15} strokeWidth={2.4} aria-hidden="true" /> : null}</span>
-                  <span><strong>{option.title}</strong><small>{option.detail}</small></span>
-                </button>
-              );
-            })}
-          </div>
-        </section>
-
-        <section className="settings-card" aria-labelledby="accessibility-title">
-          <div className="settings-card__title">
-            <h2 id="accessibility-title">Movimento reduzido</h2>
-          </div>
-          <button
-            type="button"
-            className={`settings-toggle${reducedMotion ? ' is-active' : ''}`}
-            role="switch"
-            aria-checked={reducedMotion}
-            onClick={() => setReducedMotion(!reducedMotion)}
-          >
-            <span className="settings-toggle__track"><span /></span>
-            <span><strong>{reducedMotion ? 'Ativado' : 'Desativado'}</strong><small>Reduz deslocamentos e transições.</small></span>
-          </button>
-        </section>
-
-        {onLogout ? (
-          <section className="settings-card settings-session-card" aria-labelledby="session-title">
-            <div className="settings-card__title">
-              <h2 id="session-title">Sessão</h2>
-              <p>{user ? `Conectado como ${user.email}.` : 'Você está jogando como convidado. Seu progresso continua neste dispositivo.'}</p>
+          <section className="st-section" aria-labelledby="performance-title">
+            <div className="st-head">
+              <h2 id="performance-title" className="st-label">Efeitos visuais</h2>
+              <p>Aplicado ao jogo inteiro, incluindo o Online PvP.</p>
             </div>
-            <button type="button" className="btn-ghost account-action is-danger settings-logout" data-testid="settings-logout" aria-busy={leaving} disabled={leaving} onClick={() => { setLeaving(true); void onLogout(); }}>
-              <LogOut size={15} aria-hidden="true" /> {leaving ? 'Encerrando…' : 'Encerrar sessão'}
+            <div className="st-options" role="radiogroup" aria-label="Nível de efeitos visuais">
+              {EFFECT_OPTIONS.map((option) => {
+                const active = effectsMode === option.value;
+                return (
+                  <button type="button" key={option.value} className={`st-option${active ? ' is-active' : ''}`} role="radio" aria-checked={active} onClick={() => setEffectsMode(option.value)}>
+                    <span className="st-option__mark">{active ? <Check size={13} strokeWidth={2.6} aria-hidden="true" /> : null}</span>
+                    <span className="st-option__text"><strong>{option.title}</strong><small>{option.detail}</small></span>
+                  </button>
+                );
+              })}
+            </div>
+          </section>
+
+          <section className="st-section" aria-labelledby="accessibility-title">
+            <button type="button" className={`st-switch${reducedMotion ? ' is-active' : ''}`} role="switch" aria-checked={reducedMotion} aria-labelledby="accessibility-title" onClick={() => setReducedMotion(!reducedMotion)}>
+              <span className="st-switch__text">
+                <span id="accessibility-title" className="st-label">Movimento reduzido</span>
+                <small>{reducedMotion ? 'Ativado' : 'Desativado'} · Reduz deslocamentos e transições.</small>
+              </span>
+              <span className="st-switch__track" aria-hidden="true"><span /></span>
             </button>
           </section>
-        ) : null}
+
+          {onLogout ? (
+            <section className="st-section st-session" aria-labelledby="session-title">
+              <div className="st-head">
+                <h2 id="session-title" className="st-label">Sessão</h2>
+                <p>{user ? `Conectado como ${user.email}.` : 'Você está jogando como convidado. Seu progresso continua neste dispositivo.'}</p>
+              </div>
+              <button type="button" className="friends-btn is-danger" data-testid="settings-logout" aria-busy={leaving} disabled={leaving} onClick={() => { setLeaving(true); void onLogout(); }}>
+                <LogOut size={15} aria-hidden="true" /> {leaving ? 'Encerrando…' : 'Encerrar sessão'}
+              </button>
+            </section>
+          ) : null}
         </div>
 
-        <footer className="settings-footer">
+        <footer className="st-footer">
           <span>Salvo automaticamente neste dispositivo.</span>
           <LegalLinks />
-          <button type="button" className="settings-reset" onClick={resetSettings}>
+          <button type="button" className="friends-btn" onClick={resetSettings}>
             <RotateCcw size={14} strokeWidth={1.8} aria-hidden="true" /> Restaurar padrão
           </button>
         </footer>
