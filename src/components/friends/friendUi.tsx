@@ -11,7 +11,7 @@ export function avatarSrc(id: AvatarId): string {
   return (AVATAR_OPTIONS.find((option) => option.id === id) ?? AVATAR_OPTIONS[0]).src;
 }
 
-export function FriendAvatar({ avatar, status, size = 52 }: { avatar: AvatarId; status?: FriendStatus; size?: number }) {
+export function FriendAvatar({ avatar, status, size = 48 }: { avatar: AvatarId; status?: FriendStatus; size?: number }) {
   return (
     <span className={`friend-avatar${status ? ` is-${status}` : ''}`} style={{ width: size, height: size }}>
       <img src={avatarSrc(avatar)} alt="" width={size} height={size} decoding="async" draggable={false} loading="lazy" />

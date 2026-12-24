@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Check, Clock, Swords, X } from '../../ui/icons';
+import { Clock, Swords, X } from '../../ui/icons';
 import { useGameStore } from '../../store/gameStore';
 import { selectIncomingInvite, useFriendsStore } from '../../friends/friendsStore';
 import { FriendAvatar } from './friendUi';
@@ -52,21 +52,21 @@ export function DuelInviteLayer() {
     <div className="duel-invite-layer" aria-live="polite">
       {incoming && inSeconds > 0 ? (
         <section className="duel-invite" data-testid="duel-invite-incoming" role="alertdialog" aria-label={`${incoming.name} desafiou você para um duelo`}>
-          <FriendAvatar avatar={incoming.avatar} size={46} />
+          <FriendAvatar avatar={incoming.avatar} size={44} />
           <div className="duel-invite__text">
             <strong>{incoming.name}</strong>
             <span><Swords size={13} strokeWidth={1.8} aria-hidden="true" /> desafiou você para um duelo</span>
           </div>
           <div className="duel-invite__actions">
-            <button type="button" className="friends-btn is-primary" disabled={working} onClick={() => void run(() => respond(incoming.id, true))} data-testid="duel-invite-accept"><Check size={15} strokeWidth={2.2} aria-hidden="true" />Aceitar</button>
-            <button type="button" className="friends-btn" disabled={working} onClick={() => void run(() => respond(incoming.id, false))} data-testid="duel-invite-decline" aria-label="Recusar desafio"><X size={15} strokeWidth={2} aria-hidden="true" /></button>
+            <button type="button" className="friends-btn is-primary" disabled={working} onClick={() => void run(() => respond(incoming.id, true))} data-testid="duel-invite-accept">Aceitar</button>
+            <button type="button" className="friends-btn is-icon" disabled={working} onClick={() => void run(() => respond(incoming.id, false))} data-testid="duel-invite-decline" aria-label="Recusar desafio"><X size={16} strokeWidth={2} aria-hidden="true" /></button>
           </div>
           <i className="duel-invite__timer" style={{ animationDuration: `${Math.max(1, inSeconds)}s` }} aria-hidden="true" />
         </section>
       ) : null}
       {outgoing && outSeconds > 0 && !incoming ? (
         <section className="duel-invite is-outgoing" data-testid="duel-invite-outgoing" role="status">
-          <FriendAvatar avatar={outgoing.avatar} size={46} />
+          <FriendAvatar avatar={outgoing.avatar} size={44} />
           <div className="duel-invite__text">
             <strong>{outgoing.name}</strong>
             <span><Clock size={13} strokeWidth={1.8} aria-hidden="true" /> aguardando resposta… {outSeconds}s</span>

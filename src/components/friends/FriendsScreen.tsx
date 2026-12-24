@@ -72,7 +72,7 @@ export function FriendsScreen({ onBack, onOpenProfile }: { onBack: () => void; o
 
         {!user ? (
           <section className="profile-card friends-empty" data-testid="friends-guest">
-            <Users size={34} strokeWidth={1.3} aria-hidden="true" />
+            <Users size={30} strokeWidth={1.3} aria-hidden="true" />
             <p>Entre na sua conta para adicionar amigos, ver quem está online e desafiar para duelos.</p>
           </section>
         ) : (
@@ -84,14 +84,13 @@ export function FriendsScreen({ onBack, onOpenProfile }: { onBack: () => void; o
               </div>
               <button type="button" className="friends-btn" onClick={() => void copyId()} disabled={!myPublicId} data-testid="friends-copy-id">
                 {copied ? <Check size={15} strokeWidth={2.2} aria-hidden="true" /> : <Copy size={15} strokeWidth={1.8} aria-hidden="true" />}
-                {copied ? 'Copiado' : 'Copiar'}
+                <span>{copied ? 'Copiado' : 'Copiar'}</span>
               </button>
             </section>
 
             <nav className="friends-tabs" role="tablist" aria-label="Seções de amigos">
-              {([['friends', 'Amigos', Users, friends.length], ['requests', 'Pedidos', Inbox, pending], ['add', 'Adicionar', UserPlus, 0]] as const).map(([id, label, Icon, count]) => (
+              {([['friends', 'Amigos', friends.length], ['requests', 'Pedidos', pending], ['add', 'Adicionar', 0]] as const).map(([id, label, count]) => (
                 <button key={id} type="button" role="tab" aria-selected={tab === id} className={`friends-tab${tab === id ? ' is-active' : ''}`} onClick={() => setTab(id)} data-testid={`friends-tab-${id}`}>
-                  <Icon size={16} strokeWidth={1.7} aria-hidden="true" />
                   <span>{label}</span>
                   {count > 0 ? <b className={id === 'requests' ? 'is-alert' : undefined}>{count}</b> : null}
                 </button>
@@ -108,9 +107,9 @@ export function FriendsScreen({ onBack, onOpenProfile }: { onBack: () => void; o
             {tab === 'friends' ? (
               !loaded ? <FriendSkeleton /> : friends.length === 0 ? (
                 <section className="profile-card friends-empty" data-testid="friends-empty">
-                  <Users size={34} strokeWidth={1.3} aria-hidden="true" />
+                  <Users size={30} strokeWidth={1.3} aria-hidden="true" />
                   <p>Você ainda não tem amigos. Procure alguém pelo nome ou ID e envie um pedido.</p>
-                  <button type="button" className="friends-btn is-primary" onClick={() => setTab('add')}><UserPlus size={15} aria-hidden="true" /> Adicionar amigos</button>
+                  <button type="button" className="friends-btn is-primary" onClick={() => setTab('add')}><UserPlus size={16} aria-hidden="true" /> Adicionar amigos</button>
                 </section>
               ) : (
                 <>
@@ -150,7 +149,7 @@ export function FriendGroup({ title, count, tone, friends, statusOf, onOpenProfi
   if (count === 0 && !emptyText) return null;
   return (
     <section className="profile-card friends-list" aria-label={`${title} (${count})`} data-testid={`friends-group-${tone}`}>
-      <h3 className={`profile-card__label friends-group is-${tone}`}><i aria-hidden="true" />{title} <span>{count}</span></h3>
+      <h3 className={`profile-card__label friends-group is-${tone}`}><span className="friends-group__title"><i aria-hidden="true" />{title}</span><span>{count}</span></h3>
       {count === 0 ? <p className="profile-muted">{emptyText}</p> : (
         <ul>
           {friends.map((friend) => {
@@ -166,11 +165,11 @@ export function FriendGroup({ title, count, tone, friends, statusOf, onOpenProfi
                   <TierTag tier={friend.tier} stars={friend.stars} />
                 </button>
                 <div className="friend-row__actions">
-                  <button type="button" className="friends-btn is-primary" disabled={!canChallenge || status !== 'online' || sending === friend.publicId}
+                  {status === 'offline' ? null : <button type="button" className="friends-btn is-accent" disabled={!canChallenge || status !== 'online' || sending === friend.publicId}
                     title={status === 'online' ? 'Desafiar para um duelo' : status === 'in-duel' ? 'Seu amigo está em duelo' : 'Seu amigo está offline'}
-                    onClick={async () => { setSending(friend.publicId); await challenge(friend.publicId); setSending(null); }} data-testid="friend-challenge">
-                    <Swords size={15} strokeWidth={1.8} aria-hidden="true" /><span>Desafiar</span>
-                  </button>
+                    aria-label={`Desafiar ${friend.name}`} onClick={async () => { setSending(friend.publicId); await challenge(friend.publicId); setSending(null); }} data-testid="friend-challenge">
+                    <Swords size={16} strokeWidth={1.8} aria-hidden="true" /><span className="friends-btn__text">Desafiar</span>
+                  </button>}
                 </div>
               </li>
             );
@@ -189,7 +188,7 @@ export function RequestsPanel({ requests, loaded, onOpenProfile }: { requests: F
   const incoming = requests.filter((r) => r.direction === 'incoming');
   const outgoing = requests.filter((r) => r.direction === 'outgoing');
   if (requests.length === 0) {
-    return <section className="profile-card friends-empty" data-testid="requests-empty"><Inbox size={34} strokeWidth={1.3} aria-hidden="true" /><p>Nenhum pedido de amizade pendente.</p></section>;
+    return <section className="profile-card friends-empty" data-testid="requests-empty"><Inbox size={30} strokeWidth={1.3} aria-hidden="true" /><p>Nenhum pedido de amizade pendente.</p></section>;
   }
   const run = async (id: string, work: () => Promise<boolean>) => { setWorking(id); await work(); setWorking(null); };
   const row = (request: FriendRequest, actions: React.ReactNode) => (
@@ -206,20 +205,20 @@ export function RequestsPanel({ requests, loaded, onOpenProfile }: { requests: F
     <>
       {incoming.length ? (
         <section className="profile-card friends-list" aria-label="Pedidos recebidos">
-          <h3 className="profile-card__label">Recebidos <span className="friends-count">{incoming.length}</span></h3>
+          <h3 className="profile-card__label friends-group"><span className="friends-group__title">Recebidos</span><span>{incoming.length}</span></h3>
           <ul>{incoming.map((r) => row(r, (
             <>
-              <button type="button" className="friends-btn is-primary" disabled={working === r.id} onClick={() => void run(r.id, () => respond(r.id, true))} data-testid="request-accept"><Check size={15} strokeWidth={2.2} aria-hidden="true" /><span>Aceitar</span></button>
-              <button type="button" className="friends-btn" disabled={working === r.id} onClick={() => void run(r.id, () => respond(r.id, false))} data-testid="request-decline" aria-label={`Recusar ${r.name}`}><X size={15} strokeWidth={2} aria-hidden="true" /><span>Recusar</span></button>
+              <button type="button" className="friends-btn is-primary" disabled={working === r.id} onClick={() => void run(r.id, () => respond(r.id, true))} data-testid="request-accept" aria-label={`Aceitar pedido de ${r.name}`}><Check size={16} strokeWidth={2.2} aria-hidden="true" /><span className="friends-btn__text">Aceitar</span></button>
+              <button type="button" className="friends-btn" disabled={working === r.id} onClick={() => void run(r.id, () => respond(r.id, false))} data-testid="request-decline" aria-label={`Recusar pedido de ${r.name}`}><X size={16} strokeWidth={2} aria-hidden="true" /><span className="friends-btn__text">Recusar</span></button>
             </>
           )))}</ul>
         </section>
       ) : null}
       {outgoing.length ? (
         <section className="profile-card friends-list" aria-label="Pedidos enviados">
-          <h3 className="profile-card__label">Enviados <span className="friends-count">{outgoing.length}</span></h3>
+          <h3 className="profile-card__label friends-group"><span className="friends-group__title">Enviados</span><span>{outgoing.length}</span></h3>
           <ul>{outgoing.map((r) => row(r, (
-            <button type="button" className="friends-btn" disabled={working === r.id} onClick={() => void run(r.id, () => cancel(r.id))} data-testid="request-cancel"><Clock size={15} strokeWidth={1.8} aria-hidden="true" /><span>Cancelar pedido</span></button>
+            <button type="button" className="friends-btn" disabled={working === r.id} onClick={() => void run(r.id, () => cancel(r.id))} data-testid="request-cancel" aria-label={`Cancelar pedido para ${r.name}`}><X size={16} strokeWidth={2} aria-hidden="true" /><span className="friends-btn__text">Cancelar pedido</span></button>
           )))}</ul>
         </section>
       ) : null}
@@ -282,14 +281,14 @@ function AddPanel({ onOpenProfile }: { onOpenProfile: (id: string) => void }) {
                   <TierTag tier={result.tier} stars={result.stars} />
                 </button>
                 <div className="friend-row__actions">
-                  {result.relation === 'friend' ? <span className="friends-pill is-ok"><Check size={14} strokeWidth={2.2} aria-hidden="true" /> Amigos</span> : null}
-                  {result.relation === 'outgoing' ? <span className="friends-pill"><Clock size={14} strokeWidth={1.8} aria-hidden="true" /> Pedido enviado</span> : null}
+                  {result.relation === 'friend' ? <span className="friends-pill is-ok" title="Vocês são amigos"><Check size={14} strokeWidth={2.2} aria-hidden="true" /><span className="friends-btn__text">Amigos</span></span> : null}
+                  {result.relation === 'outgoing' ? <span className="friends-pill" title="Pedido enviado"><Clock size={14} strokeWidth={1.8} aria-hidden="true" /><span className="friends-btn__text">Pedido enviado</span></span> : null}
                   {result.relation === 'incoming' && incomingRequest ? (
-                    <button type="button" className="friends-btn is-primary" disabled={working === result.publicId} onClick={() => void run(result.publicId, () => respondRequest(incomingRequest.id, true))}><Check size={15} strokeWidth={2.2} aria-hidden="true" /><span>Aceitar</span></button>
+                    <button type="button" className="friends-btn is-primary" disabled={working === result.publicId} aria-label={`Aceitar pedido de ${result.name}`} onClick={() => void run(result.publicId, () => respondRequest(incomingRequest.id, true))}><Check size={16} strokeWidth={2.2} aria-hidden="true" /><span className="friends-btn__text">Aceitar</span></button>
                   ) : null}
                   {result.relation === 'incoming' && !incomingRequest ? <span className="friends-pill">Pedido recebido</span> : null}
                   {result.relation === 'none' ? (
-                    <button type="button" className="friends-btn is-primary" disabled={working === result.publicId} onClick={() => void run(result.publicId, () => send(result.publicId))} data-testid="search-add"><UserPlus size={15} strokeWidth={1.8} aria-hidden="true" /><span>Adicionar</span></button>
+                    <button type="button" className="friends-btn is-primary" disabled={working === result.publicId} onClick={() => void run(result.publicId, () => send(result.publicId))} data-testid="search-add" aria-label={`Adicionar ${result.name}`}><UserPlus size={16} strokeWidth={1.8} aria-hidden="true" /><span className="friends-btn__text">Adicionar</span></button>
                   ) : null}
                 </div>
               </li>

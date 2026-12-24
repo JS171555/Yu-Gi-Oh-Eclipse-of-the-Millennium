@@ -144,7 +144,10 @@ describe('amigos: telas (renderização)', () => {
     expect(/data-testid="friend-challenge"/.test(online) && !/disabled=""[^>]*data-testid="friend-challenge"|data-testid="friend-challenge"[^>]*disabled=""/.test(online)).toBe(true);
     const offline = renderToStaticMarkup(createElement(FriendGroup, { title: 'Offline', count: 1, tone: 'offline', friends: [friend], statusOf: () => 'offline' as const, onOpenProfile: () => undefined, canChallenge: false }));
     expect(offline).toContain('Offline');
-    expect(offline).toMatch(/<button[^>]*disabled=""[^>]*data-testid="friend-challenge"|<button[^>]*data-testid="friend-challenge"[^>]*disabled=""/);
+    expect(offline).not.toContain('friend-challenge'); // amigo offline não tem botão de desafio
+    const inDuel = renderToStaticMarkup(createElement(FriendGroup, { title: 'Online', count: 1, tone: 'online', friends: [friend], statusOf: () => 'in-duel' as const, onOpenProfile: () => undefined, canChallenge: true }));
+    expect(inDuel).toContain('Em duelo');
+    expect(inDuel).toMatch(/<button[^>]*disabled=""[^>]*data-testid="friend-challenge"|<button[^>]*data-testid="friend-challenge"[^>]*disabled=""/);
   });
 
   it('grupo online vazio mostra a mensagem de vazio', () => {
