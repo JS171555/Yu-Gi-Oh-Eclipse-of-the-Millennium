@@ -1828,3 +1828,9 @@ button:focus-visible {
   .main-menu__corner img { width: 34px; height: 34px; }
   .main-menu__corner-label { font-size: 10px; }
 }
+
+/* Deck: canto superior esquerdo, alinhado e do mesmo tamanho dos botões do canto direito. */
+.main-menu__utilities.main-menu__utilities--left { right: auto; left: max(28px, env(safe-area-inset-left)); }
+@media (max-width: 767px) {
+  .main-menu__utilities.main-menu__utilities--left { right: auto; left: max(18px, env(safe-area-inset-left)); }
+}

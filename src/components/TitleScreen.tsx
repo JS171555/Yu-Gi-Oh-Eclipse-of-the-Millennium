@@ -24,9 +24,9 @@ const MENU_OPTIONS = [
   { id: 'campaign', label: 'CAMPAIGN', subtitle: 'COMING SOON', icon: '/assets/menu/icons/campaign.webp' },
   { id: 'free-duel', label: 'FREE DUEL', subtitle: 'CUSTOM MATCH', icon: '/assets/menu/icons/free-duel.webp' },
   { id: 'online', label: 'PVP ONLINE', subtitle: 'REAL DUELISTS', icon: '/assets/menu/icons/online.webp' },
-  { id: 'deck', label: 'DECK', subtitle: 'CARD LABORATORY', icon: '/assets/menu/icons/deck.webp' },
 ] as const;
 
+const DECK_OPTION = { id: 'deck', label: 'DECK', hint: 'Deck', icon: '/assets/menu/icons/deck.webp' } as const;
 const SHOP_OPTION = { id: 'card-shop', label: 'CARD SHOP', hint: 'Card Shop', icon: '/assets/menu/icons/card-shop.webp' } as const;
 
 /** EXTRA fica fora do carrossel: botão de destaque no canto inferior direito. A pirâmide acende no orbe ao abrir. */
@@ -79,7 +79,7 @@ export function TitleScreen({ onStart, onDeck, onOpenFreeDuel, onOpenSpecialEven
 
   useEffect(() => {
     // Pré-carrega os ícones do orbe para a troca entre opções não piscar.
-    [...MENU_OPTIONS, ...UTILITY_OPTIONS, EXTRA_OPTION, SHOP_OPTION].forEach((option) => { const img = new Image(); img.src = option.icon; });
+    [...MENU_OPTIONS, ...UTILITY_OPTIONS, EXTRA_OPTION, SHOP_OPTION, DECK_OPTION].forEach((option) => { const img = new Image(); img.src = option.icon; });
   }, []);
 
   useEffect(() => {
@@ -145,7 +145,6 @@ export function TitleScreen({ onStart, onDeck, onOpenFreeDuel, onOpenSpecialEven
     if (option.id === 'campaign') return showComingSoonNotice();
     if (option.id === 'free-duel') return navigate(onOpenFreeDuel, 'free-duel');
     if (option.id === 'online') return onOpenOnline ? navigate(onOpenOnline, 'online') : undefined;
-    if (option.id === 'deck') return navigate(onDeck, 'deck');
     return undefined;
   }
 
@@ -172,6 +171,20 @@ export function TitleScreen({ onStart, onDeck, onOpenFreeDuel, onOpenSpecialEven
     >
       <div className="main-menu__landscape" aria-hidden="true" />
       <div className="main-menu__vignette" aria-hidden="true" />
+      {isAuth ? null : (
+        <div className="main-menu__utilities main-menu__utilities--left" role="group" aria-label="Deck">
+          <button
+            type="button"
+            className="main-menu__utility is-deck"
+            onClick={() => navigate(onDeck, 'deck')}
+            disabled={leavingTarget !== null || optionLaunching || exiting}
+            aria-label={DECK_OPTION.hint}
+            data-testid="menu-deck"
+          >
+            <img src={DECK_OPTION.icon} alt="" width={26} height={26} draggable={false} decoding="async" />
+          </button>
+        </div>
+      )}
       {isAuth ? null : (
         <div className="main-menu__utilities" role="group" aria-label="Oracle, configurações e sair">
           {UTILITY_OPTIONS.map((option) => (
