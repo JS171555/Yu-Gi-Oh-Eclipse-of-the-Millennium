@@ -25,7 +25,7 @@ export function MonsterActions({ game, slot, compact }: { game: GameState; slot:
           type="button"
           className={`${attacking ? 'btn-ghost is-on' : 'btn-gold'} duel-action-button duel-action-button--attack has-duel-action-asset inline-flex min-w-0 flex-1 items-center justify-center py-2 text-sm`}
           disabled={!canAttack && !attacking}
-          aria-label={attacking ? 'Cancelar ataque' : 'Atacar'}
+          aria-label={attacking ? 'Cancelar' : 'Atacar'}
           onClick={() => {
             if (attacking) setAttacker(null);
             else setAttacker(slot);
@@ -33,7 +33,7 @@ export function MonsterActions({ game, slot, compact }: { game: GameState; slot:
         >
           <span className={`duel-action-asset ${attacking ? 'duel-action-asset--cancel' : 'duel-action-asset--attack'}`} aria-hidden="true" />
           {attacking ? <X className="h-5 w-5" aria-hidden="true" /> : <Swords className="h-5 w-5" aria-hidden="true" />}
-          <span className="desktop-button-label">{attacking ? 'Cancelar ataque' : 'Atacar'}</span>
+          <span className="desktop-button-label">{attacking ? 'Cancelar' : 'Atacar'}</span>
         </button>
         <button
           type="button"
@@ -45,7 +45,7 @@ export function MonsterActions({ game, slot, compact }: { game: GameState; slot:
         >
           <span className="duel-action-asset duel-action-asset--position" aria-hidden="true" />
           {nextPosition === 'attack' ? <Sword className="h-5 w-5" aria-hidden="true" /> : <Shield className="h-5 w-5" aria-hidden="true" />}
-          <span className="desktop-button-label">{nextPosition === 'attack' ? 'Mudar para ataque' : 'Mudar para defesa'}</span>
+          <span className="desktop-button-label">{nextPosition === 'attack' ? 'Ataque' : 'Defesa'}</span>
         </button>
       </div>
       {!canAttack && attackReason ? (
