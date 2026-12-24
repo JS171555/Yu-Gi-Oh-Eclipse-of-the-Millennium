@@ -2122,6 +2122,14 @@ button:focus-visible {
 .main-menu__brand { display: grid; justify-items: center; margin: 0 0 20px; }
 .main-menu__brand h1 { position: relative; display: block; width: 100%; margin: 0; }
 .main-menu__brand img { display: block; width: min(100%, 430px); height: auto; margin-inline: auto; filter: drop-shadow(0 6px 14px rgba(0, 0, 0, .74)); }
+/* Flutuação suave do título: sobe e desce com leve inclinação (só transform, barato para a GPU) */
+.main-menu__brand h1 img { animation: menu-title-float 6.5s ease-in-out infinite; will-change: transform; }
+@keyframes menu-title-float {
+  0%, 100% { transform: translate3d(0, 4px, 0) rotate(-.25deg); }
+  50% { transform: translate3d(0, -7px, 0) rotate(.25deg); }
+}
+@media (prefers-reduced-motion: reduce) { .main-menu__brand h1 img { animation: none; will-change: auto; } }
+:root[data-motion='reduced'] .main-menu__brand h1 img { animation: none; will-change: auto; }
 .main-menu__options { display: grid; justify-items: stretch; gap: clamp(9px, 1.55dvh, 14px); width: min(100%, 400px); margin-inline: auto; justify-self: center; }
 .main-menu__option {
   position: relative;
