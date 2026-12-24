@@ -90,8 +90,10 @@ export function SpecialEventsScreen({ ionaUnlocked, ionaDefeatCount, dartzUnlock
   };
 
   return (
-    <main className="special-events-screen" data-testid="special-events-screen" aria-label="EXTRA">
+    <main className="special-events-screen" data-testid="special-events-screen" data-active-event={activePage} aria-label="EXTRA">
       <div className="special-events-screen__landscape" aria-hidden="true" />
+      {/* Cada card de evento tem o seu fundo: ao trocar de card, o fundo do evento ativo aparece com um fade suave. */}
+      <div className="special-events-screen__landscape special-events-screen__landscape--dartz" data-testid="special-events-bg-dartz" aria-hidden="true" />
       <div className="special-events-screen__veil" aria-hidden="true" />
       <div className="special-events-screen__rays" aria-hidden="true" />
       <div className="special-events-screen__motes" aria-hidden="true">

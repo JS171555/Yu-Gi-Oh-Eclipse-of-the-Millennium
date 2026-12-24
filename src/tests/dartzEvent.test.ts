@@ -239,3 +239,12 @@ describe('evento de Natal do Dartz', () => {
     }
   });
 });
+
+describe('Extra: fundo acompanha o card do evento', () => {
+  it('renderiza um fundo por evento e começa no fundo do primeiro card', () => {
+    const markup = renderToStaticMarkup(createElement(SpecialEventsScreen, eventProps()));
+    expect(markup).toContain('data-active-event="0"');
+    expect(markup).toContain('data-testid="special-events-bg-dartz"');
+    expect(markup.match(/special-events-screen__landscape/g)?.length).toBeGreaterThanOrEqual(2);
+  });
+});
