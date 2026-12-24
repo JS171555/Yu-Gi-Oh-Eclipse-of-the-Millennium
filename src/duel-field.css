@@ -179,7 +179,7 @@
   animation: terrain-card-sequence 4.55s cubic-bezier(0.18, 0.72, 0.2, 1) both;
 }
 .terrain-spell-card .card-wrap { width: 100%; height: 100%; aspect-ratio: 59 / 86; }
-.terrain-spell-card .fm-card-art img { width: 100%; height: 100%; object-fit: fill; object-position: center; }
+.terrain-spell-card .fm-card-art img { width: 100%; height: 100%; object-fit: cover; object-position: center; }
 .terrain-spell-card .fm-card { border-color: color-mix(in srgb, var(--terrain-cinema-light) 48%, #fff); box-shadow: inset 0 0 0 1cqw rgba(0, 0, 0, 0.35), 0 0 9px color-mix(in srgb, var(--terrain-cinema-light) 36%, transparent), 0 0 24px color-mix(in srgb, var(--terrain-cinema-light) 22%, transparent); animation: terrain-spell-card-aura 1.1s ease-in-out 0.55s 3; }
 /* Fundo levemente escurecido na base da carta, cobrindo a área do ícone de atributo. */
 .terrain-spell-card .fm-card .fm-card-stats.fm-card-stats--attribute {
@@ -395,7 +395,7 @@
   animation: trap-card-sequence 2.2s cubic-bezier(0.18, 0.72, 0.2, 1) 0.45s forwards;
 }
 .trap-activation-card .card-wrap { width: 100%; height: 100%; aspect-ratio: 59 / 86; }
-.trap-activation-card .fm-card-art img { width: 100%; height: 100%; object-fit: fill; object-position: center; }
+.trap-activation-card .fm-card-art img { width: 100%; height: 100%; object-fit: cover; object-position: center; }
 @keyframes trap-overlay-life {
   from, to { opacity: 1; }
 }

@@ -380,7 +380,7 @@ button:focus-visible {
   content: '';
   pointer-events: none;
 }
-.fm-card-art img { position: relative; z-index: 0; width: 100%; height: 100%; object-fit: contain; }
+.fm-card-art img { position: relative; z-index: 0; width: 100%; height: 100%; object-fit: cover; object-position: center; }
 .fm-card-art svg { width: 46%; height: auto; filter: drop-shadow(0 1cqw 2cqw rgba(0, 0, 0, 0.6)); }
 .attr-Light { --art-a: #f3e7a0; --art-b: #8a7430; }
 .attr-Dark { --art-a: #5a3a86; --art-b: #150d24; }
