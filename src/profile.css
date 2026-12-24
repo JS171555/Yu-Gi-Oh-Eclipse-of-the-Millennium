@@ -78,8 +78,6 @@
 .profile-rank .rank-stars { gap: 3px; }
 
 /* Números */
-.profile-tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin: 0; }
-.profile-tiles.is-compact { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 
 /* Cartas favoritas */
 .profile-favs { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: clamp(6px, 1.6vw, 12px); margin: 0 0 4px; padding: 0; list-style: none; }
@@ -153,7 +151,6 @@
 
 @media (max-width: 640px) {
   .profile-grid { grid-template-columns: minmax(0, 1fr); }
-  .profile-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .profile-hero { padding: 16px; }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -163,15 +160,6 @@
 .profile-favs { max-width: 500px; }
 
 /* Blocos de números com ícone exclusivo */
-.profile-tile { --tone: var(--pf-gold); display: flex; min-width: 0; flex-direction: column; gap: 10px; padding: 12px; border: 1px solid var(--pf-line); border-radius: 14px; background: linear-gradient(160deg, rgba(255, 255, 255, .04), rgba(255, 255, 255, .012)); }
-.profile-tile.is-win { --tone: #8fe0a6; }
-.profile-tile.is-loss { --tone: #ff9a8a; }
-.profile-tile.is-violet { --tone: #c3a6ff; }
-.profile-tile.is-azure { --tone: #8ccbf2; }
-.profile-tile dt { display: flex; align-items: center; gap: 8px; margin: 0; color: var(--pf-muted); font-size: 11px; line-height: 1.2; letter-spacing: .03em; }
-.profile-tile__icon { display: grid; flex: 0 0 auto; width: 30px; height: 30px; place-items: center; border: 1px solid color-mix(in srgb, var(--tone) 45%, transparent); border-radius: 50%; color: var(--tone); background: radial-gradient(circle at 35% 25%, color-mix(in srgb, var(--tone) 24%, transparent), rgba(0, 0, 0, .35) 75%); box-shadow: 0 0 12px color-mix(in srgb, var(--tone) 22%, transparent), inset 0 1px 0 rgba(255, 255, 255, .12); }
-.profile-tile dd { margin: 0; font: 800 clamp(18px, 4.6vw, 23px)/1.1 var(--font-display); letter-spacing: .02em; white-space: nowrap; }
-.profile-tile dd small { color: var(--pf-muted); font-size: .62em; font-weight: 700; }
 
 /* Nome do elo: mesma cor do escudo, com brilho */
 .profile-rank__tier, .profile-chip.is-tier { --tier: #f5c54e; color: var(--tier); text-shadow: 0 0 10px color-mix(in srgb, var(--tier) 70%, transparent), 0 0 26px color-mix(in srgb, var(--tier) 45%, transparent); }
@@ -221,3 +209,12 @@
 @keyframes profile-emblem-glow { 0%, 100% { opacity: .28; transform: scale(.92); } 50% { opacity: .75; transform: scale(1.08); } }
 @keyframes profile-emblem-shine { 0%, 55% { background-position: -160% 0; } 90%, 100% { background-position: 160% 0; } }
 @media (prefers-reduced-motion: reduce) { .profile-rank__emblem-wrap, .profile-rank__emblem-wrap::before, .profile-rank__emblem-wrap::after { animation: none; } }
+
+/* Desempenho no mesmo formato do card PvP Ranqueado */
+.profile-perf__badge { display: grid; flex: 0 0 auto; width: clamp(64px, 17vw, 88px); aspect-ratio: 1; place-items: center; border: 1px solid var(--pf-gold-soft); border-radius: 50%; color: var(--pf-gold); background: radial-gradient(circle at 35% 25%, rgba(243, 217, 138, .26), rgba(0, 0, 0, .4) 72%); box-shadow: 0 0 22px rgba(231, 199, 114, .22), inset 0 1px 0 rgba(255, 255, 255, .14); }
+.profile-perf__rate { color: var(--pf-gold); text-shadow: 0 0 10px rgba(231, 199, 114, .6), 0 0 26px rgba(231, 199, 114, .35); animation: none; }
+.profile-perf__caption { margin: 0; color: var(--pf-muted); font-size: 12px; letter-spacing: .06em; text-transform: uppercase; }
+.profile-perf__facts { display: flex; flex-wrap: wrap; gap: 8px 16px; margin: 12px 0 0; padding: 0; list-style: none; color: var(--pf-muted); font-size: 12px; }
+.profile-perf__facts li { display: inline-flex; align-items: center; gap: 6px; }
+.profile-perf__facts svg { color: var(--pf-gold); }
+.profile-perf__facts b { color: var(--pf-text); font-weight: 800; }

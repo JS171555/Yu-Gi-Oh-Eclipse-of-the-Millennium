@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { db } from '../data';
-import { ArrowLeft, CalendarDays, Check, Crown, Flame, Gem, Gift, Layers, Lock, Pencil, Percent, Plus, Skull, Swords, Trophy, WalletCards, X, Zap } from '../ui/icons';
-import type { ComponentType, CSSProperties, ReactNode } from 'react';
+import { ArrowLeft, Check, Crown, Flame, Lock, Pencil, Plus, Skull, Swords, Trophy, X } from '../ui/icons';
+import type { CSSProperties } from 'react';
 import { shouldReduceMotion } from '../store/settingsStore';
 import { useAuthStore } from '../store/authStore';
 import { useCollectionStore } from '../store/collectionStore';
@@ -12,32 +12,13 @@ import { useRankedStore } from '../ranked/rankedStore';
 import { readProgress } from '../ui/freeDuelProgress';
 import { readPvpPlayerName } from '../ui/pvpStorage';
 import { AVATAR_OPTIONS, isAvatarUnlocked, resolveAvatar, type AvatarId } from '../ui/profileAvatars';
-import { collectionSummary, currentStreak, daysLeft, memberSince, seasonLabel, toMatchEntries, uniqueDeckCards, winRate } from '../ui/profileStats';
+import { currentStreak, daysLeft, memberSince, seasonLabel, toMatchEntries, uniqueDeckCards, winRate } from '../ui/profileStats';
 import { CardView } from './CardView';
 import { RankStars } from './ranked/RankStars';
 
-type TileIcon = ComponentType<{ size?: number; strokeWidth?: number; 'aria-hidden'?: boolean }>;
-
-/** Bloco de número com ícone próprio: cada indicador tem um emblema exclusivo. */
-function Tile({ icon: Icon, label, tone = 'gold', children }: { icon: TileIcon; label: string; tone?: 'gold' | 'win' | 'loss' | 'violet' | 'azure'; children: ReactNode }) {
-  return (
-    <div className={`profile-tile is-${tone}`}>
-      <dt><span className="profile-tile__icon"><Icon size={16} strokeWidth={1.7} aria-hidden /></span>{label}</dt>
-      <dd>{children}</dd>
-    </div>
-  );
-}
-
 const PROFILE_HISTORY_LIMIT = 5;
 
-const CAMPAIGN_ROWS = [
-  { id: 'simon', label: 'Simon Muran', key: 'simonDefeatCount' },
-  { id: 'royal-guard', label: 'Guarda Real', key: 'royalGuardDefeatCount' },
-  { id: 'iona', label: 'Iona', key: 'ionaDefeatCount' },
-  { id: 'dartz', label: 'Dartz', key: 'dartzDefeatCount' },
-] as const;
-
-/** Perfil do jogador: identidade (nome, foto, cartas favoritas), ranqueado, campanha, coleção e histórico. */
+/** Perfil do jogador: identidade (nome, foto, cartas favoritas), ranqueado, desempenho e histórico. */
 export function ProfileScreen({ onBack }: { onBack: () => void }) {
   const [leaving, setLeaving] = useState(false);
   const leaveTimer = useRef<number | null>(null);
@@ -51,7 +32,6 @@ export function ProfileScreen({ onBack }: { onBack: () => void }) {
   const setFavorites = useProfileStore((s) => s.setFavorites);
   const owned = useCollectionStore((s) => s.owned);
   const deck = useCollectionStore((s) => s.deck);
-  const drops = useCollectionStore((s) => s.drops);
   const ranked = useRankedStore();
   const [editingName, setEditingName] = useState(false);
   const [nameDraft, setNameDraft] = useState('');
@@ -79,7 +59,6 @@ export function ProfileScreen({ onBack }: { onBack: () => void }) {
   const streak = currentStreak(entries);
   /** O histórico do perfil mostra só as 5 partidas mais recentes. */
   const recent = entries.slice(0, PROFILE_HISTORY_LIMIT);
-  const collection = collectionSummary(owned, deck, drops);
   const since = memberSince(user?.created_at);
   const favoriteIds = favorites.filter((id) => (owned[id] ?? 0) > 0);
   const nameError = editingName && nameDraft !== '' && !cleanProfileName(nameDraft) ? `Use de ${PROFILE_NAME_MIN} a ${PROFILE_NAME_MAX} caracteres.` : null;
@@ -200,50 +179,33 @@ export function ProfileScreen({ onBack }: { onBack: () => void }) {
           </section>
 
           {user && profile ? (
-            <section className="profile-card profile-card--wide" aria-labelledby="profile-perf-title" data-testid="profile-performance">
+            <section className="profile-card profile-card--wide profile-perf" aria-labelledby="profile-perf-title" data-testid="profile-performance">
               <h3 id="profile-perf-title" className="profile-card__label">Desempenho</h3>
-              <dl className="profile-tiles">
-                <Tile icon={Trophy} label="Vitórias" tone="win">{profile.wins}</Tile>
-                <Tile icon={Skull} label="Derrotas" tone="loss">{profile.losses}</Tile>
-                <Tile icon={Percent} label="Aproveitamento">{winRate(profile.wins, profile.total_matches)}%</Tile>
-                <Tile icon={Swords} label="Partidas">{profile.total_matches}</Tile>
-                <Tile icon={CalendarDays} label="Temporada" tone="azure">{profile.season_wins}V · {profile.season_losses}D</Tile>
-                <Tile icon={Zap} label="XP da temporada" tone="violet">{profile.season_xp.toLocaleString('pt-BR')}</Tile>
-                <Tile icon={Crown} label="Posição">{position?.rank ? `#${position.rank}` : '—'}{position?.rank && position.total ? <small>/{position.total}</small> : null}</Tile>
-                <Tile icon={Flame} label="Sequência" tone={streak ? (streak.won ? 'win' : 'loss') : 'gold'}>{streak ? `${streak.length} ${streak.won ? 'V' : 'D'}` : '—'}</Tile>
-              </dl>
+              <div className="profile-rank__top">
+                <span className="profile-perf__badge" aria-hidden="true"><Trophy size={38} strokeWidth={1.4} /></span>
+                <div className="profile-rank__info">
+                  <p className="profile-rank__season">{season ? `${seasonLabel(season.season_key)} · ${profile.season_wins}V · ${profile.season_losses}D` : 'Temporada atual'}</p>
+                  <strong className="profile-rank__tier profile-perf__rate">{winRate(profile.wins, profile.total_matches)}%</strong>
+                  <p className="profile-perf__caption">Aproveitamento</p>
+                </div>
+                <div className="profile-rank__xp-total" aria-label="XP da temporada">
+                  <strong>{profile.season_xp.toLocaleString('pt-BR')}</strong>
+                  <span>XP TEMP.</span>
+                </div>
+              </div>
+              <div className="profile-xpbar" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={winRate(profile.wins, profile.total_matches)} aria-label="Aproveitamento">
+                <div className="profile-xpbar__fill" style={{ width: `${winRate(profile.wins, profile.total_matches)}%` }} />
+              </div>
+              <ul className="profile-perf__facts">
+                <li><Trophy size={15} strokeWidth={1.7} aria-hidden="true" /><b>{profile.wins}</b> vitórias</li>
+                <li><Skull size={15} strokeWidth={1.7} aria-hidden="true" /><b>{profile.losses}</b> derrotas</li>
+                <li><Swords size={15} strokeWidth={1.7} aria-hidden="true" /><b>{profile.total_matches}</b> partidas</li>
+                <li><Crown size={15} strokeWidth={1.7} aria-hidden="true" /><b>{position?.rank ? `#${position.rank}` : '—'}</b>{position?.rank && position.total ? ` de ${position.total}` : ' ranking'}</li>
+                <li><Flame size={15} strokeWidth={1.7} aria-hidden="true" /><b>{streak ? `${streak.length} ${streak.won ? 'V' : 'D'}` : '—'}</b> sequência</li>
+              </ul>
             </section>
           ) : null}
 
-          <section className="profile-card" aria-labelledby="profile-camp-title" data-testid="profile-campaign">
-            <h3 id="profile-camp-title" className="profile-card__label">Duelistas derrotados</h3>
-            <ul className="profile-camp">
-              {CAMPAIGN_ROWS.map((row) => {
-                const wins = progress[row.key] ?? 0;
-                const option = AVATAR_OPTIONS.find((item) => item.id === row.id)!;
-                return (
-                  <li key={row.id} className={wins > 0 ? 'is-done' : ''}>
-                    <img src={option.src} alt="" width={36} height={36} loading="lazy" decoding="async" draggable={false} />
-                    <span>{row.label}</span>
-                    <strong>{wins > 0 ? `${wins} ${wins === 1 ? 'vitória' : 'vitórias'}` : '—'}</strong>
-                  </li>
-                );
-              })}
-            </ul>
-          </section>
-
-          <section className="profile-card" aria-labelledby="profile-coll-title" data-testid="profile-collection">
-            <h3 id="profile-coll-title" className="profile-card__label">Coleção</h3>
-            <dl className="profile-tiles is-compact">
-              <Tile icon={Gem} label="Cartas únicas" tone="violet">{collection.unique}<small>/{collection.total}</small></Tile>
-              <Tile icon={Layers} label="Cópias">{collection.copies}</Tile>
-              <Tile icon={WalletCards} label="No deck" tone="azure">{collection.deckCards}<small>/40</small></Tile>
-              <Tile icon={Gift} label="Drops" tone="win">{collection.drops}</Tile>
-            </dl>
-            <div className="profile-xpbar is-thin" role="progressbar" aria-valuemin={0} aria-valuemax={collection.total} aria-valuenow={collection.unique} aria-label="Progresso da coleção">
-              <div className="profile-xpbar__fill" style={{ width: `${Math.round((collection.unique / Math.max(1, collection.total)) * 100)}%` }} />
-            </div>
-          </section>
 
           {user ? (
             <section className="profile-card profile-card--wide" aria-labelledby="profile-hist-title" data-testid="profile-history">
