@@ -222,7 +222,7 @@ export function TitleScreen({ onStart, onDeck, onOpenFreeDuel, onOpenSpecialEven
   const shownOption: { id: string; label: string; subtitle: string; icon: string } = launching === 'special-events' ? EXTRA_OPTION : MENU_OPTIONS[activeIndex];
   const selectedIconSrc = shownOption.icon;
 
-  // Saldo de Stars: no desktop fica no topo, à direita; no mobile aparece alinhado à linha "DUEL ACADEMY" (ver controls.css).
+  // Saldo de Stars: renderizado logo abaixo do botão de sair (ver .main-menu__logout-wrap em controls.css).
   const starsCounter = isAuth || !user || shopStatus !== 'ready' ? null : (
     <div className="main-menu__stars-slot">
       <StarsBalance stars={shopStars} label="Seu saldo" />
@@ -251,7 +251,8 @@ export function TitleScreen({ onStart, onDeck, onOpenFreeDuel, onOpenSpecialEven
             <img src={DECK_OPTION.icon} alt="" width={26} height={26} draggable={false} decoding="async" />
             {deckAlert ? <i className="main-menu__alert" data-testid="menu-deck-alert" aria-hidden="true" /> : null}
           </button>
-          {UTILITY_OPTIONS.map((option) => (
+          {UTILITY_OPTIONS.map((option) => {
+            const utilityButton = (
             <button
               key={option.id}
               type="button"
@@ -265,10 +266,14 @@ export function TitleScreen({ onStart, onDeck, onOpenFreeDuel, onOpenSpecialEven
               {option.id === 'oracle' ? <em aria-hidden="true">EM BREVE</em> : null}
               {option.id === 'friends' && friendAlerts > 0 ? <i className="main-menu__alert" data-testid="menu-friends-alert" aria-hidden="true" /> : null}
             </button>
-          ))}
+            );
+            // O saldo de Stars fica sempre logo abaixo do botão de sair.
+            return option.id === 'logout'
+              ? <span key={option.id} className="main-menu__logout-wrap">{utilityButton}{starsCounter}</span>
+              : utilityButton;
+          })}
         </div>
       )}
-      {starsCounter}
       {isAuth ? null : (
         <>
           <button
@@ -319,7 +324,6 @@ export function TitleScreen({ onStart, onDeck, onOpenFreeDuel, onOpenSpecialEven
         <section className="main-menu__panel" aria-label={isAuth ? 'Autenticação' : 'Seleção de modos de jogo'}>
           <header className="main-menu__brand">
             <p className="main-menu__eyebrow">DUEL ACADEMY · 2000 BC</p>
-            {starsCounter ? <div className="main-menu__stars-slot main-menu__stars-slot--brand"><StarsBalance stars={shopStars} label="Seu saldo" /></div> : null}
             <h1>
               <img
                 src="/assets/menu/duel-title-logo.webp"

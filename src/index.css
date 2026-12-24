@@ -5334,7 +5334,7 @@ html[data-motion='reduced'] .millennium-welcome__actions { animation-duration: 1
 .main-menu-screen.is-reveal .main-menu__utilities .main-menu__utility:nth-child(3) { --i: 2; }
 .main-menu-screen.is-reveal .main-menu__utilities .main-menu__utility:nth-child(4) { --i: 3; }
 .main-menu-screen.is-reveal .main-menu__utilities .main-menu__utility:nth-child(5) { --i: 4; }
-.main-menu-screen.is-reveal .main-menu__utilities .main-menu__utility:nth-child(6) { --i: 5; }
+.main-menu-screen.is-reveal .main-menu__utilities .main-menu__utility:nth-child(6), .main-menu-screen.is-reveal .main-menu__logout-wrap .main-menu__utility { --i: 5; }
 .main-menu-screen.is-reveal .main-menu__corner { animation: menu-reveal-up 700ms cubic-bezier(.16, 1, .3, 1) 520ms both; will-change: opacity, translate; }
 .main-menu-screen.is-reveal .main-menu__corner--right { animation-delay: 600ms; }
 .main-menu-screen.is-reveal .main-menu__xmas-gift { animation: menu-xmas-gift-bob 2.8s ease-in-out infinite, menu-reveal-pop 640ms cubic-bezier(.16, 1, .3, 1) 700ms both; }
@@ -5343,4 +5343,4 @@ html[data-motion='reduced'] .millennium-welcome__actions { animation-duration: 1
   .main-menu-screen.is-reveal .main-menu__xmas-gift { animation: none; }
 }
 :root[data-motion='reduced'] .main-menu-screen.is-reveal :is(.main-menu__brand, .main-menu__circular-nav, .main-menu__utility, .main-menu__corner, .main-menu__xmas-gift) { animation: none; }
-.main-menu-screen.is-reveal > .main-menu__stars-slot { animation: menu-reveal-down 560ms cubic-bezier(.16, 1, .3, 1) 380ms both; }
+.main-menu-screen.is-reveal .main-menu__stars-slot { animation: entry-fade 520ms ease 760ms backwards; }
