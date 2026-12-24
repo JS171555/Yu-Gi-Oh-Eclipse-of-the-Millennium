@@ -196,13 +196,13 @@ function TrapActivationCinematic({
         <svg className="trap-fire-defs" width="0" height="0" aria-hidden="true" focusable="false">
           <filter id="trap-flame-warp" x="-30%" y="-40%" width="160%" height="180%">
             <feTurbulence type="fractalNoise" baseFrequency="0.022 0.011" numOctaves="2" seed="4" result="noise">
-              <animate attributeName="baseFrequency" dur="2.4s" values="0.022 0.011;0.03 0.015;0.022 0.011" repeatCount="indefinite" />
+              <animate attributeName="baseFrequency" dur="1.1s" values="0.022 0.011;0.03 0.015;0.022 0.011" repeatCount="indefinite" />
             </feTurbulence>
-            <feDisplacementMap in="SourceGraphic" in2="noise" scale="30" xChannelSelector="R" yChannelSelector="B" />
+            <feDisplacementMap in="SourceGraphic" in2="noise" scale="20" xChannelSelector="R" yChannelSelector="B" />
           </filter>
           <filter id="trap-wisp-warp" x="-40%" y="-40%" width="180%" height="180%">
             <feTurbulence type="fractalNoise" baseFrequency="0.016 0.008" numOctaves="2" seed="11" result="noise">
-              <animate attributeName="baseFrequency" dur="3.1s" values="0.016 0.008;0.024 0.011;0.016 0.008" repeatCount="indefinite" />
+              <animate attributeName="baseFrequency" dur="1.5s" values="0.016 0.008;0.024 0.011;0.016 0.008" repeatCount="indefinite" />
             </feTurbulence>
             <feDisplacementMap in="SourceGraphic" in2="noise" scale="54" xChannelSelector="R" yChannelSelector="B" />
           </filter>

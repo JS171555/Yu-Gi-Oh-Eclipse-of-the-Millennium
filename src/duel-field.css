@@ -383,7 +383,7 @@
 /* ---------- Fake Trap: a carta do campo vira para cima, cresce até o centro e é consumida por fogo roxo (de baixo para cima) ---------- */
 /* Linha do tempo: 0–0,45s giro no campo (fx-flip); 0,45–2,0s carta ampliada; 2,0–3,3s fogo roxo consome a carta de baixo para cima. A sobreposição dura 3,45s e bloqueia as ações. */
 @property --trap-burn { syntax: '<percentage>'; inherits: true; initial-value: -12%; }
-.trap-activation-transition { animation: trap-overlay-life 3.45s linear both; }
+.trap-activation-transition { animation: trap-overlay-life 3.05s linear both; }
 .trap-activation-transition::before,
 .trap-activation-transition::after { display: none; }
 .trap-activation-card {
@@ -395,7 +395,7 @@
   filter: drop-shadow(0 12px 20px rgba(0, 0, 0, 0.72));
   animation:
     trap-card-sequence 1.55s cubic-bezier(0.18, 0.72, 0.2, 1) 0.45s forwards,
-    trap-card-burn 1.3s cubic-bezier(0.45, 0.05, 0.75, 0.6) 2s forwards;
+    trap-card-burn 1.1s cubic-bezier(0.45, 0.05, 0.75, 0.6) 1.8s forwards;
 }
 .trap-activation-card .card-wrap { width: 100%; height: 100%; aspect-ratio: 59 / 86; }
 .trap-activation-card .fm-card-art img { width: 100%; height: 100%; object-fit: fill; object-position: center; }
@@ -416,7 +416,7 @@
   pointer-events: none;
   opacity: 0;
   transform-origin: 50% 100%;
-  animation: trap-fire-life 1.3s ease-in-out 2s forwards;
+  animation: trap-fire-life 1.1s ease-in-out 1.8s forwards;
 }
 .trap-fire > span { position: absolute; inset: 0; display: block; }
 .trap-fire__glow {
@@ -434,7 +434,7 @@
   border-radius: 50% 50% 46% 46% / 62% 62% 38% 38%;
   background: linear-gradient(to top, rgba(214, 140, 255, 0.55), rgba(150, 70, 255, 0.28) 55%, transparent 100%);
   transform-origin: 50% 100%;
-  animation: trap-wisp-rise 1.5s ease-in-out infinite;
+  animation: trap-wisp-rise 0.8s ease-in-out infinite;
 }
 .trap-fire__wisps > i:nth-child(1) { left: 14%; animation-delay: -0.2s; }
 .trap-fire__wisps > i:nth-child(2) { left: 36%; height: 100%; animation-delay: -0.8s; }
@@ -444,23 +444,21 @@
 .trap-fire__body > i {
   position: absolute;
   bottom: 6%;
-  width: 40%;
+  width: 18%;
   height: 80%;
-  /* Base redonda (bolha) que afunila para cima: o gradiente radial e a máscara arredondam a parte de baixo. */
-  border-radius: 50% 50% 50% 50% / 66% 66% 34% 34%;
+  /* Gota: a base é redonda e o resto afunila até a ponta. As chamas ficam lado a lado, sem se sobrepor. */
+  clip-path: polygon(50.0% 0.0%, 50.9% 5.6%, 53.0% 11.1%, 56.0% 16.7%, 59.8% 22.2%, 64.3% 27.8%, 69.5% 33.3%, 75.3% 38.9%, 81.8% 44.4%, 88.9% 50.0%, 96.5% 55.6%, 100.0% 59.7%, 99.9% 61.1%, 99.8% 61.4%, 99.6% 63.0%, 99.4% 64.7%, 99.0% 66.4%, 98.9% 66.7%, 98.5% 68.1%, 98.0% 69.8%, 97.4% 71.4%, 97.0% 72.2%, 96.6% 73.1%, 95.8% 74.8%, 94.9% 76.5%, 94.1% 77.8%, 93.9% 78.2%, 92.7% 79.8%, 91.4% 81.5%, 90.0% 83.2%, 89.9% 83.3%, 88.4% 84.9%, 86.7% 86.6%, 84.7% 88.2%, 83.9% 88.9%, 82.5% 89.9%, 80.0% 91.6%, 77.1% 93.3%, 74.9% 94.4%, 73.7% 95.0%, 69.6% 96.6%, 64.0% 98.3%, 50.0% 100.0%, 50.0% 100.0%, 36.0% 98.3%, 30.4% 96.6%, 26.3% 95.0%, 25.1% 94.4%, 22.9% 93.3%, 20.0% 91.6%, 17.5% 89.9%, 16.1% 88.9%, 15.3% 88.2%, 13.3% 86.6%, 11.6% 84.9%, 10.1% 83.3%, 10.0% 83.2%, 8.6% 81.5%, 7.3% 79.8%, 6.1% 78.2%, 5.9% 77.8%, 5.1% 76.5%, 4.2% 74.8%, 3.4% 73.1%, 3.0% 72.2%, 2.6% 71.4%, 2.0% 69.8%, 1.5% 68.1%, 1.1% 66.7%, 1.0% 66.4%, 0.6% 64.7%, 0.4% 63.0%, 0.2% 61.4%, 0.1% 61.1%, 0.0% 59.7%, 3.5% 55.6%, 11.1% 50.0%, 18.2% 44.4%, 24.7% 38.9%, 30.5% 33.3%, 35.7% 27.8%, 40.2% 22.2%, 44.0% 16.7%, 47.0% 11.1%, 49.1% 5.6%);
   background:
-    radial-gradient(ellipse 40% 30% at 42% 70%, #ffffff 0%, rgba(255, 228, 255, 0.95) 46%, rgba(255, 228, 255, 0) 100%),
-    radial-gradient(ellipse 78% 74% at 50% 66%, #ee6bff 0%, #b049ff 44%, #7226dc 72%, rgba(70, 14, 170, 0) 100%);
-  -webkit-mask-image: radial-gradient(ellipse 58% 70% at 50% 64%, #000 48%, transparent 100%);
-  mask-image: radial-gradient(ellipse 58% 70% at 50% 64%, #000 48%, transparent 100%);
-  transform-origin: 50% 80%;
-  animation: trap-flame-flicker 0.9s ease-in-out infinite alternate;
+    radial-gradient(ellipse 46% 26% at 46% 76%, #ffffff 0%, rgba(255, 228, 255, 0.95) 50%, rgba(255, 228, 255, 0) 100%),
+    linear-gradient(to top, #ee6bff 0%, #b049ff 38%, #7a28e0 70%, #5a1fc4 100%);
+  transform-origin: 50% 100%;
+  animation: trap-flame-flicker 0.42s ease-in-out infinite alternate;
 }
-.trap-fire__body > i:nth-child(1) { left: -4%; height: 50%; width: 38%; animation-delay: -0.3s; }
-.trap-fire__body > i:nth-child(2) { left: 14%; height: 66%; width: 42%; animation-delay: -0.6s; }
-.trap-fire__body > i:nth-child(3) { left: 30%; height: 96%; width: 44%; animation-delay: 0s; }
-.trap-fire__body > i:nth-child(4) { left: 52%; height: 62%; width: 42%; animation-delay: -0.45s; }
-.trap-fire__body > i:nth-child(5) { left: 66%; height: 46%; width: 38%; animation-delay: -0.75s; }
+.trap-fire__body > i:nth-child(1) { left: 1%;  height: 52%; animation-delay: -0.12s; }
+.trap-fire__body > i:nth-child(2) { left: 21%; height: 74%; animation-delay: -0.28s; }
+.trap-fire__body > i:nth-child(3) { left: 41%; height: 100%; animation-delay: 0s; }
+.trap-fire__body > i:nth-child(4) { left: 61%; height: 70%; animation-delay: -0.2s; }
+.trap-fire__body > i:nth-child(5) { left: 81%; height: 48%; animation-delay: -0.34s; }
 @keyframes trap-overlay-life {
   from, to { opacity: 1; }
 }
@@ -480,8 +478,8 @@
   100% { opacity: 0; transform: scaleY(0.7); }
 }
 @keyframes trap-flame-flicker {
-  from { transform: scale(0.9, 0.86) translateX(-3%) skewX(-4deg); }
-  to { transform: scale(1.04, 1.12) translateX(3%) skewX(4deg); }
+  from { transform: scale(0.94, 0.84) translateX(-1.5%) skewX(-5deg); }
+  to { transform: scale(1, 1.1) translateX(1.5%) skewX(5deg); }
 }
 @keyframes trap-wisp-rise {
   0% { transform: translateY(14%) scale(0.8, 0.7); opacity: 0; }
