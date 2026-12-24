@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { PGlite } from '@electric-sql/pglite';
+import type { RpcCaller } from '../../../server/ranked/rankedService';
 
 const PRELUDE = `
 create role anon nologin; create role authenticated nologin; create role service_role nologin;
@@ -37,6 +38,15 @@ export async function createFriendsDb() {
     const { rows } = await db.query<{ id: string }>('insert into auth.users (email) values ($1) returning id', [`u${Math.random()}@test`]);
     return rows[0].id;
   }
-  return { db, asUser, asAnon, asService, addUser };
+  /** RPC como service_role (o papel do servidor PvP). */
+  const rpc: RpcCaller = async (fn, args = {}) => {
+    const keys = Object.keys(args);
+    const sql = `select * from public.${fn}(${keys.map((k, i) => `${k} => $${i + 1}`).join(', ')})`;
+    const values = keys.map((k) => { const v = args[k]; return v !== null && typeof v === 'object' ? JSON.stringify(v) : v; });
+    const rows = (await inRole('service_role', null, (tx) => tx.query<Record<string, unknown>>(sql, values))).rows;
+    if (rows.length === 1 && Object.keys(rows[0]).length === 1 && fn in rows[0]) return rows[0][fn];
+    return rows;
+  };
+  return { db, rpc, asUser, asAnon, asService, addUser };
 }
 export type FriendsDb = Awaited<ReturnType<typeof createFriendsDb>>;

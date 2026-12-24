@@ -27,6 +27,17 @@ export type RankedResultMessage = {
   xpDelta?: number;
   change?: 'star-up' | 'star-down' | 'promotion' | 'demotion' | 'none';
 };
+/**
+ * Desafio direto 1v1 entre amigos. A identidade vem do `accessToken` (JWT validado no servidor) e os
+ * participantes/estado do convite são conferidos no banco; o cliente só informa o id do convite.
+ */
+export type ChallengeJoinMessage = {
+  type: 'challenge.join';
+  protocol: typeof ONLINE_PROTOCOL_VERSION;
+  inviteId: string;
+  accessToken: string;
+  deck: number[];
+};
 export type CancelQueueMessage = { type: 'queue.cancel' };
 export type LeaveSessionMessage = { type: 'session.leave' };
 export type RematchMessage = { type: 'duel.rematch' };
@@ -38,7 +49,7 @@ export type ActionMessage = {
 };
 export type PingMessage = { type: 'ping'; t?: number };
 export type ResumeMessage = { type: 'session.resume'; roomId: string; resumeToken: string };
-export type ClientMessage = QueueMessage | CancelQueueMessage | LeaveSessionMessage | RematchMessage | ActionMessage | ResumeMessage | PingMessage;
+export type ClientMessage = QueueMessage | ChallengeJoinMessage | CancelQueueMessage | LeaveSessionMessage | RematchMessage | ActionMessage | ResumeMessage | PingMessage;
 
 export type ServerMessage =
   | { type: 'queue.waiting'; playerId: string; queuePosition: number }
@@ -53,6 +64,8 @@ export type ServerMessage =
   | { type: 'pong'; t?: number }
   | { type: 'error'; code: string; message: string };
 
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
 export function parseClientMessage(raw: string): ClientMessage | null {
   try {
     const value: unknown = JSON.parse(raw);
@@ -65,6 +78,10 @@ export function parseClientMessage(raw: string): ClientMessage | null {
     if (message.type === 'duel.rematch') return { type: 'duel.rematch' };
     if (message.type === 'session.resume' && typeof message.roomId === 'string' && typeof message.resumeToken === 'string') {
       return { type: 'session.resume', roomId: message.roomId, resumeToken: message.resumeToken };
+    }
+    if (message.type === 'challenge.join' && message.protocol === ONLINE_PROTOCOL_VERSION && typeof message.inviteId === 'string' && UUID_RE.test(message.inviteId)
+      && typeof message.accessToken === 'string' && message.accessToken.length > 0 && message.accessToken.length <= 4096 && Array.isArray(message.deck)) {
+      return { type: 'challenge.join', protocol: ONLINE_PROTOCOL_VERSION, inviteId: message.inviteId.toLowerCase(), accessToken: message.accessToken, deck: message.deck.filter((id): id is number => Number.isInteger(id)) };
     }
     if (message.type === 'queue.join' && message.protocol === ONLINE_PROTOCOL_VERSION && typeof message.playerId === 'string' && typeof message.displayName === 'string' && Array.isArray(message.deck)) {
       const deck = message.deck.filter((id): id is number => Number.isInteger(id));

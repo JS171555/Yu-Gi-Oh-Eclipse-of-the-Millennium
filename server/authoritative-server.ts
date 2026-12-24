@@ -8,7 +8,7 @@ import { ONLINE_PROTOCOL_VERSION, parseClientMessage, redactForSeat, type Client
 import { hasExpiredDisconnect, nextDisconnectDeadline } from '../src/online/disconnectGrace.ts';
 import { pickRankedPair } from '../src/ranked/matchmaking.ts';
 import { RANKED_CONFIG } from '../src/ranked/rankConfig.ts';
-import { createRankedRuntimeFromEnv, type RankedRuntime } from './ranked/runtime.ts';
+import { createRankedRuntimeFromEnv, sanitizeDisplayName, type RankedRuntime } from './ranked/runtime.ts';
 
 const PORT = Number(process.env.PVP_PORT ?? process.env.PORT ?? 8787);
 const HOST = process.env.PVP_HOST ?? '0.0.0.0';
@@ -29,6 +29,13 @@ const rankedQueue: RankedParticipant[] = [];
 /** Contas com partida ranqueada em andamento ou na fila (impede duas sessões/ jogar contra si mesmo). */
 const activeRankedUsers = new Set<string>();
 const pendingRanked = new WeakSet<WebSocket>();
+/** Salas diretas (desafio entre amigos) aguardando os dois jogadores: inviteId -> quem já chegou. */
+type ChallengeSlot = { userId: string; role: 'challenger' | 'challenged'; participant: Participant };
+type ChallengeWait = { slots: Map<string, ChallengeSlot>; timer: NodeJS.Timeout; starting: boolean };
+const challengeWaits = new Map<string, ChallengeWait>();
+const challengeOf = new WeakMap<Participant, string>();
+/** Quanto tempo o primeiro a chegar espera o amigo conectar (o convite aceito vale 120 s no banco). */
+export const CHALLENGE_JOIN_WAIT_MS = Number(process.env.PVP_CHALLENGE_WAIT_MS ?? 100_000);
 let ranked: RankedRuntime | null = null;
 const rooms = new Map<string, Room>();
 const sockets = new Map<WebSocket, { participant: Participant; room?: Room; seat?: Seat }>();
@@ -210,12 +217,93 @@ function join(socket: WebSocket, message: Extract<ClientMessage, { type: 'queue.
   send(socket, { type: 'queue.waiting', playerId: participant.playerId, queuePosition: queue.length });
   matchQueue();
 }
+function removeFromChallenge(participant: Participant): void {
+  const inviteId = challengeOf.get(participant);
+  if (!inviteId) return;
+  challengeOf.delete(participant);
+  const wait = challengeWaits.get(inviteId);
+  if (!wait) return;
+  for (const [userId, slot] of wait.slots) if (slot.participant === participant) wait.slots.delete(userId);
+  if (wait.slots.size === 0 && !wait.starting) { clearTimeout(wait.timer); challengeWaits.delete(inviteId); }
+}
+const CHALLENGE_ERRORS: Record<string, [string, string]> = {
+  not_found: ['CHALLENGE_NOT_FOUND', 'Convite não encontrado'],
+  pending: ['CHALLENGE_NOT_ACCEPTED', 'O convite ainda não foi aceito'],
+  declined: ['CHALLENGE_DECLINED', 'O convite foi recusado'],
+  cancelled: ['CHALLENGE_CANCELLED', 'O convite foi cancelado'],
+  expired: ['CHALLENGE_EXPIRED', 'O convite expirou'],
+  started: ['CHALLENGE_STARTED', 'Este duelo já foi iniciado'],
+};
+/**
+ * Entra na sala direta de um desafio. Tudo que importa vem do servidor: a identidade, de um JWT verificado;
+ * os participantes e o estado "aceito", do banco. Quando os dois chegam, o convite é consumido (atômico) e o
+ * duelo usa o mesmo motor e a mesma validação de deck do PvP normal — sem tocar na fila nem no ranqueado.
+ */
+async function joinChallenge(socket: WebSocket, message: Extract<ClientMessage, { type: 'challenge.join' }>): Promise<void> {
+  if (sockets.has(socket) || pendingRanked.has(socket)) return error(socket, 'ALREADY_QUEUED', 'Você já está na fila ou em um duelo');
+  const challenge = ranked?.challenge;
+  if (!challenge) return error(socket, 'CHALLENGE_UNAVAILABLE', 'Desafios entre amigos não estão disponíveis neste servidor');
+  const deckError = validDeck(message.deck);
+  if (deckError) return error(socket, 'INVALID_DECK', deckError);
+  pendingRanked.add(socket);
+  try {
+    const auth = await challenge.verify(message.accessToken);
+    if (!auth.ok) return error(socket, auth.code, auth.message);
+    const info = await challenge.lookup(message.inviteId, auth.userId);
+    if (info.status !== 'accepted' || !info.role) { const [code, text] = CHALLENGE_ERRORS[info.status] ?? CHALLENGE_ERRORS.not_found; return error(socket, code, text); }
+    // Reavalia após os awaits: o socket pode ter fechado ou entrado em outra sessão.
+    if (socket.readyState !== WebSocket.OPEN || sockets.has(socket)) return;
+    let wait = challengeWaits.get(message.inviteId);
+    if (wait?.slots.has(auth.userId)) return error(socket, 'ALREADY_QUEUED', 'Você já está aguardando este duelo em outra conexão');
+    if (wait?.starting) return error(socket, 'CHALLENGE_STARTED', 'Este duelo já foi iniciado');
+    const participant: Participant = { playerId: `challenge-${auth.userId}`, displayName: sanitizeDisplayName(info.ownName ?? message.inviteId.slice(0, 6)), deck: [...message.deck], socket, resumeToken: randomUUID(), lastActionIds: new Set(), rematchAccepted: false };
+    if (!wait) {
+      const created: ChallengeWait = { slots: new Map(), starting: false, timer: setTimeout(() => expireChallenge(message.inviteId), CHALLENGE_JOIN_WAIT_MS) };
+      created.timer.unref();
+      challengeWaits.set(message.inviteId, created);
+      wait = created;
+    }
+    wait.slots.set(auth.userId, { userId: auth.userId, role: info.role, participant });
+    challengeOf.set(participant, message.inviteId);
+    sockets.set(socket, { participant });
+    send(socket, { type: 'queue.waiting', playerId: participant.playerId, queuePosition: wait.slots.size });
+    if (wait.slots.size < 2) return;
+    wait.starting = true;
+    const slots = [...wait.slots.values()];
+    const started = await challenge.start(message.inviteId).catch(() => false);
+    clearTimeout(wait.timer);
+    challengeWaits.delete(message.inviteId);
+    for (const slot of slots) challengeOf.delete(slot.participant);
+    const challenger = slots.find((slot) => slot.role === 'challenger');
+    const challenged = slots.find((slot) => slot.role === 'challenged');
+    const sockOpen = (slot?: ChallengeSlot): boolean => !!slot && slot.participant.socket?.readyState === WebSocket.OPEN;
+    if (!started || !challenger || !challenged || !sockOpen(challenger) || !sockOpen(challenged)) {
+      for (const slot of slots) {
+        const s = slot.participant.socket;
+        if (s) { sockets.delete(s); error(s, started ? 'CHALLENGE_PEER_LEFT' : 'CHALLENGE_EXPIRED', started ? 'Seu amigo saiu antes do duelo começar' : 'O convite expirou'); }
+      }
+      return;
+    }
+    startRoom(challenger.participant, challenged.participant);
+  } finally { pendingRanked.delete(socket); }
+}
+function expireChallenge(inviteId: string): void {
+  const wait = challengeWaits.get(inviteId);
+  if (!wait || wait.starting) return;
+  challengeWaits.delete(inviteId);
+  for (const slot of wait.slots.values()) {
+    challengeOf.delete(slot.participant);
+    const s = slot.participant.socket;
+    if (s) { sockets.delete(s); error(s, 'CHALLENGE_TIMEOUT', 'Seu amigo não conectou a tempo. Tente desafiar novamente'); }
+  }
+}
 function cancel(socket: WebSocket): void {
   const entry = sockets.get(socket);
   if (!entry) return;
   const index = queue.indexOf(entry.participant);
   if (index >= 0) queue.splice(index, 1);
   removeFromRankedQueue(entry.participant);
+  removeFromChallenge(entry.participant);
 }
 function removeFromRankedQueue(participant: Participant): void {
   const index = rankedQueue.indexOf(participant as RankedParticipant);
@@ -317,7 +405,7 @@ function disconnect(socket: WebSocket): void {
   const entry = sockets.get(socket);
   sockets.delete(socket);
   if (!entry?.room || !entry.seat) {
-    if (entry) { const index = queue.indexOf(entry.participant); if (index >= 0) queue.splice(index, 1); removeFromRankedQueue(entry.participant); }
+    if (entry) { const index = queue.indexOf(entry.participant); if (index >= 0) queue.splice(index, 1); removeFromRankedQueue(entry.participant); removeFromChallenge(entry.participant); }
     return;
   }
   const room = entry.room;
@@ -338,7 +426,7 @@ export function createPvpServer(options: { ranked?: RankedRuntime | null } = {})
     socket.on('close', () => disconnect(socket));
     socket.on('error', (cause) => { console.error('[pvp] erro de socket', cause); disconnect(socket); });
   });
-  const handle = (socket: WebSocket, raw: string): void => { const message = parseClientMessage(raw); if (!message) return error(socket, 'BAD_MESSAGE', 'Mensagem inválida'); if (message.type === 'ping') return send(socket, { type: 'pong', t: message.t }); if (message.type === 'queue.join') join(socket, message); else if (message.type === 'queue.cancel') cancel(socket); else if (message.type === 'session.leave') leaveSession(socket); else if (message.type === 'session.resume') resume(socket, message.roomId, message.resumeToken); else if (message.type === 'duel.action') action(socket, message); else if (message.type === 'duel.rematch') rematch(socket); };
+  const handle = (socket: WebSocket, raw: string): void => { const message = parseClientMessage(raw); if (!message) return error(socket, 'BAD_MESSAGE', 'Mensagem inválida'); if (message.type === 'ping') return send(socket, { type: 'pong', t: message.t }); if (message.type === 'queue.join') join(socket, message); else if (message.type === 'challenge.join') void joinChallenge(socket, message).catch((cause) => { console.error('[challenge] erro ao entrar no desafio', cause); error(socket, 'SERVER_ERROR', 'Erro interno ao processar o desafio'); }); else if (message.type === 'queue.cancel') cancel(socket); else if (message.type === 'session.leave') leaveSession(socket); else if (message.type === 'session.resume') resume(socket, message.roomId, message.resumeToken); else if (message.type === 'duel.action') action(socket, message); else if (message.type === 'duel.rematch') rematch(socket); };
   // Heartbeat: socket que não respondeu ao ping anterior está morto (meia-conexão) e é terminado,
   // o que dispara 'close' e inicia a janela de reconexão para o oponente ser avisado.
   const heartbeat = setInterval(() => {
