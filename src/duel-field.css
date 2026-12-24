@@ -380,9 +380,10 @@
   .terrain-transition::after { animation-duration: 800ms; }
 }
 
-/* ---------- Fake Trap: a carta do campo vira para cima e depois cresce até o centro (sem brilho nem partículas) ---------- */
-/* Linha do tempo: 0–0,45s giro no campo (fx-flip, o mesmo das outras cartas); 0,45–2,65s carta ampliada (mesmo tamanho da de terreno). A sobreposição dura 2,65s e bloqueia as ações. */
-.trap-activation-transition { animation: trap-overlay-life 2.65s linear both; }
+/* ---------- Fake Trap: a carta do campo vira para cima, cresce até o centro e é consumida por fogo roxo (de baixo para cima) ---------- */
+/* Linha do tempo: 0–0,45s giro no campo (fx-flip); 0,45–2,0s carta ampliada; 2,0–3,3s fogo roxo consome a carta de baixo para cima. A sobreposição dura 3,45s e bloqueia as ações. */
+@property --trap-burn { syntax: '<percentage>'; inherits: true; initial-value: -12%; }
+.trap-activation-transition { animation: trap-overlay-life 3.45s linear both; }
 .trap-activation-transition::before,
 .trap-activation-transition::after { display: none; }
 .trap-activation-card {
@@ -392,23 +393,102 @@
   aspect-ratio: 59 / 86;
   opacity: 0;
   filter: drop-shadow(0 12px 20px rgba(0, 0, 0, 0.72));
-  animation: trap-card-sequence 2.2s cubic-bezier(0.18, 0.72, 0.2, 1) 0.45s forwards;
+  animation:
+    trap-card-sequence 1.55s cubic-bezier(0.18, 0.72, 0.2, 1) 0.45s forwards,
+    trap-card-burn 1.3s cubic-bezier(0.45, 0.05, 0.75, 0.6) 2s forwards;
 }
 .trap-activation-card .card-wrap { width: 100%; height: 100%; aspect-ratio: 59 / 86; }
 .trap-activation-card .fm-card-art img { width: 100%; height: 100%; object-fit: fill; object-position: center; }
+/* A carta desaparece por uma máscara que sobe junto com a frente do fogo. */
+.trap-card-burn {
+  width: 100%;
+  height: 100%;
+  -webkit-mask-image: linear-gradient(to top, transparent calc(var(--trap-burn) - 2%), #000 calc(var(--trap-burn) + 9%));
+  mask-image: linear-gradient(to top, transparent calc(var(--trap-burn) - 2%), #000 calc(var(--trap-burn) + 9%));
+}
+.trap-fire {
+  position: absolute;
+  left: -14%;
+  width: 128%;
+  height: 66%;
+  bottom: calc(var(--trap-burn) - 22%);
+  pointer-events: none;
+  opacity: 0;
+  mix-blend-mode: screen;
+  animation: trap-fire-life 1.3s linear 2s forwards;
+}
+.trap-fire > span { position: absolute; inset: 0; display: block; }
+.trap-fire__glow {
+  background: radial-gradient(ellipse 62% 55% at 50% 58%, rgba(168, 70, 255, 0.75), rgba(96, 22, 190, 0.38) 55%, transparent 78%);
+  filter: blur(12px);
+}
+.trap-fire-defs { position: absolute; width: 0; height: 0; pointer-events: none; }
+.trap-fire__tongues {
+  background:
+    radial-gradient(ellipse 15% 58% at 6% 80%, #7a2cff 0%, rgba(122, 44, 255, 0) 75%),
+    radial-gradient(ellipse 12% 84% at 16% 72%, #b44dff 0%, rgba(180, 77, 255, 0) 75%),
+    radial-gradient(ellipse 16% 52% at 27% 82%, #8a35ff 0%, rgba(138, 53, 255, 0) 75%),
+    radial-gradient(ellipse 11% 96% at 37% 66%, #c660ff 0%, rgba(198, 96, 255, 0) 75%),
+    radial-gradient(ellipse 15% 62% at 47% 80%, #9a3dff 0%, rgba(154, 61, 255, 0) 75%),
+    radial-gradient(ellipse 12% 90% at 58% 68%, #d36cff 0%, rgba(211, 108, 255, 0) 75%),
+    radial-gradient(ellipse 16% 56% at 69% 82%, #8230f5 0%, rgba(130, 48, 245, 0) 75%),
+    radial-gradient(ellipse 12% 80% at 79% 72%, #be55ff 0%, rgba(190, 85, 255, 0) 75%),
+    radial-gradient(ellipse 15% 54% at 90% 82%, #7a2cff 0%, rgba(122, 44, 255, 0) 75%),
+    radial-gradient(ellipse 60% 34% at 50% 100%, rgba(150, 60, 255, 0.85), transparent 80%);
+  transform-origin: 50% 100%;
+  filter: url(#trap-fire-warp) blur(2px);
+  animation: trap-fire-flicker 0.3s ease-in-out infinite alternate;
+}
+.trap-fire__core {
+  background: linear-gradient(to top, transparent 24%, rgba(245, 220, 255, 0.95) 48%, rgba(190, 95, 255, 0.8) 56%, transparent 72%);
+  -webkit-mask-image: radial-gradient(ellipse 54% 100% at 50% 50%, #000 40%, transparent 100%);
+  mask-image: radial-gradient(ellipse 54% 100% at 50% 50%, #000 40%, transparent 100%);
+  filter: blur(3px);
+  animation: trap-fire-flicker 0.2s ease-in-out infinite alternate-reverse;
+}
+.trap-fire__embers {
+  inset: -80% 4% 30% 4%;
+  background:
+    radial-gradient(circle at 12% 78%, #e9baff 0 1.5px, transparent 2.5px),
+    radial-gradient(circle at 28% 52%, #cf8cff 0 1.5px, transparent 2.5px),
+    radial-gradient(circle at 44% 88%, #f1ccff 0 2px, transparent 3px),
+    radial-gradient(circle at 58% 36%, #c46dff 0 1.5px, transparent 2.5px),
+    radial-gradient(circle at 73% 70%, #e2a8ff 0 2px, transparent 3px),
+    radial-gradient(circle at 88% 46%, #d27bff 0 1.5px, transparent 2.5px);
+  animation: trap-fire-embers 0.9s linear infinite;
+}
 @keyframes trap-overlay-life {
   from, to { opacity: 1; }
 }
 @keyframes trap-card-sequence {
   0% { opacity: 1; transform: translate(var(--trap-from-x, 0px), var(--trap-from-y, 0px)) scale(var(--trap-from-scale, 0.4)); }
-  30% { opacity: 1; transform: translate(0, 0) scale(1.08); }
-  42%, 78% { opacity: 1; transform: translate(0, 0) scale(1); }
-  100% { opacity: 0; transform: translate(0, 0) scale(1); }
+  45% { opacity: 1; transform: translate(0, 0) scale(1.08); }
+  62%, 100% { opacity: 1; transform: translate(0, 0) scale(1); }
+}
+@keyframes trap-card-burn {
+  from { --trap-burn: -12%; }
+  to { --trap-burn: 112%; }
+}
+@keyframes trap-fire-life {
+  0% { opacity: 0; }
+  10% { opacity: 1; }
+  86% { opacity: 1; }
+  100% { opacity: 0; }
+}
+@keyframes trap-fire-flicker {
+  from { transform: scale(1, 0.88) translateX(-1.5%); }
+  to { transform: scale(1.04, 1.14) translateX(1.5%); }
+}
+@keyframes trap-fire-embers {
+  from { transform: translateY(26%); opacity: 1; }
+  to { transform: translateY(-34%); opacity: 0; }
 }
 @media (max-width: 767px) {
   .trap-activation-card { width: clamp(116px, 31vw, 190px); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .trap-activation-transition { animation-duration: 1.2s; }
-  .trap-activation-card { animation-duration: 0.75s; animation-delay: 0.45s; }
+  .trap-activation-transition { animation-duration: 2s; }
+  .trap-activation-card { animation-duration: 0.75s, 0.7s; animation-delay: 0.45s, 1.2s; }
+  .trap-fire { animation-duration: 0.7s; animation-delay: 1.2s; }
+  .trap-fire__tongues, .trap-fire__core, .trap-fire__embers { animation: none; }
 }

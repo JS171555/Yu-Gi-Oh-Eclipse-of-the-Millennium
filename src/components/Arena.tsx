@@ -171,7 +171,7 @@ function TrapActivationCinematic({
   }, [event]);
 
   useEffect(() => {
-    const timeout = window.setTimeout(() => onCompleteRef.current(id), 4200);
+    const timeout = window.setTimeout(() => onCompleteRef.current(id), 5000);
     return () => window.clearTimeout(timeout);
   }, [id]);
 
@@ -189,7 +189,22 @@ function TrapActivationCinematic({
       }}
     >
       <div className="trap-activation-card" ref={cardRef}>
-        <CardView cardId={event.cardId} className="terrain-spell-card-view" />
+        <div className="trap-card-burn">
+          <CardView cardId={event.cardId} className="terrain-spell-card-view" />
+        </div>
+        {/* Fogo roxo que consome a carta de baixo para cima antes de ela desaparecer. */}
+        <svg className="trap-fire-defs" width="0" height="0" aria-hidden="true" focusable="false">
+          <filter id="trap-fire-warp" x="-20%" y="-30%" width="140%" height="160%">
+            <feTurbulence type="fractalNoise" baseFrequency="0.035 0.075" numOctaves="2" seed="7" result="noise" />
+            <feDisplacementMap in="SourceGraphic" in2="noise" scale="26" xChannelSelector="R" yChannelSelector="G" />
+          </filter>
+        </svg>
+        <div className="trap-fire" data-testid="trap-fire" aria-hidden="true">
+          <span className="trap-fire__glow" />
+          <span className="trap-fire__tongues" />
+          <span className="trap-fire__core" />
+          <span className="trap-fire__embers" />
+        </div>
       </div>
     </div>
   );
