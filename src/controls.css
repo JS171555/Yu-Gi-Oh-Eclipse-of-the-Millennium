@@ -1555,14 +1555,39 @@ button:focus-visible {
 
 /* Desktop: mesmas placas e ícones do mobile, mantendo as dimensões originais do desktop. */
 @media (min-width: 768px) {
+  /* Altura padrão de todas as placas do duelo no desktop. */
+  :root { --duel-plate-h: 46px; }
+  [data-testid="monster-actions"] button.duel-action-button--attack,
+  [data-testid="monster-actions"] button.duel-action-button--position,
+  button[data-invoke-plate="true"],
+  .play-invoke-row button.preview-face-toggle,
+  button[data-fusion-plate="true"],
+  button.end-turn-button,
+  button.direct-attack-button,
+  .play-builder[data-testid="play-builder"] .play-actions button[aria-label="Ativar magia"],
+  .play-builder[data-testid="play-builder"] .play-actions button[aria-label="Baixar carta de magia"],
+  [data-testid="set-magic-actions"] button[aria-label="Ativar magia"],
+  button[data-equip-plate="true"],
+  button[data-trap-set-plate="true"],
+  button[data-equip-set-plate="true"] {
+    height: var(--duel-plate-h);
+    min-height: var(--duel-plate-h);
+  }
+  .card-modal .play-invoke-row button.preview-face-toggle,
+  .card-modal .play-invoke-row button[data-invoke-plate="true"],
+  .card-modal .play-invoke-row button[data-fusion-plate="true"],
+  .arena-sidebar .play-invoke-row button.preview-face-toggle,
+  .arena-sidebar .play-invoke-row button[data-invoke-plate="true"],
+  .arena-sidebar .play-invoke-row button[data-fusion-plate="true"] {
+    height: var(--duel-plate-h);
+    min-height: var(--duel-plate-h);
+  }
   [data-testid="monster-actions"] button.duel-action-button--attack,
   [data-testid="monster-actions"] button.duel-action-button--position {
     flex: 0 0 calc((100% - 8px) / 2);
     width: calc((100% - 8px) / 2);
     max-width: calc((100% - 8px) / 2);
     min-width: 0;
-    height: 53px;
-    min-height: 53px;
     align-self: stretch;
     padding-inline: 8px;
     gap: 10px;
@@ -1571,8 +1596,6 @@ button:focus-visible {
     flex: 1 1 auto;
     width: 100%;
     min-width: 0;
-    height: 36px;
-    min-height: 36px;
     padding: 0 12px;
     gap: 10px;
   }
@@ -1580,8 +1603,6 @@ button:focus-visible {
     flex: 0 1 auto;
     width: auto;
     min-width: 0;
-    height: 38px;
-    min-height: 38px;
     padding: 0 16px;
     gap: 10px;
   }
@@ -1599,8 +1620,6 @@ button:focus-visible {
   .play-builder[data-testid="play-builder"] .play-actions button[aria-label="Ativar magia"],
   .play-builder[data-testid="play-builder"] .play-actions button[aria-label="Baixar carta de magia"] {
     flex: 1 1 0;
-    height: 44px;
-    min-height: 44px;
     padding: 0 clamp(10px, 1vw, 14px);
     gap: 10px;
   }
