@@ -1620,6 +1620,7 @@ button:focus-visible {
   .play-builder[data-testid="play-builder"] .play-actions button[aria-label="Ativar magia"],
   .play-builder[data-testid="play-builder"] .play-actions button[aria-label="Baixar carta de magia"] {
     flex: 1 1 0;
+    min-width: 0;
     padding: 0 clamp(10px, 1vw, 14px);
     gap: 10px;
   }
