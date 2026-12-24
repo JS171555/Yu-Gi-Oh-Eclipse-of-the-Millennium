@@ -43,7 +43,7 @@ describe('fluxo do menu principal e abertura do duelo', () => {
     expect(buttons.filter((button) => button.includes('main-menu__utility')).map((button) => /data-testid="menu-(\w+)"/.exec(button)?.[1])).toEqual(['deck', 'profile', 'friends', 'oracle', 'settings', 'logout']);
     expect(buttons.filter((button) => button.includes('main-menu__corner')).map((button) => /data-testid="menu-([\w-]+)"/.exec(button)?.[1])).toEqual(['card-shop', 'special-events']);
     expect(markup).toContain('data-testid="menu-special-events"');
-    expect(markup).toContain('src="/assets/menu/duel-title-logo.webp"');
+    expect(markup).toContain('src="/assets/menu/duel-title-logo-christmas.webp"');
     expect(markup).toContain('alt="Yu-Gi-Oh Eclipse of the Millennium"');
     expect(markup).toContain('data-menu-order="demo,campaign,free-duel,online"');
     expect(markup).toContain('aria-label="Navegação principal"');

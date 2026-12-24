@@ -326,7 +326,7 @@ export function TitleScreen({ onStart, onDeck, onOpenFreeDuel, onOpenSpecialEven
             <p className="main-menu__eyebrow">DUEL ACADEMY · 2000 BC</p>
             <h1>
               <img
-                src="/assets/menu/duel-title-logo.webp"
+                src="/assets/menu/duel-title-logo-christmas.webp"
                 alt="Yu-Gi-Oh Eclipse of the Millennium"
                 decoding="async"
               />
