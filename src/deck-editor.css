@@ -51,9 +51,9 @@
 .dk-btn { height: 34px; padding: 0 12px; border-radius: 10px; font: 700 11px/1 var(--font-display); letter-spacing: .1em; }
 
 /* Situação do deck */
+.dk-status:empty { display: none; }
 .dk-status { display: flex; flex: 0 0 auto; align-items: center; gap: 8px; padding: 9px 16px; border-bottom: 1px solid var(--pf-hair); font: 500 12px/1.3 var(--font-body); }
 .dk-status span::before { content: ''; display: inline-block; width: 6px; height: 6px; margin-right: 8px; border-radius: 50%; background: currentColor; vertical-align: 1px; }
-.dk-status .is-ok { color: var(--pf-online); }
 .dk-status .is-error { color: var(--pf-danger); }
 
 /* Listas com rolagem própria */
@@ -68,7 +68,15 @@
 .dk-row:focus-visible { outline: 2px solid var(--pf-gold); outline-offset: -2px; }
 .dk-row.is-disabled { cursor: not-allowed; }
 .dk-row.is-disabled > :not(.dk-tag) { opacity: .45; }
-.dk-row.is-new { background: rgba(231, 199, 114, .06); }
+.dk-row.is-new { border: 1px solid rgba(245, 217, 143, .7); background: linear-gradient(90deg, rgba(245, 217, 143, .16), rgba(245, 217, 143, .03) 70%); box-shadow: 0 0 16px -8px rgba(245, 217, 143, .7), inset 0 1px 0 rgba(255, 236, 184, .12); }
+.dk-collection { padding-top: 14px; }
+/* Selo NOVA: o mesmo da versão anterior (vermelho, com brilho passando). */
+.dk-new-badge { position: absolute; z-index: 2; top: -8px; left: 10px; display: inline-flex; align-items: center; gap: 4px; overflow: hidden; padding: 4px 9px 4px 7px; border: 1px solid rgba(255, 170, 170, .8); border-radius: 999px; color: #fff; background: linear-gradient(180deg, #f0524f, #d62b2b 55%, #a81818); font: 800 9px/1 var(--font-display); letter-spacing: .16em; text-shadow: 0 1px 0 rgba(0, 0, 0, .35); box-shadow: 0 3px 8px rgba(0, 0, 0, .55), 0 0 10px -2px rgba(240, 82, 79, .65); pointer-events: none; animation: dk-new-pop 360ms cubic-bezier(.2, .9, .25, 1.3) both; }
+.dk-new-badge::before { content: ""; width: 6px; height: 6px; background: #fff; clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%); }
+.dk-new-badge::after { content: ""; position: absolute; inset: 0; background: linear-gradient(100deg, transparent 35%, rgba(255, 255, 255, .75) 50%, transparent 65%); transform: translateX(-120%); animation: dk-new-shine 3.2s ease-in-out 600ms infinite; }
+@keyframes dk-new-pop { from { opacity: 0; transform: translateY(4px) scale(.8); } to { opacity: 1; transform: none; } }
+@keyframes dk-new-shine { 0%, 60% { transform: translateX(-120%); } 100% { transform: translateX(120%); } }
+@media (prefers-reduced-motion: reduce) { .dk-new-badge, .dk-new-badge::after { animation: none; } .dk-new-badge::after { display: none; } }
 .dk-row__art { display: block; width: 40px; border-radius: 3px; box-shadow: 0 0 0 1px rgba(0, 0, 0, .6), 0 4px 10px rgba(0, 0, 0, .45); }
 .dk-row__art .card-wrap { width: 100%; }
 .dk-row__copy { display: grid; min-width: 0; gap: 3px; }
@@ -83,7 +91,6 @@
 /* Etiquetas */
 .dk-tag { display: inline-flex; align-items: center; height: 18px; padding: 0 7px; border: 1px solid var(--pf-gold-soft); border-radius: 999px; color: var(--pf-gold); font: 700 9px/1 var(--font-display); letter-spacing: .12em; white-space: nowrap; }
 .dk-tag--drop { border-color: rgba(111, 214, 154, .4); color: var(--pf-online); }
-.dk-tag--new { justify-self: start; height: 16px; border-color: var(--pf-gold); color: #17120a; background: var(--pf-gold); font-size: 8px; }
 
 /* Deck: grade de cartas */
 .dk-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(62px, 1fr)); align-content: start; gap: 10px; padding: 12px 12px 14px; }
@@ -145,4 +152,8 @@
   .dk-row__copy small, .dk-row__warn { display: none; }
   .dk-grid { grid-template-columns: repeat(auto-fill, minmax(44px, 1fr)); gap: 6px; padding: 8px; }
 }
+/* Cantos retos em todos os botões e controles da tela; voltar sem tom azulado. */
+.dk-screen .dk-btn, .dk-screen .dk-sort select, .dk-screen .dk-count, .dk-screen .dk-tab span, .dk-screen .dk-row__add, .dk-screen .dk-tag, .dk-screen .dk-notice, .dk-screen .dk-empty, .dk-screen .dk-tile__x { border-radius: 0; }
+.dk-screen .dk-back { border: 1px solid var(--pf-line); border-radius: 0; color: var(--pf-text); background: rgba(255, 255, 255, .03); box-shadow: none; }
+.dk-screen .dk-back:hover:not(:disabled) { border-color: var(--pf-gold-soft); background: rgba(231, 199, 114, .06); color: var(--pf-text); }
 @media (prefers-reduced-motion: reduce) { .dk-tab, .dk-row, .dk-row__add, .dk-tile, .dk-tile::after, .dk-tile__x, .dk-sort select { transition: none; } .dk-notice { animation: none; } }

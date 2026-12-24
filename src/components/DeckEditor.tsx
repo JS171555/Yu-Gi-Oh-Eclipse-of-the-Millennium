@@ -278,7 +278,6 @@ export function DeckEditor({ onBack, backLabel = 'Voltar ao menu' }: { onBack: (
                     <CardView cardId={card.id} showIcons={false} />
                   </span>
                   <span className="dk-row__copy">
-                    {isFresh ? <span className="dk-tag dk-tag--new" data-testid={`deck-new-${card.id}`}>NOVA</span> : null}
                     <strong>{card.name}</strong>
                     <small>
                       {KIND_PT[card.kind]}
@@ -294,6 +293,7 @@ export function DeckEditor({ onBack, backLabel = 'Voltar ao menu' }: { onBack: (
                   <span className="dk-row__add" aria-hidden>
                     {inDeck > 0 ? <Minus size={14} /> : <Plus size={15} />}
                   </span>
+                  {isFresh ? <span className="dk-new-badge" data-testid={`deck-new-${card.id}`}>NOVA</span> : null}
                 </button>
               );
             })}
@@ -343,11 +343,7 @@ export function DeckEditor({ onBack, backLabel = 'Voltar ao menu' }: { onBack: (
           </div>
 
           <div className="dk-status" aria-live="polite">
-            {errors.length === 0 ? (
-              <span className="is-ok">Deck válido</span>
-            ) : (
-              <span className="is-error">{errors.slice(0, 2).join(' · ')}</span>
-            )}
+            {errors.length > 0 ? <span className="is-error">{errors.slice(0, 2).join(' · ')}</span> : null}
           </div>
 
           <div className="dk-list dk-grid" role="list">
