@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
+import { SnowFall } from './SnowFall';
 import { useChristmasGiftStore } from '../gift/christmasGiftStore';
 import { shouldReduceMotion } from '../store/settingsStore';
 import { MillenniumChestAnimation, type ChestAnimationState } from '../ui/millennium-chest-animation.js';
@@ -86,6 +87,7 @@ export function ChristmasGiftScreen({ onViewDeck, onBack }: { onViewDeck: () => 
     <main className="main-menu-screen millennium-welcome christmas-gift" data-testid="christmas-gift" aria-label="PRESENTE DE NATAL">
       <div className="main-menu__landscape main-menu__landscape--hub" aria-hidden="true" />
       <div className="main-menu__vignette main-menu__vignette--hub" aria-hidden="true" />
+      <SnowFall />
       <canvas
         ref={canvasRef}
         className="millennium-welcome__canvas"

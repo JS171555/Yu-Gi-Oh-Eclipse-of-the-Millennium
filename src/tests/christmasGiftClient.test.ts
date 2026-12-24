@@ -185,6 +185,7 @@ describe('Presente de Natal — interface', () => {
     const markup = renderToStaticMarkup(createElement(ChristmasGiftScreen, { onViewDeck: vi.fn(), onBack: vi.fn() }));
     expect(markup).toContain('data-testid="christmas-gift"');
     expect(markup).toContain('millennium-welcome__canvas');
+    expect(markup).toContain('data-testid="menu-snow"'); // a neve do menu continua na tela do presente
     expect(markup).toContain('millennium-welcome__actions is-pending');
     expect(markup).not.toContain('data-testid="christmas-gift-actions"');
 

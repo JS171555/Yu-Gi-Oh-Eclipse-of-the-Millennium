@@ -5311,3 +5311,6 @@ html[data-motion='reduced'] .millennium-welcome__actions { animation-duration: 1
 
 /* Tela do presente: mesma estrutura da Caixa do Milênio; só destaca o aviso de erro de resgate. */
 .christmas-gift .christmas-gift__error { color: #ffb4a8; animation: none; }
+
+/* Na tela do presente o fundo e a vinheta ficam em z-index 0: a neve entra logo acima deles (a caixa e os textos têm z-index maior). */
+.christmas-gift > .main-menu__snow { z-index: 0; }
