@@ -310,12 +310,7 @@ export function TitleScreen({ onStart, onDeck, onOpenFreeDuel, onOpenSpecialEven
         >
           <span className="main-menu__xmas-gift-glow" aria-hidden="true" />
           <img className="main-menu__xmas-gift-chest" src="/assets/intro/millennium-chest/caixa_fechada.webp" alt="" width={64} height={64} draggable={false} decoding="async" />
-          <svg className="main-menu__xmas-gift-bow" viewBox="0 0 64 40" aria-hidden="true">
-            <path d="M32 24 C18 30 4 26 6 14 C8 4 24 8 32 24Z" fill="#d6252f" stroke="#7d0f16" strokeWidth="1.6" />
-            <path d="M32 24 C46 30 60 26 58 14 C56 4 40 8 32 24Z" fill="#d6252f" stroke="#7d0f16" strokeWidth="1.6" />
-            <path d="M31 22 C26 32 20 36 16 38 M33 22 C38 32 44 36 48 38" fill="none" stroke="#b21a24" strokeWidth="4" strokeLinecap="round" />
-            <circle cx="32" cy="22" r="5.5" fill="#f0414b" stroke="#7d0f16" strokeWidth="1.6" />
-          </svg>
+          <img className="main-menu__xmas-gift-bow" src="/assets/menu/icons/gift-bow.webp" alt="" width={160} height={101} draggable={false} decoding="async" />
           <span className="main-menu__xmas-gift-label">PRESENTE</span>
         </button>
       )}
