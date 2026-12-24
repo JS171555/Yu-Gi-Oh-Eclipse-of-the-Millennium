@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react';
-import { Clock, Swords, X } from '../../ui/icons';
+import { Clock, X } from '../../ui/icons';
 import { useGameStore } from '../../store/gameStore';
 import { selectIncomingInvite, useFriendsStore } from '../../friends/friendsStore';
-import { FriendAvatar } from './friendUi';
+import { AttackIcon, FriendAvatar } from './friendUi';
 
 function useCountdown(expiresAt: string | undefined): number {
   const [now, setNow] = useState(() => Date.now());
@@ -55,7 +55,7 @@ export function DuelInviteLayer() {
           <FriendAvatar avatar={incoming.avatar} size={44} />
           <div className="duel-invite__text">
             <strong>{incoming.name}</strong>
-            <span><Swords size={13} strokeWidth={1.8} aria-hidden="true" /> desafiou você para um duelo</span>
+            <span><AttackIcon small /> desafiou você para um duelo</span>
           </div>
           <div className="duel-invite__actions">
             <button type="button" className="friends-btn is-primary" disabled={working} onClick={() => void run(() => respond(incoming.id, true))} data-testid="duel-invite-accept">Aceitar</button>

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { db } from '../../data';
-import { ArrowLeft, Check, Clock, Copy, Swords, UserMinus, UserPlus } from '../../ui/icons';
+import { ArrowLeft, Check, Clock, Copy, UserPlus } from '../../ui/icons';
 import { shouldReduceMotion } from '../../store/settingsStore';
 import { useGameStore } from '../../store/gameStore';
 import { getTierConfig } from '../../ranked/rankConfig';
@@ -9,7 +9,7 @@ import { RankStars } from '../ranked/RankStars';
 import { CardView } from '../CardView';
 import { formatPublicId, friendsErrorText, loadPublicProfile, type PublicProfile } from '../../friends/friendsApi';
 import { useFriendsStore } from '../../friends/friendsStore';
-import { avatarSrc, STATUS_LABEL } from './friendUi';
+import { AttackIcon, CancelAttackIcon, avatarSrc, STATUS_LABEL } from './friendUi';
 
 const cardExists = (id: number): boolean => { try { return Boolean(db.getCard(id)); } catch { return false; } };
 
@@ -123,7 +123,7 @@ export function PublicProfileScreen({ publicId, onBack }: { publicId: string; on
                   <>
                     <button type="button" className="friends-btn is-primary" disabled={!canChallenge || working} onClick={() => void act(() => store().challenge(publicId))} data-testid="public-profile-challenge"
                       title={status === 'online' ? undefined : status === 'in-duel' ? 'Seu amigo está em duelo' : 'Seu amigo está offline'}>
-                      <Swords size={16} strokeWidth={1.8} aria-hidden="true" /> Desafiar para duelo
+                      <AttackIcon /> Desafiar para duelo
                     </button>
                     {confirmRemove ? (
                       <span className="friends-confirm">
@@ -132,7 +132,7 @@ export function PublicProfileScreen({ publicId, onBack }: { publicId: string; on
                         <button type="button" className="friends-btn" onClick={() => setConfirmRemove(false)}>Cancelar</button>
                       </span>
                     ) : (
-                      <button type="button" className="friends-btn" onClick={() => setConfirmRemove(true)} data-testid="public-profile-remove"><UserMinus size={15} strokeWidth={1.8} aria-hidden="true" /> Remover amigo</button>
+                      <button type="button" className="friends-btn" onClick={() => setConfirmRemove(true)} data-testid="public-profile-remove"><CancelAttackIcon /> Remover amigo</button>
                     )}
                   </>
                 ) : null}

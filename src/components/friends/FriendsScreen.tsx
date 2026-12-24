@@ -1,11 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowLeft, Check, Clock, Copy, Inbox, RefreshCw, Search, Swords, UserPlus, Users, X } from '../../ui/icons';
+import { ArrowLeft, Check, Clock, Copy, Inbox, RefreshCw, Search, UserPlus, Users, X } from '../../ui/icons';
 import { shouldReduceMotion } from '../../store/settingsStore';
 import { useAuthStore } from '../../store/authStore';
 import { useGameStore } from '../../store/gameStore';
 import { formatPublicId, friendsErrorText, looksLikePublicId, searchPlayers, type FriendEntry, type FriendRequest, type SearchResult } from '../../friends/friendsApi';
 import { selectPendingRequestCount, useFriendsStore } from '../../friends/friendsStore';
-import { FriendAvatar, STATUS_LABEL, TierTag, type FriendStatus } from './friendUi';
+import { AttackIcon, FriendAvatar, STATUS_LABEL, TierTag, type FriendStatus } from './friendUi';
 
 type Tab = 'friends' | 'requests' | 'add';
 
@@ -168,7 +168,7 @@ export function FriendGroup({ title, count, tone, friends, statusOf, onOpenProfi
                   {status === 'offline' ? null : <button type="button" className="friends-btn is-accent" disabled={!canChallenge || status !== 'online' || sending === friend.publicId}
                     title={status === 'online' ? 'Desafiar para um duelo' : status === 'in-duel' ? 'Seu amigo está em duelo' : 'Seu amigo está offline'}
                     aria-label={`Desafiar ${friend.name}`} onClick={async () => { setSending(friend.publicId); await challenge(friend.publicId); setSending(null); }} data-testid="friend-challenge">
-                    <Swords size={16} strokeWidth={1.8} aria-hidden="true" /><span className="friends-btn__text">Desafiar</span>
+                    <AttackIcon /><span className="friends-btn__text">Desafiar</span>
                   </button>}
                 </div>
               </li>

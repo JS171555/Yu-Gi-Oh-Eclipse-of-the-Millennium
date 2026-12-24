@@ -31,3 +31,11 @@ export function TierTag({ tier, stars }: { tier: number | null; stars: number | 
     </span>
   );
 }
+
+export function AttackIcon({ small = false }: { small?: boolean }) {
+  return <img className={`friends-ico${small ? ' is-sm' : ''}`} src="/assets/duel-buttons/mobile/attack.webp" alt="" width={128} height={128} aria-hidden="true" draggable={false} />;
+}
+
+export function CancelAttackIcon({ small = false }: { small?: boolean }) {
+  return <img className={`friends-ico${small ? ' is-sm' : ''}`} src="/assets/duel-buttons/mobile/cancel-attack.webp" alt="" width={128} height={128} aria-hidden="true" draggable={false} />;
+}

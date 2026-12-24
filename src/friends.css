@@ -129,8 +129,8 @@
 .profile-fav.is-static { cursor: default; }
 
 /* ---------- Avisos (toast) ---------- */
-.friends-toast { position: fixed; z-index: 140; left: 50%; bottom: max(24px, env(safe-area-inset-bottom)); display: flex; box-sizing: border-box; width: max-content; max-width: min(calc(100vw - 32px), 400px); align-items: center; gap: 10px; padding: 12px 16px 12px 14px; border: 1px solid var(--pf-line); border-left: 3px solid var(--pf-online); border-radius: 10px; color: var(--pf-text); background: rgba(14, 15, 22, .96); box-shadow: 0 12px 32px rgba(0, 0, 0, .5); font-size: 13px; line-height: 1.35; transform: translateX(-50%); animation: friends-toast-in 240ms cubic-bezier(.2, .8, .2, 1) both; }
-.friends-toast.is-error { border-left-color: var(--pf-danger); }
+.friends-toast { position: fixed; z-index: 140; left: 50%; bottom: max(24px, env(safe-area-inset-bottom)); display: flex; box-sizing: border-box; width: max-content; max-width: min(calc(100vw - 32px), 400px); align-items: center; gap: 10px; padding: 12px 16px 12px 14px; border: 1px solid var(--pf-line); border-radius: 10px; color: var(--pf-text); background: rgba(14, 15, 22, .96); box-shadow: 0 12px 32px rgba(0, 0, 0, .5); font-size: 13px; line-height: 1.35; transform: translateX(-50%); animation: friends-toast-in 240ms cubic-bezier(.2, .8, .2, 1) both; }
+.friends-toast.is-error { border-color: rgba(239, 100, 100, .45); }
 .friends-toast svg { flex: 0 0 auto; color: var(--pf-online); }
 .friends-toast.is-error svg { color: var(--pf-danger); }
 @keyframes friends-toast-in { from { opacity: 0; transform: translate(-50%, 10px); } }
@@ -170,3 +170,7 @@
   .friends-confirm { width: 100%; margin-left: 0; justify-content: space-between; }
 }
 @media (prefers-reduced-motion: reduce) { .duel-invite, .friends-toast { animation: none; } .friend-row.is-skeleton .friend-row__lines i { animation: none; } .duel-invite__timer { animation-duration: 0s !important; } .friends-tab::after { transition: none; } }
+
+.friends-ico { display: inline-block; flex: none; width: 22px; height: 22px; object-fit: contain; }
+.friends-ico.is-sm { width: 18px; height: 18px; }
+.friends-btn:disabled .friends-ico { opacity: .6; filter: grayscale(.4); }

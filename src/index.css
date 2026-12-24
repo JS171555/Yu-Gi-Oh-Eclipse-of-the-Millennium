@@ -4393,7 +4393,7 @@ html[data-motion='reduced'] .settings-screen { animation-duration: 180ms !import
 .account-card__header p { margin: 5px 0 0; color: rgba(242, 230, 201, .66); font-size: 12px; line-height: 1.5; }
 .account-card__status { display: inline-flex; align-items: center; gap: 4px; margin-left: auto; padding: 5px 8px; border: 1px solid rgba(157, 206, 119, .34); color: #d9edbb; background: rgba(90, 133, 57, .15); font: 700 9px/1 var(--font-display); letter-spacing: .08em; text-transform: uppercase; white-space: nowrap; }
 .account-card__copy, .account-card__guest, .account-card__notice { margin: 14px 0 0; color: rgba(242, 230, 201, .7); font-size: 12px; line-height: 1.55; }
-.account-card__notice { padding: 10px 12px; border-left: 2px solid #cf9f48; background: rgba(207, 159, 72, .08); }
+.account-card__notice { padding: 10px 12px; border: 1px solid rgba(207, 159, 72, .28); border-radius: 6px; background: rgba(207, 159, 72, .08); }
 .account-card__actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 15px; }
 .account-action { display: inline-flex; align-items: center; gap: 7px; padding: 8px 11px; font-size: 10px; letter-spacing: .08em; }
 .account-action.is-danger { color: #eab8a7; border-color: rgba(199, 118, 101, .36); }
