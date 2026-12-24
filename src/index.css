@@ -5443,7 +5443,7 @@ html[data-motion='reduced'] .millennium-welcome__actions { animation-duration: 1
   .main-menu__hang { position: relative; z-index: 3; width: 100%; height: 0; }
   .main-menu__hang .main-menu__corner {
     position: absolute; top: 38px; bottom: auto; z-index: 3;
-    transform-origin: 50% -38px;
+    transform-origin: 50% -80px;
     animation: menu-ornament-swing var(--dur, 5s) linear var(--dl, 0s) infinite;
   }
   .main-menu__hang .main-menu__corner--left { left: 6%; right: auto; --sw: 2.6deg; --dur: 4.6s; --dl: .4s; --orn-a: #d23a46; --orn-b: #520b14; }
@@ -5460,23 +5460,32 @@ html[data-motion='reduced'] .millennium-welcome__actions { animation-duration: 1
   }
   .main-menu__hang .main-menu__corner::before {
     position: absolute; bottom: calc(100% - 3px); left: 50%; z-index: 2;
-    width: 20px; height: 41px; translate: -50% 0; content: '';
+    width: 20px; height: 83px; translate: -50% 0; content: '';
     background:
       linear-gradient(90deg, #7a5214, #ffeaa6 34%, #e3b04b 64%, #724b0f) center bottom / 20px 5px no-repeat,
       linear-gradient(90deg, #8a5d18, #fff0b8 40%, #d9a83f 70%, #7a5112) center bottom 5px / 11px 4px no-repeat,
-      linear-gradient(180deg, rgba(240, 222, 175, .5), rgba(240, 222, 175, .95)) center top / 1px 32px no-repeat;
+      linear-gradient(180deg, rgba(240, 222, 175, .95), rgba(240, 222, 175, .95)) center top / 1px 74px no-repeat;
     filter: drop-shadow(0 1px 1px rgba(0, 0, 0, .55));
     pointer-events: none;
   }
   /* Talo do menu circular mais longo: a bola desce e o fio passa entre os dois enfeites. */
-  .main-menu__brand.has-hang ~ .main-menu__stage .main-menu__orb-wrap { --orb-string: 96px; }
+  .main-menu__brand.has-hang ~ .main-menu__stage .main-menu__orb-wrap { --orb-string: 208px; }
+  /* O fio do menu circular sobe inteiro, opaco, até encostar na imagem do título (a legenda fica por cima). */
+  .main-menu__brand.has-hang ~ .main-menu__stage .main-menu__orb-wrap::before {
+    background:
+      linear-gradient(90deg, #7a5214, #ffeaa6 34%, #e3b04b 64%, #724b0f) center bottom / 30px 8px no-repeat,
+      linear-gradient(90deg, #8a5d18, #fff0b8 40%, #d9a83f 70%, #7a5112) center bottom 8px / 18px 6px no-repeat,
+      linear-gradient(180deg, rgba(240, 222, 175, .95), rgba(240, 222, 175, .95)) center top / 2px calc(100% - 14px) no-repeat;
+  }
+  .main-menu__brand.has-hang .main-menu__caption { position: relative; z-index: 4; }
 }
 @media (max-width: 767px) and (orientation: portrait) and (max-height: 700px) {
   .main-menu-screen .main-menu__brand.has-hang { padding-bottom: 100px; }
-  .main-menu__hang .main-menu__corner { top: 30px; transform-origin: 50% -30px; }
+  .main-menu__hang .main-menu__corner { top: 30px; transform-origin: 50% -72px; }
+  .main-menu__brand.has-hang ~ .main-menu__stage .main-menu__orb-wrap { --orb-string: 172px; }
   .main-menu__hang .main-menu__corner-ring { width: 70px; height: 70px; }
   .main-menu__hang .main-menu__corner img { width: 28px; height: 28px; }
-  .main-menu__hang .main-menu__corner::before { height: 33px; background-size: 20px 5px, 11px 4px, 1px 24px; }
+  .main-menu__hang .main-menu__corner::before { height: 75px; background-size: 20px 5px, 11px 4px, 1px 66px; }
 }
 @media (prefers-reduced-motion: reduce) { .main-menu__hang .main-menu__corner { animation: none; } }
 :root[data-motion='reduced'] .main-menu__hang .main-menu__corner,
