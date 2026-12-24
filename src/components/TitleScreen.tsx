@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { shouldReduceMotion } from '../store/settingsStore';
+import { SnowFall } from './SnowFall';
 import { useAuthStore } from '../store/authStore';
 import { selectPendingRequestCount, useFriendsStore } from '../friends/friendsStore';
 import { useNewCardsStore } from '../store/newCardsStore';
@@ -216,6 +217,7 @@ export function TitleScreen({ onStart, onDeck, onOpenFreeDuel, onOpenSpecialEven
     >
       <div className="main-menu__landscape main-menu__landscape--hub" aria-hidden="true" />
       <div className="main-menu__vignette main-menu__vignette--hub" aria-hidden="true" />
+      <SnowFall />
       {isAuth ? null : (
         <div className="main-menu__utilities main-menu__utilities--left" role="group" aria-label="Deck">
           <button
