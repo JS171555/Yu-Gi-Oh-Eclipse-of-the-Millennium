@@ -1,7 +1,7 @@
 /* ---------- Amigos: lista, pedidos, busca, perfil público e convites ----------
    Sistema visual: superfícies planas, linhas finas, uma única cor de destaque (dourado) usada só na ação principal,
    espaçamentos em múltiplos de 4 px e uma largura de coluna fixa para cada elemento das linhas (tudo alinha). */
-.friends-screen, .duel-invite-layer, .friends-toast {
+.friends-screen, .friends-tablet, .duel-invite-layer, .friends-toast {
   --pf-gold: #e7c772;
   --pf-gold-soft: rgba(231, 199, 114, .3);
   --pf-line: rgba(231, 199, 114, .14);
@@ -200,3 +200,5 @@
 @media (max-width: 560px) { .friends-tablet { --fr-pad: 16px; } }
 .friends-tablet .profile-perf__split span { letter-spacing: .06em; font-size: 10.5px; }
 .friends-tablet > .friends-tabs + * { padding-top: 14px; }
+
+.friends-tablet .profile-card__head { margin-bottom: 10px; }

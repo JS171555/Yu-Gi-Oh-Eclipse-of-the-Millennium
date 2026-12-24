@@ -79,6 +79,7 @@ export function ProfileScreen({ onBack }: { onBack: () => void }) {
           <h1 id="profile-title" className="screen-title profile-heading"><span>PERFIL</span></h1>
         </header>
 
+        <div className="friends-tablet">
         <section className="profile-hero" aria-label="Identidade">
           <button type="button" className="profile-avatar" onClick={() => setAvatarOpen(true)} aria-label="Trocar foto de perfil" data-testid="profile-avatar">
             <img src={portrait.src} alt="" width={112} height={112} decoding="async" draggable={false} />
@@ -120,7 +121,7 @@ export function ProfileScreen({ onBack }: { onBack: () => void }) {
           </div>
         </section>
 
-        <div className="profile-grid">
+        <>
           <section className="profile-card profile-card--wide profile-rank" aria-labelledby="profile-rank-title" data-testid="profile-rank">
             <h3 id="profile-rank-title" className="profile-card__label">PvP Ranqueado</h3>
             {!user ? (
@@ -248,6 +249,7 @@ export function ProfileScreen({ onBack }: { onBack: () => void }) {
               ) : null}
             </section>
           ) : null}
+        </>
         </div>
       </div>
 
