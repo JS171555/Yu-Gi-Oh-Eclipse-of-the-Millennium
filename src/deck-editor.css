@@ -68,7 +68,7 @@
 .dk-row:focus-visible { outline: 2px solid var(--pf-gold); outline-offset: -2px; }
 .dk-row.is-disabled { cursor: not-allowed; }
 .dk-row.is-disabled > :not(.dk-tag) { opacity: .45; }
-.dk-row.is-new { background: rgba(231, 199, 114, .06); box-shadow: inset 2px 0 0 var(--pf-gold); }
+.dk-row.is-new { background: rgba(231, 199, 114, .06); }
 .dk-row__art { display: block; width: 40px; border-radius: 3px; box-shadow: 0 0 0 1px rgba(0, 0, 0, .6), 0 4px 10px rgba(0, 0, 0, .45); }
 .dk-row__art .card-wrap { width: 100%; }
 .dk-row__copy { display: grid; min-width: 0; gap: 3px; }
