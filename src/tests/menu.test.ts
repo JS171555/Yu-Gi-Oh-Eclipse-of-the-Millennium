@@ -40,7 +40,9 @@ describe('fluxo do menu principal e abertura do duelo', () => {
     expect(markup).toContain('data-action="start-battle"');
     expect(markup).not.toContain('main-menu__option');
     expect(markup).toContain('main-menu__utilities');
+    // Sem handler o botão fica inerte; com onOpenProfile ele abre o perfil.
     expect(/<button\b[^>]*data-testid="menu-profile"[^>]*>/.exec(markup)?.[0]).toContain('disabled');
+    expect(/<button\b[^>]*data-testid="menu-profile"[^>]*>/.exec(renderToStaticMarkup(createElement(TitleScreen, { ...menuProps(), onOpenProfile: vi.fn() })))?.[0]).not.toContain('disabled');
     expect(markup).not.toContain('COMEÇAR BATALHA');
     expect(markup).toContain('aria-label="Seleção de modos de jogo"');
     expect(markup).not.toContain('SELECT A MODE TO CONTINUE');

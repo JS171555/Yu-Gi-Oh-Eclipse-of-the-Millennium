@@ -6,6 +6,7 @@ import { applyProgress, clearProgress, hasCompletedMillenniumWelcome, readProgre
 import { supabase, isSupabaseConfigured, type RemotePlayerSave } from '../lib/supabase';
 import { flushPendingDrops, setDropSyncUser } from '../shop/dropSync';
 import { useNewCardsStore } from './newCardsStore';
+import { getProfileSnapshot, useProfileStore } from './profileStore';
 import { useShopAlertStore } from './shopAlertStore';
 
 export type AuthView = 'login' | 'signup' | 'recovery' | 'update-password';
@@ -86,6 +87,7 @@ function setAlertScope(userId: string | null): void {
 export function clearLocalPlayerData(): void {
   useCollectionStore.getState().replaceCollection(defaultCollection());
   useSettingsStore.getState().resetSettings();
+  useProfileStore.getState().replaceProfile(null);
   clearProgress();
   try { window.localStorage.removeItem(LOCAL_PVP_NAME_KEY); } catch { /* opcional */ }
 }
@@ -105,11 +107,16 @@ function emptyPayload(userId: string): SavePayload {
   };
 }
 
+/** O perfil viaja dentro de `settings` (coluna jsonb já existente): não exige mudança no banco. */
+function withProfile(settings: SettingsSnapshot): SettingsSnapshot {
+  return { ...settings, profile: getProfileSnapshot() } as SettingsSnapshot;
+}
+
 function localPayload(userId: string): SavePayload {
   return {
     collection: getCollectionSnapshot(),
     progress: readProgress(undefined, userId),
-    settings: getSettingsSnapshot(),
+    settings: withProfile(getSettingsSnapshot()),
     pvp_name: localPvpName(),
   };
 }
@@ -154,6 +161,7 @@ async function syncUserData(userId: string, hydrate = false): Promise<boolean> {
       useCollectionStore.getState().replaceCollection(payload.collection);
       useNewCardsStore.getState().retainOwned(useCollectionStore.getState().owned);
       useSettingsStore.getState().replaceSettings(payload.settings);
+      useProfileStore.getState().replaceProfile((payload.settings as { profile?: unknown } | null)?.profile);
       applyProgress(payload.progress, undefined, userId);
       persistPvpName(payload.pvp_name);
       useAuthStore.setState({ dataRevision: useAuthStore.getState().dataRevision + 1 });
@@ -321,3 +329,4 @@ function scheduleAutoSync(): void {
 
 useCollectionStore.subscribe(scheduleAutoSync);
 useSettingsStore.subscribe(scheduleAutoSync);
+useProfileStore.subscribe(scheduleAutoSync);

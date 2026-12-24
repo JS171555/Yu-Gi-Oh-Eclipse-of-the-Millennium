@@ -31,6 +31,8 @@ export {
   Minus,
   Moon,
   Mountain,
+  Lock,
+  Pencil,
   Play,
   Plus,
   RotateCcw,

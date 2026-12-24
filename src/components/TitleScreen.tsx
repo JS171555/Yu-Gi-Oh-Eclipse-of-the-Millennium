@@ -38,14 +38,14 @@ const EXTRA_OPTION = { id: 'special-events', label: 'EXTRA', subtitle: 'ANCIENT 
 
 /** Ações de conta e sistema: ficam fixas no canto superior direito, fora do carrossel. */
 const UTILITY_OPTIONS = [
-  { id: 'profile', label: 'PERFIL', hint: 'Perfil (em breve)', icon: '/assets/menu/icons/profile.webp' },
+  { id: 'profile', label: 'PERFIL', hint: 'Perfil', icon: '/assets/menu/icons/profile.webp' },
   { id: 'oracle', label: 'ORACLE', hint: 'Oracle (em breve)', icon: '/assets/menu/icons/oracle.webp' },
   { id: 'settings', label: 'CONFIGURAÇÕES', hint: 'Configurações', icon: '/assets/menu/icons/settings.webp' },
   { id: 'logout', label: 'SAIR', hint: 'Sair da conta', icon: '/assets/menu/icons/logout.webp' },
 ] as const;
 
 /** Tela única de entrada: autenticação e menu principal compartilham cenário e título. */
-export function TitleScreen({ onStart, onDeck, onOpenFreeDuel, onOpenSpecialEvents, onOpenOnline, onOpenCardShop, onOpenSettings, onLogout, entering = false, authContent = null }: {
+export function TitleScreen({ onStart, onDeck, onOpenFreeDuel, onOpenSpecialEvents, onOpenOnline, onOpenCardShop, onOpenSettings, onOpenProfile, onLogout, entering = false, authContent = null }: {
   onStart: () => void;
   onDeck: () => void;
   onOpenFreeDuel: () => void;
@@ -53,6 +53,7 @@ export function TitleScreen({ onStart, onDeck, onOpenFreeDuel, onOpenSpecialEven
   onOpenOnline?: () => void;
   onOpenCardShop?: () => void;
   onOpenSettings?: () => void;
+  onOpenProfile?: () => void;
   onLogout?: () => void;
   /** Entrada suave vinda da logo de abertura. */
   entering?: boolean;
@@ -74,7 +75,7 @@ export function TitleScreen({ onStart, onDeck, onOpenFreeDuel, onOpenSpecialEven
   // A lista encolheu (configurações, Oracle e sair saíram do carrossel): índices salvos antes disso podem estar fora do intervalo.
   const activeIndex = selectedOption >= 0 && selectedOption < MENU_OPTIONS.length ? selectedOption : 0;
   const [selectionDirection, setSelectionDirection] = useState<'next' | 'previous'>('next');
-  const [leavingTarget, setLeavingTarget] = useState<'deck' | 'free-duel' | 'online' | 'settings' | 'card-shop' | null>(null);
+  const [leavingTarget, setLeavingTarget] = useState<'deck' | 'free-duel' | 'online' | 'settings' | 'card-shop' | 'profile' | null>(null);
   const [launching, setLaunching] = useState<'demo' | 'special-events' | null>(null);
   const optionLaunching = launching !== null;
   const [exiting, setExiting] = useState(false);
@@ -137,7 +138,7 @@ export function TitleScreen({ onStart, onDeck, onOpenFreeDuel, onOpenSpecialEven
     }, FEEDBACK_DURATION_MS);
   }
 
-  function navigate(action: () => void, target?: 'deck' | 'free-duel' | 'online' | 'settings' | 'card-shop') {
+  function navigate(action: () => void, target?: 'deck' | 'free-duel' | 'online' | 'settings' | 'card-shop' | 'profile') {
     if (navigatingRef.current) return;
     navigatingRef.current = true;
     if (!target) {
@@ -190,7 +191,7 @@ export function TitleScreen({ onStart, onDeck, onOpenFreeDuel, onOpenSpecialEven
   }
 
   function activateUtility(id: (typeof UTILITY_OPTIONS)[number]['id']) {
-    if (id === 'profile') return undefined; // ainda desativado
+    if (id === 'profile') return onOpenProfile ? navigate(onOpenProfile, 'profile') : undefined;
     if (id === 'oracle') return showComingSoonNotice();
     if (id === 'settings') return onOpenSettings ? navigate(onOpenSettings, 'settings') : undefined;
     if (onLogout && !exiting && !navigatingRef.current) setExiting(true);
@@ -232,7 +233,7 @@ export function TitleScreen({ onStart, onDeck, onOpenFreeDuel, onOpenSpecialEven
               type="button"
               className={`main-menu__utility is-${option.id}`}
               onClick={() => activateUtility(option.id)}
-              disabled={leavingTarget !== null || optionLaunching || exiting || option.id === 'profile'}
+              disabled={leavingTarget !== null || optionLaunching || exiting || (option.id === 'profile' && !onOpenProfile)}
               aria-label={option.hint}
               data-testid={`menu-${option.id}`}
             >
