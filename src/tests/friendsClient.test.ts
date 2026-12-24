@@ -142,13 +142,13 @@ describe('amigos: telas (renderização)', () => {
     expect(online).toContain('Ver perfil de Joey Wheeler');
     expect(online).toContain('Desafiar');
     expect(/data-testid="friend-challenge"/.test(online) && !/disabled=""[^>]*data-testid="friend-challenge"|data-testid="friend-challenge"[^>]*disabled=""/.test(online)).toBe(true);
-    const offline = renderToStaticMarkup(createElement(FriendGroup, { title: 'Offline', count: 1, tone: 'offline', friends: [friend], statusOf: () => 'offline', onOpenProfile: () => undefined, canChallenge: false }));
+    const offline = renderToStaticMarkup(createElement(FriendGroup, { title: 'Offline', count: 1, tone: 'offline', friends: [friend], statusOf: () => 'offline' as const, onOpenProfile: () => undefined, canChallenge: false }));
     expect(offline).toContain('Offline');
     expect(offline).toMatch(/<button[^>]*disabled=""[^>]*data-testid="friend-challenge"|<button[^>]*data-testid="friend-challenge"[^>]*disabled=""/);
   });
 
   it('grupo online vazio mostra a mensagem de vazio', () => {
-    const html = renderToStaticMarkup(createElement(FriendGroup, { title: 'Online', count: 0, tone: 'online', friends: [], statusOf: () => 'offline', onOpenProfile: () => undefined, canChallenge: true, emptyText: 'Nenhum amigo online agora.' }));
+    const html = renderToStaticMarkup(createElement(FriendGroup, { title: 'Online', count: 0, tone: 'online', friends: [], statusOf: () => 'offline' as const, onOpenProfile: () => undefined, canChallenge: true, emptyText: 'Nenhum amigo online agora.' }));
     expect(html).toContain('Nenhum amigo online agora.');
   });
 
