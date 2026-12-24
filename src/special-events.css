@@ -152,3 +152,7 @@
   .special-event-card { min-height: 0; }
   .special-events-screen { padding-inline: max(22px, env(safe-area-inset-left)) max(22px, env(safe-area-inset-right)); }
 }
+
+/* Todos os cards do carrossel têm a mesma altura: o slide estica com o mais alto e o card preenche o slide. */
+.special-events-screen__slide { display: flex; }
+.special-events-screen__slide > .special-event-card { flex: 1 1 auto; width: 100%; min-width: 0; }
