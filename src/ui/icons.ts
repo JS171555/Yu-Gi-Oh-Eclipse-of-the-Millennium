@@ -1,6 +1,8 @@
 // Único ponto de importação de ícones (Lucide React).
 export {
   Bird,
+  Percent,
+  CalendarDays,
   Bone,
   BookOpen,
   ArrowLeft,

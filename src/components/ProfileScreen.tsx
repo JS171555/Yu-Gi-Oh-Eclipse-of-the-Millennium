@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { db } from '../data';
-import { ArrowLeft, Check, Lock, Pencil, Plus, X } from '../ui/icons';
+import { ArrowLeft, CalendarDays, Check, Crown, Flame, Gem, Gift, Layers, Lock, Pencil, Percent, Plus, Skull, Swords, Trophy, WalletCards, X, Zap } from '../ui/icons';
+import type { ComponentType, ReactNode } from 'react';
 import { shouldReduceMotion } from '../store/settingsStore';
 import { useAuthStore } from '../store/authStore';
 import { useCollectionStore } from '../store/collectionStore';
@@ -11,9 +12,23 @@ import { useRankedStore } from '../ranked/rankedStore';
 import { readProgress } from '../ui/freeDuelProgress';
 import { readPvpPlayerName } from '../ui/pvpStorage';
 import { AVATAR_OPTIONS, isAvatarUnlocked, resolveAvatar, type AvatarId } from '../ui/profileAvatars';
-import { collectionSummary, currentStreak, daysLeft, formatMatchDate, memberSince, seasonLabel, toMatchEntries, uniqueDeckCards, winRate } from '../ui/profileStats';
+import { collectionSummary, currentStreak, daysLeft, memberSince, seasonLabel, toMatchEntries, uniqueDeckCards, winRate } from '../ui/profileStats';
 import { CardView } from './CardView';
 import { RankStars } from './ranked/RankStars';
+
+type TileIcon = ComponentType<{ size?: number; strokeWidth?: number; 'aria-hidden'?: boolean }>;
+
+/** Bloco de número com ícone próprio: cada indicador tem um emblema exclusivo. */
+function Tile({ icon: Icon, label, tone = 'gold', children }: { icon: TileIcon; label: string; tone?: 'gold' | 'win' | 'loss' | 'violet' | 'azure'; children: ReactNode }) {
+  return (
+    <div className={`profile-tile is-${tone}`}>
+      <dt><span className="profile-tile__icon"><Icon size={16} strokeWidth={1.7} aria-hidden /></span>{label}</dt>
+      <dd>{children}</dd>
+    </div>
+  );
+}
+
+const PROFILE_HISTORY_LIMIT = 5;
 
 const CAMPAIGN_ROWS = [
   { id: 'simon', label: 'Simon Muran', key: 'simonDefeatCount' },
@@ -62,6 +77,8 @@ export function ProfileScreen({ onBack }: { onBack: () => void }) {
   const tier = state ? getTierConfig(state.tier) : null;
   const entries = useMemo(() => (userId ? toMatchEntries(ranked.history, userId) : []), [ranked.history, userId]);
   const streak = currentStreak(entries);
+  /** O histórico do perfil mostra só as 5 partidas mais recentes. */
+  const recent = entries.slice(0, PROFILE_HISTORY_LIMIT);
   const collection = collectionSummary(owned, deck, drops);
   const since = memberSince(user?.created_at);
   const favoriteIds = favorites.filter((id) => (owned[id] ?? 0) > 0);
@@ -111,8 +128,13 @@ export function ProfileScreen({ onBack }: { onBack: () => void }) {
             )}
             {nameError ? <p className="profile-name-error" role="alert">{nameError}</p> : null}
             <ul className="profile-chips">
-              {tier ? <li className="profile-chip is-tier">{tier.name}</li> : null}
-              {position?.rank ? <li className="profile-chip">#{position.rank} no ranking</li> : null}
+              {tier ? <li className="profile-chip is-tier" data-tier={tier.key}>{tier.name}</li> : null}
+              {position?.rank ? (
+                <li className={`profile-chip is-position${position.rank <= 3 ? ' is-medal' : ''}`} data-testid="profile-position">
+                  {position.rank <= 3 ? <img src={`/assets/ranked/medal-${position.rank}.webp`} alt="" width={24} height={24} decoding="async" draggable={false} /> : null}
+                  {position.rank <= 3 ? `${position.rank}º no ranking` : `#${position.rank} no ranking`}
+                </li>
+              ) : null}
               {since ? <li className="profile-chip">Desde {since}</li> : null}
               {!user ? <li className="profile-chip">Convidado</li> : null}
             </ul>
@@ -159,14 +181,14 @@ export function ProfileScreen({ onBack }: { onBack: () => void }) {
             <section className="profile-card profile-card--wide" aria-labelledby="profile-perf-title" data-testid="profile-performance">
               <h3 id="profile-perf-title" className="profile-card__label">Desempenho</h3>
               <dl className="profile-tiles">
-                <div><dt>Vitórias</dt><dd>{profile.wins}</dd></div>
-                <div><dt>Derrotas</dt><dd>{profile.losses}</dd></div>
-                <div><dt>Aproveitamento</dt><dd>{winRate(profile.wins, profile.total_matches)}%</dd></div>
-                <div><dt>Partidas</dt><dd>{profile.total_matches}</dd></div>
-                <div><dt>Temporada</dt><dd>{profile.season_wins}V · {profile.season_losses}D</dd></div>
-                <div><dt>XP da temporada</dt><dd>{profile.season_xp.toLocaleString('pt-BR')}</dd></div>
-                <div><dt>Posição</dt><dd>{position?.rank ? `#${position.rank}` : '—'}{position?.rank && position.total ? <small>/{position.total}</small> : null}</dd></div>
-                <div><dt>Sequência</dt><dd>{streak ? `${streak.length} ${streak.won ? 'V' : 'D'}` : '—'}</dd></div>
+                <Tile icon={Trophy} label="Vitórias" tone="win">{profile.wins}</Tile>
+                <Tile icon={Skull} label="Derrotas" tone="loss">{profile.losses}</Tile>
+                <Tile icon={Percent} label="Aproveitamento">{winRate(profile.wins, profile.total_matches)}%</Tile>
+                <Tile icon={Swords} label="Partidas">{profile.total_matches}</Tile>
+                <Tile icon={CalendarDays} label="Temporada" tone="azure">{profile.season_wins}V · {profile.season_losses}D</Tile>
+                <Tile icon={Zap} label="XP da temporada" tone="violet">{profile.season_xp.toLocaleString('pt-BR')}</Tile>
+                <Tile icon={Crown} label="Posição">{position?.rank ? `#${position.rank}` : '—'}{position?.rank && position.total ? <small>/{position.total}</small> : null}</Tile>
+                <Tile icon={Flame} label="Sequência" tone={streak ? (streak.won ? 'win' : 'loss') : 'gold'}>{streak ? `${streak.length} ${streak.won ? 'V' : 'D'}` : '—'}</Tile>
               </dl>
             </section>
           ) : null}
@@ -211,10 +233,10 @@ export function ProfileScreen({ onBack }: { onBack: () => void }) {
           <section className="profile-card" aria-labelledby="profile-coll-title" data-testid="profile-collection">
             <h3 id="profile-coll-title" className="profile-card__label">Coleção</h3>
             <dl className="profile-tiles is-compact">
-              <div><dt>Cartas únicas</dt><dd>{collection.unique}<small>/{collection.total}</small></dd></div>
-              <div><dt>Cópias</dt><dd>{collection.copies}</dd></div>
-              <div><dt>No deck</dt><dd>{collection.deckCards}<small>/40</small></dd></div>
-              <div><dt>Drops</dt><dd>{collection.drops}</dd></div>
+              <Tile icon={Gem} label="Cartas únicas" tone="violet">{collection.unique}<small>/{collection.total}</small></Tile>
+              <Tile icon={Layers} label="Cópias">{collection.copies}</Tile>
+              <Tile icon={WalletCards} label="No deck" tone="azure">{collection.deckCards}<small>/40</small></Tile>
+              <Tile icon={Gift} label="Drops" tone="win">{collection.drops}</Tile>
             </dl>
             <div className="profile-xpbar is-thin" role="progressbar" aria-valuemin={0} aria-valuemax={collection.total} aria-valuenow={collection.unique} aria-label="Progresso da coleção">
               <div className="profile-xpbar__fill" style={{ width: `${Math.round((collection.unique / Math.max(1, collection.total)) * 100)}%` }} />
@@ -228,23 +250,24 @@ export function ProfileScreen({ onBack }: { onBack: () => void }) {
                 {streak && streak.length > 1 ? <span className={`profile-streak ${streak.won ? 'is-win' : 'is-loss'}`}>{streak.length} {streak.won ? 'vitórias' : 'derrotas'} seguidas</span> : null}
               </div>
               {entries.length === 0 ? <p className="profile-muted">{ranked.loading ? 'Carregando…' : 'Nenhuma partida ranqueada ainda.'}</p> : (
-                <ul className="profile-history">
-                  {entries.map((entry) => (
-                    <li key={entry.id} className={entry.won ? 'is-win' : 'is-loss'}>
-                      <span className="profile-history__seal" aria-hidden="true">{entry.won ? 'V' : 'D'}</span>
-                      <span className="profile-history__main">
-                        <strong>{entry.won ? 'Vitória' : 'Derrota'}{entry.change === 'promotion' ? <em>Promoção</em> : entry.change === 'demotion' ? <em>Rebaixado</em> : null}</strong>
-                        <small>vs {entry.opponent}</small>
-                      </span>
-                      <span className="profile-history__side">
-                        <b>{entry.xpDelta >= 0 ? '+' : '−'}{Math.abs(entry.xpDelta)} XP</b>
-                        <time dateTime={entry.at}>{formatMatchDate(entry.at)}</time>
-                      </span>
-                    </li>
-                  ))}
-                </ul>
+                <div className="ranked-history">
+                  <ul>
+                    {recent.map((entry) => (
+                      <li key={entry.id} className={`rh-row ${entry.won ? 'is-win' : 'is-loss'}`}>
+                        <span className="rh-seal" aria-hidden="true"><b>{entry.won ? 'V' : 'D'}</b></span>
+                        <div className="rh-main">
+                          <strong>{entry.won ? 'Vitória' : 'Derrota'}{entry.change === 'promotion' ? <em>Promoção</em> : entry.change === 'demotion' ? <em>Rebaixado</em> : null}</strong>
+                          <span>vs {entry.opponent}</span>
+                        </div>
+                        <div className="rh-side">
+                          <span className="rh-xp">{entry.xpDelta >= 0 ? '+' : '−'}{Math.abs(entry.xpDelta)} XP</span>
+                          <time dateTime={entry.at}>{new Date(entry.at).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })}</time>
+                        </div>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
               )}
-              {!ranked.historyDone && entries.length > 0 ? <button type="button" className="profile-more" onClick={() => void ranked.loadMoreHistory()}>Carregar mais</button> : null}
               {ranked.pastSeasons.length ? (
                 <>
                   <h4 className="profile-subtitle">Temporadas anteriores</h4>
