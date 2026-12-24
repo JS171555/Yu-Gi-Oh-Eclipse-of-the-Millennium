@@ -1,5 +1,9 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { shouldReduceMotion } from '../store/settingsStore';
+import { useAuthStore } from '../store/authStore';
+import { useNewCardsStore } from '../store/newCardsStore';
+import { hasUnseenShopCards, useShopAlertStore } from '../store/shopAlertStore';
+import { useShopStore } from '../shop/shopStore';
 import { useRememberedState } from '../ui/useScreenMemory';
 import { TempleOrbBackdrop } from './TempleOrbBackdrop';
 import { PyramidOrbBackdrop } from './PyramidOrbBackdrop';
@@ -74,8 +78,25 @@ export function TitleScreen({ onStart, onDeck, onOpenFreeDuel, onOpenSpecialEven
   const optionLaunching = launching !== null;
   const [exiting, setExiting] = useState(false);
   const navigatingRef = useRef(false);
+  // Bolinhas vermelhas: Deck (carta nova por drop ou compra) e Shop (carta nova colocada na loja pelo admin).
+  const deckAlert = useNewCardsStore((state) => state.deckAlert);
+  const user = useAuthStore((state) => state.user);
+  const shopStatus = useShopStore((state) => state.status);
+  const shopCatalog = useShopStore((state) => state.catalog);
+  const refreshShop = useShopStore((state) => state.refresh);
+  const seenShopCards = useShopAlertStore((state) => state.seen);
+  const shopAlert = !!user && shopStatus === 'ready' && hasUnseenShopCards(shopCatalog.map((item) => item.cardId), seenShopCards);
   const feedbackTimer = useRef<number | null>(null);
   const exitTimer = useRef<number | null>(null);
+
+  useEffect(() => {
+    // O catálogo vem do servidor: consulta ao abrir o menu (inclusive depois de recarregar) e ao voltar para a aba.
+    if (isAuth || !user) return undefined;
+    void refreshShop();
+    const onVisible = () => { if (document.visibilityState === 'visible') void refreshShop(); };
+    document.addEventListener('visibilitychange', onVisible);
+    return () => document.removeEventListener('visibilitychange', onVisible);
+  }, [isAuth, user, refreshShop]);
 
   useEffect(() => {
     // Pré-carrega os ícones do orbe para a troca entre opções não piscar.
@@ -149,7 +170,10 @@ export function TitleScreen({ onStart, onDeck, onOpenFreeDuel, onOpenSpecialEven
   }
 
   function openCardShop() {
-    return onOpenCardShop ? navigate(onOpenCardShop, 'card-shop') : undefined;
+    if (!onOpenCardShop) return undefined;
+    // Tocar no ícone apaga a bolinha: as cartas atuais da loja passam a contar como vistas.
+    useShopAlertStore.getState().markSeen(useShopStore.getState().catalog.map((item) => item.cardId));
+    return navigate(onOpenCardShop, 'card-shop');
   }
 
   function activateUtility(id: (typeof UTILITY_OPTIONS)[number]['id']) {
@@ -176,12 +200,13 @@ export function TitleScreen({ onStart, onDeck, onOpenFreeDuel, onOpenSpecialEven
           <button
             type="button"
             className="main-menu__utility is-deck"
-            onClick={() => navigate(onDeck, 'deck')}
+            onClick={() => { useNewCardsStore.getState().clearDeckAlert(); navigate(onDeck, 'deck'); }}
             disabled={leavingTarget !== null || optionLaunching || exiting}
-            aria-label={DECK_OPTION.hint}
+            aria-label={deckAlert ? `${DECK_OPTION.hint} (cartas novas)` : DECK_OPTION.hint}
             data-testid="menu-deck"
           >
             <img src={DECK_OPTION.icon} alt="" width={26} height={26} draggable={false} decoding="async" />
+            {deckAlert ? <i className="main-menu__alert" data-testid="menu-deck-alert" aria-hidden="true" /> : null}
           </button>
         </div>
       )}
@@ -210,10 +235,10 @@ export function TitleScreen({ onStart, onDeck, onOpenFreeDuel, onOpenSpecialEven
             className="main-menu__corner main-menu__corner--left is-card-shop"
             onClick={openCardShop}
             disabled={leavingTarget !== null || optionLaunching || exiting || !onOpenCardShop}
-            aria-label="Card Shop"
+            aria-label={shopAlert ? 'Card Shop (cartas novas)' : 'Card Shop'}
             data-testid="menu-card-shop"
           >
-            <span className="main-menu__corner-ring"><img src={SHOP_OPTION.icon} alt="" width={58} height={58} draggable={false} decoding="async" /><span className="main-menu__corner-label">SHOP</span></span>
+            <span className="main-menu__corner-ring"><img src={SHOP_OPTION.icon} alt="" width={58} height={58} draggable={false} decoding="async" /><span className="main-menu__corner-label">SHOP</span>{shopAlert ? <i className="main-menu__alert" data-testid="menu-card-shop-alert" aria-hidden="true" /> : null}</span>
           </button>
           <button
             type="button"

@@ -1,3 +1,4 @@
+import { useShopAlertStore } from '../../store/shopAlertStore';
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import { ArrowLeft, Search } from '../../ui/icons';
 import { db } from '../../data';
@@ -56,6 +57,8 @@ export function DeckShopScreen({ onBack }: { onBack: () => void }) {
     return () => document.removeEventListener('visibilitychange', onVisible);
   }, [user, refresh]);
   useEffect(() => { if (tab === 'admin' && !isAdmin) setTab('buy'); }, [tab, isAdmin]);
+  // Quem está na loja vê o catálogo inteiro: a bolinha do menu não deve voltar por cartas que já apareceram aqui.
+  useEffect(() => { if (status === 'ready') useShopAlertStore.getState().markSeen(catalog.map((item) => item.cardId)); }, [status, catalog]);
   useEffect(() => {
     if (!notice) return undefined;
     const timer = window.setTimeout(dismissNotice, 6000);

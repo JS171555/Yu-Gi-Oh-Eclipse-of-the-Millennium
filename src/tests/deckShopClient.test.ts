@@ -90,9 +90,11 @@ describe('coleção local (17: funcionalidade existente preservada)', () => {
     expect(useCollectionStore.getState().owned[monster.id]).toBe(1);
     expect(useNewCardsStore.getState().fresh).not.toContain(monster.id);
   });
-  it('trocar a coleção remove o selo NOVA de cartas que o jogador não possui mais', () => {
+  it('limpar a coleção (ao recarregar a sessão) não apaga o selo NOVA; só retainOwned remove cartas que não são mais da conta', () => {
     useNewCardsStore.setState({ fresh: [monster.id] });
     useCollectionStore.getState().replaceCollection({ owned: {}, drops: [], deck: [], draftDeck: [] } as never);
+    expect(useNewCardsStore.getState().fresh).toContain(monster.id);
+    useNewCardsStore.getState().retainOwned({});
     expect(useNewCardsStore.getState().fresh).not.toContain(monster.id);
   });
   it('cartas compradas ficam disponíveis para o deck (propriedade validada pelo editor)', () => {

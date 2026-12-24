@@ -303,6 +303,6 @@ export const useCollectionStore = create<CollectionStore>((set, get) => ({
     const draftDeck = validateCollectionDraft(snapshot.draftDeck, owned).length === 0 ? [...snapshot.draftDeck] : [...deck];
     set({ owned, drops, deck, draftDeck });
     persist({ owned, drops, deck, draftDeck });
-    useNewCardsStore.getState().retainOwned(owned);
+    // Os selos NOVA são por conta e não dependem desta troca (que também roda ao limpar/recarregar a sessão).
   },
 }));

@@ -1834,3 +1834,22 @@ button:focus-visible {
 @media (max-width: 767px) {
   .main-menu__utilities.main-menu__utilities--left { right: auto; left: max(18px, env(safe-area-inset-left)); }
 }
+
+/* Bolinha vermelha de notificação (Deck e Shop). */
+.main-menu__alert {
+  position: absolute;
+  top: -2px;
+  right: -2px;
+  z-index: 2;
+  width: 14px;
+  height: 14px;
+  border: 2px solid #fff3d0;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #ff7a6b, #e0231a 70%);
+  box-shadow: 0 0 10px rgba(255, 60, 40, .75), 0 2px 4px rgba(0, 0, 0, .6);
+  pointer-events: none;
+  animation: menu-alert-pulse 1.8s ease-in-out infinite;
+}
+.main-menu__corner-ring > .main-menu__alert { top: 2px; right: 2px; width: 16px; height: 16px; }
+@keyframes menu-alert-pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.18); } }
+@media (prefers-reduced-motion: reduce) { .main-menu__alert { animation: none; } }

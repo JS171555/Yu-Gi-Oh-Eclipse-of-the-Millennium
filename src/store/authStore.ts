@@ -5,6 +5,8 @@ import { getSettingsSnapshot, useSettingsStore, type SettingsSnapshot } from './
 import { applyProgress, clearProgress, hasCompletedMillenniumWelcome, readProgress, type ProgressSnapshot } from '../ui/freeDuelProgress';
 import { supabase, isSupabaseConfigured, type RemotePlayerSave } from '../lib/supabase';
 import { flushPendingDrops, setDropSyncUser } from '../shop/dropSync';
+import { useNewCardsStore } from './newCardsStore';
+import { useShopAlertStore } from './shopAlertStore';
 
 export type AuthView = 'login' | 'signup' | 'recovery' | 'update-password';
 export type SyncState = 'idle' | 'syncing' | 'synced' | 'error';
@@ -75,6 +77,12 @@ export function isPasswordRecoveryUrl(url: string): boolean {
 }
 
 /** Remove o estado que não pode atravessar contas no mesmo navegador. */
+/** Avisos do menu (NOVA, bolinhas) pertencem a uma conta: trocam junto com a sessão e sobrevivem a recarregamentos. */
+function setAlertScope(userId: string | null): void {
+  useNewCardsStore.getState().setScope(userId);
+  useShopAlertStore.getState().setScope(userId);
+}
+
 export function clearLocalPlayerData(): void {
   useCollectionStore.getState().replaceCollection(defaultCollection());
   useSettingsStore.getState().resetSettings();
@@ -144,6 +152,7 @@ async function syncUserData(userId: string, hydrate = false): Promise<boolean> {
     const payload = hydrate ? (data ? remotePayload(data as RemotePlayerSave, userId) : emptyPayload(userId)) : localPayload(userId);
     if (hydrate) {
       useCollectionStore.getState().replaceCollection(payload.collection);
+      useNewCardsStore.getState().retainOwned(useCollectionStore.getState().owned);
       useSettingsStore.getState().replaceSettings(payload.settings);
       applyProgress(payload.progress, undefined, userId);
       persistPvpName(payload.pvp_name);
@@ -168,6 +177,7 @@ function beginUserSession(userId: string): void {
   activeUserId = userId;
   autoSyncBlocked = true;
   setDropSyncUser(userId, () => { void useAuthStore.getState().syncNow(); });
+  setAlertScope(userId);
   clearLocalPlayerData();
   useAuthStore.setState((state) => ({ syncState: 'idle', dataRevision: state.dataRevision + 1 }));
 }
@@ -198,6 +208,7 @@ export const useAuthStore = create<AuthStore>((set, get) => ({
       } else {
         activeUserId = null;
         setDropSyncUser(null);
+        setAlertScope(null);
         clearLocalPlayerData();
       }
     });
@@ -213,6 +224,7 @@ export const useAuthStore = create<AuthStore>((set, get) => ({
         syncGeneration += 1;
         activeUserId = null;
         setDropSyncUser(null);
+        setAlertScope(null);
         clearLocalPlayerData();
         set((state) => ({ syncState: 'idle', dataRevision: state.dataRevision + 1 }));
       }
@@ -277,6 +289,7 @@ export const useAuthStore = create<AuthStore>((set, get) => ({
       syncGeneration += 1;
       activeUserId = null;
       setDropSyncUser(null);
+      setAlertScope(null);
       autoSyncBlocked = false;
       clearLocalPlayerData();
       set((state) => ({ user: null, session: null, syncState: 'idle', authView: 'login', dataRevision: state.dataRevision + 1, message: 'Você saiu da conta. Os dados locais foram desvinculados.' }));
