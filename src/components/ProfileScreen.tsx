@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { db } from '../data';
-import { ArrowLeft, Check, Crown, Flame, Lock, Pencil, Plus, Skull, Swords, Trophy, X } from '../ui/icons';
+import { ArrowLeft, Check, Lock, Pencil, Plus, X } from '../ui/icons';
 import type { CSSProperties } from 'react';
 import { shouldReduceMotion } from '../store/settingsStore';
 import { useAuthStore } from '../store/authStore';
@@ -180,29 +180,29 @@ export function ProfileScreen({ onBack }: { onBack: () => void }) {
 
           {user && profile ? (
             <section className="profile-card profile-card--wide profile-perf" aria-labelledby="profile-perf-title" data-testid="profile-performance">
-              <h3 id="profile-perf-title" className="profile-card__label">Desempenho</h3>
-              <div className="profile-rank__top">
-                <span className="profile-perf__badge" aria-hidden="true"><Trophy size={38} strokeWidth={1.4} /></span>
-                <div className="profile-rank__info">
-                  <p className="profile-rank__season">{season ? `${seasonLabel(season.season_key)} · ${profile.season_wins}V · ${profile.season_losses}D` : 'Temporada atual'}</p>
-                  <strong className="profile-rank__tier profile-perf__rate">{winRate(profile.wins, profile.total_matches)}%</strong>
-                  <p className="profile-perf__caption">Aproveitamento</p>
+              <div className="profile-card__head">
+                <h3 id="profile-perf-title" className="profile-card__label">Desempenho</h3>
+                {season ? <span className="profile-perf__season">{seasonLabel(season.season_key)}</span> : null}
+              </div>
+              <div className="profile-perf__split" role="img" aria-label={`${profile.wins} vitórias e ${profile.losses} derrotas`}>
+                <div className="profile-perf__side">
+                  <strong>{profile.wins}</strong><span>Vitórias</span>
                 </div>
-                <div className="profile-rank__xp-total" aria-label="XP da temporada">
-                  <strong>{profile.season_xp.toLocaleString('pt-BR')}</strong>
-                  <span>XP TEMP.</span>
+                <div className="profile-perf__rate"><strong>{winRate(profile.wins, profile.total_matches)}<small>%</small></strong><span>aproveitamento</span></div>
+                <div className="profile-perf__side is-end">
+                  <strong>{profile.losses}</strong><span>Derrotas</span>
                 </div>
               </div>
-              <div className="profile-xpbar" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={winRate(profile.wins, profile.total_matches)} aria-label="Aproveitamento">
-                <div className="profile-xpbar__fill" style={{ width: `${winRate(profile.wins, profile.total_matches)}%` }} />
+              <div className="profile-perf__bar" aria-hidden="true">
+                <i style={{ flexGrow: Math.max(profile.wins, profile.total_matches ? 0 : 1) }} />
+                <b style={{ flexGrow: profile.losses }} />
               </div>
-              <ul className="profile-perf__facts">
-                <li><Trophy size={15} strokeWidth={1.7} aria-hidden="true" /><b>{profile.wins}</b> vitórias</li>
-                <li><Skull size={15} strokeWidth={1.7} aria-hidden="true" /><b>{profile.losses}</b> derrotas</li>
-                <li><Swords size={15} strokeWidth={1.7} aria-hidden="true" /><b>{profile.total_matches}</b> partidas</li>
-                <li><Crown size={15} strokeWidth={1.7} aria-hidden="true" /><b>{position?.rank ? `#${position.rank}` : '—'}</b>{position?.rank && position.total ? ` de ${position.total}` : ' ranking'}</li>
-                <li><Flame size={15} strokeWidth={1.7} aria-hidden="true" /><b>{streak ? `${streak.length} ${streak.won ? 'V' : 'D'}` : '—'}</b> sequência</li>
-              </ul>
+              <dl className="profile-perf__stats">
+                <div><dd>{profile.total_matches}</dd><dt>Partidas</dt></div>
+                <div><dd>{position?.rank ? `#${position.rank}` : '—'}</dd><dt>Posição</dt></div>
+                <div><dd>{streak ? `${streak.length}${streak.won ? 'V' : 'D'}` : '—'}</dd><dt>Sequência</dt></div>
+                <div><dd>{profile.season_wins}<em>V</em> {profile.season_losses}<em>D</em></dd><dt>Temporada</dt></div>
+              </dl>
             </section>
           ) : null}
 
