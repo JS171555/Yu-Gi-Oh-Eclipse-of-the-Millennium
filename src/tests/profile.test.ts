@@ -108,7 +108,8 @@ describe('tela de perfil', () => {
     expect(markup).toContain('data-testid="profile-screen"');
     expect(markup).toContain('Entre na sua conta para jogar o ranqueado');
     expect(markup).toContain('Cartas favoritas');
-    expect(markup).toContain('Duelistas derrotados');
+    expect(markup).not.toContain('Duelistas derrotados');
+    expect(markup).not.toContain('data-testid="profile-collection"');
     expect(markup).not.toContain('data-testid="profile-history"');
   });
 });

@@ -89,14 +89,6 @@
 .profile-favs + .profile-muted { margin-top: 12px; }
 
 /* Duelistas derrotados */
-.profile-camp { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
-.profile-camp li { display: flex; align-items: center; gap: 12px; padding: 8px 10px; border: 1px solid var(--pf-line); border-radius: 12px; background: rgba(255, 255, 255, .025); color: var(--pf-muted); font-size: 13.5px; }
-.profile-camp li > span { flex: 1 1 auto; min-width: 0; }
-.profile-camp img { width: 36px; height: 36px; border-radius: 50%; object-fit: cover; filter: grayscale(1) brightness(.6); }
-.profile-camp li.is-done { color: var(--pf-text); }
-.profile-camp li.is-done img { filter: none; box-shadow: 0 0 0 1.5px var(--pf-gold); }
-.profile-camp strong { color: var(--pf-gold); font: 700 12px/1 var(--font-display); letter-spacing: .04em; }
-.profile-camp li:not(.is-done) strong { color: var(--pf-muted); }
 
 .profile-seasons { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
 .profile-seasons li { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; padding: 8px 12px; border-radius: 10px; background: rgba(255, 255, 255, .025); font-size: 12.5px; }
