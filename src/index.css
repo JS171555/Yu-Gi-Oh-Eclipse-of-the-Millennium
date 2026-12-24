@@ -5262,3 +5262,18 @@ html[data-motion='reduced'] .millennium-welcome__actions { animation-duration: 1
 @media (prefers-reduced-motion: reduce) {
   .main-menu__orb-pyramid.is-active .main-menu__orb-temple-art { transform: translate(-51.3%, -58.8%) scale(1); }
 }
+
+/* Menu principal (mobile): cenário do templo ao anoitecer. Só no menu; desktop e outras telas mantêm a arte atual. */
+@media (max-width: 767px) {
+  .main-menu-screen > .main-menu__landscape {
+    background-image: url('/assets/menu/temple-night-mobile.webp');
+    background-position: center top;
+    background-size: cover;
+    filter: saturate(.95) contrast(1.05) brightness(.78);
+  }
+  .main-menu-screen > .main-menu__landscape ~ .main-menu__vignette {
+    background:
+      radial-gradient(ellipse at 50% 50%, rgba(8, 4, 14, .08), rgba(8, 4, 14, .36) 62%, rgba(4, 2, 10, .72) 100%),
+      linear-gradient(180deg, rgba(6, 3, 14, .1) 0%, rgba(6, 3, 14, .02) 28%, rgba(6, 3, 14, .32) 68%, rgba(6, 3, 14, .6) 100%);
+  }
+}
