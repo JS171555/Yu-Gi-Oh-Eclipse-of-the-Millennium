@@ -55,7 +55,7 @@ export function LegalDialog({ initial, onClose }: { initial: LegalDocumentId; on
         <div className="legal-dialog__body" ref={bodyRef} tabIndex={0}>
           <LegalDocumentView doc={LEGAL_DOCUMENTS[active]} />
         </div>
-        <footer className="legal-dialog__foot"><span>Versão de {LEGAL_UPDATED_LABEL}</span><button type="button" className="btn-ghost" onClick={onClose}>Fechar</button></footer>
+        <footer className="legal-dialog__foot"><span>Versão de {LEGAL_UPDATED_LABEL}</span></footer>
       </div>
     </div>
   );
