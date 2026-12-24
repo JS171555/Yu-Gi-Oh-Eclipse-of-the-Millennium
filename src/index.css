@@ -5495,3 +5495,11 @@ html[data-motion='reduced'] .millennium-welcome__actions { animation-duration: 1
 :root[data-motion='reduced'] .main-menu__hang .main-menu__corner,
 :root[data-effects='reduced'] .main-menu__hang .main-menu__corner,
 :root[data-effects='off'] .main-menu__hang .main-menu__corner { animation: none; }
+
+/* Celular em retrato: do texto "DUEL ACADEMY" para baixo, todo o conteúdo do menu desce um pouco (deslocamento visual, sem alterar o layout). */
+@media (max-width: 767px) and (orientation: portrait) {
+  .main-menu-screen:not(.is-auth) .main-menu__panel { position: relative; top: 28px; }
+}
+@media (max-width: 767px) and (orientation: portrait) and (max-height: 700px) {
+  .main-menu-screen:not(.is-auth) .main-menu__panel { top: 20px; }
+}
