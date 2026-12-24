@@ -2,7 +2,7 @@
    Painel único com filete fino e cantos dourados, abas sublinhadas, superfícies planas, linhas de 1 px,
    dourado só como acento (ação principal, aba ativa, saldo) e espaçamentos em múltiplos de 4 px.
    Sem brilhos, molduras giratórias nem texto em degradê. */
-.shop-screen {
+.shop-screen, .shop-dialog, .shop-tile__tip {
   --pf-gold: #e7c772;
   --pf-gold-soft: rgba(231, 199, 114, .3);
   --pf-line: rgba(231, 199, 114, .14);
@@ -12,6 +12,8 @@
   --pf-muted: rgba(241, 230, 202, .56);
   --pf-danger: #f0a090;
   --pf-ok: #6fd69a;
+}
+.shop-screen {
   --shop-pad: clamp(16px, 4vw, 32px);
   position: fixed; z-index: 80; inset: 0; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain;
   color: var(--pf-text); background: #07080d; isolation: isolate;
