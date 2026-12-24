@@ -89,7 +89,7 @@ export function FriendsScreen({ onBack, onOpenProfile }: { onBack: () => void; o
             </section>
 
             <nav className="friends-tabs" role="tablist" aria-label="Seções de amigos">
-              {([['friends', 'Amigos', friends.length], ['requests', 'Pedidos', pending], ['add', 'Adicionar', 0]] as const).map(([id, label, count]) => (
+              {([['friends', 'Amigos', 0], ['requests', 'Pedidos', pending], ['add', 'Adicionar', 0]] as const).map(([id, label, count]) => (
                 <button key={id} type="button" role="tab" aria-selected={tab === id} className={`friends-tab${tab === id ? ' is-active' : ''}`} onClick={() => setTab(id)} data-testid={`friends-tab-${id}`}>
                   <span>{label}</span>
                   {count > 0 ? <b className={id === 'requests' ? 'is-alert' : undefined}>{count}</b> : null}
@@ -149,7 +149,7 @@ export function FriendGroup({ title, count, tone, friends, statusOf, onOpenProfi
   if (count === 0 && !emptyText) return null;
   return (
     <section className="profile-card friends-list" aria-label={`${title} (${count})`} data-testid={`friends-group-${tone}`}>
-      <h3 className={`profile-card__label friends-group is-${tone}`}><span className="friends-group__title"><i aria-hidden="true" />{title}</span><span>{count}</span></h3>
+      <h3 className={`profile-card__label friends-group is-${tone}`}><span className="friends-group__title">{title}</span></h3>
       {count === 0 ? <p className="profile-muted">{emptyText}</p> : (
         <ul>
           {friends.map((friend) => {
@@ -160,9 +160,9 @@ export function FriendGroup({ title, count, tone, friends, statusOf, onOpenProfi
                   <FriendAvatar avatar={friend.avatar} status={status} />
                   <span className="friend-row__lines">
                     <strong>{friend.name}</strong>
-                    <small><span className="friend-row__id">{formatPublicId(friend.publicId)}</span><em className={`is-${status}`}>{STATUS_LABEL[status]}</em></small>
+                    {status === 'in-duel' ? <small><em className="is-in-duel">{STATUS_LABEL[status]}</em></small> : null}
                   </span>
-                  <TierTag tier={friend.tier} stars={friend.stars} />
+                  <TierTag tier={friend.tier} stars={null} />
                 </button>
                 <div className="friend-row__actions">
                   {status === 'offline' ? null : <button type="button" className="friends-btn is-accent" disabled={!canChallenge || status !== 'online' || sending === friend.publicId}
@@ -196,7 +196,7 @@ export function RequestsPanel({ requests, loaded, onOpenProfile }: { requests: F
       <button type="button" className="friend-row__main" onClick={() => onOpenProfile(request.publicId)} aria-label={`Ver perfil de ${request.name}`}>
         <FriendAvatar avatar={request.avatar} />
         <span className="friend-row__lines"><strong>{request.name}</strong><small><span className="friend-row__id">{formatPublicId(request.publicId)}</span></small></span>
-        <TierTag tier={request.tier} stars={request.stars} />
+        <TierTag tier={request.tier} stars={null} />
       </button>
       <div className="friend-row__actions">{actions}</div>
     </li>
@@ -205,7 +205,7 @@ export function RequestsPanel({ requests, loaded, onOpenProfile }: { requests: F
     <>
       {incoming.length ? (
         <section className="profile-card friends-list" aria-label="Pedidos recebidos">
-          <h3 className="profile-card__label friends-group"><span className="friends-group__title">Recebidos</span><span>{incoming.length}</span></h3>
+          <h3 className="profile-card__label friends-group"><span className="friends-group__title">Recebidos</span></h3>
           <ul>{incoming.map((r) => row(r, (
             <>
               <button type="button" className="friends-btn is-primary" disabled={working === r.id} onClick={() => void run(r.id, () => respond(r.id, true))} data-testid="request-accept" aria-label={`Aceitar pedido de ${r.name}`}><Check size={16} strokeWidth={2.2} aria-hidden="true" /><span className="friends-btn__text">Aceitar</span></button>
@@ -216,7 +216,7 @@ export function RequestsPanel({ requests, loaded, onOpenProfile }: { requests: F
       ) : null}
       {outgoing.length ? (
         <section className="profile-card friends-list" aria-label="Pedidos enviados">
-          <h3 className="profile-card__label friends-group"><span className="friends-group__title">Enviados</span><span>{outgoing.length}</span></h3>
+          <h3 className="profile-card__label friends-group"><span className="friends-group__title">Enviados</span></h3>
           <ul>{outgoing.map((r) => row(r, (
             <button type="button" className="friends-btn" disabled={working === r.id} onClick={() => void run(r.id, () => cancel(r.id))} data-testid="request-cancel" aria-label={`Cancelar pedido para ${r.name}`}><X size={16} strokeWidth={2} aria-hidden="true" /><span className="friends-btn__text">Cancelar pedido</span></button>
           )))}</ul>
@@ -278,7 +278,7 @@ function AddPanel({ onOpenProfile }: { onOpenProfile: (id: string) => void }) {
                 <button type="button" className="friend-row__main" onClick={() => onOpenProfile(result.publicId)} aria-label={`Ver perfil de ${result.name}`}>
                   <FriendAvatar avatar={result.avatar} />
                   <span className="friend-row__lines"><strong>{result.name}</strong><small><span className="friend-row__id">{formatPublicId(result.publicId)}</span></small></span>
-                  <TierTag tier={result.tier} stars={result.stars} />
+                  <TierTag tier={result.tier} stars={null} />
                 </button>
                 <div className="friend-row__actions">
                   {result.relation === 'friend' ? <span className="friends-pill is-ok" title="Vocês são amigos"><Check size={14} strokeWidth={2.2} aria-hidden="true" /><span className="friends-btn__text">Amigos</span></span> : null}

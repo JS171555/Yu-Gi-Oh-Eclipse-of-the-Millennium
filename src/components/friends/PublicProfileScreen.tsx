@@ -102,12 +102,10 @@ export function PublicProfileScreen({ publicId, onBack }: { publicId: string; on
             <section className="profile-hero" aria-label="Identidade">
               <span className="profile-avatar is-static">
                 <img src={avatarSrc(profile.avatar)} alt="" width={112} height={112} decoding="async" draggable={false} />
-                {profile.relation === 'friend' ? <i className={`friend-avatar__dot is-${status}`} role="img" aria-label={STATUS_LABEL[status]} /> : null}
               </span>
               <div className="profile-hero__who">
                 <h2 className="profile-name"><span>{profile.name}</span></h2>
                 <ul className="profile-chips">
-                  {tier ? <li className="profile-chip is-tier" data-tier={tier.key}>{tier.name}</li> : null}
                   <li className="profile-chip is-id">
                     <button type="button" className="friends-idcopy" onClick={() => void copyId()} aria-label="Copiar ID do jogador" data-testid="public-profile-id">
                       {formatPublicId(publicId)}{copied ? <Check size={13} strokeWidth={2.4} aria-hidden="true" /> : <Copy size={13} strokeWidth={1.8} aria-hidden="true" />}
@@ -169,11 +167,7 @@ export function PublicProfileScreen({ publicId, onBack }: { publicId: string; on
                 <div className="profile-perf__side is-end"><strong>{profile.losses}</strong><span>Derrotas</span></div>
               </div>
               <div className="profile-perf__bar" aria-hidden="true"><i style={{ flexGrow: profile.wins }} /><b style={{ flexGrow: profile.losses }} /></div>
-              <dl className="profile-perf__stats is-three">
-                <div><dd>{profile.totalMatches}</dd><dt>Partidas</dt></div>
-                <div><dd>{profile.seasonWins}<em>V</em> {profile.seasonLosses}<em>D</em></dd><dt>Temporada</dt></div>
-                <div><dd>{profile.seasonXp.toLocaleString('pt-BR')}</dd><dt>XP da temporada</dt></div>
-              </dl>
+              <p className="profile-perf__seasonline">Temporada <strong>{profile.seasonWins}<em>V</em> · {profile.seasonLosses}<em>D</em></strong></p>
             </section>
 
             <section className="profile-card profile-card--wide" aria-labelledby="pp-fav-title" data-testid="public-profile-favorites">

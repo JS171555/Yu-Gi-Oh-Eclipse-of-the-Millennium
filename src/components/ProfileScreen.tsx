@@ -6,8 +6,8 @@ import { shouldReduceMotion } from '../store/settingsStore';
 import { useAuthStore } from '../store/authStore';
 import { useCollectionStore } from '../store/collectionStore';
 import { cleanProfileName, PROFILE_FAVORITES_MAX, PROFILE_NAME_MAX, PROFILE_NAME_MIN, useProfileStore } from '../store/profileStore';
-import { getTierConfig, STARS_PER_TIER } from '../ranked/rankConfig';
-import { isPromotionReady, xpFraction, xpToNext, type RankState } from '../ranked/rankProgression';
+import { getTierConfig } from '../ranked/rankConfig';
+import { isPromotionReady, xpFraction, type RankState } from '../ranked/rankProgression';
 import { useRankedStore } from '../ranked/rankedStore';
 import { readProgress } from '../ui/freeDuelProgress';
 import { readPvpPlayerName } from '../ui/pvpStorage';
@@ -108,7 +108,6 @@ export function ProfileScreen({ onBack }: { onBack: () => void }) {
             )}
             {nameError ? <p className="profile-name-error" role="alert">{nameError}</p> : null}
             <ul className="profile-chips">
-              {tier ? <li className="profile-chip is-tier" data-tier={tier.key}>{tier.name}</li> : null}
               {position?.rank ? (
                 <li className={`profile-chip is-position${position.rank <= 3 ? ' is-medal' : ''}`} data-testid="profile-position">
                   {position.rank <= 3 ? <img src={`/assets/ranked/medal-${position.rank}.webp`} alt="" width={24} height={24} decoding="async" draggable={false} /> : null}
@@ -142,16 +141,12 @@ export function ProfileScreen({ onBack }: { onBack: () => void }) {
                     <strong className="profile-rank__tier" data-tier={tier.key}>{tier.name}</strong>
                     <RankStars stars={state.stars} size={20} />
                   </div>
-                  <div className="profile-rank__xp-total" aria-label="XP total">
-                    <strong>{profile.xp.toLocaleString('pt-BR')}</strong>
-                    <span>XP</span>
-                  </div>
                 </div>
                 <div className="profile-xpbar" role="progressbar" aria-valuemin={0} aria-valuemax={tier.xpPerStar} aria-valuenow={state.xp} aria-label="Progresso de XP">
                   <div className="profile-xpbar__fill" style={{ width: `${Math.round(xpFraction(state) * 100)}%` }} />
                 </div>
                 <p className="profile-rank__hint">
-                  {isPromotionReady(state) ? (state.tier === 6 ? 'Elo máximo' : 'Barra cheia: a próxima vitória promove') : `${state.xp} / ${tier.xpPerStar} XP · +${xpToNext(state)} para a próxima estrela (${state.stars}/${STARS_PER_TIER})`}
+                  {isPromotionReady(state) ? (state.tier === 6 ? 'Elo máximo' : 'Barra cheia: a próxima vitória promove') : `${state.xp} / ${tier.xpPerStar} XP`}
                 </p>
               </>
             )}
@@ -181,7 +176,6 @@ export function ProfileScreen({ onBack }: { onBack: () => void }) {
             <section className="profile-card profile-card--wide profile-perf" aria-labelledby="profile-perf-title" data-testid="profile-performance">
               <div className="profile-card__head">
                 <h3 id="profile-perf-title" className="profile-card__label">Desempenho</h3>
-                {season ? <span className="profile-perf__season">{seasonLabel(season.season_key)}</span> : null}
               </div>
               <div className="profile-perf__split" role="img" aria-label={`${profile.wins} vitórias e ${profile.losses} derrotas`}>
                 <div className="profile-perf__side">
@@ -196,12 +190,7 @@ export function ProfileScreen({ onBack }: { onBack: () => void }) {
                 <i style={{ flexGrow: Math.max(profile.wins, profile.total_matches ? 0 : 1) }} />
                 <b style={{ flexGrow: profile.losses }} />
               </div>
-              <dl className="profile-perf__stats">
-                <div><dd>{profile.total_matches}</dd><dt>Partidas</dt></div>
-                <div><dd>{position?.rank ? `#${position.rank}` : '—'}</dd><dt>Posição</dt></div>
-                <div><dd>{streak ? `${streak.length}${streak.won ? 'V' : 'D'}` : '—'}</dd><dt>Sequência</dt></div>
-                <div><dd>{profile.season_wins}<em>V</em> {profile.season_losses}<em>D</em></dd><dt>Temporada</dt></div>
-              </dl>
+              <p className="profile-perf__seasonline">Temporada <strong>{profile.season_wins}<em>V</em> · {profile.season_losses}<em>D</em></strong></p>
             </section>
           ) : null}
 

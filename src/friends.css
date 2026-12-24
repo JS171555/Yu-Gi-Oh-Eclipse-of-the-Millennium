@@ -202,3 +202,11 @@
 .friends-tablet > .friends-tabs + * { padding-top: 14px; }
 
 .friends-tablet .profile-card__head { margin-bottom: 10px; }
+
+/* Menos ruído: linha da temporada discreta, nome centralizado quando não há segunda linha, sem pontos duplicados */
+.profile-perf__seasonline { margin: 16px 0 0; padding-top: 14px; border-top: 1px solid var(--pf-hair, rgba(241, 230, 202, .08)); color: var(--pf-muted, rgba(241, 230, 202, .56)); font-size: 11px; letter-spacing: .12em; text-align: center; text-transform: uppercase; }
+.profile-perf__seasonline strong { margin-left: 6px; color: var(--pf-text, #f1e6ca); font: 700 15px var(--font-display); letter-spacing: .04em; }
+.profile-perf__seasonline em { margin: 0 1px; color: var(--pf-muted, rgba(241, 230, 202, .56)); font-size: .7em; font-style: normal; }
+.friend-row__lines em::before { content: none; }
+.friend-row__lines em { padding-left: 0; }
+.friend-tier small { display: none; }

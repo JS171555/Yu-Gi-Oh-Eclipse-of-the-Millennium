@@ -137,8 +137,7 @@ describe('amigos: telas (renderização)', () => {
     const statusOf = (id: string) => (id === 'ABCD2345' ? ('online' as const) : ('offline' as const));
     const online = renderToStaticMarkup(createElement(FriendGroup, { title: 'Online', count: 1, tone: 'online', friends: [friend], statusOf, onOpenProfile: () => undefined, canChallenge: true }));
     expect(online).toContain('Joey Wheeler');
-    expect(online).toContain('ABCD-2345');
-    expect(online).toContain('Online');
+    expect(online).not.toContain('ABCD-2345'); // o ID não se repete na lista; fica no perfil
     expect(online).toContain('Ver perfil de Joey Wheeler');
     expect(online).toContain('Desafiar');
     expect(/data-testid="friend-challenge"/.test(online) && !/disabled=""[^>]*data-testid="friend-challenge"|data-testid="friend-challenge"[^>]*disabled=""/.test(online)).toBe(true);
