@@ -1853,3 +1853,5 @@ button:focus-visible {
 .main-menu__corner-ring > .main-menu__alert { top: 2px; right: 2px; width: 16px; height: 16px; }
 @keyframes menu-alert-pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.18); } }
 @media (prefers-reduced-motion: reduce) { .main-menu__alert { animation: none; } }
+
+.main-menu__utility.is-profile:disabled { opacity: .72; }

@@ -38,6 +38,7 @@ const EXTRA_OPTION = { id: 'special-events', label: 'EXTRA', subtitle: 'ANCIENT 
 
 /** Ações de conta e sistema: ficam fixas no canto superior direito, fora do carrossel. */
 const UTILITY_OPTIONS = [
+  { id: 'profile', label: 'PERFIL', hint: 'Perfil (em breve)', icon: '/assets/menu/icons/profile.webp' },
   { id: 'oracle', label: 'ORACLE', hint: 'Oracle (em breve)', icon: '/assets/menu/icons/oracle.webp' },
   { id: 'settings', label: 'CONFIGURAÇÕES', hint: 'Configurações', icon: '/assets/menu/icons/settings.webp' },
   { id: 'logout', label: 'SAIR', hint: 'Sair da conta', icon: '/assets/menu/icons/logout.webp' },
@@ -189,6 +190,7 @@ export function TitleScreen({ onStart, onDeck, onOpenFreeDuel, onOpenSpecialEven
   }
 
   function activateUtility(id: (typeof UTILITY_OPTIONS)[number]['id']) {
+    if (id === 'profile') return undefined; // ainda desativado
     if (id === 'oracle') return showComingSoonNotice();
     if (id === 'settings') return onOpenSettings ? navigate(onOpenSettings, 'settings') : undefined;
     if (onLogout && !exiting && !navigatingRef.current) setExiting(true);
@@ -230,7 +232,7 @@ export function TitleScreen({ onStart, onDeck, onOpenFreeDuel, onOpenSpecialEven
               type="button"
               className={`main-menu__utility is-${option.id}`}
               onClick={() => activateUtility(option.id)}
-              disabled={leavingTarget !== null || optionLaunching || exiting}
+              disabled={leavingTarget !== null || optionLaunching || exiting || option.id === 'profile'}
               aria-label={option.hint}
               data-testid={`menu-${option.id}`}
             >

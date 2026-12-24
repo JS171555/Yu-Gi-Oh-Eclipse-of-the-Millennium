@@ -29,7 +29,7 @@ describe('fluxo do menu principal e abertura do duelo', () => {
     expect(carousel[0]).toContain('data-testid="menu-previous"');
     expect(carousel[1]).toContain('data-testid="menu-demo"');
     expect(carousel[2]).toContain('data-testid="menu-next"');
-    expect(buttons.filter((button) => button.includes('main-menu__utility')).map((button) => /data-testid="menu-(\w+)"/.exec(button)?.[1])).toEqual(['deck', 'oracle', 'settings', 'logout']);
+    expect(buttons.filter((button) => button.includes('main-menu__utility')).map((button) => /data-testid="menu-(\w+)"/.exec(button)?.[1])).toEqual(['deck', 'profile', 'oracle', 'settings', 'logout']);
     expect(buttons.filter((button) => button.includes('main-menu__corner')).map((button) => /data-testid="menu-([\w-]+)"/.exec(button)?.[1])).toEqual(['card-shop', 'special-events']);
     expect(markup).toContain('data-testid="menu-special-events"');
     expect(markup).toContain('src="/assets/menu/duel-title-logo.webp"');
@@ -40,6 +40,7 @@ describe('fluxo do menu principal e abertura do duelo', () => {
     expect(markup).toContain('data-action="start-battle"');
     expect(markup).not.toContain('main-menu__option');
     expect(markup).toContain('main-menu__utilities');
+    expect(/<button\b[^>]*data-testid="menu-profile"[^>]*>/.exec(markup)?.[0]).toContain('disabled');
     expect(markup).not.toContain('COMEÇAR BATALHA');
     expect(markup).toContain('aria-label="Seleção de modos de jogo"');
     expect(markup).not.toContain('SELECT A MODE TO CONTINUE');
