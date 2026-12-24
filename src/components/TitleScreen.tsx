@@ -90,6 +90,16 @@ export function TitleScreen({ onStart, onDeck, onOpenFreeDuel, onOpenSpecialEven
   const exitTimer = useRef<number | null>(null);
 
   useEffect(() => {
+    // Sessão encerrada: a tela volta ao login com tudo zerado. Sem isto, o estado "saindo" sobrevivia (o componente não
+    // desmonta ao trocar login/menu) e a animação de sair recomeçava sozinha ao entrar como convidado.
+    if (!isAuth) return;
+    setExiting(false);
+    navigatingRef.current = false;
+    setLaunching(null);
+    setLeavingTarget(null);
+  }, [isAuth]);
+
+  useEffect(() => {
     // O catálogo vem do servidor: consulta ao abrir o menu (inclusive depois de recarregar) e ao voltar para a aba.
     if (isAuth || !user) return undefined;
     void refreshShop();
@@ -139,7 +149,7 @@ export function TitleScreen({ onStart, onDeck, onOpenFreeDuel, onOpenSpecialEven
   }
 
   function launchDemo() {
-    if (navigatingRef.current) return;
+    if (navigatingRef.current || exiting) return;
     navigatingRef.current = true;
     setLaunching('demo');
     exitTimer.current = window.setTimeout(onStart, DEMO_LAUNCH_MS);
@@ -161,6 +171,8 @@ export function TitleScreen({ onStart, onDeck, onOpenFreeDuel, onOpenSpecialEven
   }
 
   function activateSelectedOption() {
+    // Saindo da conta: o orbe inteiro fica inerte, nenhum toque pode abrir a opção que está por baixo.
+    if (exiting) return undefined;
     const option = MENU_OPTIONS[activeIndex];
     if (option.id === 'demo') return launchDemo();
     if (option.id === 'campaign') return showComingSoonNotice();
@@ -279,8 +291,8 @@ export function TitleScreen({ onStart, onDeck, onOpenFreeDuel, onOpenSpecialEven
                       type="button"
                       key={shownOption.id}
                       className={`main-menu__orb-option is-${shownOption.id}${optionLaunching ? ' is-launching' : ''}${exiting ? ' is-exiting' : ''}`}
-                      onClick={launching === 'special-events' ? undefined : activateSelectedOption}
-                      disabled={leavingTarget !== null}
+                      onClick={launching === 'special-events' || exiting ? undefined : activateSelectedOption}
+                      disabled={leavingTarget !== null || exiting}
                       data-testid={`menu-${shownOption.id}`}
                       data-action={shownOption.id === 'demo' ? 'start-battle' : undefined}
                       aria-label={`Selecionar ${shownOption.label}`}

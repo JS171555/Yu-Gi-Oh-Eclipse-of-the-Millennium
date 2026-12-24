@@ -5262,3 +5262,4 @@ html[data-motion='reduced'] .millennium-welcome__actions { animation-duration: 1
 @media (prefers-reduced-motion: reduce) {
   .main-menu__orb-pyramid.is-active .main-menu__orb-temple-art { transform: translate(-51.3%, -58.8%) scale(1); }
 }
+.main-menu__orb-option.is-exiting:disabled { cursor: default; opacity: 1; }

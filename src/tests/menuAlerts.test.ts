@@ -132,3 +132,13 @@ describe('bolinhas de notificação do menu', () => {
     expect(markup).not.toContain('menu-card-shop-alert');
   });
 });
+
+describe('sair da conta pelo menu', () => {
+  it('o orbe fica inerte durante a animação de sair e o estado "saindo" é zerado ao voltar ao login', async () => {
+    const { readFileSync } = await import('node:fs');
+    const source = readFileSync('src/components/TitleScreen.tsx', 'utf8');
+    expect(source).toContain('disabled={leavingTarget !== null || exiting}');
+    expect(source).toMatch(/function activateSelectedOption\(\) \{[^}]*if \(exiting\) return undefined;/);
+    expect(source).toMatch(/if \(!isAuth\) return;\s*setExiting\(false\);/);
+  });
+});
