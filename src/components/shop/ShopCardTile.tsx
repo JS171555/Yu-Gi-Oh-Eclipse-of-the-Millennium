@@ -37,13 +37,11 @@ export function ShopCardTile({ cardId, price, children, footnote, status, fx, in
   return (
     <li className={`shop-tile${fx ? ' is-bought' : ''}${featured ? ' is-featured' : ''}`} style={{ '--i': Math.min(index, 11) } as CSSProperties} data-testid="shop-tile" data-card-id={card.id} data-kind={card.kind}>
       <div className="shop-tile__stage">
-        {featured ? <><span className="shop-tile__halo" aria-hidden="true" /><span className="shop-tile__ribbon">★ Destaque</span></> : null}
+        {featured ? <span className="shop-tile__ribbon">Destaque</span> : null}
         <div className="shop-tile__art">
           <CardView cardId={card.id} />
-          {featured ? <span className="shop-tile__sheen" aria-hidden="true"><i /></span> : null}
         </div>
-        {featured ? <>{[0, 1, 2, 3].map((n) => <i key={n} className={`shop-tile__spark shop-tile__spark--${n}`} aria-hidden="true" />)}</> : null}
-        {fx ? <><span className="shop-tile__burst" aria-hidden="true" /><span className="shop-tile__badge" role="status">Adquirida</span></> : null}
+        {fx ? <span className="shop-tile__badge" role="status">Adquirida</span> : null}
       </div>
       <div className="shop-tile__body">
         <h3 title={card.name}>{card.name}</h3>

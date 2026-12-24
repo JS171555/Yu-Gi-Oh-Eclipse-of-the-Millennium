@@ -24,13 +24,8 @@ export function SellDialog({ cardId, busy, onConfirm, onCancel }: { cardId: numb
   return createPortal(
     <div className="shop-dialog" role="presentation" onClick={(event) => { if (event.target === event.currentTarget && !busy) onCancel(); }}>
       <div className="shop-dialog__panel" role="alertdialog" aria-modal="true" aria-labelledby="sell-title" aria-describedby="sell-desc" data-testid="sell-dialog">
-        <span className="shop-dialog__corner shop-dialog__corner--tl" aria-hidden="true" />
-        <span className="shop-dialog__corner shop-dialog__corner--tr" aria-hidden="true" />
-        <span className="shop-dialog__corner shop-dialog__corner--bl" aria-hidden="true" />
-        <span className="shop-dialog__corner shop-dialog__corner--br" aria-hidden="true" />
         <p className="shop-dialog__kicker">Confirmar venda</p>
         <div className="shop-dialog__stage">
-          <div className="shop-dialog__rays" aria-hidden="true" />
           <div className="shop-dialog__art" data-sell-art><CardView cardId={card.id} /></div>
         </div>
         <h2 id="sell-title">{card.name}</h2>

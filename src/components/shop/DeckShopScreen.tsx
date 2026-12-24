@@ -109,12 +109,11 @@ export function DeckShopScreen({ onBack }: { onBack: () => void }) {
 
   return (
     <main className={`shop-screen${selling !== null ? ' is-modal-open' : ''}`} data-testid="deck-shop" aria-labelledby="shop-title">
-      <div className="main-menu__landscape shop-screen__landscape" aria-hidden="true" />
-      <div className="main-menu__vignette shop-screen__vignette" aria-hidden="true" />
+      <div className="profile-screen__backdrop" aria-hidden="true" />
       <div className="shop-shell">
-        <header className="shop-header">
-          <button type="button" className="shop-back" onClick={onBack} aria-label="Voltar ao menu"><ArrowLeft size={17} strokeWidth={1.8} aria-hidden="true" /><span>Voltar ao menu</span></button>
-          <h1 id="shop-title" className="shop-title">CARD SHOP</h1>
+        <header className="screen-header shop-header">
+          <button type="button" className="btn-ghost btn-menu-return screen-return shop-back" onClick={onBack} aria-label="Voltar ao menu"><ArrowLeft size={17} strokeWidth={1.8} aria-hidden="true" /><span>Voltar ao menu</span></button>
+          <h1 id="shop-title" className="screen-title profile-heading shop-title">CARD SHOP</h1>
           {!signedOut ? <StarsBalance stars={stars} hold={holdBalance} pulse={pulse} /> : <span className="shop-header__spacer" />}
         </header>
 
@@ -124,7 +123,7 @@ export function DeckShopScreen({ onBack }: { onBack: () => void }) {
             <p>Seus Stars e cartas ficam salvos na conta, protegidos no servidor e sincronizados entre dispositivos. {isSupabaseConfigured ? 'Volte ao menu e faça login (ou vincule o Google em Configurações).' : 'A conta não está disponível neste ambiente.'}</p>
           </section>
         ) : (
-          <>
+          <div className="shop-tablet">
             <div className="shop-sticky">
             <nav className="shop-tabs" role="tablist" aria-label="Seções da loja" onKeyDown={onTabKey}>
               <button type="button" role="tab" id="shop-tab-buy" aria-selected={tab === 'buy'} tabIndex={tab === 'buy' ? 0 : -1} className={tab === 'buy' ? 'is-active' : ''} onClick={() => setTab('buy')}><span>Loja</span></button>
@@ -193,7 +192,7 @@ export function DeckShopScreen({ onBack }: { onBack: () => void }) {
                   )}
               </>
             )}
-          </>
+          </div>
         )}
       </div>
       {selling !== null ? <SellDialog cardId={selling} busy={busy !== null} onConfirm={() => void confirmSell()} onCancel={() => setSelling(null)} /> : null}
