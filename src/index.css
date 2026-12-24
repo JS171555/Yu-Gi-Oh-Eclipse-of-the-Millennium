@@ -5469,6 +5469,10 @@ html[data-motion='reduced'] .millennium-welcome__actions { animation-duration: 1
     pointer-events: none;
   }
   /* Talo do menu circular mais longo: a bola desce e o fio passa entre os dois enfeites. */
+  /* Os fios ficam por trás da imagem do título: o cabeçalho sobe de camada (abaixo dos atalhos do topo, z-index 5). */
+  .main-menu-screen .main-menu__brand.has-hang { position: relative; z-index: 4; }
+  .main-menu__brand.has-hang h1 { position: relative; z-index: 2; }
+  .main-menu__hang { z-index: 1; }
   .main-menu__brand.has-hang ~ .main-menu__stage .main-menu__orb-wrap { --orb-string: 208px; }
   /* O fio do menu circular sobe inteiro, opaco, até encostar na imagem do título (a legenda fica por cima). */
   .main-menu__brand.has-hang ~ .main-menu__stage .main-menu__orb-wrap::before {
