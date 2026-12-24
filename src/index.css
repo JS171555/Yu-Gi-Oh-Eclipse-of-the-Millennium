@@ -5343,4 +5343,4 @@ html[data-motion='reduced'] .millennium-welcome__actions { animation-duration: 1
   .main-menu-screen.is-reveal .main-menu__xmas-gift { animation: none; }
 }
 :root[data-motion='reduced'] .main-menu-screen.is-reveal :is(.main-menu__brand, .main-menu__circular-nav, .main-menu__utility, .main-menu__corner, .main-menu__xmas-gift) { animation: none; }
-.main-menu-screen.is-reveal .main-menu__stars-slot { animation: menu-reveal-down 560ms cubic-bezier(.16, 1, .3, 1) 380ms both; }
+.main-menu-screen.is-reveal > .main-menu__stars-slot { animation: menu-reveal-down 560ms cubic-bezier(.16, 1, .3, 1) 380ms both; }

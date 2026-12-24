@@ -222,6 +222,13 @@ export function TitleScreen({ onStart, onDeck, onOpenFreeDuel, onOpenSpecialEven
   const shownOption: { id: string; label: string; subtitle: string; icon: string } = launching === 'special-events' ? EXTRA_OPTION : MENU_OPTIONS[activeIndex];
   const selectedIconSrc = shownOption.icon;
 
+  // Saldo de Stars: no desktop fica no topo, à direita; no mobile aparece alinhado à linha "DUEL ACADEMY" (ver controls.css).
+  const starsCounter = isAuth || !user || shopStatus !== 'ready' ? null : (
+    <div className="main-menu__stars-slot">
+      <StarsBalance stars={shopStars} label="Seu saldo" />
+    </div>
+  );
+
   return (
     <main
       className={`main-menu-screen${isEntering ? ' is-entering' : ''}${reveal && !isAuth ? ' is-reveal' : ''}${isAuth ? ' is-auth' : ''}${isEntering || isAuth || swappedRef.current ? ' is-animated' : ''}${leavingTarget ? ` is-leaving is-${leavingTarget}-leaving` : ''}${optionLaunching ? ' is-option-launching' : ''}${exiting ? ' is-exiting' : ''}`}
@@ -261,11 +268,7 @@ export function TitleScreen({ onStart, onDeck, onOpenFreeDuel, onOpenSpecialEven
           ))}
         </div>
       )}
-      {isAuth || !user || shopStatus !== 'ready' ? null : (
-        <div className="main-menu__stars-slot">
-          <StarsBalance stars={shopStars} label="Seu saldo" />
-        </div>
-      )}
+      {starsCounter}
       {isAuth ? null : (
         <>
           <button
@@ -316,6 +319,7 @@ export function TitleScreen({ onStart, onDeck, onOpenFreeDuel, onOpenSpecialEven
         <section className="main-menu__panel" aria-label={isAuth ? 'Autenticação' : 'Seleção de modos de jogo'}>
           <header className="main-menu__brand">
             <p className="main-menu__eyebrow">DUEL ACADEMY · 2000 BC</p>
+            {starsCounter ? <div className="main-menu__stars-slot main-menu__stars-slot--brand"><StarsBalance stars={shopStars} label="Seu saldo" /></div> : null}
             <h1>
               <img
                 src="/assets/menu/duel-title-logo.webp"
