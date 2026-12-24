@@ -190,7 +190,7 @@
 .friends-tablet > * { position: relative; margin: 0; padding: var(--fr-pad); border: 0; border-radius: 0; background: none; box-shadow: none; backdrop-filter: none; }
 .friends-tablet > * + * { padding-top: calc(var(--fr-pad) + 8px); }
 .friends-tablet > * + *::before { content: ''; position: absolute; top: 0; left: var(--fr-pad); right: var(--fr-pad); height: 1px; background: linear-gradient(90deg, transparent, var(--pf-gold-soft) 18%, var(--pf-gold-soft) 82%, transparent); }
-.friends-tablet > * + *::after { content: ''; position: absolute; top: -3px; left: 50%; width: 7px; height: 7px; background: var(--pf-gold); transform: translateX(-50%) rotate(45deg); box-shadow: 0 0 0 3px #0d0e14; }
+.friends-tablet > * + *::after { content: ''; position: absolute; top: -3px; left: 50%; width: 7px; height: 7px; box-sizing: border-box; border: 1px solid var(--pf-gold); background: #0d0e14; transform: translateX(-50%) rotate(45deg); box-shadow: 0 0 0 3px #0d0e14; }
 /* o aviso/ornamento da aba fica colado na linha de abas, sem diamante extra */
 .friends-tablet > .friends-tabs { padding: 0 var(--fr-pad); }
 .friends-tablet > .friends-tabs::before, .friends-tablet > .friends-tabs::after, .friends-tablet > .friends-tabs + *::before, .friends-tablet > .friends-tabs + *::after { content: none; }
