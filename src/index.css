@@ -5271,3 +5271,17 @@ html[data-motion='reduced'] .millennium-welcome__actions { animation-duration: 1
   .main-menu__orb-pyramid.is-active .main-menu__orb-temple-art { transform: translate(-51.3%, -58.8%) scale(1); }
 }
 .main-menu__orb-option.is-exiting:disabled { cursor: default; opacity: 1; }
+
+/* ---------- Menu principal (hub): arte natalina de fundo ---------- */
+.main-menu-screen .main-menu__landscape--hub {
+  background-image: url('/assets/menu/menu-christmas-bg.webp');
+  background-position: center 60%;
+  background-size: cover;
+  filter: saturate(1) contrast(1.03) brightness(.74);
+  transform: scale(1.02);
+}
+.main-menu-screen .main-menu__vignette--hub {
+  background:
+    radial-gradient(ellipse at 50% 46%, rgba(4, 5, 12, .12), rgba(4, 5, 12, .36) 58%, rgba(2, 3, 8, .72) 100%),
+    linear-gradient(180deg, rgba(3, 3, 9, .3), rgba(3, 3, 9, .06) 30%, rgba(3, 3, 9, .06) 62%, rgba(3, 3, 9, .5));
+}

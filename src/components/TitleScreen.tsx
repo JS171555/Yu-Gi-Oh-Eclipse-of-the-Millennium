@@ -214,8 +214,8 @@ export function TitleScreen({ onStart, onDeck, onOpenFreeDuel, onOpenSpecialEven
       data-testid={isAuth ? 'auth-screen' : 'main-menu'}
       aria-label={isAuth ? 'Entrada do jogo' : 'Menu principal'}
     >
-      <div className="main-menu__landscape" aria-hidden="true" />
-      <div className="main-menu__vignette" aria-hidden="true" />
+      <div className="main-menu__landscape main-menu__landscape--hub" aria-hidden="true" />
+      <div className="main-menu__vignette main-menu__vignette--hub" aria-hidden="true" />
       {isAuth ? null : (
         <div className="main-menu__utilities main-menu__utilities--left" role="group" aria-label="Deck">
           <button
