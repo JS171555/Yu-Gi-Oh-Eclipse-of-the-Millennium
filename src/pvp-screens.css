@@ -158,3 +158,15 @@
 .lb-pod > .lb-pod__place { z-index: 3; }
 @keyframes lb-pulse { 0%, 100% { opacity: .4; } 50% { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .lb-pod::before { animation: none; opacity: .8; } }
+
+/* Placar: retrato + nome tocáveis (abrem o perfil do jogador) */
+.lb-pod__who { display: grid; justify-items: center; gap: 5px; max-width: 100%; min-width: 0; padding: 0; border: 0; color: inherit; background: none; font: inherit; }
+.lb-pod__who.is-link, .lb-row__who.is-link { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.lb-pod__who.is-link:hover .lb-pod__name, .lb-row__who.is-link:hover strong { color: #f5d98f; text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+.lb-pod__who.is-link:focus-visible, .lb-row__who.is-link:focus-visible { outline: 2px solid #f5d98f; outline-offset: 3px; border-radius: 8px; }
+.lb-row { grid-template-columns: 34px 30px minmax(0, 1fr) auto; }
+.lb-row__who { display: grid; grid-template-columns: 36px minmax(0, 1fr); align-items: center; gap: 10px; min-width: 0; padding: 0; border: 0; color: inherit; background: none; font: inherit; text-align: left; }
+.lb-row__text { display: grid; min-width: 0; gap: 2px; }
+.lb-row__text strong { overflow: hidden; color: #f1e6ca; font: 700 13px/1.2 var(--font-display); text-overflow: ellipsis; white-space: nowrap; transition: color 140ms ease; }
+.lb-row__text small { overflow: hidden; color: rgba(241, 230, 202, .55); font-size: 11px; text-overflow: ellipsis; white-space: nowrap; }
+

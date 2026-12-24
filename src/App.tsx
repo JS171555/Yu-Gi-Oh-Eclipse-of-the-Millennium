@@ -480,7 +480,7 @@ function AppScreens() {
   if (openingStep === 'free-duel') {
     return <FreeDuelScreen simonUnlocked={simonUnlocked} simonDefeatCount={simonDefeatCount} ionaUnlocked={ionaUnlocked} ionaDefeatCount={ionaDefeatCount} royalGuardUnlocked={royalGuardUnlocked} royalGuardDefeatCount={royalGuardDefeatCount} dartzUnlocked={dartzUnlocked} dartzDefeatCount={dartzDefeatCount} onBack={goBack} onSelectDuelist={startFreeDuel} />;
   }
-  if (openingStep === 'online') return <OnlinePvpScreen onBack={goBack} onOpenDeck={enterDeckEditor} />;
+  if (openingStep === 'online') return <OnlinePvpScreen onBack={goBack} onOpenDeck={enterDeckEditor} onOpenPlayer={(target) => ('me' in target ? enterProfile() : openPublicProfile(target.publicId))} />;
   if (openingStep === 'simon') return <SimonIntro onComplete={startDuel} cinematicEntry />;
   if (openingStep === 'iona-intro') {
     return <SimonIntro

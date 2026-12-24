@@ -6,7 +6,7 @@ import { useAuthStore } from '../store/authStore';
 import { ArrowLeft, Check, Globe, Search, Sparkles } from '../ui/icons';
 import { readPvpPlayerName, savePvpPlayerName } from '../ui/pvpStorage';
 import { supabase } from '../lib/supabase';
-import { RankedPanel } from './ranked/RankedPanel';
+import { RankedPanel, type PlayerTarget } from './ranked/RankedPanel';
 import { useRankedStore } from '../ranked/rankedStore';
 
 function statusCopy(status: string): { title: string; detail: string; tone: 'idle' | 'active' | 'warning' } {
@@ -18,7 +18,7 @@ function statusCopy(status: string): { title: string; detail: string; tone: 'idl
   return { title: status, detail: 'Confira sua conexão e tente novamente.', tone: 'warning' };
 }
 
-export function OnlinePvpScreen({ onBack, onOpenDeck }: { onBack: () => void; onOpenDeck: () => void }) {
+export function OnlinePvpScreen({ onBack, onOpenDeck, onOpenPlayer }: { onBack: () => void; onOpenDeck: () => void; onOpenPlayer?: (target: PlayerTarget) => void }) {
   const status = useGameStore((s) => s.onlineStatus);
   const startOnline = useGameStore((s) => s.startOnline);
   const challenge = useGameStore((s) => s.onlineChallenge);
@@ -130,7 +130,7 @@ export function OnlinePvpScreen({ onBack, onOpenDeck }: { onBack: () => void; on
 
         <section className="pvp-stage" aria-label={ranked ? 'PvP ranqueado' : 'PvP casual'}>
           {ranked ? (
-            userId ? <RankedPanel userId={userId} displayName={name.trim() || 'Duelista'} /> : <p className="ranked-muted pvp-notice" role="alert">Entre na sua conta para acessar o ranqueado.</p>
+            userId ? <RankedPanel userId={userId} displayName={name.trim() || 'Duelista'} onOpenPlayer={onOpenPlayer} /> : <p className="ranked-muted pvp-notice" role="alert">Entre na sua conta para acessar o ranqueado.</p>
           ) : (
             <div className="pvp-casual">
               <img className="pvp-casual__art" src="/assets/pvp/casual-duel-cards.webp" width={420} height={371} alt="" aria-hidden="true" decoding="async" draggable={false} />

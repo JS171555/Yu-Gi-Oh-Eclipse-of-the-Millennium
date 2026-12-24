@@ -64,6 +64,7 @@
 
 /* Ranqueado */
 .profile-rank__top { display: flex; align-items: center; gap: clamp(12px, 3vw, 20px); }
+.profile-rank__emblem-host { flex: 0 0 auto; overflow: visible; }
 .profile-rank__emblem { flex: 0 0 auto; width: clamp(64px, 17vw, 88px); height: auto; filter: drop-shadow(0 6px 16px rgba(0, 0, 0, .6)); }
 .profile-rank__info { display: grid; min-width: 0; flex: 1 1 auto; gap: 6px; }
 .profile-rank__season { margin: 0; color: var(--pf-muted); font-size: 11.5px; letter-spacing: .04em; }
@@ -185,22 +186,6 @@
 .profile-chip.is-medal { padding-left: 5px; }
 .profile-chip.is-medal img { width: 20px; height: 20px; }
 .profile-since { margin: 8px 0 0 2px; color: var(--pf-muted); opacity: .75; font-size: 11px; letter-spacing: .04em; }
-
-/* Emblema do elo animado em loop: flutua, pulsa o brilho e passa um reflexo de luz */
-.profile-rank__emblem-wrap { --tier: #f5c54e; position: relative; display: inline-grid; flex: 0 0 auto; place-items: center; width: clamp(64px, 17vw, 88px); isolation: isolate; animation: profile-emblem-float 4.2s ease-in-out infinite; }
-.profile-rank__emblem-wrap[data-tier='emerald'] { --tier: #8de99b; }
-.profile-rank__emblem-wrap[data-tier='bronze'] { --tier: #e89c5d; }
-.profile-rank__emblem-wrap[data-tier='silver'] { --tier: #cdd3de; }
-.profile-rank__emblem-wrap[data-tier='gold'] { --tier: #f5c54e; }
-.profile-rank__emblem-wrap[data-tier='platinum'] { --tier: #78d4f6; }
-.profile-rank__emblem-wrap[data-tier='legendary'] { --tier: #f69b45; }
-.profile-rank__emblem-wrap::before { content: ''; position: absolute; inset: -22%; z-index: -1; border-radius: 50%; background: radial-gradient(circle, color-mix(in srgb, var(--tier) 55%, transparent) 0%, transparent 68%); opacity: .35; animation: profile-emblem-glow 4.2s ease-in-out infinite; }
-.profile-rank__emblem-wrap::after { content: ''; position: absolute; inset: 0; background: linear-gradient(110deg, transparent 38%, rgba(255, 255, 255, .85) 50%, transparent 62%) -160% 0 / 260% 100% no-repeat; -webkit-mask: var(--emblem) center / contain no-repeat; mask: var(--emblem) center / contain no-repeat; mix-blend-mode: soft-light; animation: profile-emblem-shine 5.5s ease-in-out infinite; pointer-events: none; }
-.profile-rank__emblem-wrap .profile-rank__emblem { width: 100%; }
-@keyframes profile-emblem-float { 0%, 100% { transform: translateY(2px) scale(1); } 50% { transform: translateY(-4px) scale(1.035); } }
-@keyframes profile-emblem-glow { 0%, 100% { opacity: .28; transform: scale(.92); } 50% { opacity: .75; transform: scale(1.08); } }
-@keyframes profile-emblem-shine { 0%, 55% { background-position: -160% 0; } 90%, 100% { background-position: 160% 0; } }
-@media (prefers-reduced-motion: reduce) { .profile-rank__emblem-wrap, .profile-rank__emblem-wrap::before, .profile-rank__emblem-wrap::after { animation: none; } }
 
 /* Desempenho: placar sóbrio, tipografia no lugar de enfeites */
 .profile-perf__season { color: var(--pf-muted); font-size: 11.5px; letter-spacing: .06em; }

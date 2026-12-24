@@ -5,7 +5,7 @@ export type RankedProfile = {
   season_xp: number; season_wins: number; season_losses: number; wins: number; losses: number; total_matches: number;
 };
 export type RankedSeason = { season_key: string; status: 'active' | 'closing'; starts_at: string; ends_at: string };
-export type LeaderboardRow = { rank_position: number; display_name: string; tier: number; stars: number; xp: number; season_xp: number; season_wins: number; season_losses: number; is_me: boolean };
+export type LeaderboardRow = { rank_position: number; display_name: string; tier: number; stars: number; xp: number; season_xp: number; season_wins: number; season_losses: number; is_me: boolean; public_id?: string | null; avatar?: string | null };
 export type RankedMatchRow = {
   match_id: string; winner_id: string; loser_id: string; winner_name: string; loser_name: string; reason: string;
   winner_xp_delta: number; loser_xp_delta: number; winner_after: { tier: number; stars: number; xp: number; change?: string };
@@ -36,7 +36,9 @@ export async function loadMyPosition(): Promise<{ rank: number | null; total: nu
   return { rank: row?.rank_position == null ? null : Number(row.rank_position), total: Number(row?.total ?? 0) };
 }
 export async function loadLeaderboard(limit: number, offset: number): Promise<LeaderboardRow[]> {
-  const rows = check(await client().rpc('ranked_leaderboard', { p_limit: limit, p_offset: offset })) as LeaderboardRow[];
+  // v2 traz retrato + ID público; se a migração ainda não foi aplicada, cai no placar original.
+  const v2 = await client().rpc('ranked_leaderboard_v2', { p_limit: limit, p_offset: offset });
+  const rows = (v2.error ? check(await client().rpc('ranked_leaderboard', { p_limit: limit, p_offset: offset })) : v2.data) as LeaderboardRow[];
   return rows.map((row) => ({ ...row, rank_position: Number(row.rank_position) }));
 }
 export async function loadHistory(limit: number, offset: number): Promise<RankedMatchRow[]> {

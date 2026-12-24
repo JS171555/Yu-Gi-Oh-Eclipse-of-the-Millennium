@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { RankEmblem } from './ranked/RankEmblem';
 import { db } from '../data';
 import { ArrowLeft, Check, Lock, Pencil, Plus, X } from '../ui/icons';
-import type { CSSProperties } from 'react';
 import { shouldReduceMotion } from '../store/settingsStore';
 import { useAuthStore } from '../store/authStore';
 import { useCollectionStore } from '../store/collectionStore';
@@ -136,9 +136,7 @@ export function ProfileScreen({ onBack }: { onBack: () => void }) {
             ) : (
               <>
                 <div className="profile-rank__top">
-                  <span className="profile-rank__emblem-wrap" data-tier={tier.key} style={{ '--emblem': `url(/assets/ranked/rank-${tier.key}.webp)` } as CSSProperties}>
-                    <img className="profile-rank__emblem" src={`/assets/ranked/rank-${tier.key}.webp`} alt="" width={88} height={85} decoding="async" draggable={false} />
-                  </span>
+                  <RankEmblem tier={tier.id} size="clamp(64px, 17vw, 88px)" className="profile-rank__emblem-host" loopOnly />
                   <div className="profile-rank__info">
                     <p className="profile-rank__season">{season ? `${seasonLabel(season.season_key)} · ${daysLeft(season.ends_at)} d restantes` : 'Temporada atual'}</p>
                     <strong className="profile-rank__tier" data-tier={tier.key}>{tier.name}</strong>

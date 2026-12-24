@@ -332,3 +332,15 @@ describe('convites de duelo 1v1', () => {
     expect(await call(a.id, 'select * from public.duel_invites_active()')).toHaveLength(0);
   });
 });
+
+describe('placar com identidade pública', () => {
+  it('ranked_leaderboard_v2 devolve retrato e ID público (sem user_id) e exige autenticação', async () => {
+    const a = await player('Placar Um');
+    await call(a.id, 'select * from public.ranked_ensure_my_profile($1)', ['Placar Um']);
+    const board = await call<{ public_id: string | null; avatar: string | null; is_me: boolean }>(a.id, 'select * from public.ranked_leaderboard_v2(100, 0)');
+    const mine = board.find((r) => r.is_me);
+    expect(mine).toMatchObject({ public_id: a.pid, avatar: 'yugi' });
+    expect(Object.keys(board[0])).not.toContain('user_id');
+    await expect(env.asAnon('select * from public.ranked_leaderboard_v2(10, 0)')).rejects.toThrow();
+  });
+});

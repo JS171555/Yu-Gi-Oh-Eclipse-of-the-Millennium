@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { RankEmblem } from '../ranked/RankEmblem';
 import { db } from '../../data';
 import { ArrowLeft, Check, Clock, Copy, UserPlus } from '../../ui/icons';
 import { shouldReduceMotion } from '../../store/settingsStore';
@@ -151,9 +152,7 @@ export function PublicProfileScreen({ publicId, onBack }: { publicId: string; on
               <h3 id="pp-rank-title" className="profile-card__label">PvP Ranqueado</h3>
               {tier && profile.stars ? (
                 <div className="profile-rank__top">
-                  <span className="profile-rank__emblem-wrap" data-tier={tier.key}>
-                    <img className="profile-rank__emblem" src={`/assets/ranked/rank-${tier.key}.webp`} alt="" width={88} height={85} decoding="async" draggable={false} />
-                  </span>
+                  <RankEmblem tier={tier.id} size="clamp(64px, 17vw, 88px)" className="profile-rank__emblem-host" loopOnly />
                   <div className="profile-rank__info">
                     <strong className="profile-rank__tier" data-tier={tier.key}>{tier.name}</strong>
                     <RankStars stars={profile.stars} size={20} />

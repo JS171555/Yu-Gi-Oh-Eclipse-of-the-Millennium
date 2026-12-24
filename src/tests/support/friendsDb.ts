@@ -16,6 +16,7 @@ export async function createFriendsDb() {
   await db.exec(PRELUDE);
   await db.exec(readFileSync('supabase/migrations/20261220000000_ranked_pvp.sql', 'utf8'));
   await db.exec(readFileSync('supabase/migrations/20261226000000_friends.sql', 'utf8'));
+  await db.exec(readFileSync('supabase/migrations/20261227000000_leaderboard_identity.sql', 'utf8'));
 
   async function inRole<T>(role: string, uid: string | null, work: (tx: { query: PGlite['query'] }) => Promise<T>): Promise<T> {
     return db.transaction(async (tx) => {
