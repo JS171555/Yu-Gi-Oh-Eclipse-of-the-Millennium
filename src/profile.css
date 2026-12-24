@@ -20,7 +20,8 @@
   animation: route-screen-enter 320ms cubic-bezier(.2, .72, .24, 1);
 }
 .profile-screen.is-leaving { animation: route-screen-exit 220ms cubic-bezier(.4, 0, .8, .45) forwards; pointer-events: none; }
-.profile-screen__backdrop { position: fixed; z-index: -1; inset: 0; pointer-events: none; background: url('/assets/menu/duel-menu-desktop.webp') center / cover no-repeat; filter: saturate(.7) contrast(1.05) brightness(.34); }
+.profile-screen__backdrop { position: fixed; z-index: -1; inset: 0; pointer-events: none; background: url('/assets/menu/menu-christmas-desktop.webp') center / cover no-repeat; filter: saturate(.9) contrast(1.03) brightness(.42); }
+@media (max-width: 767px), (orientation: portrait) { .profile-screen__backdrop { background-image: url('/assets/menu/menu-christmas-mobile.webp'); } }
 .profile-screen__backdrop::after { position: absolute; inset: 0; content: ''; background: radial-gradient(ellipse at 50% 0%, rgba(231, 199, 114, .1), transparent 55%), linear-gradient(180deg, rgba(5, 5, 10, .5), rgba(5, 5, 10, .86)); }
 .profile-shell { display: flex; width: min(100%, 860px); margin: 0 auto; flex-direction: column; gap: 18px; }
 .profile-header { justify-content: space-between; }
