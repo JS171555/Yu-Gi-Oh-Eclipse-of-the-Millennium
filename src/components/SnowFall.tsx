@@ -32,7 +32,7 @@ function makeFlake(width: number, height: number, anywhere: boolean): Flake {
 }
 
 /** Neve caindo sobre o fundo do menu: um único canvas decorativo (sem eventos de ponteiro), pausado quando a aba fica oculta. */
-export function SnowFall() {
+export function SnowFall({ className = 'main-menu__snow' }: { className?: string }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
@@ -101,5 +101,5 @@ export function SnowFall() {
     };
   }, []);
 
-  return <canvas ref={canvasRef} className="main-menu__snow" data-testid="menu-snow" aria-hidden="true" />;
+  return <canvas ref={canvasRef} className={className} data-testid="menu-snow" aria-hidden="true" />;
 }

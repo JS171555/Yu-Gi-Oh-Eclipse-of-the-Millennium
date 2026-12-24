@@ -1,9 +1,9 @@
 /* EXTRA · Eventos especiais — vitrine imersiva em Atlântida (azul-abissal + ouro do jogo). */
 .special-events-screen { --se-gold: #e7c772; --se-gold-soft: rgba(231, 199, 114, .28); --se-water: #6fd1c4; position: fixed; z-index: 80; inset: 0; display: flex; box-sizing: border-box; min-height: 100dvh; align-items: center; justify-content: center; overflow-x: hidden; overflow-y: auto; padding: clamp(84px, 12vh, 112px) clamp(18px, 4vw, 44px) clamp(32px, 6vh, 56px); color: #f1e6ca; background: #05070d; isolation: isolate; animation: special-events-enter 420ms ease-out backwards; }
-.special-events-screen__landscape, .special-events-screen__veil, .special-events-screen__rays, .special-events-screen__motes { position: fixed; z-index: -1; inset: 0; pointer-events: none; }
-.special-events-screen__landscape { background: url('/assets/intro/iona-atlantis-desktop.webp') center / cover no-repeat; filter: saturate(.8) contrast(1.1) brightness(.6); transform: scale(1.04); animation: se-drift 26s ease-in-out infinite alternate; }
-.special-events-screen__landscape--dartz { background-image: url('/assets/intro/dartz-winter-desktop.webp'); opacity: 0; transition: opacity 650ms ease; }
-.special-events-screen[data-active-event='1'] .special-events-screen__landscape--dartz { opacity: 1; }
+.special-events-screen__landscape, .special-events-screen__veil, .special-events-screen__rays, .special-events-screen__motes, .special-events-screen__snow { position: fixed; z-index: -1; inset: 0; pointer-events: none; }
+.special-events-screen__landscape { background: url('/assets/intro/dartz-winter-desktop.webp') center / cover no-repeat; filter: saturate(.8) contrast(1.1) brightness(.6); transform: scale(1.04); animation: se-drift 26s ease-in-out infinite alternate; }
+.special-events-screen__landscape--atlantis { background-image: url('/assets/intro/iona-atlantis-desktop.webp'); opacity: 0; transition: opacity 650ms ease; }
+.special-events-screen[data-active-event='1'] .special-events-screen__landscape--atlantis { opacity: 1; }
 .special-events-screen__veil { background: radial-gradient(ellipse at 50% 46%, rgba(10, 32, 40, .0), rgba(3, 5, 11, .5) 56%, rgba(1, 2, 6, .9) 100%), linear-gradient(180deg, rgba(3, 5, 12, .4), rgba(3, 5, 12, .66)); }
 .special-events-screen__rays { background: conic-gradient(from 200deg at 50% -10%, transparent 0 12deg, rgba(111, 209, 196, .07) 18deg, transparent 26deg 40deg, rgba(231, 199, 114, .06) 48deg, transparent 58deg 80deg, rgba(111, 209, 196, .05) 90deg, transparent 100deg); mask-image: linear-gradient(180deg, #000, transparent 72%); mix-blend-mode: screen; animation: se-rays 14s ease-in-out infinite alternate; }
 .special-events-screen__motes { overflow: hidden; }
@@ -158,3 +158,6 @@
 /* Todos os cards do carrossel têm a mesma altura: o slide estica com o mais alto e o card preenche o slide. */
 .special-events-screen__slide { display: flex; }
 .special-events-screen__slide > .special-event-card { flex: 1 1 auto; width: 100%; min-width: 0; }
+
+.special-events-screen__snow { width: 100%; height: 100%; animation: se-snow-in 900ms ease-out backwards; }
+@keyframes se-snow-in { from { opacity: 0; } to { opacity: 1; } }

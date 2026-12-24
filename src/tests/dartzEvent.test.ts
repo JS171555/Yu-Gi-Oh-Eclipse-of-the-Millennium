@@ -241,10 +241,19 @@ describe('evento de Natal do Dartz', () => {
 });
 
 describe('Extra: fundo acompanha o card do evento', () => {
-  it('renderiza um fundo por evento e começa no fundo do primeiro card', () => {
+  it('renderiza um fundo por evento e começa no fundo do primeiro card (Natal)', () => {
     const markup = renderToStaticMarkup(createElement(SpecialEventsScreen, eventProps()));
     expect(markup).toContain('data-active-event="0"');
-    expect(markup).toContain('data-testid="special-events-bg-dartz"');
+    expect(markup).toContain('data-testid="special-events-bg-atlantis"');
     expect(markup.match(/special-events-screen__landscape/g)?.length).toBeGreaterThanOrEqual(2);
+  });
+
+  it('o Natal vem primeiro (com neve) e a Maldição de Atlântida em segundo', () => {
+    const markup = renderToStaticMarkup(createElement(SpecialEventsScreen, eventProps()));
+    expect(markup.indexOf('special-events-slide-0')).toBeLessThan(markup.indexOf('special-events-slide-1'));
+    const slide0 = markup.slice(markup.indexOf('special-events-slide-0'), markup.indexOf('special-events-slide-1'));
+    expect(slide0).toContain('O Natal Perdido');
+    expect(markup.slice(markup.indexOf('special-events-slide-1'))).toContain('A Maldição');
+    expect(markup).toContain('data-testid="menu-snow"');
   });
 });

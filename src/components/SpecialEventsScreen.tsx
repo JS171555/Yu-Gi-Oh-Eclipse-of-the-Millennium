@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type AnimationEvent, type CSSProperties, type ReactNode } from 'react';
 import { ArrowLeft } from '../ui/icons';
+import { SnowFall } from './SnowFall';
 
 interface Props {
   ionaUnlocked: boolean;
@@ -12,7 +13,7 @@ interface Props {
 }
 
 type EventId = 'iona' | 'dartz';
-const EVENT_TITLES = ['A Maldição de Atlântida', 'O Natal Perdido de Atlântida'] as const;
+const EVENT_TITLES = ['O Natal Perdido de Atlântida', 'A Maldição de Atlântida'] as const;
 
 const EVENT_SUMMARY = 'Nas ruínas submersas da antiga Atlântida, uma alma permanece aprisionada pela escuridão. Enfrente Iona em sua forma demoníaca e liberte-a da maldição.';
 const DARTZ_EVENT_SUMMARY = 'Uma noite especial desperta antigas lembranças nas ruínas de Atlântida. Entre a neve e as luzes de um reino esquecido, Dartz relembra aquilo que o tempo jamais conseguiu apagar.';
@@ -93,9 +94,11 @@ export function SpecialEventsScreen({ ionaUnlocked, ionaDefeatCount, dartzUnlock
     <main className="special-events-screen" data-testid="special-events-screen" data-active-event={activePage} aria-label="EXTRA">
       <div className="special-events-screen__landscape" aria-hidden="true" />
       {/* Cada card de evento tem o seu fundo: ao trocar de card, o fundo do evento ativo aparece com um fade suave. */}
-      <div className="special-events-screen__landscape special-events-screen__landscape--dartz" data-testid="special-events-bg-dartz" aria-hidden="true" />
+      <div className="special-events-screen__landscape special-events-screen__landscape--atlantis" data-testid="special-events-bg-atlantis" aria-hidden="true" />
       <div className="special-events-screen__veil" aria-hidden="true" />
       <div className="special-events-screen__rays" aria-hidden="true" />
+      {/* Neve só no evento de Natal (card 0); desmonta ao trocar de card para não gastar animação à toa. */}
+      {activePage === 0 && <SnowFall className="special-events-screen__snow" />}
       <div className="special-events-screen__motes" aria-hidden="true">
         {MOTES.map((mote, index) => <i key={index} style={mote} />)}
       </div>
@@ -115,6 +118,22 @@ export function SpecialEventsScreen({ ionaUnlocked, ionaDefeatCount, dartzUnlock
         <div className="special-events-screen__pager" ref={pagerRef} onScroll={handlePagerScroll} data-testid="special-events-pager">
         <div className="special-events-screen__slide" data-testid="special-events-slide-0">
         <EventCard
+          id="dartz-event-title"
+          testPrefix="special-event-dartz"
+          title={<>O Natal Perdido <span>de Atlântida</span></>}
+          summary={DARTZ_EVENT_SUMMARY}
+          mapSrc="/assets/events/dartz-winter-minimap.webp"
+          mapAlt="Mini mapa flutuante de Atlântida coberta de neve e luzes de Natal"
+          mapLabel={dartzCompleted ? 'Jogar novamente O Natal Perdido de Atlântida' : 'Iniciar O Natal Perdido de Atlântida'}
+          completed={dartzCompleted}
+          progressLabel={progressText(dartzCompleted, dartzDefeatCount, 'NATAL RECORDADO', 'NATAL RECORDADO')}
+          startLabel={dartzCompleted ? 'JOGAR NOVAMENTE' : 'INICIAR EVENTO'}
+          disabled={transitioning}
+          onStart={() => beginEventTransition('dartz')}
+        />
+        </div>
+        <div className="special-events-screen__slide" data-testid="special-events-slide-1">
+        <EventCard
           id="atlantis-event-title"
           testPrefix="special-event"
           title={<>A Maldição <span>de Atlântida</span></>}
@@ -128,22 +147,6 @@ export function SpecialEventsScreen({ ionaUnlocked, ionaDefeatCount, dartzUnlock
           startLabel={ionaCompleted ? 'JOGAR NOVAMENTE' : 'INICIAR EVENTO'}
           disabled={transitioning}
           onStart={() => beginEventTransition('iona')}
-        />
-        </div>
-        <div className="special-events-screen__slide" data-testid="special-events-slide-1">
-        <EventCard
-          id="dartz-event-title"
-          testPrefix="special-event-dartz"
-          title={<>O Natal Perdido <span>de Atlântida</span></>}
-          summary={DARTZ_EVENT_SUMMARY}
-          mapSrc="/assets/events/dartz-winter-minimap.webp"
-          mapAlt="Mini mapa flutuante de Atlântida coberta de neve e luzes de Natal"
-          mapLabel={dartzCompleted ? 'Jogar novamente O Natal Perdido de Atlântida' : 'Iniciar O Natal Perdido de Atlântida'}
-          completed={dartzCompleted}
-          progressLabel={progressText(dartzCompleted, dartzDefeatCount, 'NATAL RECORDADO', 'NATAL RECORDADO')}
-          startLabel={dartzCompleted ? 'JOGAR NOVAMENTE' : 'INICIAR EVENTO'}
-          disabled={transitioning}
-          onStart={() => beginEventTransition('dartz')}
         />
         </div>
         </div>
