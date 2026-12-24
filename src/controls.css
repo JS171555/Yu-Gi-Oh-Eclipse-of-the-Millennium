@@ -489,71 +489,6 @@ button:focus-visible {
   display: none;
 }
 
-@media (min-width: 768px) {
-  [data-testid="monster-actions"] .duel-action-button.has-duel-action-asset {
-    flex: 0 0 calc((100% - 8px) / 2);
-    width: calc((100% - 8px) / 2);
-    max-width: calc((100% - 8px) / 2);
-    min-width: 0;
-    padding-inline: 0;
-  }
-
-  .duel-action-button.has-duel-action-asset {
-    box-sizing: border-box;
-    flex: 1 1 0;
-    height: 53px;
-    min-height: 53px;
-    align-self: stretch;
-    padding: 0;
-    overflow: hidden;
-    border-color: transparent;
-    background: transparent;
-    box-shadow: none;
-    color: transparent;
-  }
-
-  .duel-action-button.has-duel-action-asset::after {
-    display: none;
-  }
-
-  .duel-action-button.has-duel-action-asset > svg,
-  .duel-action-button.has-duel-action-asset > .desktop-button-label {
-    display: none !important;
-  }
-
-  .duel-action-button.has-duel-action-asset .duel-action-asset {
-    display: block;
-    width: 100%;
-    height: 100%;
-    flex: 0 0 100%;
-    min-width: 100%;
-    background-position: center;
-    background-repeat: no-repeat;
-    background-size: 100% 100%;
-  }
-
-  .duel-action-asset--attack {
-    background-image: url('/assets/duel-buttons/attack.webp');
-  }
-
-  .duel-action-asset--cancel {
-    background-image: url('/assets/duel-buttons/cancel-attack.webp');
-  }
-
-  .duel-action-asset--position {
-    background-image: url('/assets/duel-buttons/position-toggle.webp');
-  }
-
-  .duel-action-button.has-duel-action-asset:hover:not(:disabled) {
-    border-color: transparent;
-    color: inherit;
-    background: transparent;
-    box-shadow: none;
-    filter: none;
-    transform: scale(1.02);
-  }
-}
-
 @media (max-width: 767px) {
   [data-testid="monster-actions"] .desktop-button-label,
   .play-actions .desktop-button-label,
@@ -1241,7 +1176,8 @@ button:focus-visible {
 
 /* ---------- Mobile: placas dos botões "Atacar / Cancelar ataque" e "Girar carta" ----------
    Escopo exclusivo: ≤767px, botão de ataque do painel de monstro e o girar carta da invocação. */
-@media (max-width: 767px) {
+/* Placas (visual e ícones do mobile) em todas as larguras; as medidas do desktop são restauradas no bloco seguinte. */
+@media all {
   [data-testid="monster-actions"] button.duel-action-button--attack,
   [data-testid="monster-actions"] button.duel-action-button--position,
   button[data-invoke-plate="true"],
@@ -1615,6 +1551,69 @@ button:focus-visible {
     filter: grayscale(0.85) brightness(0.62);
     opacity: 0.8;
   }
+}
+
+/* Desktop: mesmas placas e ícones do mobile, mantendo as dimensões originais do desktop. */
+@media (min-width: 768px) {
+  [data-testid="monster-actions"] button.duel-action-button--attack,
+  [data-testid="monster-actions"] button.duel-action-button--position {
+    flex: 0 0 calc((100% - 8px) / 2);
+    width: calc((100% - 8px) / 2);
+    max-width: calc((100% - 8px) / 2);
+    min-width: 0;
+    height: 53px;
+    min-height: 53px;
+    align-self: stretch;
+    padding-inline: 8px;
+    gap: 10px;
+  }
+  button.end-turn-button {
+    flex: 1 1 auto;
+    width: 100%;
+    min-width: 0;
+    height: 36px;
+    min-height: 36px;
+    padding: 0 12px;
+    gap: 10px;
+  }
+  button.direct-attack-button {
+    flex: 0 1 auto;
+    width: auto;
+    min-width: 0;
+    height: 38px;
+    min-height: 38px;
+    padding: 0 16px;
+    gap: 10px;
+  }
+  button.end-turn-button > .end-turn-label,
+  button.direct-attack-button > .direct-attack-label {
+    display: inline;
+    font-family: var(--font-display);
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    white-space: nowrap;
+    color: #fff4d6;
+    text-shadow: 0 1px 0 #26120a, 0 -1px 0 #26120a, 1px 0 0 #26120a, -1px 0 0 #26120a, 0 2px 4px rgba(0, 0, 0, 0.6);
+  }
+  .play-builder[data-testid="play-builder"] .play-actions button[aria-label="Ativar magia"],
+  .play-builder[data-testid="play-builder"] .play-actions button[aria-label="Baixar carta de magia"] {
+    flex: 1 1 0;
+    height: 44px;
+    min-height: 44px;
+    padding: 0 clamp(10px, 1vw, 14px);
+    gap: 10px;
+  }
+  [data-testid="monster-actions"] button.duel-action-button--attack > .desktop-button-label,
+  [data-testid="monster-actions"] button.duel-action-button--position > .desktop-button-label {
+    font-size: 11px;
+    line-height: 1.15;
+    text-align: center;
+    white-space: normal;
+    overflow: visible;
+    text-overflow: clip;
+  }
+  .play-actions button > .desktop-button-label { font-size: 12px; }
 }
 
 /* ---------- Caixa do Milênio: placas "Ver deck" e "Voltar" (mesmo visual dos botões do duelo) ---------- */
