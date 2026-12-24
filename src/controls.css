@@ -1649,10 +1649,24 @@ button:focus-visible {
   [data-testid="monster-actions"] button.duel-action-button--position > .desktop-button-label {
     font-size: 11px;
     line-height: 1.15;
-    text-align: center;
+    text-align: left;
     white-space: normal;
     overflow: visible;
     text-overflow: clip;
+    flex: 0 1 auto;
+  }
+  /* Ícone + texto formam um grupo único, centralizado e com espaçamento fixo. */
+  [data-testid="monster-actions"] button.duel-action-button--attack,
+  [data-testid="monster-actions"] button.duel-action-button--position {
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+    padding-inline: 10px;
+  }
+  [data-testid="monster-actions"] button.duel-action-button--attack > .duel-action-asset,
+  [data-testid="monster-actions"] button.duel-action-button--position > .duel-action-asset {
+    flex: 0 0 28px;
+    margin: 0;
   }
   .play-actions button > .desktop-button-label { font-size: 12px; }
 }
