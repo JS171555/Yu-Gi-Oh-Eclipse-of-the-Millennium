@@ -135,9 +135,9 @@ export function ProfileScreen({ onBack }: { onBack: () => void }) {
                   {position.rank <= 3 ? `${position.rank}º no ranking` : `#${position.rank} no ranking`}
                 </li>
               ) : null}
-              {since ? <li className="profile-chip">Desde {since}</li> : null}
               {!user ? <li className="profile-chip">Convidado</li> : null}
             </ul>
+            {since ? <p className="profile-since">Desde {since}</p> : null}
           </div>
         </section>
 
@@ -177,22 +177,6 @@ export function ProfileScreen({ onBack }: { onBack: () => void }) {
             )}
           </section>
 
-          {user && profile ? (
-            <section className="profile-card profile-card--wide" aria-labelledby="profile-perf-title" data-testid="profile-performance">
-              <h3 id="profile-perf-title" className="profile-card__label">Desempenho</h3>
-              <dl className="profile-tiles">
-                <Tile icon={Trophy} label="Vitórias" tone="win">{profile.wins}</Tile>
-                <Tile icon={Skull} label="Derrotas" tone="loss">{profile.losses}</Tile>
-                <Tile icon={Percent} label="Aproveitamento">{winRate(profile.wins, profile.total_matches)}%</Tile>
-                <Tile icon={Swords} label="Partidas">{profile.total_matches}</Tile>
-                <Tile icon={CalendarDays} label="Temporada" tone="azure">{profile.season_wins}V · {profile.season_losses}D</Tile>
-                <Tile icon={Zap} label="XP da temporada" tone="violet">{profile.season_xp.toLocaleString('pt-BR')}</Tile>
-                <Tile icon={Crown} label="Posição">{position?.rank ? `#${position.rank}` : '—'}{position?.rank && position.total ? <small>/{position.total}</small> : null}</Tile>
-                <Tile icon={Flame} label="Sequência" tone={streak ? (streak.won ? 'win' : 'loss') : 'gold'}>{streak ? `${streak.length} ${streak.won ? 'V' : 'D'}` : '—'}</Tile>
-              </dl>
-            </section>
-          ) : null}
-
           <section className="profile-card profile-card--wide" aria-labelledby="profile-fav-title" data-testid="profile-favorites">
             <div className="profile-card__head">
               <h3 id="profile-fav-title" className="profile-card__label">Cartas favoritas</h3>
@@ -212,6 +196,22 @@ export function ProfileScreen({ onBack }: { onBack: () => void }) {
             </ul>
             {favoriteIds.length === 0 ? <p className="profile-muted">Escolha até {PROFILE_FAVORITES_MAX} cartas do seu deck para mostrar no perfil.</p> : null}
           </section>
+
+          {user && profile ? (
+            <section className="profile-card profile-card--wide" aria-labelledby="profile-perf-title" data-testid="profile-performance">
+              <h3 id="profile-perf-title" className="profile-card__label">Desempenho</h3>
+              <dl className="profile-tiles">
+                <Tile icon={Trophy} label="Vitórias" tone="win">{profile.wins}</Tile>
+                <Tile icon={Skull} label="Derrotas" tone="loss">{profile.losses}</Tile>
+                <Tile icon={Percent} label="Aproveitamento">{winRate(profile.wins, profile.total_matches)}%</Tile>
+                <Tile icon={Swords} label="Partidas">{profile.total_matches}</Tile>
+                <Tile icon={CalendarDays} label="Temporada" tone="azure">{profile.season_wins}V · {profile.season_losses}D</Tile>
+                <Tile icon={Zap} label="XP da temporada" tone="violet">{profile.season_xp.toLocaleString('pt-BR')}</Tile>
+                <Tile icon={Crown} label="Posição">{position?.rank ? `#${position.rank}` : '—'}{position?.rank && position.total ? <small>/{position.total}</small> : null}</Tile>
+                <Tile icon={Flame} label="Sequência" tone={streak ? (streak.won ? 'win' : 'loss') : 'gold'}>{streak ? `${streak.length} ${streak.won ? 'V' : 'D'}` : '—'}</Tile>
+              </dl>
+            </section>
+          ) : null}
 
           <section className="profile-card" aria-labelledby="profile-camp-title" data-testid="profile-campaign">
             <h3 id="profile-camp-title" className="profile-card__label">Duelistas derrotados</h3>

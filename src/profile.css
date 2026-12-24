@@ -198,3 +198,10 @@
 .profile-chip { display: inline-flex; align-items: center; justify-content: center; gap: 6px; box-sizing: border-box; min-height: 34px; padding: 0 12px; line-height: 1; white-space: nowrap; font-size: 11.5px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
 .profile-chip.is-medal { padding-left: 6px; }
 .profile-chip.is-medal img { width: 22px; height: 22px; flex: 0 0 auto; }
+
+/* Elo e posição lado a lado; data de entrada discreta, sem borda nem fundo */
+.profile-chips { flex-wrap: nowrap; gap: 6px; }
+.profile-chip { min-width: 0; min-height: 30px; padding: 0 10px; font-size: 11px; }
+.profile-chip.is-medal { padding-left: 5px; }
+.profile-chip.is-medal img { width: 20px; height: 20px; }
+.profile-since { margin: 8px 0 0 2px; color: var(--pf-muted); opacity: .75; font-size: 11px; letter-spacing: .04em; }
