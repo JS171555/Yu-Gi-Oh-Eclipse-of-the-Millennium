@@ -1,6 +1,13 @@
 // Único ponto de importação de ícones (Lucide React).
 export {
   Bird,
+  Users,
+  UserPlus,
+  UserMinus,
+  Send,
+  Inbox,
+  Copy,
+  Clock,
   Percent,
   CalendarDays,
   Bone,

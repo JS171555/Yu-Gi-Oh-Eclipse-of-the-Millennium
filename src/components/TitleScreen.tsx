@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { shouldReduceMotion } from '../store/settingsStore';
 import { useAuthStore } from '../store/authStore';
+import { selectPendingRequestCount, useFriendsStore } from '../friends/friendsStore';
 import { useNewCardsStore } from '../store/newCardsStore';
 import { hasUnseenShopCards, useShopAlertStore } from '../store/shopAlertStore';
 import { useShopStore } from '../shop/shopStore';
@@ -39,13 +40,14 @@ const EXTRA_OPTION = { id: 'special-events', label: 'EXTRA', subtitle: 'ANCIENT 
 /** Ações de conta e sistema: ficam fixas no canto superior direito, fora do carrossel. */
 const UTILITY_OPTIONS = [
   { id: 'profile', label: 'PERFIL', hint: 'Perfil', icon: '/assets/menu/icons/profile.webp' },
+  { id: 'friends', label: 'AMIGOS', hint: 'Amigos', icon: '/assets/menu/icons/friends.webp' },
   { id: 'oracle', label: 'ORACLE', hint: 'Oracle (em breve)', icon: '/assets/menu/icons/oracle.webp' },
   { id: 'settings', label: 'CONFIGURAÇÕES', hint: 'Configurações', icon: '/assets/menu/icons/settings.webp' },
   { id: 'logout', label: 'SAIR', hint: 'Sair da conta', icon: '/assets/menu/icons/logout.webp' },
 ] as const;
 
 /** Tela única de entrada: autenticação e menu principal compartilham cenário e título. */
-export function TitleScreen({ onStart, onDeck, onOpenFreeDuel, onOpenSpecialEvents, onOpenOnline, onOpenCardShop, onOpenSettings, onOpenProfile, onLogout, entering = false, authContent = null }: {
+export function TitleScreen({ onStart, onDeck, onOpenFreeDuel, onOpenSpecialEvents, onOpenOnline, onOpenCardShop, onOpenSettings, onOpenProfile, onOpenFriends, onLogout, entering = false, authContent = null }: {
   onStart: () => void;
   onDeck: () => void;
   onOpenFreeDuel: () => void;
@@ -54,6 +56,7 @@ export function TitleScreen({ onStart, onDeck, onOpenFreeDuel, onOpenSpecialEven
   onOpenCardShop?: () => void;
   onOpenSettings?: () => void;
   onOpenProfile?: () => void;
+  onOpenFriends?: () => void;
   onLogout?: () => void;
   /** Entrada suave vinda da logo de abertura. */
   entering?: boolean;
@@ -75,13 +78,15 @@ export function TitleScreen({ onStart, onDeck, onOpenFreeDuel, onOpenSpecialEven
   // A lista encolheu (configurações, Oracle e sair saíram do carrossel): índices salvos antes disso podem estar fora do intervalo.
   const activeIndex = selectedOption >= 0 && selectedOption < MENU_OPTIONS.length ? selectedOption : 0;
   const [selectionDirection, setSelectionDirection] = useState<'next' | 'previous'>('next');
-  const [leavingTarget, setLeavingTarget] = useState<'deck' | 'free-duel' | 'online' | 'settings' | 'card-shop' | 'profile' | null>(null);
+  const [leavingTarget, setLeavingTarget] = useState<'deck' | 'free-duel' | 'online' | 'settings' | 'card-shop' | 'profile' | 'friends' | null>(null);
   const [launching, setLaunching] = useState<'demo' | 'special-events' | null>(null);
   const optionLaunching = launching !== null;
   const [exiting, setExiting] = useState(false);
   const navigatingRef = useRef(false);
   // Bolinhas vermelhas: Deck (carta nova por drop ou compra) e Shop (carta nova colocada na loja pelo admin).
   const deckAlert = useNewCardsStore((state) => state.deckAlert);
+  // Pedidos de amizade recebidos aguardando resposta: a bolinha some quando o jogador responde.
+  const friendAlerts = useFriendsStore(selectPendingRequestCount);
   const user = useAuthStore((state) => state.user);
   const shopStatus = useShopStore((state) => state.status);
   const shopCatalog = useShopStore((state) => state.catalog);
@@ -138,7 +143,7 @@ export function TitleScreen({ onStart, onDeck, onOpenFreeDuel, onOpenSpecialEven
     }, FEEDBACK_DURATION_MS);
   }
 
-  function navigate(action: () => void, target?: 'deck' | 'free-duel' | 'online' | 'settings' | 'card-shop' | 'profile') {
+  function navigate(action: () => void, target?: 'deck' | 'free-duel' | 'online' | 'settings' | 'card-shop' | 'profile' | 'friends') {
     if (navigatingRef.current) return;
     navigatingRef.current = true;
     if (!target) {
@@ -192,6 +197,7 @@ export function TitleScreen({ onStart, onDeck, onOpenFreeDuel, onOpenSpecialEven
 
   function activateUtility(id: (typeof UTILITY_OPTIONS)[number]['id']) {
     if (id === 'profile') return onOpenProfile ? navigate(onOpenProfile, 'profile') : undefined;
+    if (id === 'friends') return onOpenFriends ? navigate(onOpenFriends, 'friends') : undefined;
     if (id === 'oracle') return showComingSoonNotice();
     if (id === 'settings') return onOpenSettings ? navigate(onOpenSettings, 'settings') : undefined;
     if (onLogout && !exiting && !navigatingRef.current) setExiting(true);
@@ -226,19 +232,20 @@ export function TitleScreen({ onStart, onDeck, onOpenFreeDuel, onOpenSpecialEven
         </div>
       )}
       {isAuth ? null : (
-        <div className="main-menu__utilities" role="group" aria-label="Oracle, configurações e sair">
+        <div className="main-menu__utilities" role="group" aria-label="Perfil, amigos, oracle, configurações e sair">
           {UTILITY_OPTIONS.map((option) => (
             <button
               key={option.id}
               type="button"
               className={`main-menu__utility is-${option.id}`}
               onClick={() => activateUtility(option.id)}
-              disabled={leavingTarget !== null || optionLaunching || exiting || (option.id === 'profile' && !onOpenProfile)}
-              aria-label={option.hint}
+              disabled={leavingTarget !== null || optionLaunching || exiting || (option.id === 'profile' && !onOpenProfile) || (option.id === 'friends' && !onOpenFriends)}
+              aria-label={option.id === 'friends' && friendAlerts > 0 ? `${option.hint} (${friendAlerts} pedido${friendAlerts > 1 ? 's' : ''} pendente${friendAlerts > 1 ? 's' : ''})` : option.hint}
               data-testid={`menu-${option.id}`}
             >
               <img src={option.icon} alt="" width={26} height={26} draggable={false} decoding="async" />
               {option.id === 'oracle' ? <em aria-hidden="true">EM BREVE</em> : null}
+              {option.id === 'friends' && friendAlerts > 0 ? <i className="main-menu__alert" data-testid="menu-friends-alert" aria-hidden="true" /> : null}
             </button>
           ))}
         </div>

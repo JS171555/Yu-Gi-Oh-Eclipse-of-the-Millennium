@@ -21,6 +21,7 @@ function statusCopy(status: string): { title: string; detail: string; tone: 'idl
 export function OnlinePvpScreen({ onBack, onOpenDeck }: { onBack: () => void; onOpenDeck: () => void }) {
   const status = useGameStore((s) => s.onlineStatus);
   const startOnline = useGameStore((s) => s.startOnline);
+  const challenge = useGameStore((s) => s.onlineChallenge);
   const leaveGame = useGameStore((s) => s.leaveGame);
   const dataRevision = useAuthStore((s) => s.dataRevision);
   const syncNow = useAuthStore((s) => s.syncNow);
@@ -93,9 +94,9 @@ export function OnlinePvpScreen({ onBack, onOpenDeck }: { onBack: () => void; on
             <Search size={88} strokeWidth={1.25} aria-hidden="true" />
             <Sparkles className="online-search-state__sparkles" size={32} strokeWidth={1.4} aria-hidden="true" />
           </div>
-          <p className="online-search-state__eyebrow">{searchMode === 'ranked' ? 'PVP RANQUEADO' : 'PVP ONLINE'}</p>
-          <h1>Procurando adversário</h1>
-          <p className="online-search-state__detail">A aguardar um duelista disponível.</p>
+          <p className="online-search-state__eyebrow">{challenge ? 'DESAFIO ENTRE AMIGOS' : searchMode === 'ranked' ? 'PVP RANQUEADO' : 'PVP ONLINE'}</p>
+          <h1>{challenge ? 'Aguardando seu amigo' : 'Procurando adversário'}</h1>
+          <p className="online-search-state__detail">{challenge ? 'O duelo começa assim que vocês dois estiverem conectados.' : 'A aguardar um duelista disponível.'}</p>
           <button type="button" className="online-search-state__cancel" onClick={cancelMatchmaking}>Cancelar</button>
         </section>
       </main>

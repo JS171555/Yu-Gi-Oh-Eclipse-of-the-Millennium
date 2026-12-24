@@ -17,6 +17,10 @@ import { DuelErrorBoundary } from './components/DuelErrorBoundary';
 import { SettingsScreen } from './components/SettingsScreen';
 import { ProfileScreen } from './components/ProfileScreen';
 import { ProfileNameGate } from './components/profile/ProfileNameGate';
+import { FriendsScreen } from './components/friends/FriendsScreen';
+import { PublicProfileScreen } from './components/friends/PublicProfileScreen';
+import { DuelInviteLayer } from './components/friends/DuelInviteLayer';
+import { useFriendsBootstrap } from './friends/useFriendsBootstrap';
 import { AuthPanel } from './components/AuthPanel';
 import { MillenniumWelcomeScreen } from './components/MillenniumWelcomeScreen';
 import { SIMON_POST_DUEL_DIALOGUES } from './data/simonIntro';
@@ -35,7 +39,7 @@ import { forgetAllScreens, forgetScreen, popHistory, pushHistory } from './ui/na
 import { useScrollMemory } from './ui/useScreenMemory';
 
 type EntryPhase = 'idle' | 'duelists' | 'field' | 'scene' | 'lp';
-type OpeningStep = 'splash' | 'intro-video' | 'auth' | 'welcome' | 'menu' | 'settings' | 'profile' | 'special-events' | 'card-shop' | 'deck' | 'free-duel' | 'online' | 'simon' | 'iona-intro' | 'simon-post-duel' | 'royal-guard-dialogue' | 'iona-post-duel' | 'dartz-intro' | 'dartz-post-duel';
+type OpeningStep = 'splash' | 'intro-video' | 'auth' | 'welcome' | 'menu' | 'settings' | 'profile' | 'friends' | 'public-profile' | 'special-events' | 'card-shop' | 'deck' | 'free-duel' | 'online' | 'simon' | 'iona-intro' | 'simon-post-duel' | 'royal-guard-dialogue' | 'iona-post-duel' | 'dartz-intro' | 'dartz-post-duel';
 
 const SIMON_RESULT_HOLD_MS = 3_000;
 const POST_DUEL_TRANSITION_SWAP_MS = 900;
@@ -44,7 +48,17 @@ const IONA_RESULT_HOLD_MS = 3_000;
 const DARTZ_RESULT_HOLD_MS = 3_000;
 
 /** Fluxo inicial e telas do menu; o Free Duel reutiliza o fluxo normal de duelo. */
+/** Aplicação + camada global de convites de duelo (aparece sobre qualquer tela do menu). */
 export function App() {
+  return (
+    <>
+      <AppScreens />
+      <DuelInviteLayer />
+    </>
+  );
+}
+
+function AppScreens() {
   const initAuth = useAuthStore((s) => s.init);
   const authUser = useAuthStore((s) => s.user);
   const authView = useAuthStore((s) => s.authView);
@@ -283,6 +297,16 @@ export function App() {
   const enterProfile = useCallback(() => {
     openSection('profile');
   }, [openSection]);
+  const [publicProfileId, setPublicProfileId] = useState<string | null>(null);
+  const enterFriends = useCallback(() => {
+    openSection('friends');
+  }, [openSection]);
+  const openPublicProfile = useCallback((publicId: string) => {
+    setPublicProfileId(publicId);
+    openSection('public-profile');
+  }, [openSection]);
+  // Amigos: perfil público, tempo real/presença e entrada na sala quando um desafio é aceito.
+  useFriendsBootstrap(enterOnline);
   const logout = useCallback(async () => {
     await useAuthStore.getState().signOut();
     forgetAllScreens();
@@ -379,7 +403,7 @@ export function App() {
     />
   ) : null;
 
-  useScrollMemory(!game && ['menu', 'settings', 'profile', 'special-events', 'card-shop', 'deck', 'free-duel', 'online'].includes(openingStep) ? openingStep : null);
+  useScrollMemory(!game && ['menu', 'settings', 'profile', 'friends', 'special-events', 'card-shop', 'deck', 'free-duel', 'online'].includes(openingStep) ? openingStep : null);
 
   if (game) {
     if (entryPhase === 'duelists' || (online && entryPhase === 'idle' && presentedMatchSeq !== onlineMatchSeq && !game.winner)) {
@@ -440,7 +464,7 @@ export function App() {
     return <>
     <TitleScreen
       authContent={openingStep === 'auth' ? <AuthPanel onGuest={requestPlayerEntry} /> : null}
-      onStart={enterSimonIntro} onDeck={enterDeckEditor} onOpenFreeDuel={enterFreeDuel} onOpenSpecialEvents={enterSpecialEvents} onOpenCardShop={enterCardShop} onOpenOnline={enterOnline} onOpenSettings={enterSettings} onOpenProfile={enterProfile} onLogout={logout}
+      onStart={enterSimonIntro} onDeck={enterDeckEditor} onOpenFreeDuel={enterFreeDuel} onOpenSpecialEvents={enterSpecialEvents} onOpenCardShop={enterCardShop} onOpenOnline={enterOnline} onOpenSettings={enterSettings} onOpenProfile={enterProfile} onOpenFriends={enterFriends} onLogout={logout}
       entering={!menuEnteredRef.current}
     />
     {openingStep === 'menu' ? <ProfileNameGate /> : null}
@@ -448,6 +472,8 @@ export function App() {
   }
   if (openingStep === 'settings') return <SettingsScreen onBack={goBack} onLogout={logout} />;
   if (openingStep === 'profile') return <ProfileScreen onBack={goBack} />;
+  if (openingStep === 'friends') return <FriendsScreen onBack={goBack} onOpenProfile={openPublicProfile} />;
+  if (openingStep === 'public-profile' && publicProfileId) return <PublicProfileScreen publicId={publicProfileId} onBack={goBack} />;
   if (openingStep === 'special-events') return <SpecialEventsScreen ionaUnlocked={ionaUnlocked} ionaDefeatCount={ionaDefeatCount} dartzUnlocked={dartzUnlocked} dartzDefeatCount={dartzDefeatCount} onBack={goBack} onStartEvent={enterIonaIntro} onStartDartzEvent={enterDartzIntro} />;
   if (openingStep === 'card-shop') return <DeckShopScreen onBack={goBack} />;
   if (openingStep === 'deck') return <DeckEditor onBack={goBack} backLabel={navStackRef.current[navStackRef.current.length - 1] === 'online' ? 'Voltar ao PvP online' : undefined} />;

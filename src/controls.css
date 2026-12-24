@@ -1217,8 +1217,15 @@ button:focus-visible {
   .main-menu__utilities {
     top: max(18px, env(safe-area-inset-top));
     right: max(18px, env(safe-area-inset-right));
-    gap: 16px;
+    gap: 12px;
   }
+}
+
+/* Telas muito estreitas: botões menores para o grupo da direita não encostar no Deck. */
+@media (max-width: 350px) {
+  .main-menu__utility { flex-basis: 36px; width: 36px; height: 36px; }
+  .main-menu__utility img { width: 22px; height: 22px; }
+  .main-menu__utilities { gap: 8px; }
 }
 
 .face-toggle-asset { display: none; }

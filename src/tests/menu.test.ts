@@ -29,7 +29,7 @@ describe('fluxo do menu principal e abertura do duelo', () => {
     expect(carousel[0]).toContain('data-testid="menu-previous"');
     expect(carousel[1]).toContain('data-testid="menu-demo"');
     expect(carousel[2]).toContain('data-testid="menu-next"');
-    expect(buttons.filter((button) => button.includes('main-menu__utility')).map((button) => /data-testid="menu-(\w+)"/.exec(button)?.[1])).toEqual(['deck', 'profile', 'oracle', 'settings', 'logout']);
+    expect(buttons.filter((button) => button.includes('main-menu__utility')).map((button) => /data-testid="menu-(\w+)"/.exec(button)?.[1])).toEqual(['deck', 'profile', 'friends', 'oracle', 'settings', 'logout']);
     expect(buttons.filter((button) => button.includes('main-menu__corner')).map((button) => /data-testid="menu-([\w-]+)"/.exec(button)?.[1])).toEqual(['card-shop', 'special-events']);
     expect(markup).toContain('data-testid="menu-special-events"');
     expect(markup).toContain('src="/assets/menu/duel-title-logo.webp"');

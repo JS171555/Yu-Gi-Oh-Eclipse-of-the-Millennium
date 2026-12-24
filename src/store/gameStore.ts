@@ -10,7 +10,7 @@ import { attackCanceledByTrap } from '../ui/trapFx';
 import { getEquipRejectionAttempt, playEquipRejection } from '../ui/equipFx';
 import { useUiStore } from '../ui/uiStore';
 import { randomSeed } from '../utils/random';
-import { connect, joinQueue, leaveSession, requestRematch, resumeStoredSession, sendAction, wake, type OnlineClientHandlers } from '../online/onlineClient';
+import { connect, joinChallenge, joinQueue, leaveSession, requestRematch, resumeStoredSession, sendAction, wake, type OnlineClientHandlers } from '../online/onlineClient';
 
 let pendingOnlineAction: GameAction | null = null;
 
@@ -127,6 +127,8 @@ export interface GameStore {
   onlineOpponentName: string | null;
   /** Partida ranqueada (sem revanche; resultado liquidado pelo servidor). */
   onlineRanked: boolean;
+  /** Duelo direto contra um amigo (convite): muda os textos de espera e não usa a fila pública. */
+  onlineChallenge: boolean;
   rankedResult: import('../online/protocol').RankedResultMessage | null;
   onlineRematchStatus: 'idle' | 'waiting' | 'starting';
   onlineRematchAccepted: boolean;
@@ -138,6 +140,8 @@ export interface GameStore {
 
   startGame: (seed?: number, playerDeck?: readonly number[], duelistId?: number) => void;
   startOnline: (displayName?: string, ranked?: { accessToken: string }) => void;
+  /** Duelo direto contra um amigo (convite aceito); não usa a fila pública nem o ranqueado. */
+  startChallenge: (inviteId: string, accessToken: string) => void;
   /** Retoma a partida PvP desta aba após recarregar a página; false se não houver sessão salva. */
   resumeOnline: () => boolean;
   /** Ação do jogador humano. Devolve false (e preenche `error`) se for inválida. */
@@ -237,6 +241,7 @@ export const useGameStore = create<GameStore>((set, get) => ({
   onlineSeat: null,
   onlineOpponentName: null,
   onlineRanked: false,
+  onlineChallenge: false,
   rankedResult: null,
   onlineRematchStatus: 'idle',
   onlineRematchAccepted: false,
@@ -260,6 +265,7 @@ export const useGameStore = create<GameStore>((set, get) => ({
     set({
       online: false,
       onlineRanked: false,
+      onlineChallenge: false,
       rankedResult: null,
       onlineStatus: 'idle',
       onlineRevision: 0,
@@ -287,8 +293,18 @@ export const useGameStore = create<GameStore>((set, get) => ({
     const deck = validateCollectionDeck(collection.deck, collection.owned).length === 0 ? collection.deck : db.starterDeck.cards;
     const playerId = globalThis.crypto?.randomUUID?.() ?? `${Date.now()}-${Math.random()}`;
     connect(onlineHandlers());
-    set({ online: true, onlineRanked: false, rankedResult: null, onlineStatus: 'connecting', error: null, lastReward: null, rewardAwarded: false, onlineRematchStatus: 'idle', onlineRematchAccepted: false, onlineRematchAcceptedCount: 0 });
+    set({ online: true, onlineRanked: false, onlineChallenge: false, rankedResult: null, onlineStatus: 'connecting', error: null, lastReward: null, rewardAwarded: false, onlineRematchStatus: 'idle', onlineRematchAccepted: false, onlineRematchAcceptedCount: 0 });
     joinQueue(playerId, displayName, deck, ranked);
+  },
+
+  startChallenge: (inviteId, accessToken) => {
+    cancelDeferredOnlineEffects();
+    pendingOnlineAction = null;
+    const collection = useCollectionStore.getState();
+    const deck = validateCollectionDeck(collection.deck, collection.owned).length === 0 ? collection.deck : db.starterDeck.cards;
+    connect(onlineHandlers());
+    set({ online: true, onlineRanked: false, onlineChallenge: true, rankedResult: null, onlineStatus: 'connecting', error: null, lastReward: null, rewardAwarded: false, onlineRematchStatus: 'idle', onlineRematchAccepted: false, onlineRematchAcceptedCount: 0 });
+    joinChallenge(inviteId, deck, accessToken);
   },
 
   resumeOnline: () => {

@@ -32,7 +32,7 @@ let reconnectTimer: number | null = null;
 let heartbeatTimer: ReturnType<typeof setInterval> | null = null;
 let attempts = 0;
 let lastMessageAt = 0;
-let pendingJoin: { playerId: string; displayName: string; deck: number[]; mode?: 'ranked'; accessToken?: string } | null = null;
+let pendingJoin: ({ type?: 'queue.join'; playerId: string; displayName: string; deck: number[]; mode?: 'ranked'; accessToken?: string } | { type: 'challenge.join'; inviteId: string; accessToken: string; deck: number[] }) | null = null;
 let queueJoinActive = false;
 let listenersInstalled = false;
 let probeTimer: ReturnType<typeof setTimeout> | null = null;
@@ -324,6 +324,13 @@ export function resumeStoredSession(nextHandlers: OnlineClientHandlers): boolean
   return true;
 }
 export function joinQueue(playerId: string, displayName: string, deck: readonly number[], ranked?: { accessToken: string }): void { if (queueJoinActive) return; reconnectArgs = null; persistSession(null); queueJoinActive = true; pendingJoin = { playerId, displayName, deck: [...deck], ...(ranked ? { mode: 'ranked' as const, accessToken: ranked.accessToken } : {}) }; if (socket?.readyState === WebSocket.OPEN) { send({ type: 'queue.join', protocol: ONLINE_PROTOCOL_VERSION, ...pendingJoin }); pendingJoin = null; } }
+/** Entra na sala direta de um desafio entre amigos (a identidade e o convite são validados no servidor). */
+export function joinChallenge(inviteId: string, deck: readonly number[], accessToken: string): void {
+  if (queueJoinActive) return;
+  reconnectArgs = null; persistSession(null); queueJoinActive = true;
+  pendingJoin = { type: 'challenge.join', inviteId, accessToken, deck: [...deck] };
+  if (socket?.readyState === WebSocket.OPEN) { send({ protocol: ONLINE_PROTOCOL_VERSION, ...pendingJoin }); pendingJoin = null; }
+}
 export function cancelQueue(): void { send({ type: 'queue.cancel' }); queueJoinActive = false; reconnectArgs = null; persistSession(null); pendingJoin = null; }
 export function sendAction(actionId: string, baseRevision: number, action: GameAction): boolean {
   const current = socket;
