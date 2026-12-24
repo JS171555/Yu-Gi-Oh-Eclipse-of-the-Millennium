@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { db } from '../data';
 import { ArrowLeft, CalendarDays, Check, Crown, Flame, Gem, Gift, Layers, Lock, Pencil, Percent, Plus, Skull, Swords, Trophy, WalletCards, X, Zap } from '../ui/icons';
-import type { ComponentType, ReactNode } from 'react';
+import type { ComponentType, CSSProperties, ReactNode } from 'react';
 import { shouldReduceMotion } from '../store/settingsStore';
 import { useAuthStore } from '../store/authStore';
 import { useCollectionStore } from '../store/collectionStore';
@@ -156,7 +156,9 @@ export function ProfileScreen({ onBack }: { onBack: () => void }) {
             ) : (
               <>
                 <div className="profile-rank__top">
-                  <img className="profile-rank__emblem" src={`/assets/ranked/rank-${tier.key}.webp`} alt="" width={88} height={85} decoding="async" draggable={false} />
+                  <span className="profile-rank__emblem-wrap" data-tier={tier.key} style={{ '--emblem': `url(/assets/ranked/rank-${tier.key}.webp)` } as CSSProperties}>
+                    <img className="profile-rank__emblem" src={`/assets/ranked/rank-${tier.key}.webp`} alt="" width={88} height={85} decoding="async" draggable={false} />
+                  </span>
                   <div className="profile-rank__info">
                     <p className="profile-rank__season">{season ? `${seasonLabel(season.season_key)} · ${daysLeft(season.ends_at)} d restantes` : 'Temporada atual'}</p>
                     <strong className="profile-rank__tier" data-tier={tier.key}>{tier.name}</strong>
