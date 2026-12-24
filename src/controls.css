@@ -1916,18 +1916,19 @@ button:focus-visible {
 @media (prefers-reduced-motion: reduce) { .main-menu__alert { animation: none; } }
 
 
-/* Topo do menu: atalhos agrupados à esquerda (Deck primeiro) e saldo de Stars sempre logo abaixo do botão de sair. */
+/* Topo do menu: atalhos agrupados à esquerda (Deck primeiro). Desktop: saldo de Stars fixo no topo, à direita, na linha dos botões. */
 .main-menu__logout-wrap { position: relative; display: block; flex: 0 0 42px; width: 42px; height: 42px; }
-.main-menu__stars-slot { position: absolute; top: calc(100% + 10px); left: 50%; translate: -50% 0; display: flex; align-items: center; pointer-events: none; white-space: nowrap; }
-.main-menu__stars-slot .shop-balance { height: 34px; padding: 0 12px 0 8px; border-radius: 3px; background: rgba(8, 8, 12, .68); backdrop-filter: blur(4px); }
-.main-menu__stars-slot .shop-balance strong { font-size: 14px; }
-.main-menu__stars-slot .shop-balance em { display: none; }
+.main-menu__stars-slot { position: fixed; z-index: 5; top: max(26px, env(safe-area-inset-top)); right: max(28px, env(safe-area-inset-right)); display: flex; align-items: center; height: 42px; pointer-events: none; white-space: nowrap; }
+.main-menu__stars-slot .shop-balance { height: 42px; border-radius: 3px; background: rgba(8, 8, 12, .68); backdrop-filter: blur(4px); }
 @media (max-width: 767px) {
   /* Mobile: Deck à esquerda e os outros cinco à direita, exatamente como no layout original; saldo sem borda nem fundo. */
   .main-menu__utilities.main-menu__utilities--left { right: max(18px, env(safe-area-inset-right)); gap: 12px; pointer-events: none; }
   .main-menu__utilities--left .main-menu__utility { pointer-events: auto; }
   .main-menu__utilities--left .main-menu__utility.is-profile { margin-left: auto; }
-  .main-menu__stars-slot { left: auto; right: 0; translate: 0 0; }
+  /* Mobile: saldo logo abaixo do botão de sair, sem borda nem fundo. */
+  .main-menu__stars-slot { position: absolute; z-index: auto; top: calc(100% + 10px); left: auto; right: 0; height: auto; }
+  .main-menu__stars-slot .shop-balance strong { font-size: 14px; }
+  .main-menu__stars-slot .shop-balance em { display: none; }
   .main-menu__stars-slot .shop-balance { height: auto; padding: 0; border: 0; border-radius: 0; background: none; backdrop-filter: none; gap: 6px; text-shadow: 0 2px 6px rgba(0, 0, 0, .85); }
   .main-menu__stars-slot .shop-balance__icon, .main-menu__stars-slot .shop-balance__icon img { width: 18px; height: 18px; }
 }
