@@ -193,15 +193,35 @@ function TrapActivationCinematic({
           <CardView cardId={event.cardId} className="terrain-spell-card-view" />
         </div>
         {/* Fogo roxo que consome a carta de baixo para cima antes de ela desaparecer. */}
+        <svg className="trap-fire-defs" width="0" height="0" aria-hidden="true" focusable="false">
+          <filter id="trap-flame-warp" x="-30%" y="-40%" width="160%" height="180%">
+            <feTurbulence type="fractalNoise" baseFrequency="0.022 0.011" numOctaves="2" seed="4" result="noise">
+              <animate attributeName="baseFrequency" dur="2.4s" values="0.022 0.011;0.03 0.015;0.022 0.011" repeatCount="indefinite" />
+            </feTurbulence>
+            <feDisplacementMap in="SourceGraphic" in2="noise" scale="30" xChannelSelector="R" yChannelSelector="B" />
+          </filter>
+          <filter id="trap-wisp-warp" x="-40%" y="-40%" width="180%" height="180%">
+            <feTurbulence type="fractalNoise" baseFrequency="0.016 0.008" numOctaves="2" seed="11" result="noise">
+              <animate attributeName="baseFrequency" dur="3.1s" values="0.016 0.008;0.024 0.011;0.016 0.008" repeatCount="indefinite" />
+            </feTurbulence>
+            <feDisplacementMap in="SourceGraphic" in2="noise" scale="54" xChannelSelector="R" yChannelSelector="B" />
+          </filter>
+        </svg>
         <div className="trap-fire" data-testid="trap-fire" aria-hidden="true">
-          {[0, 1, 2, 3, 4, 5, 6].map((tongue) => (
-            <span className="trap-fire__tongue" key={tongue}>
-              <i />
-              <i />
-              <i />
-            </span>
-          ))}
-          <span className="trap-fire__sparks" />
+          <span className="trap-fire__glow" />
+          <span className="trap-fire__wisps">
+            <i />
+            <i />
+            <i />
+            <i />
+          </span>
+          <span className="trap-fire__body">
+            <i />
+            <i />
+            <i />
+            <i />
+            <i />
+          </span>
         </div>
       </div>
     </div>
