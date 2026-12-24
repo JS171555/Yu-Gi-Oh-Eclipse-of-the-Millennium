@@ -5503,3 +5503,11 @@ html[data-motion='reduced'] .millennium-welcome__actions { animation-duration: 1
 @media (max-width: 767px) and (orientation: portrait) and (max-height: 700px) {
   .main-menu-screen:not(.is-auth) .main-menu__panel { top: 20px; }
 }
+
+/* Celular em retrato: SHOP e EXTRA subiram para o logo, então a caixa de presente ocupa o canto inferior direito. */
+@media (max-width: 767px) and (orientation: portrait) {
+  .main-menu__xmas-gift { left: auto; right: max(14px, env(safe-area-inset-right)); transform: none; }
+  /* Saldo de Stars sempre legível sobre o logo e o cenário. */
+  .main-menu__stars-slot .shop-balance { text-shadow: 0 1px 3px rgba(0, 0, 0, .95), 0 0 8px rgba(0, 0, 0, .8); }
+  .main-menu__stars-slot .shop-balance__icon img { filter: drop-shadow(0 1px 3px rgba(0, 0, 0, .9)); }
+}
