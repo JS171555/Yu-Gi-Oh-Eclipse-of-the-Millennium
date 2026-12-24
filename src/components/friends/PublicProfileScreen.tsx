@@ -121,19 +121,17 @@ export function PublicProfileScreen({ publicId, onBack }: { publicId: string; on
               <section className="profile-card friends-actions" aria-label="Ações">
                 {profile.relation === 'friend' ? (
                   <>
-                    <button type="button" className="friends-btn is-primary" disabled={!canChallenge || working} onClick={() => void act(() => store().challenge(publicId))} data-testid="public-profile-challenge"
+                    <div className="friends-actions__pair"><button type="button" className="friends-btn is-accent" disabled={!canChallenge || working} onClick={() => void act(() => store().challenge(publicId))} data-testid="public-profile-challenge"
                       title={status === 'online' ? undefined : status === 'in-duel' ? 'Seu amigo está em duelo' : 'Seu amigo está offline'}>
-                      <AttackIcon /> Desafiar para duelo
-                    </button>
-                    {confirmRemove ? (
+                      <AttackIcon /> Desafiar
+                    </button><button type="button" className="friends-btn" aria-expanded={confirmRemove} onClick={() => setConfirmRemove(true)} disabled={confirmRemove} data-testid="public-profile-remove"><CancelAttackIcon /> Remover</button></div>
+{confirmRemove ? (
                       <span className="friends-confirm">
                         <span>Remover amigo?</span>
                         <button type="button" className="friends-btn is-danger" disabled={working} onClick={() => void act(async () => { const ok = await store().remove(publicId); if (ok) handleBack(); return ok; })} data-testid="public-profile-remove-confirm">Remover</button>
                         <button type="button" className="friends-btn" onClick={() => setConfirmRemove(false)}>Cancelar</button>
                       </span>
-                    ) : (
-                      <button type="button" className="friends-btn" onClick={() => setConfirmRemove(true)} data-testid="public-profile-remove"><CancelAttackIcon /> Remover amigo</button>
-                    )}
+                    ) : null}
                   </>
                 ) : null}
                 {profile.relation === 'none' ? <button type="button" className="friends-btn is-primary" disabled={working} onClick={() => void act(() => store().sendRequest(publicId))} data-testid="public-profile-add"><UserPlus size={16} strokeWidth={1.8} aria-hidden="true" /> Adicionar amigo</button> : null}
