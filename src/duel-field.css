@@ -443,23 +443,24 @@
 .trap-fire__body { filter: url(#trap-flame-warp) blur(1.2px); mix-blend-mode: screen; }
 .trap-fire__body > i {
   position: absolute;
-  bottom: 10%;
-  width: 22%;
-  height: 74%;
-  border-radius: 50% 50% 50% 50% / 86% 86% 14% 14%;
+  bottom: 6%;
+  width: 40%;
+  height: 80%;
+  /* Base redonda (bolha) que afunila para cima: o gradiente radial e a máscara arredondam a parte de baixo. */
+  border-radius: 50% 50% 50% 50% / 66% 66% 34% 34%;
   background:
-    radial-gradient(ellipse 36% 36% at 50% 80%, #ffffff 0%, rgba(255, 226, 255, 0.95) 40%, rgba(255, 226, 255, 0) 100%),
-    linear-gradient(to top, #f27dff 0%, #bb4dff 34%, #7a28e0 66%, rgba(70, 14, 170, 0) 100%);
-  -webkit-mask-image: radial-gradient(ellipse 58% 100% at 50% 100%, #000 52%, transparent 100%);
-  mask-image: radial-gradient(ellipse 58% 100% at 50% 100%, #000 52%, transparent 100%);
-  transform-origin: 50% 100%;
+    radial-gradient(ellipse 40% 30% at 42% 70%, #ffffff 0%, rgba(255, 228, 255, 0.95) 46%, rgba(255, 228, 255, 0) 100%),
+    radial-gradient(ellipse 78% 74% at 50% 66%, #ee6bff 0%, #b049ff 44%, #7226dc 72%, rgba(70, 14, 170, 0) 100%);
+  -webkit-mask-image: radial-gradient(ellipse 58% 70% at 50% 64%, #000 48%, transparent 100%);
+  mask-image: radial-gradient(ellipse 58% 70% at 50% 64%, #000 48%, transparent 100%);
+  transform-origin: 50% 80%;
   animation: trap-flame-flicker 0.9s ease-in-out infinite alternate;
 }
-.trap-fire__body > i:nth-child(1) { left: 2%; height: 52%; width: 20%; animation-delay: -0.3s; }
-.trap-fire__body > i:nth-child(2) { left: 20%; height: 72%; animation-delay: -0.6s; }
-.trap-fire__body > i:nth-child(3) { left: 39%; height: 90%; width: 24%; animation-delay: 0s; }
-.trap-fire__body > i:nth-child(4) { left: 60%; height: 68%; animation-delay: -0.45s; }
-.trap-fire__body > i:nth-child(5) { left: 78%; height: 48%; width: 20%; animation-delay: -0.75s; }
+.trap-fire__body > i:nth-child(1) { left: -4%; height: 50%; width: 38%; animation-delay: -0.3s; }
+.trap-fire__body > i:nth-child(2) { left: 14%; height: 66%; width: 42%; animation-delay: -0.6s; }
+.trap-fire__body > i:nth-child(3) { left: 30%; height: 96%; width: 44%; animation-delay: 0s; }
+.trap-fire__body > i:nth-child(4) { left: 52%; height: 62%; width: 42%; animation-delay: -0.45s; }
+.trap-fire__body > i:nth-child(5) { left: 66%; height: 46%; width: 38%; animation-delay: -0.75s; }
 @keyframes trap-overlay-life {
   from, to { opacity: 1; }
 }
