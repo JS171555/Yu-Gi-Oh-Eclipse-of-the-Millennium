@@ -179,17 +179,16 @@ export function DeckEditor({ onBack, backLabel = 'Voltar ao menu' }: { onBack: (
 
   return (
     <main
-      className={`deck-editor${leaving ? ' is-leaving' : ''}`}
+      className={`dk-screen profile-screen${leaving ? ' is-leaving' : ''}`}
       data-testid="deck-editor"
       aria-label="Editar Deck"
     >
-      <div className="deck-editor__landscape" aria-hidden="true" />
-      <div className="deck-editor__vignette" aria-hidden="true" />
-
-      <header className="screen-header deck-editor__header">
+      <div className="profile-screen__backdrop" aria-hidden="true" />
+      <div className="profile-shell dk-shell">
+      <header className="screen-header profile-header">
         <button
           type="button"
-          className="deck-editor__back btn-ghost btn-menu-return screen-return"
+          className="btn-ghost btn-menu-return screen-return dk-back"
           onClick={handleBack}
           disabled={leaving}
           aria-label={backLabel}
@@ -198,22 +197,22 @@ export function DeckEditor({ onBack, backLabel = 'Voltar ao menu' }: { onBack: (
           <ArrowLeft size={18} aria-hidden />
           <span>{backLabel}</span>
         </button>
-        <h1 className="screen-title deck-editor__title">DECK</h1>
+        <h1 className="screen-title profile-heading">DECK</h1>
       </header>
 
-      <div className="deck-editor__body">
-        <section className="deck-panel deck-panel--collection" aria-label="Cartas dropadas e coleção" data-testid="deck-collection">
-          <header className="deck-panel__header">
+      <div className="dk-body">
+        <section className="dk-panel dk-panel--collection" aria-label="Cartas dropadas e coleção" data-testid="deck-collection">
+          <header className="dk-head">
             <h2>{tab === 'drops' ? 'COLEÇÃO' : 'TODAS AS CARTAS'}</h2>
           </header>
 
-          <div className="deck-panel__toolbar">
-            <div className="deck-tabs" role="tablist" aria-label="Filtrar coleção">
+          <div className="dk-toolbar">
+            <div className="dk-tabs" role="tablist" aria-label="Filtrar coleção">
               <button
                 type="button"
                 role="tab"
                 aria-selected={tab === 'drops'}
-                className={`deck-tab${tab === 'drops' ? ' is-active' : ''}`}
+                className={`dk-tab${tab === 'drops' ? ' is-active' : ''}`}
                 onClick={() => setTab('drops')}
                 data-testid="deck-tab-drops"
               >
@@ -223,14 +222,14 @@ export function DeckEditor({ onBack, backLabel = 'Voltar ao menu' }: { onBack: (
                 type="button"
                 role="tab"
                 aria-selected={tab === 'all'}
-                className={`deck-tab${tab === 'all' ? ' is-active' : ''}`}
+                className={`dk-tab${tab === 'all' ? ' is-active' : ''}`}
                 onClick={() => setTab('all')}
                 data-testid="deck-tab-all"
               >
                 Todas <span>{Object.keys(owned).length}</span>
               </button>
             </div>
-            <label className="deck-sort">
+            <label className="dk-sort">
               <select
                 value={collectionSort}
                 onChange={(event) => setCollectionSort(event.target.value as SortMode)}
@@ -243,9 +242,9 @@ export function DeckEditor({ onBack, backLabel = 'Voltar ao menu' }: { onBack: (
             </label>
           </div>
 
-          <div className="deck-panel__list deck-collection-list" role="list">
+          <div className="dk-list dk-collection" role="list">
             {ownedCards.length === 0 ? (
-              <div className="deck-empty" data-testid="deck-collection-empty">
+              <div className="dk-empty" data-testid="deck-collection-empty">
                 {tab === 'drops' ? (
                   <>
                     <strong>Nenhuma carta dropada ainda.</strong>
@@ -268,49 +267,49 @@ export function DeckEditor({ onBack, backLabel = 'Voltar ao menu' }: { onBack: (
                 <button
                   type="button"
                   key={card.id}
-                  className={`deck-collection-row${canAdd ? '' : ' is-disabled'}${isFresh ? ' is-new' : ''}`}
+                  className={`dk-row${canAdd ? '' : ' is-disabled'}${isFresh ? ' is-new' : ''}`}
                   onClick={() => { acknowledgeNew(card.id); if (canAdd) addCard(card); }}
                   aria-disabled={!canAdd || undefined}
                   data-testid={`deck-card-${card.id}`}
                   aria-label={`Adicionar ${card.name}. Possui ${ownedCopies}; ${inDeck} no deck.`}
                   title={supported ? undefined : 'Efeito ainda não implementado nesta demo'}
                 >
-                  <span className="deck-collection-row__art">
+                  <span className="dk-row__art">
                     <CardView cardId={card.id} showIcons={false} />
                   </span>
-                  <span className="deck-collection-row__copy">
+                  <span className="dk-row__copy">
+                    {isFresh ? <span className="dk-tag dk-tag--new" data-testid={`deck-new-${card.id}`}>NOVA</span> : null}
                     <strong>{card.name}</strong>
                     <small>
                       {KIND_PT[card.kind]}
                       {card.kind === 'monster' ? ` · ${card.type} · ${card.atk}/${card.def}` : ''}
                     </small>
-                    {!supported ? <em className="deck-collection-row__unsupported">NÃO JOGÁVEL NA DEMO</em> : null}
+                    {!supported ? <em className="dk-row__warn">NÃO JOGÁVEL NA DEMO</em> : null}
                   </span>
-                  <span className="deck-collection-row__counts">
-                    {dropped > 0 ? <b className="deck-drop-badge">DROP ×{dropped}</b> : null}
+                  <span className="dk-row__counts">
+                    {dropped > 0 ? <b className="dk-tag dk-tag--drop">DROP ×{dropped}</b> : null}
                     <span>×{ownedCopies}</span>
                     {inDeck > 0 ? <small>{inDeck}/{MAX_COPIES} no deck</small> : null}
                   </span>
-                  <span className="deck-collection-row__add" aria-hidden>
+                  <span className="dk-row__add" aria-hidden>
                     {inDeck > 0 ? <Minus size={14} /> : <Plus size={15} />}
                   </span>
-                  {isFresh ? <span className="deck-new-badge" data-testid={`deck-new-${card.id}`}>NOVA</span> : null}
                 </button>
               );
             })}
           </div>
         </section>
 
-        <section className="deck-panel deck-panel--deck" aria-label="Seu deck" data-testid="deck-list">
-          <header className="deck-panel__header">
+        <section className="dk-panel dk-panel--deck" aria-label="Seu deck" data-testid="deck-list">
+          <header className="dk-head">
             <h2>SEU DECK</h2>
-            <span className={`deck-panel__badge${draft.length === DECK_SIZE ? ' is-complete' : ''}`} data-testid="deck-count">
+            <span className={`dk-count${draft.length === DECK_SIZE ? ' is-complete' : ''}`} data-testid="deck-count">
               {draft.length}<small> / {DECK_SIZE}</small>
             </span>
           </header>
 
-          <div className="deck-panel__toolbar">
-            <label className="deck-sort">
+          <div className="dk-toolbar">
+            <label className="dk-sort">
               <select
                 value={deckSort}
                 onChange={(event) => setDeckSort(event.target.value as SortMode)}
@@ -322,10 +321,10 @@ export function DeckEditor({ onBack, backLabel = 'Voltar ao menu' }: { onBack: (
                 <option value="atk">ATK</option>
               </select>
             </label>
-            <div className="deck-deck-actions">
+            <div className="dk-actions">
               <button
                 type="button"
-                className="btn-ghost deck-small-button"
+                className="friends-btn dk-btn"
                 onClick={handleRestoreStarter}
                 data-testid="deck-restore-starter"
               >
@@ -333,7 +332,7 @@ export function DeckEditor({ onBack, backLabel = 'Voltar ao menu' }: { onBack: (
               </button>
               <button
                 type="button"
-                className="btn-ghost deck-small-button"
+                className="friends-btn dk-btn is-danger"
                 onClick={clearDeck}
                 disabled={draft.length === 0}
                 data-testid="deck-clear"
@@ -343,7 +342,7 @@ export function DeckEditor({ onBack, backLabel = 'Voltar ao menu' }: { onBack: (
             </div>
           </div>
 
-          <div className="deck-validation" aria-live="polite">
+          <div className="dk-status" aria-live="polite">
             {errors.length === 0 ? (
               <span className="is-ok">Deck válido</span>
             ) : (
@@ -351,9 +350,9 @@ export function DeckEditor({ onBack, backLabel = 'Voltar ao menu' }: { onBack: (
             )}
           </div>
 
-          <div className="deck-panel__list deck-grid" role="list">
+          <div className="dk-list dk-grid" role="list">
             {sortedDraft.length === 0 ? (
-              <div className="deck-empty">
+              <div className="dk-empty">
                 <strong>Seu deck está vazio.</strong>
                 <span>Toque em uma carta da coleção para adicioná-la.</span>
               </div>
@@ -361,22 +360,23 @@ export function DeckEditor({ onBack, backLabel = 'Voltar ao menu' }: { onBack: (
                 <button
                   type="button"
                   key={tileKey}
-                  className="deck-tile"
+                  className="dk-tile"
                   onClick={() => removeAt(originalIndex)}
                   aria-label={`Remover ${card.name} do deck`}
                   data-testid={`deck-remove-${card.id}`}
                   title={`Remover ${card.name}`}
                 >
                   <CardView cardId={card.id} showIcons={false} />
-                  <span className="deck-tile__remove" aria-hidden><X size={12} /></span>
+                  <span className="dk-tile__x" aria-hidden><X size={12} /></span>
                 </button>
             ))}
           </div>
         </section>
       </div>
+      </div>
 
       {notice ? (
-        <div key={notice} className="deck-editor__notice" role="status" aria-live="polite">
+        <div key={notice} className="dk-notice" role="status" aria-live="polite">
           {notice}
         </div>
       ) : null}

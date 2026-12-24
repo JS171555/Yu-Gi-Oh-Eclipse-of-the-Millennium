@@ -131,7 +131,7 @@ Não encadeie com `;` depois de um comando que pode falhar — use `&&` para par
 | --- | --- | --- |
 | Regra de combate, fusão, ritual, efeito de carta | `src/engine/` (`battleRules.ts`, `fusionEngine.ts`, `cardEffects.ts`, `turnManager.ts`…) | Teste com seed fixa. Regenerar bundle PvP. |
 | Comportamento da IA | `src/ai/` (`decisionEngine.ts`, `strategy.ts`, `opponentAI.ts`) | Sempre deixe `end-turn` como saída. |
-| Deck, coleção, validação de 40 cartas | `src/store/collectionStore.ts`, `src/engine/deckManager.ts`, `src/components/DeckEditor.tsx` | |
+| Deck, coleção, validação de 40 cartas | `src/store/collectionStore.ts`, `src/engine/deckManager.ts`, `src/components/DeckEditor.tsx`, `src/deck-editor.css` (classes `dk-*`) | Visual no padrão Perfil/Amigos; não reutilize `.deck-*` (removido). |
 | Recompensas / drops de duelista | `src/engine/drops.ts`, `data-source/` e `src/data/drops.json` | Dartz (id 42): migração `shop_dartz_drops*.sql` junto. |
 | Menu principal, botões, animação de entrada | `src/components/TitleScreen.tsx`, regras `.main-menu__*` em `src/index.css` e `src/controls.css` | Cuidado com classes legadas duplicadas (seção 21). |
 | Roteamento de telas / fluxo narrativo | `src/App.tsx`, `src/ui/storyFlow.ts` | `openingStep` + `duelOriginRef`. |
@@ -246,7 +246,7 @@ Supabase (Auth + Postgres + RLS + RPCs)  ◄── só via funções (`rpc`) par
 
 ### Ordem global do CSS (`src/main.tsx`)
 
-`index.css` → `duel-field.css` → `controls.css` → `online-pvp-adjustments.css` → `ranked.css` → `pvp-screens.css` → `special-events.css` → `shop.css` → `exit-loading.css` → `profile.css` → `friends.css` → `settings.css` → `legal.css`. (`dartz-sky.css` é importado pelo próprio `DartzStarrySky.tsx`.)
+`index.css` → `duel-field.css` → `controls.css` → `online-pvp-adjustments.css` → `ranked.css` → `pvp-screens.css` → `special-events.css` → `shop.css` → `exit-loading.css` → `profile.css` → `friends.css` → `settings.css` → `deck-editor.css` → `legal.css`. (`dartz-sky.css` é importado pelo próprio `DartzStarrySky.tsx`.)
 
 A regra de **mesma especificidade**: o ficheiro importado depois vence. Antes de criar um seletor, procure se ele já existe nos ficheiros anteriores (`grep -rn "nome-da-classe" src/*.css`).
 
@@ -472,7 +472,7 @@ npm run data:build && git diff --stat -- src/data && npx vitest run
 
 ## 15. Interface: CSS, sistema visual, animações, PWA
 
-### Sistema visual das telas "modernas" (Perfil, Amigos, Card Shop, Configurações)
+### Sistema visual das telas "modernas" (Perfil, Amigos, Card Shop, Configurações, Deck)
 
 Todas compartilham a mesma linguagem: **superfícies planas, linhas de 1 px, dourado `#e7c772` como único acento, espaçamentos em múltiplos de 4 px**.
 
