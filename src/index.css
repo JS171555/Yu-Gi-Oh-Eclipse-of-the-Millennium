@@ -5344,3 +5344,93 @@ html[data-motion='reduced'] .millennium-welcome__actions { animation-duration: 1
 }
 :root[data-motion='reduced'] .main-menu-screen.is-reveal :is(.main-menu__brand, .main-menu__circular-nav, .main-menu__utility, .main-menu__corner, .main-menu__xmas-gift) { animation: none; }
 .main-menu-screen.is-reveal .main-menu__stars-slot { animation: entry-fade 520ms ease 760ms backwards; }
+
+/* ---------- Enfeites de Natal: botões superiores e menu circular como bolas penduradas ----------
+   Só decoração: pseudo-elementos absolutos (não mudam tamanho nem posição de nada) e a propriedade
+   individual `rotate` (não conflita com transform/translate/scale das outras animações). */
+@keyframes menu-ornament-swing {
+  0% { rotate: 0deg; animation-timing-function: cubic-bezier(.33, 0, .67, 1); }
+  25% { rotate: var(--sw, 2deg); animation-timing-function: cubic-bezier(.33, 0, .67, 1); }
+  50% { rotate: 0deg; animation-timing-function: cubic-bezier(.33, 0, .67, 1); }
+  75% { rotate: calc(var(--sw, 2deg) * -1); animation-timing-function: cubic-bezier(.33, 0, .67, 1); }
+  100% { rotate: 0deg; }
+}
+
+/* Botões superiores: bolinhas coloridas com brilho, cápsula dourada e fio. */
+.main-menu-screen .main-menu__utility {
+  --orn-a: #a8782a; --orn-b: #3a2608;
+  background:
+    radial-gradient(ellipse 36% 22% at 31% 21%, rgba(255, 255, 255, .6), rgba(255, 255, 255, 0) 100%),
+    radial-gradient(circle at 50% 118%, rgba(255, 255, 255, .2), rgba(255, 255, 255, 0) 55%),
+    radial-gradient(circle at 38% 30%, var(--orn-a), var(--orn-b) 76%);
+  box-shadow: inset 0 -4px 7px rgba(0, 0, 0, .38), inset 0 1px 2px rgba(255, 255, 255, .25), 0 0 14px color-mix(in srgb, var(--orn-a) 42%, transparent), 0 6px 14px rgba(0, 0, 0, .45);
+  transform-origin: 50% -24px;
+  animation: menu-ornament-swing var(--dur, 5s) linear var(--dl, 0s) infinite;
+}
+.main-menu-screen .main-menu__utility.is-deck { --orn-a: #b88a30; --orn-b: #3f2a08; --sw: 2.2deg; --dur: 5.2s; --dl: 0s; }
+.main-menu-screen .main-menu__utility.is-profile { --orn-a: #cf3340; --orn-b: #4e0a13; --sw: 2.6deg; --dur: 4.4s; --dl: .5s; }
+.main-menu-screen .main-menu__utility.is-friends { --orn-a: #2a9a60; --orn-b: #062b1b; --sw: 2.3deg; --dur: 5.8s; --dl: 1.1s; }
+.main-menu-screen .main-menu__utility.is-oracle { --orn-a: #4378cc; --orn-b: #0b1f48; --sw: 2.5deg; --dur: 4.8s; --dl: .3s; }
+.main-menu-screen .main-menu__utility.is-settings { --orn-a: #98a5b8; --orn-b: #232a36; --sw: 2.1deg; --dur: 5.4s; --dl: 1.4s; }
+.main-menu-screen .main-menu__utility.is-logout { --orn-a: #a8305a; --orn-b: #380a1d; --sw: 2.4deg; --dur: 4.2s; --dl: .8s; }
+.main-menu-screen .main-menu__utility:active:not(:disabled) { transform-origin: 50% 50%; }
+.main-menu__utility::before {
+  position: absolute;
+  bottom: calc(100% - 2px);
+  left: 50%;
+  width: 14px;
+  height: 26px;
+  translate: -50% 0;
+  content: '';
+  background:
+    linear-gradient(90deg, #7a5214, #ffeaa6 34%, #e3b04b 64%, #724b0f) center bottom / 14px 4px no-repeat,
+    linear-gradient(90deg, #8a5d18, #fff0b8 40%, #d9a83f 70%, #7a5112) center bottom 4px / 8px 3px no-repeat,
+    linear-gradient(180deg, rgba(240, 222, 175, .15), rgba(240, 222, 175, .95) 50%) center top / 1px 19px no-repeat;
+  filter: drop-shadow(0 1px 1px rgba(0, 0, 0, .55));
+  pointer-events: none;
+}
+
+/* Menu circular: a bola grande pendurada por um fio que se perde no alto. */
+.main-menu__orb-wrap {
+  --orb-inset: 29px; --orb-string: 66px;
+  transform-origin: 50% calc(var(--orb-inset) - var(--orb-string));
+  animation: menu-ornament-swing 7.2s linear 1.2s infinite;
+  --sw: 1.2deg;
+}
+.main-menu__orb-wrap::before {
+  position: absolute;
+  z-index: 2;
+  bottom: calc(100% - var(--orb-inset) - 3px);
+  left: 50%;
+  width: 30px;
+  height: calc(var(--orb-string) + 3px);
+  translate: -50% 0;
+  content: '';
+  background:
+    linear-gradient(90deg, #7a5214, #ffeaa6 34%, #e3b04b 64%, #724b0f) center bottom / 30px 8px no-repeat,
+    linear-gradient(90deg, #8a5d18, #fff0b8 40%, #d9a83f 70%, #7a5112) center bottom 8px / 18px 6px no-repeat,
+    linear-gradient(180deg, rgba(240, 222, 175, .1), rgba(240, 222, 175, .95) 45%) center top / 2px calc(100% - 14px) no-repeat;
+  filter: drop-shadow(0 2px 2px rgba(0, 0, 0, .55));
+  pointer-events: none;
+}
+/* Reflexo de vidro e luz de fundo da bola. */
+.main-menu__orb-option::after {
+  position: absolute;
+  z-index: 3;
+  inset: 0;
+  border-radius: 50%;
+  content: '';
+  background:
+    radial-gradient(ellipse 30% 17% at 31% 15%, rgba(255, 255, 255, .44), rgba(255, 255, 255, 0) 100%),
+    radial-gradient(circle at 50% 120%, rgba(255, 224, 150, .14), rgba(255, 224, 150, 0) 52%);
+  pointer-events: none;
+}
+@media (max-width: 600px) { .main-menu__orb-wrap { --orb-inset: 21px; --orb-string: 50px; } }
+@media (max-width: 420px) { .main-menu__orb-wrap { --orb-inset: 17px; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .main-menu-screen .main-menu__utility, .main-menu__orb-wrap { animation: none; }
+}
+:root[data-motion='reduced'] .main-menu-screen :is(.main-menu__utility, .main-menu__orb-wrap),
+:root[data-effects='reduced'] .main-menu-screen :is(.main-menu__utility, .main-menu__orb-wrap),
+:root[data-effects='off'] .main-menu-screen :is(.main-menu__utility, .main-menu__orb-wrap) { animation: none; }
