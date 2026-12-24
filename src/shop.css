@@ -100,9 +100,22 @@
 /* Destaque: só um filete dourado e uma etiqueta discreta */
 .shop-tile.is-featured { border-color: var(--pf-gold-soft); background: rgba(231, 199, 114, .04); }
 .shop-tile.is-featured .shop-tile__stage { padding-top: 34px; }
+/* Destaque especial: borda dourada em luz giratória, brilho pulsante, varredura de luz e etiqueta cintilante */
+@property --shop-spin { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
+.shop-tile.is-featured { border-color: transparent; background: radial-gradient(120% 70% at 50% 0%, rgba(255, 214, 120, .2), rgba(231, 199, 114, .05) 60%), rgba(18, 15, 8, .9); box-shadow: 0 0 22px rgba(255, 200, 90, .28), 0 0 60px rgba(255, 190, 70, .12); animation: shop-tile-in 300ms cubic-bezier(.2, .72, .24, 1) both, shop-feat-glow 2.8s ease-in-out 300ms infinite; }
+.shop-tile.is-featured::before { content: ''; position: absolute; z-index: 2; inset: 0; padding: 2px; border-radius: inherit; pointer-events: none; background: conic-gradient(from var(--shop-spin), #7a5a1c, #ffe9a6 12%, #e7c772 24%, #7a5a1c 40%, #7a5a1c 60%, #fff3c4 74%, #e7c772 86%, #7a5a1c); -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; animation: shop-feat-spin 4.5s linear infinite; }
+.shop-tile.is-featured::after { content: ''; position: absolute; z-index: 1; inset: -20% auto -20% -60%; width: 40%; pointer-events: none; background: linear-gradient(100deg, transparent, rgba(255, 240, 190, .28), transparent); transform: skewX(-18deg); animation: shop-feat-sheen 4.2s ease-in-out 1s infinite; }
+.shop-tile.is-featured:hover { box-shadow: 0 0 28px rgba(255, 200, 90, .42), 0 0 70px rgba(255, 190, 70, .2); }
+.shop-tile.is-featured .shop-tile__art { filter: drop-shadow(0 0 14px rgba(255, 205, 100, .45)) drop-shadow(0 6px 10px rgba(0, 0, 0, .5)); }
+.shop-tile.is-featured .shop-tile__ribbon { border: 0; color: #17120a; background: linear-gradient(110deg, #c99a35, #ffe9a6 45%, #e7c772 60%, #c99a35); background-size: 200% 100%; box-shadow: 0 0 12px rgba(255, 205, 100, .55); animation: shop-feat-tag 2.6s linear infinite; }
+@keyframes shop-feat-spin { to { --shop-spin: 360deg; } }
+@keyframes shop-feat-glow { 0%, 100% { box-shadow: 0 0 18px rgba(255, 200, 90, .22), 0 0 48px rgba(255, 190, 70, .08); } 50% { box-shadow: 0 0 28px rgba(255, 205, 100, .45), 0 0 70px rgba(255, 190, 70, .2); } }
+@keyframes shop-feat-sheen { 0% { left: -60%; } 40%, 100% { left: 130%; } }
+@keyframes shop-feat-tag { to { background-position: -200% 0; } }
 .shop-tile__ribbon { position: absolute; z-index: 2; top: 10px; left: 10px; padding: 4px 9px; border: 1px solid var(--pf-gold-soft); border-radius: 999px; color: var(--pf-gold); background: rgba(7, 8, 13, .78); font: 700 9px/1 var(--font-display); letter-spacing: .14em; text-transform: uppercase; }
 /* Compra concluída */
 .shop-tile.is-bought { border-color: var(--pf-gold); }
+.shop-tile.is-featured.is-bought { border-color: transparent; }
 .shop-tile.is-bought .shop-tile__art { animation: shop-bought-art 420ms cubic-bezier(.2, .8, .2, 1); }
 .shop-tile__badge { position: absolute; z-index: 3; bottom: 8px; left: 50%; padding: 5px 12px; border-radius: 999px; color: #17120a; background: var(--pf-gold); font: 800 9.5px/1 var(--font-display); letter-spacing: .12em; text-transform: uppercase; white-space: nowrap; transform: translateX(-50%); animation: shop-badge 1500ms ease both; }
 @keyframes shop-bought-art { 0% { transform: scale(.94); } 60% { transform: scale(1.03); } 100% { transform: none; } }
@@ -214,9 +227,9 @@ p.shop-empty { margin: 0 auto; }
   .shop-admin__actions .shop-btn { flex: 1; }
   .shop-dialog__panel { padding: 22px 18px 18px; }
 }
-@media (hover: none) { .shop-tile:hover { border-color: var(--pf-line); } .shop-tile.is-featured:hover { border-color: var(--pf-gold-soft); } }
+@media (hover: none) { .shop-tile:hover { border-color: var(--pf-line); } .shop-tile.is-featured:hover { border-color: transparent; } }
 @media (prefers-reduced-motion: reduce) {
-  .shop-screen, .shop-notice, .shop-dialog, .shop-dialog__panel, .shop-skeleton__tile, .shop-tile, .shop-tile.is-bought .shop-tile__art, .shop-tile__badge, .shop-balance__icon.is-pulse { animation: none !important; }
+  .shop-screen, .shop-notice, .shop-dialog, .shop-dialog__panel, .shop-skeleton__tile, .shop-tile, .shop-tile.is-bought .shop-tile__art, .shop-tile__badge, .shop-tile.is-featured, .shop-tile.is-featured::before, .shop-tile.is-featured::after, .shop-tile.is-featured .shop-tile__ribbon, .shop-balance__icon.is-pulse { animation: none !important; }
   .shop-btn, .shop-chip, .shop-tabs button, .shop-tabs button::after { transition: none; }
 }
 html[data-motion='reduced'] .shop-screen, html[data-motion='reduced'] .shop-tile, html[data-motion='reduced'] .shop-dialog__panel { animation: none !important; }
