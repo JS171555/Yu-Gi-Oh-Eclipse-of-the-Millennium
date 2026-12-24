@@ -7,6 +7,7 @@ import { useNewCardsStore } from '../store/newCardsStore';
 import { hasUnseenShopCards, useShopAlertStore } from '../store/shopAlertStore';
 import { useShopStore } from '../shop/shopStore';
 import { StarsBalance } from './shop/StarsBalance';
+import { useMediaQuery } from '../ui/hooks';
 import { useRememberedState } from '../ui/useScreenMemory';
 import { TempleOrbBackdrop } from './TempleOrbBackdrop';
 import { PyramidOrbBackdrop } from './PyramidOrbBackdrop';
@@ -223,10 +224,37 @@ export function TitleScreen({ onStart, onDeck, onOpenFreeDuel, onOpenSpecialEven
   const selectedIconSrc = shownOption.icon;
 
   // Saldo de Stars: renderizado logo abaixo do botão de sair (ver .main-menu__logout-wrap em controls.css).
+  // Em retrato no celular o logo aparece: SHOP e EXTRA ficam pendurados nele, acima do menu circular.
+  const hangCorners = useMediaQuery('(max-width: 767px) and (orientation: portrait)');
   const starsCounter = isAuth || !user || shopStatus !== 'ready' ? null : (
     <div className="main-menu__stars-slot">
       <StarsBalance stars={shopStars} label="Seu saldo" />
     </div>
+  );
+
+  const cornerButtons = (
+    <>
+          <button
+            type="button"
+            className="main-menu__corner main-menu__corner--left is-card-shop"
+            onClick={openCardShop}
+            disabled={leavingTarget !== null || optionLaunching || exiting || !onOpenCardShop}
+            aria-label={shopAlert ? 'Card Shop (cartas novas)' : 'Card Shop'}
+            data-testid="menu-card-shop"
+          >
+            <span className="main-menu__corner-ring"><img src={SHOP_OPTION.icon} alt="" width={58} height={58} draggable={false} decoding="async" /><span className="main-menu__corner-label">SHOP</span>{shopAlert ? <i className="main-menu__alert" data-testid="menu-card-shop-alert" aria-hidden="true" /> : null}</span>
+          </button>
+          <button
+            type="button"
+            className="main-menu__corner main-menu__corner--right is-special-events"
+            onClick={launchSpecialEvents}
+            disabled={leavingTarget !== null || optionLaunching || exiting}
+            aria-label="Extra: eventos especiais"
+            data-testid="menu-special-events"
+          >
+            <span className="main-menu__corner-ring"><img src={EXTRA_OPTION.icon} alt="" width={58} height={58} draggable={false} decoding="async" /><span className="main-menu__corner-label">EXTRA</span></span>
+          </button>
+    </>
   );
 
   return (
@@ -274,30 +302,7 @@ export function TitleScreen({ onStart, onDeck, onOpenFreeDuel, onOpenSpecialEven
           })}
         </div>
       )}
-      {isAuth ? null : (
-        <>
-          <button
-            type="button"
-            className="main-menu__corner main-menu__corner--left is-card-shop"
-            onClick={openCardShop}
-            disabled={leavingTarget !== null || optionLaunching || exiting || !onOpenCardShop}
-            aria-label={shopAlert ? 'Card Shop (cartas novas)' : 'Card Shop'}
-            data-testid="menu-card-shop"
-          >
-            <span className="main-menu__corner-ring"><img src={SHOP_OPTION.icon} alt="" width={58} height={58} draggable={false} decoding="async" /><span className="main-menu__corner-label">SHOP</span>{shopAlert ? <i className="main-menu__alert" data-testid="menu-card-shop-alert" aria-hidden="true" /> : null}</span>
-          </button>
-          <button
-            type="button"
-            className="main-menu__corner main-menu__corner--right is-special-events"
-            onClick={launchSpecialEvents}
-            disabled={leavingTarget !== null || optionLaunching || exiting}
-            aria-label="Extra: eventos especiais"
-            data-testid="menu-special-events"
-          >
-            <span className="main-menu__corner-ring"><img src={EXTRA_OPTION.icon} alt="" width={58} height={58} draggable={false} decoding="async" /><span className="main-menu__corner-label">EXTRA</span></span>
-          </button>
-        </>
-      )}
+      {isAuth || hangCorners ? null : cornerButtons}
 
       {isAuth || !onOpenChristmasGift ? null : (
         <button
@@ -317,7 +322,7 @@ export function TitleScreen({ onStart, onDeck, onOpenFreeDuel, onOpenSpecialEven
 
       <div className="main-menu__layout">
         <section className="main-menu__panel" aria-label={isAuth ? 'Autenticação' : 'Seleção de modos de jogo'}>
-          <header className="main-menu__brand">
+          <header className={`main-menu__brand${!isAuth && hangCorners ? ' has-hang' : ''}`}>
             <p className="main-menu__eyebrow">DUEL ACADEMY · 2000 BC</p>
             <h1>
               <img
@@ -326,6 +331,7 @@ export function TitleScreen({ onStart, onDeck, onOpenFreeDuel, onOpenSpecialEven
                 decoding="async"
               />
             </h1>
+            {!isAuth && hangCorners ? <div className="main-menu__hang">{cornerButtons}</div> : null}
             <p className="main-menu__caption">ENTER THE SHADOWS · WRITE YOUR LEGEND</p>
           </header>
           <div className={`main-menu__stage${stageLeaving ? ' is-stage-leaving' : ''}`} inert={stageLeaving}>
