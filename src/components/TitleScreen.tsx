@@ -70,6 +70,14 @@ export function TitleScreen({ onStart, onDeck, onOpenFreeDuel, onOpenSpecialEven
   const [shownStage, setShownStage] = useState(stage);
   const [isEntering] = useState(entering);
   const swappedRef = useRef(false);
+  // Entrada suave dos elementos do menu: só na entrada vinda da logo ou quando o login dá lugar ao menu
+  // (voltar de outras telas continua sem animar). A classe sai ao terminar, liberando will-change.
+  const [reveal, setReveal] = useState(entering && shownStage === 'menu');
+  useEffect(() => {
+    if (!reveal) return undefined;
+    const timer = window.setTimeout(() => setReveal(false), 2000);
+    return () => window.clearTimeout(timer);
+  }, [reveal]);
   // Mantém o login montado enquanto a animação de saída acontece.
   const lastAuthRef = useRef<ReactNode>(authContent);
   if (authContent) lastAuthRef.current = authContent;
@@ -128,6 +136,7 @@ export function TitleScreen({ onStart, onDeck, onOpenFreeDuel, onOpenSpecialEven
     const timer = window.setTimeout(() => {
       swappedRef.current = true;
       setShownStage(stage);
+      if (stage === 'menu') setReveal(true);
     }, shouldReduceMotion() ? 0 : STAGE_EXIT_MS);
     return () => window.clearTimeout(timer);
   }, [stage, shownStage]);
@@ -213,7 +222,7 @@ export function TitleScreen({ onStart, onDeck, onOpenFreeDuel, onOpenSpecialEven
 
   return (
     <main
-      className={`main-menu-screen${isEntering ? ' is-entering' : ''}${isAuth ? ' is-auth' : ''}${isEntering || isAuth || swappedRef.current ? ' is-animated' : ''}${leavingTarget ? ` is-leaving is-${leavingTarget}-leaving` : ''}${optionLaunching ? ' is-option-launching' : ''}${exiting ? ' is-exiting' : ''}`}
+      className={`main-menu-screen${isEntering ? ' is-entering' : ''}${reveal && !isAuth ? ' is-reveal' : ''}${isAuth ? ' is-auth' : ''}${isEntering || isAuth || swappedRef.current ? ' is-animated' : ''}${leavingTarget ? ` is-leaving is-${leavingTarget}-leaving` : ''}${optionLaunching ? ' is-option-launching' : ''}${exiting ? ' is-exiting' : ''}`}
       data-testid={isAuth ? 'auth-screen' : 'main-menu'}
       aria-label={isAuth ? 'Entrada do jogo' : 'Menu principal'}
     >

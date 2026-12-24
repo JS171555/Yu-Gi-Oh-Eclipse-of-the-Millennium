@@ -20,6 +20,17 @@ describe('fluxo do menu principal e abertura do duelo', () => {
     expect(markup.indexOf('main-menu__orb-temple')).toBeLessThan(markup.indexOf('main-menu__orb-mark'));
   });
 
+  it('anima a entrada do menu com a classe is-reveal e a respeita nas regras de movimento reduzido', async () => {
+    const markup = renderToStaticMarkup(createElement(TitleScreen, { ...menuProps(), entering: true }));
+    expect(markup).toContain('main-menu-screen is-entering is-reveal');
+    expect(renderToStaticMarkup(createElement(TitleScreen, menuProps()))).not.toContain('is-reveal');
+    const { readFileSync } = await import('node:fs');
+    const css = readFileSync('src/index.css', 'utf8');
+    expect(css).toContain('.main-menu-screen.is-reveal .main-menu__circular-nav');
+    expect(css).toMatch(/prefers-reduced-motion: reduce\) \{\s*\.main-menu-screen\.is-reveal/);
+    expect(css).toContain(":root[data-motion='reduced'] .main-menu-screen.is-reveal");
+  });
+
   it('exibe a marca e a navegação circular com as nove opções na ordem correta', () => {
     const markup = renderToStaticMarkup(createElement(TitleScreen, menuProps()));
     const buttons = [...markup.matchAll(/<button\b[^>]*>/g)].map(([button]) => button);
