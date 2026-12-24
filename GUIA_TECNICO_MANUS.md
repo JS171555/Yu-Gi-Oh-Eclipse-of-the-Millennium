@@ -1,654 +1,675 @@
 # Guia técnico — Yu-Gi-Oh! Eclipse of the Millennium
 
-Este documento descreve o código que está no repositório. Use-o antes de alterar o motor, os stores, o fluxo de telas, o PvP ou a persistência. Quando uma regra deste guia entrar em conflito com o código, confirme primeiro o comportamento atual nos ficheiros indicados e atualize este documento junto com a alteração estrutural.
+Guia para **qualquer pessoa ou IA** que vá alterar, corrigir ou estender o projeto. Ele descreve o código que está no repositório. Quando uma regra daqui conflitar com o código, **o código vence**: confirme no ficheiro e corrija este guia no mesmo commit.
+
+> **Leitura mínima (2 minutos):** seções 1, 2 e 3. Depois use a seção 4 ("Quero mexer em… → vá para…") como índice e abra só o que a tarefa pedir.
 
 ## Sumário
 
-1. [Regras de manutenção](#1-regras-de-manutenção)
-2. [Estado atual do produto](#2-estado-atual-do-produto)
-3. [Stack, requisitos e comandos](#3-stack-requisitos-e-comandos)
-4. [Arquitetura e organização dos ficheiros](#4-arquitetura-e-organização-dos-ficheiros)
-5. [Fluxo da aplicação e telas](#5-fluxo-da-aplicação-e-telas)
-6. [Motor de duelo e mecânicas](#6-motor-de-duelo-e-mecânicas)
-7. [IA, deck, coleção e recompensas](#7-ia-deck-coleção-e-recompensas)
-8. [Autenticação, sincronização e persistência](#8-autenticação-sincronização-e-persistência)
-9. [Online PvP e WebSocket](#9-online-pvp-e-websocket)
-10. [Dados gerados](#10-dados-gerados)
-11. [Interface, animações, responsividade e PWA](#11-interface-animações-responsividade-e-pwa)
-12. [Vercel e Render](#12-vercel-e-render)
-13. [Diagnóstico](#13-diagnóstico)
-14. [Receitas de manutenção](#14-receitas-de-manutenção)
-15. [Testes e checklist](#15-testes-e-checklist)
-16. [Problemas conhecidos e limites](#16-problemas-conhecidos-e-limites)
-17. [Licenças e marcas](#17-licenças-e-marcas)
+1. [Resumo em 60 segundos](#1-resumo-em-60-segundos)
+2. [Regras de ouro (invariantes)](#2-regras-de-ouro-invariantes)
+3. [Como trabalhar: fluxo e verificação](#3-como-trabalhar-fluxo-e-verificação)
+4. [Quero mexer em… → vá para…](#4-quero-mexer-em--vá-para)
+5. [Stack, requisitos, comandos e variáveis de ambiente](#5-stack-requisitos-comandos-e-variáveis-de-ambiente)
+6. [Arquitetura e organização dos ficheiros](#6-arquitetura-e-organização-dos-ficheiros)
+7. [Fluxo da aplicação e telas](#7-fluxo-da-aplicação-e-telas)
+8. [Motor de duelo](#8-motor-de-duelo)
+9. [IA, deck, coleção e recompensas](#9-ia-deck-coleção-e-recompensas)
+10. [Autenticação, sincronização e persistência local](#10-autenticação-sincronização-e-persistência-local)
+11. [Supabase: migrações, RPCs e segurança](#11-supabase-migrações-rpcs-e-segurança)
+12. [Sistemas de produto: Shop, Ranqueado, Amigos, Perfil, Presente, Eventos, Legal](#12-sistemas-de-produto)
+13. [Online PvP e WebSocket](#13-online-pvp-e-websocket)
+14. [Dados gerados e cartas de expansão](#14-dados-gerados-e-cartas-de-expansão)
+15. [Interface: CSS, sistema visual, animações, PWA](#15-interface-css-sistema-visual-animações-pwa)
+16. [Deploy: Vercel, Render e Supabase](#16-deploy-vercel-render-e-supabase)
+17. [Diagnóstico de problemas](#17-diagnóstico-de-problemas)
+18. [Receitas de manutenção](#18-receitas-de-manutenção)
+19. [Testes e verificação visual](#19-testes-e-verificação-visual)
+20. [Checklist antes do commit](#20-checklist-antes-do-commit)
+21. [Armadilhas já encontradas](#21-armadilhas-já-encontradas)
+22. [Problemas conhecidos e limites](#22-problemas-conhecidos-e-limites)
+23. [Glossário](#23-glossário)
+24. [Licenças e marcas](#24-licenças-e-marcas)
 
 ---
 
-## 1. Regras de manutenção
+## 1. Resumo em 60 segundos
 
-1. **O motor é a autoridade da partida.** Toda jogada deve ser representada por um `GameAction` e passar por `gameStore.dispatch`, `applyAction()` ou `tryAction()`. Componentes React não devem alterar `GameState` diretamente.
-2. **O motor deve continuar puro e determinístico.** Não use React, DOM, `localStorage`, `Date.now()` ou `Math.random()` em `src/engine/`. Use o RNG de `src/utils/random.ts` e preserve o seed no estado.
-3. **O mesmo motor é usado no PvP.** Alterações em `src/engine/`, `src/types/`, `src/online/` ou `server/authoritative-server.ts` podem exigir a regeneração de `server/pvp-server.cjs`.
-4. **A apresentação não pode decidir regras.** Timers, `animationend` e efeitos visuais precisam de fallback e cleanup. Uma animação interrompida não pode desfazer uma ação já aceita pelo motor.
-5. **Dados derivados não devem ser editados manualmente.** Altere `data-source/` ou `scripts/build-data.mjs` e rode `npm run data:build`.
-6. **A IA vê somente informação pública.** Use `src/ai/observation.ts`; não exponha cartas ocultas no estado entregue à IA.
-7. **Preserve contratos de UI.** `data-testid`, `aria-*`, nomes de callbacks e handlers são usados pelos testes e pelos fluxos de navegação.
-8. **Mudanças persistidas precisam de sanitização.** Se o formato de uma chave mudar, aceite o formato antigo ou migre os dados na leitura.
-9. **Uma correção de regra precisa de teste.** Use seeds fixas para cenários com RNG e teste também a rejeição da ação inválida.
-10. **Não confunda build com deploy.** `dist/` é gerado pelo Vite. O servidor PvP usa um bundle separado em `server/pvp-server.cjs`.
+**O que é:** jogo de duelos de cartas no navegador (React 19 + TypeScript + Vite), inspirado em *Forbidden Memories*. PWA. Interface em português.
 
----
+**Três camadas:**
 
-## 2. Estado atual do produto
+| Camada | Onde roda | Onde vive o código |
+| --- | --- | --- |
+| **Frontend** (SPA) | Navegador (deploy na Vercel) | `src/` |
+| **Servidor PvP** (WebSocket, autoritativo) | Render, Node, **1 réplica**, em memória | `server/` (fonte TS) → `server/pvp-server.cjs` (bundle versionado) |
+| **Banco/Auth** | Supabase (Postgres + RLS + RPCs `SECURITY DEFINER`) | `supabase/migrations/*.sql` (**aplicadas à mão**) |
 
-O projeto é uma SPA React com suporte a PWA. O duelo local, as regras, a IA, a coleção e o editor funcionam no navegador. O Supabase é opcional e serve para autenticação e sincronização individual do save. O Online PvP usa um servidor Node/WebSocket separado e autoritativo.
+**Ideias centrais:**
 
-A campanha completa ainda não está implementada. A entrada **CAMPAIGN** mostra o aviso `COMING SOON`.
+1. O **motor de duelo** (`src/engine/`) é puro e determinístico. É o mesmo código no duelo local, na IA e no servidor PvP.
+2. Tudo que envolve **dinheiro (Stars), cartas obtidas, ranking, amizades e presentes** é decidido **no banco/servidor**, nunca no cliente. O cliente só chama RPCs e mostra o resultado.
+3. O estado global do frontend fica em **Zustand** (`src/store/`, `src/shop/`, `src/friends/`, `src/ranked/`, `src/gift/`).
+4. Navegação por **estado** (`openingStep` em `src/App.tsx`), não por rotas de URL.
+5. CSS global em vários ficheiros com **ordem de import importante** (seção 15).
 
-### Menu principal atual
+**Comandos que você mais vai usar:**
 
-`src/components/TitleScreen.tsx` renderiza uma opção por vez num círculo. A ordem é:
-
-| Ordem | `id` | `data-testid` | Resultado |
-| ---: | --- | --- | --- |
-| 1 | `demo` | `menu-demo` | Introdução de Simon Muran e duelo demonstrativo |
-| 2 | `campaign` | `menu-campaign` | Aviso de campanha em breve |
-| 3 | `free-duel` | `menu-free-duel` | Seleção de duelistas desbloqueados |
-| 4 | `online` | `menu-online` | Lobby, fila e duelo PvP |
-| 5 | `deck` | `menu-deck` | Editor de coleção e deck |
-| 6 | `card-shop` | `menu-card-shop` | Aviso de loja em breve (desativada, como a campanha) |
-| 7 | `settings` | `menu-settings` | Configurações de efeitos e movimento |
-| 8 | `special-events` | `menu-special-events` | Eventos especiais de Iona |
-| 9 | `logout` | `menu-logout` | Logout e retorno à autenticação |
-
-As setas anterior/próxima ficam dentro do círculo. A opção `logout` usa o callback `logout` já existente em `App.tsx`; o callback chama `useAuthStore.getState().signOut()` e limpa os dados locais da conta anterior.
-
-### Conteúdo narrativo disponível
-
-- Simon Muran, id 1: demonstração e diálogo pós-duelo quando a entrada veio de `DEMO`.
-- Guarda Real, id 41: desbloqueio e diálogo depois do caminho de Simon.
-- Iona, id 40: introdução, duelo, transformação e diálogo de libertação.
-- Free Duel: seleção dos duelistas liberados por vitórias e contadores locais.
-
-A disponibilidade de efeitos de cartas varia. Cartas ainda não implementadas permanecem fora dos decks jogáveis.
+```bash
+npm install                 # não há package-lock; não use npm ci
+npm run dev                 # frontend em http://localhost:5173
+npx tsc --noEmit            # typecheck (src/ apenas)
+npx vitest run              # toda a suíte (node, sem jsdom)
+npx vite build              # build real: ÚNICO que pega CSS quebrado
+npm run pvp:server          # servidor PvP local (porta 8787)
+```
 
 ---
 
-## 3. Stack, requisitos e comandos
+## 2. Regras de ouro (invariantes)
+
+### Motor e jogo
+
+1. **O motor é a autoridade da partida.** Toda jogada é um `GameAction` que passa por `gameStore.dispatch`, `applyAction()` ou `tryAction()`. Componentes React **não** alteram `GameState`.
+2. **O motor é puro e determinístico.** Em `src/engine/` não use React, DOM, `localStorage`, `Date.now()` nem `Math.random()`. Use o RNG de `src/utils/random.ts` e preserve o seed no estado.
+3. **O mesmo motor roda no PvP.** Mudou `src/engine/`, `src/types/`, `src/online/`, `src/data/` (cartas/drops) ou `server/` → **regenere `server/pvp-server.cjs`** (seção 13) e faça redeploy no Render.
+4. **A apresentação não decide regras.** Animações, timers e `animationend` precisam de fallback por timeout e de cleanup. Uma animação interrompida não pode desfazer uma ação já aceita.
+5. **A IA vê só informação pública** (`src/ai/observation.ts`).
+6. **Dados derivados não se editam à mão** (`src/data/*.json` gerados). Edite `data-source/` ou `scripts/build-data.mjs` e rode `npm run data:build`. Exceção documentada: `src/data/drops.json` do duelista 42 (Dartz) é editado diretamente, junto com a migração correspondente.
+
+### Segurança e dados do jogador
+
+7. **Nunca confie no cliente** para: preço, saldo de Stars, posse de carta, elegibilidade de presente, XP/ranking, relações de amizade, quem é participante de um desafio. O cliente envia a **intenção**; o servidor/banco valida e devolve o resultado.
+8. **Nunca exponha chave de serviço no frontend.** Só `VITE_SUPABASE_URL` e `VITE_SUPABASE_PUBLISHABLE_KEY` vão no bundle. `SUPABASE_SERVICE_ROLE_KEY`/`SUPABASE_SECRET_KEY` existem **apenas no Render**.
+9. **`localStorage` não é fonte da verdade** para progressão ranqueada, loja, amizades ou presente. Ele é cache/preferência local.
+10. **Não use IDs de autenticação (`auth.uid()`) como identificador público.** O ID público de amigos é `public_id`. Nunca devolva `user_id` ou e-mail de outro jogador.
+11. **Operações de dinheiro/inventário/presente são atômicas e idempotentes** (RPCs únicas, `request_id`/chave de idempotência, `on conflict`). Compra/venda/resgate processados duas vezes não podem duplicar efeito.
+12. **Migrações são aditivas e idempotentes.** Não faça `drop`/`truncate`/`delete` destrutivo em tabelas existentes. Quem aplica as migrações é a pessoa responsável, manualmente, no Supabase.
+13. **Trocar de conta limpa tudo da anterior** (coleção, progresso, nome PvP, estado de loja/amigos/ranked). Teste troca de conta e logout.
+14. **PvP normal não rende XP ranqueado** e continua funcionando sem Supabase/ranqueado.
+
+### Interface
+
+15. **Preserve contratos de UI:** `data-testid`, `aria-*` e nomes de callbacks são usados por testes e fluxos.
+16. **Toda animação nova respeita movimento reduzido** (`prefers-reduced-motion`, `html[data-motion="reduced"]`, `data-effects`), limpa timers no unmount e tem fallback.
+17. **Nada de arte/asset inventado.** Não gere imagens substitutas de cartas ou personagens; use os assets fornecidos. Não invente IDs de carta nem fusões.
+
+---
+
+## 3. Como trabalhar: fluxo e verificação
+
+### Fluxo recomendado (vale para pessoas e IAs)
+
+1. **Entenda antes de mudar.** Localize o ficheiro pela tabela da seção 4 e leia o teste correspondente.
+2. **Branch pequena e focada** (`feat/…`, `fix/…`, `docs/…`). Nunca trabalhe direto em `main`.
+3. **Reproduza** o erro (idealmente num teste que falha) ou descreva o comportamento esperado.
+4. **Mude o menor módulo possível.** Não refatore o que funciona; não renomeie classes/`data-testid` sem necessidade.
+5. **Verifique** (comandos abaixo). **Sempre** rode `npx vite build`: o Vitest não detecta CSS quebrado nem import ausente em runtime de browser.
+6. **Se mexeu em UI, olhe a tela** (seção 19). Teste desktop e mobile (390 px de largura).
+7. **Commit descritivo** (o que e por quê), push da branch, PR/merge só com aprovação da pessoa responsável.
+
+### Verificação padrão
+
+```bash
+npx tsc --noEmit && npx vitest run && npx vite build
+```
+
+Não encadeie com `;` depois de um comando que pode falhar — use `&&` para parar no primeiro erro.
+
+### Convenções de commit e Git
+
+- Mensagem em português, primeira linha curta e imperativa ("Corrige…", "Adiciona…"), corpo explicando o motivo.
+- **Nunca** `git push --force` em branch compartilhada; se o fast-forward falhar, faça `rebase` na `origin/main` e reverifique.
+- Não use `--amend` numa branch que aponta para um commit já em `main`.
+- Não commite `.env*`, chaves, `dist/` nem ficheiros temporários de teste visual.
+
+---
+
+## 4. Quero mexer em… → vá para…
+
+| Tarefa | Onde mexer | Observação |
+| --- | --- | --- |
+| Regra de combate, fusão, ritual, efeito de carta | `src/engine/` (`battleRules.ts`, `fusionEngine.ts`, `cardEffects.ts`, `turnManager.ts`…) | Teste com seed fixa. Regenerar bundle PvP. |
+| Comportamento da IA | `src/ai/` (`decisionEngine.ts`, `strategy.ts`, `opponentAI.ts`) | Sempre deixe `end-turn` como saída. |
+| Deck, coleção, validação de 40 cartas | `src/store/collectionStore.ts`, `src/engine/deckManager.ts`, `src/components/DeckEditor.tsx` | |
+| Recompensas / drops de duelista | `src/engine/drops.ts`, `data-source/` e `src/data/drops.json` | Dartz (id 42): migração `shop_dartz_drops*.sql` junto. |
+| Menu principal, botões, animação de entrada | `src/components/TitleScreen.tsx`, regras `.main-menu__*` em `src/index.css` e `src/controls.css` | Cuidado com classes legadas duplicadas (seção 21). |
+| Roteamento de telas / fluxo narrativo | `src/App.tsx`, `src/ui/storyFlow.ts` | `openingStep` + `duelOriginRef`. |
+| Login, cadastro, Google, sync do save | `src/components/AuthPanel.tsx`, `src/store/authStore.ts`, `src/lib/supabase.ts` | |
+| Configurações | `src/components/SettingsScreen.tsx`, `src/settings.css`, `src/store/settingsStore.ts` | |
+| Perfil do jogador / avatar | `src/components/ProfileScreen.tsx`, `src/components/profile/`, `src/store/profileStore.ts`, `src/profile.css` | |
+| Amigos, desafio 1v1, perfil público | `src/friends/`, `src/components/friends/`, `src/friends.css`, `server/authoritative-server.ts` (sala de desafio) | Migração `20261226…friends.sql`. |
+| Card Shop (comprar/vender/admin) | `src/shop/`, `src/components/shop/`, `src/shop.css`, migrações `…deck_shop.sql` e `…shop_*.sql`, `docs/DECK-SHOP.md` | Lógica sensível: só aparência no cliente. |
+| PvP ranqueado (XP, elos, placar, temporada) | `src/ranked/`, `src/components/ranked/`, `server/ranked/`, migração `…ranked_pvp.sql`, `docs/ONLINE-PVP.md` | Balanceamento só em `src/ranked/rankConfig.ts`. |
+| Presente de Natal (Santa Claws) | `src/gift/`, `src/components/ChristmasGiftScreen.tsx`, `src/data/expansionCards.ts`, migração `…christmas_gift.sql` | Só contas Google; resgate decidido no banco. |
+| Eventos especiais (Iona, Dartz, Natal) | `src/components/SpecialEventsScreen.tsx`, `SimonIntro.tsx`, `DartzStarrySky.tsx`, `src/data/*Dialogues*`, `src/special-events.css` | |
+| Neve / efeitos de menu | `src/components/SnowFall.tsx` | Respeita `shouldReduceMotion()`. |
+| Termos e privacidade | `src/legal/legalDocuments.ts`, `src/components/LegalConsent.tsx`, `src/legal.css` | Texto precisa de revisão jurídica. |
+| Protocolo/servidor PvP | `src/online/`, `server/authoritative-server.ts`, `docs/ONLINE-PVP.md` | Regenerar bundle + redeploy Render. |
+| Dados de cartas/fusões | `data-source/` + `scripts/build-data.mjs` | `npm run data:build`. |
+| Imagens | `public/assets/…`, `public/cards/<id>.jpg` | Prefira WebP otimizado; mantenha o original se for troca de arte. |
+| PWA / cache | `vite.config.ts` | |
+
+---
+
+## 5. Stack, requisitos, comandos e variáveis de ambiente
 
 ### Dependências principais
 
-- React 19 e React DOM 19.
-- TypeScript 5.9 em modo strict.
-- Vite 7 e `@vitejs/plugin-react`.
-- Zustand 5 para estado global.
-- Supabase JS para autenticação e save remoto.
-- `ws` para o servidor PvP.
-- `tsx` para executar o servidor TypeScript em desenvolvimento.
-- GSAP, `lucide-react`, Tailwind CSS 4 e `vite-plugin-pwa`.
-- Vitest 3 para testes.
+React 19 · TypeScript 5.9 (strict) · Vite 7 · Zustand 5 · Tailwind CSS 4 (plugin Vite) · GSAP · lucide-react · `@supabase/supabase-js` · `ws` (servidor PvP) · `tsx` (servidor em dev) · `vite-plugin-pwa` · Vitest (versão em `package.json`) · `@electric-sql/pglite` (testes SQL em memória).
 
-### Requisitos e instalação
-
-Use Node.js compatível com Vite 7 e npm.
+### Instalação
 
 ```bash
 npm install
+cp .env.example .env.local    # opcional: sem Supabase o jogo roda como convidado
 npm run dev
 ```
 
-O frontend de desenvolvimento fica normalmente em `http://localhost:5173`. O projeto não versiona `package-lock.json`; use `npm install`, não `npm ci`, num clone limpo.
+O projeto **não versiona** `package-lock.json`: use `npm install`, não `npm ci`.
 
 ### Comandos
 
 | Comando | Uso |
 | --- | --- |
-| `npm run dev` | Inicia o Vite em desenvolvimento. |
-| `npm run typecheck` | Executa `tsc --noEmit` para o código incluído no `tsconfig.json`. |
-| `npm test` | Executa os testes Vitest uma vez. |
-| `npm run test:watch` | Executa Vitest em modo de observação. |
-| `npx vitest run src/tests/menu.test.ts` | Executa um ficheiro de teste específico. |
-| `npm run build` | Typecheck + build Vite + geração do service worker. |
-| `npm run preview` | Serve `dist/` localmente. |
-| `npm run data:build` | Regenera os JSONs de `src/data/`. |
-| `npm run pvp:server` | Executa o servidor PvP TypeScript em desenvolvimento. |
-| `npm run pvp:server:standalone` | Executa `server/pvp-server.cjs`, usado no Render. |
+| `npm run dev` | Vite em desenvolvimento. |
+| `npm run typecheck` ou `npx tsc --noEmit` | Typecheck. O `tsconfig.json` cobre só `src/`; `server/` **não** entra. |
+| `npm test` / `npx vitest run` | Suíte inteira (ambiente Node, sem jsdom). |
+| `npx vitest run src/tests/menu.test.ts` | Um ficheiro. |
+| `npm run build` | Typecheck + build Vite + service worker. |
+| `npx vite build` | Só o build (use depois de mudar CSS/assets). |
+| `npm run preview` | Serve `dist/`. |
+| `npm run data:build` | Regenera JSONs de `src/data/`. |
+| `npm run pvp:server` | Servidor PvP em TS (porta 8787). |
+| `npm run pvp:server:standalone` | Roda o bundle `server/pvp-server.cjs` (como no Render). |
+| `npx esbuild server/authoritative-server.ts --bundle --platform=node --format=cjs --external:node:* --outfile=server/pvp-server.cjs` | **Regenera o bundle do servidor.** |
 
-O `tsconfig.json` inclui apenas `src/`. O servidor TypeScript não é coberto pelo `npm run typecheck`; teste-o com `npm run pvp:server` ou com os testes de servidor.
+### Variáveis de ambiente
+
+| Variável | Onde | Função |
+| --- | --- | --- |
+| `VITE_SUPABASE_URL` | Frontend (build) | URL do projeto Supabase. |
+| `VITE_SUPABASE_PUBLISHABLE_KEY` | Frontend (build) | Chave **publicável** (nunca a service key). |
+| `VITE_PVP_WS_URL` | Frontend (build) | WebSocket do PvP; padrão HTTPS: `wss://eclipse-pvp-server.onrender.com/ws`; local: `ws://127.0.0.1:8787/ws`. |
+| `VITE_LEGAL_CONTACT_EMAIL` | Frontend (build) | E-mail de contato exibido nos Termos/Privacidade. Sem ele, os textos avisam que o contato não está configurado. |
+| `SUPABASE_URL` | Render | URL para o servidor validar JWT/gravar ranqueado. |
+| `SUPABASE_SERVICE_ROLE_KEY` (ou `SUPABASE_SECRET_KEY`) | Render **somente** | Credencial de serviço. **Nunca** com prefixo `VITE_`. |
+| `PVP_SERVER_MODE=standalone`, `PVP_HOST=0.0.0.0` | Render | Modo e host do servidor. |
+| `PORT` / `PVP_PORT` | Render | Porta de escuta. |
+| `PVP_GRACE_MS` (300000), `PVP_HEARTBEAT_MS` (15000), `PVP_CHALLENGE_WAIT_MS` | Render (opcionais) | Reconexão, heartbeat, espera de desafio. |
+| `RANKED_SEASON_CHECK_MS` (600000) | Render (opcional) | Conferência da virada de temporada. |
+
+Variáveis `VITE_*` entram no bundle **no build**: alterou, faça novo deploy.
 
 ---
 
-## 4. Arquitetura e organização dos ficheiros
+## 6. Arquitetura e organização dos ficheiros
 
 ### Fluxo de dados
 
 ```text
-React components
-  ├─ ui/actions.ts ──► store/gameStore.ts ──► engine/gameEngine.ts
-  ├─ ui/uiStore.ts  ◄── estado visual e prévias
-  ├─ store/collectionStore.ts
+Componentes React
+  ├─ ui/actions.ts ─► store/gameStore.ts ─► engine/gameEngine.ts   (duelo local e IA)
+  ├─ ui/uiStore.ts          estado visual e prévias
+  ├─ store/*, shop/*, friends/*, ranked/*, gift/*     stores Zustand + *Api.ts (RPCs Supabase)
   └─ online/onlineClient.ts ── WebSocket ──► server/authoritative-server.ts
-                                                └─ engine/gameEngine.ts
+                                                 └─ engine/gameEngine.ts (mesmo motor)
+Supabase (Auth + Postgres + RLS + RPCs)  ◄── só via funções (`rpc`) para tudo que vale dinheiro/ranking/social
 ```
-
-O cliente local chama o motor através do store. O servidor PvP importa o mesmo motor, valida a ação recebida e envia snapshots específicos para cada assento.
-
-### Ficheiros de entrada e roteamento
-
-| Caminho | Responsabilidade |
-| --- | --- |
-| `src/main.tsx` | Monta `<App />` em `StrictMode` e importa a ordem global de CSS. |
-| `src/App.tsx` | Roteador por estado (`openingStep`), fluxo narrativo, transições de pós-duelo e integração das telas. |
-| `src/components/TitleScreen.tsx` | Splash/auth/menu circular, opções, navegação e transições de entrada/saída. |
-| `src/components/AuthPanel.tsx` | Login, cadastro, Google, recuperação, nova senha e modo convidado. |
-| `src/components/Arena.tsx` | Tabuleiro, ações, fases de entrada, resultado e duelo online/local. |
-| `src/components/DeckEditor.tsx` | Coleção, deck ativo, rascunho e validação visual. |
-| `src/components/FreeDuelScreen.tsx` | Seleção de duelistas e progresso local. |
-| `src/components/OnlinePvpScreen.tsx` | Nome PvP, fila, recuperação, pareamento e entrada no duelo online. |
-| `src/components/SettingsScreen.tsx` | Efeitos, movimento reduzido, sincronização Google e logout. |
-| `src/components/SpecialEventsScreen.tsx` | Evento de Iona e acesso à introdução narrativa. |
 
 ### Diretórios
 
 | Caminho | Conteúdo |
 | --- | --- |
-| `src/engine/` | Regras puras: turnos, campo, combate, fusões, rituais, efeitos, decks, drops e rank. |
+| `src/engine/` | Regras puras: turnos, campo, combate, fusões, rituais, efeitos, decks, drops, rank de duelo. |
 | `src/ai/` | Observação filtrada, estratégia, decisão e execução do turno da IA. |
-| `src/store/` | `gameStore`, `collectionStore`, `settingsStore` e `authStore`. |
-| `src/ui/` | Ações, labels, ícones, efeitos visuais, progresso, fluxo narrativo e nome PvP. |
-| `src/online/` | Tipos de protocolo, cliente WebSocket e janela de reconexão. |
-| `src/types/` | Contratos de cartas, jogadores, campo e estado do duelo. |
-| `src/data/` | JSONs gerados, diálogos e índice `db`. |
-| `src/components/` | Telas, painéis, cartas, tabuleiro, efeitos e overlays. |
-| `src/tests/` | 42 ficheiros de teste Vitest, fixtures e helpers. |
-| `data-source/` | Fontes brutas de cartas, fusões, rituais, duelistas, drops e deck inicial. |
-| `server/` | Fonte TypeScript do PvP e bundle CommonJS standalone. |
-| `public/assets/` | Cenários, retratos, menu, eventos, intro, texturas e efeitos. |
-| `public/cards/` | Imagens de cartas acessadas por `/cards/<id>.jpg`. |
-| `docs/ONLINE-PVP.md` | Procedimentos específicos do PvP. |
-| `dist/` | Saída gerada. Não editar nem versionar. |
+| `src/store/` | `gameStore`, `collectionStore`, `settingsStore`, `authStore`, `profileStore`, `newCardsStore`, `shopAlertStore`. |
+| `src/shop/` | `shopStore`, `shopApi` (RPCs), `shopLogic`, `dropSync`. |
+| `src/friends/` | `friendsStore`, `friendsApi`, `friendsRealtime`, bootstrap. |
+| `src/ranked/` | `rankConfig` (balanceamento), progressão, matchmaking, API/store, animação de resultado, temporada. |
+| `src/gift/` | Presente de Natal: `christmasGiftApi`, `christmasGiftStore`. |
+| `src/legal/` | Textos de Termos e Privacidade. |
+| `src/online/` | Protocolo, cliente WebSocket, janela de reconexão. |
+| `src/ui/` | Ações, labels, efeitos (`attackFx`, `fusionFx`…), progresso, fluxo narrativo, avatares, nome PvP. |
+| `src/types/` | Contratos de carta, jogador, campo e estado. |
+| `src/data/` | JSONs gerados, `index.ts` (`db`), diálogos, `expansionCards.ts`. |
+| `src/components/` | Telas e componentes; subpastas `shop/`, `friends/`, `profile/`, `ranked/`. |
+| `src/tests/` | 69 ficheiros `*.test.ts`, `fixtures/`, `support/` (bancos PGlite). |
+| `server/` | Fonte TS do PvP, `ranked/` (serviço/backend), bundle `pvp-server.cjs`. |
+| `supabase/migrations/` | SQL versionado (aplicado manualmente). |
+| `data-source/` | Fontes brutas de cartas, fusões, rituais, duelistas, drops, deck inicial. |
+| `scripts/` | `build-data.mjs`, `generate-shop-seed.mjs`. |
+| `public/assets/` | Cenários, menu, ícones, intro, eventos, retratos, ranked. |
+| `public/cards/` | Imagens de cartas (`/cards/<id>.jpg`). |
+| `docs/` | `ONLINE-PVP.md` (PvP + ranqueado), `DECK-SHOP.md` (loja). |
+| `dist/` | Saída do build. **Não editar nem versionar.** |
 
-### Ordem dos estilos
+### Ordem global do CSS (`src/main.tsx`)
 
-`src/main.tsx` importa nesta ordem:
+`index.css` → `duel-field.css` → `controls.css` → `online-pvp-adjustments.css` → `ranked.css` → `pvp-screens.css` → `special-events.css` → `shop.css` → `exit-loading.css` → `profile.css` → `friends.css` → `settings.css` → `legal.css`. (`dartz-sky.css` é importado pelo próprio `DartzStarrySky.tsx`.)
 
-1. `src/index.css` — base, menu, telas e estilos gerais.
-2. `src/duel-field.css` — tabuleiro e campo.
-3. `src/controls.css` — camada final de controles, cartas, painéis, LP e resultado.
-
-Uma regra em `controls.css` pode substituir uma regra semelhante em `index.css`. Antes de criar um seletor, procure as regras existentes nos três ficheiros.
+A regra de **mesma especificidade**: o ficheiro importado depois vence. Antes de criar um seletor, procure se ele já existe nos ficheiros anteriores (`grep -rn "nome-da-classe" src/*.css`).
 
 ---
 
-## 5. Fluxo da aplicação e telas
+## 7. Fluxo da aplicação e telas
 
-`App.tsx` usa estes valores de `OpeningStep`:
+`src/App.tsx` é o roteador por estado. Valores de `OpeningStep`:
 
 ```text
-splash
-  └─ auth ou menu
-       ├─ settings
-       ├─ special-events ─► iona-intro ─► duelo ─► iona-post-duel
-       ├─ deck
-       ├─ free-duel ─► duelo
-       ├─ online ─► duelo online
-       └─ simon ─► duelo ─► simon-post-duel ─► royal-guard-dialogue ─► duelo
+splash · intro-video · auth · welcome · menu · settings · profile · friends · public-profile
+special-events · card-shop · christmas-gift · deck · free-duel · online
+simon · iona-intro · simon-post-duel · royal-guard-dialogue · iona-post-duel
+dartz-intro · dartz-post-duel
 ```
 
-Quando existe `game` no `gameStore`, `App` renderiza primeiro `DuelEntry` quando necessário e depois `Arena`. As fases visuais são `duelists`, `field`, `scene` e `lp`; elas não mudam as regras do duelo.
+Com `game` no `gameStore`, `App` renderiza `DuelEntry` e depois `Arena`. As fases visuais do duelo (`duelists`, `field`, `scene`, `lp`) não mudam regras.
 
-`duelOriginRef` e `src/ui/storyFlow.ts` determinam o retorno e os diálogos pós-duelo. Ao criar uma nova entrada para uma partida, defina a origem correta. Sem isso, a vitória pode abrir o diálogo errado ou voltar ao menu incorreto.
+`duelOriginRef` e `src/ui/storyFlow.ts` definem o retorno e os diálogos pós-duelo. **Ao criar uma nova entrada de partida, defina a origem correta**; sem isso a vitória abre o diálogo errado ou volta à tela errada.
 
-### Caminhos de autenticação
+### Menu principal (`TitleScreen.tsx`)
 
-- A splash decide entre `auth` e `menu` conforme a sessão atual.
-- `AuthPanel` oferece e-mail, Google, recuperação/nova senha e convidado.
-- `onGuest` muda para `menu` sem criar sessão Supabase.
-- Uma sessão autenticada dispara sincronização do save.
-- `Sair` e o logout das Configurações chamam o mesmo `logout` de `App.tsx`.
-- A tela de Configurações usa entrada/saída animada. O botão de retorno espera a animação antes de voltar ao menu.
+- **Orbe central** (uma opção por vez, setas dentro do círculo): `demo` · `campaign` (em breve) · `free-duel` · `online`.
+- **Grupo de atalhos no topo** (`main-menu__utilities--left`): Deck, Perfil, Amigos, Oracle (em breve), Configurações, Sair. No desktop ficam à esquerda; no mobile, Deck à esquerda e os outros cinco à direita. O saldo de Stars (`StarsBalance`) fica no topo à direita (desktop) e logo abaixo do botão de sair (mobile).
+- **Cantos inferiores:** `SHOP` (esquerda) e `EXTRA` (direita).
+- **Baú de presente** (`main-menu__xmas-gift`): só aparece se o servidor disser que há presente pendente.
+- **Neve** (`SnowFall`) e **animação de entrada em cascata** (`.is-reveal`): só tocam na entrada vinda da logo ou depois do login — não ao voltar de outras telas.
+- `data-testid` estáveis: `menu-<id>` (`menu-deck`, `menu-profile`, `menu-friends`, `menu-oracle`, `menu-settings`, `menu-logout`, `menu-card-shop`, `menu-special-events`, `menu-christmas-gift`…).
 
-### Temporizadores narrativos
+### Autenticação
 
-Os timers de pós-duelo estão em `App.tsx`: `SIMON_RESULT_HOLD_MS`, `IONA_RESULT_HOLD_MS`, `POST_DUEL_TRANSITION_SWAP_MS` e `POST_DUEL_TRANSITION_FALLBACK_MS`. O código deve limpar timers no cleanup e manter fallback quando depender de `animationend`.
+A splash decide entre `auth` e `menu` pela sessão. `AuthPanel` oferece e-mail, Google, recuperação de senha e convidado (`onGuest` vai para `menu` sem sessão). Sessão autenticada dispara a sincronização do save. O logout do menu e o de Configurações usam o mesmo `logout` de `App.tsx`.
+
+### Timers narrativos
+
+`SIMON_RESULT_HOLD_MS`, `IONA_RESULT_HOLD_MS`, `POST_DUEL_TRANSITION_*` em `App.tsx`. Sempre limpe timers no cleanup e mantenha fallback.
 
 ---
 
-## 6. Motor de duelo e mecânicas
+## 8. Motor de duelo
 
-A fachada está em `src/engine/gameEngine.ts`.
+Fachada: `src/engine/gameEngine.ts`.
 
 | Função | Responsabilidade |
 | --- | --- |
-| `createGame()` | Cria estado inicial, embaralha decks e distribui a mão. |
-| `previewChain()` | Valida uma combinação sem alterar o estado. |
+| `createGame()` | Estado inicial, embaralha decks, distribui a mão. |
+| `previewChain()` | Valida combinação sem alterar estado. |
 | `evaluateChain()` | Resolve cadeia de fusão/equipamento sem mutação. |
-| `applyAction()` | Valida e aplica uma ação, devolvendo estado e `GameEvent[]`. |
+| `applyAction()` | Valida e aplica uma ação → novo estado + `GameEvent[]`. |
 | `tryAction()` | Converte `RuleError` em resultado consumível pela UI. |
 
-O estado é clonado antes de cada ação. O RNG é um LCG de 32 bits guardado no estado; um seed fixo reproduz o cenário.
+O estado é clonado a cada ação. O RNG é um LCG de 32 bits guardado no estado (seed fixa reproduz o cenário). Contratos em `src/types/game.ts`: `GameState`, `GameAction`, `GameEvent`, `RuleError`, `Phase`, `WinReason`, `DuelStats`.
 
-### Contratos e regras
-
-`src/types/game.ts` define `GameState`, `GameAction`, `GameEvent`, `RuleError`, `Phase`, `WinReason` e `DuelStats`. As ações cobrem jogar cartas/cadeias, baixar cartas, mudar posição, atacar e encerrar turno.
-
-Regras base atuais:
-
-- 8000 LP iniciais.
-- Mão inicial de 5 cartas.
-- Sem ataque no primeiro turno.
-- Uma jogada principal por turno (`hasPlayed`).
-- Cartas baixadas podem ser ativadas sem limite por turno, quando a regra da carta permite.
-- Deck de 40 cartas e máximo de 3 cópias.
-- Vitória por LP, deck-out ou Exodia, conforme `WinReason`.
-- Terreno beneficia tipos compatíveis com +500.
-- Equipamentos aumentam em níveis de 500; Megamorph usa dois níveis.
-- Cartas em `UNSUPPORTED` não podem ser usadas num deck válido.
+**Regras base:** 8000 LP · mão inicial de 5 · sem ataque no 1º turno · uma jogada principal por turno (`hasPlayed`) · deck de 40 cartas, máx. 3 cópias · vitória por LP, deck-out ou Exodia · terreno +500 para tipos compatíveis · equipamentos em níveis de 500 (Megamorph usa dois) · cartas em `UNSUPPORTED` não entram em deck válido.
 
 | Módulo | Responsabilidade |
 | --- | --- |
-| `battleRules.ts` | Ataque, dano, ataque direto e confronto de posições. |
-| `fieldEngine.ts` | Zonas, stats efetivos, terreno e destruição. |
-| `fusionEngine.ts` | Fusões, equipamentos e cadeias. |
-| `cardEffects.ts` | Magias, armadilhas, cartas não suportadas e Swords of Revealing Light. |
-| `turnManager.ts` | Compra, troca de turno, LP, Exodia e fim da partida. |
-| `deckManager.ts` | Validação de tamanho, cópias, cartas suportadas e preparação. |
+| `battleRules.ts` | Ataque, dano, ataque direto, posições. |
+| `fieldEngine.ts` | Zonas, stats efetivos, terreno, destruição. |
+| `fusionEngine.ts` | Fusões, equipamentos, cadeias. |
+| `cardEffects.ts` | Magias, armadilhas, `UNSUPPORTED`, Swords of Revealing Light. |
+| `turnManager.ts` | Compra, troca de turno, LP, Exodia, fim de jogo. |
+| `deckManager.ts` | Tamanho, cópias, suporte, preparação do deck. |
 | `duelRank.ts` | Rank 0–101 e faixas POW/TEC. |
 | `drops.ts` | Recompensa determinística por rank e duelista. |
-| `guardianStars.ts` | Relações entre estrelas guardiãs. |
-| `queries.ts` | Consultas derivadas usadas pelo motor e pela UI. |
-| `ritualMaterials.ts` | Validação e resolução de materiais de ritual. |
+| `guardianStars.ts` / `queries.ts` / `ritualMaterials.ts` | Estrelas guardiãs, consultas derivadas, rituais. |
 
-O servidor PvP chama `createGame()` e `applyAction()` com os mesmos contratos. Não crie uma regra paralela no servidor.
+O servidor PvP chama `createGame()` e `applyAction()` com os mesmos contratos — **não crie regra paralela no servidor**.
 
 ---
 
-## 7. IA, deck, coleção e recompensas
+## 9. IA, deck, coleção e recompensas
 
-### IA
-
-- `src/ai/observation.ts` produz uma visão filtrada sem cartas ocultas do jogador.
-- `strategy.ts` pontua letalidade, trocas, risco de armadilha e segurança.
-- `decisionEngine.ts` simula invocação, fusão, ritual, equipamento, magia, remoção e terreno.
-- `opponentAI.ts` expõe `stepAI` para ações animadas e `playAITurn` para o turno inteiro.
-
-`gameStore.stepOpponent()` deve impedir execução fora do turno da IA, depois de `winner` definido e durante partidas online. O caminho de saída deve incluir `end-turn` para que a IA não fique presa quando não encontrar uma jogada útil.
-
-### Deck e coleção
-
-`collectionStore.ts` mantém `owned`, `drops`, `deck` e `draftDeck`. O editor exige exatamente 40 cartas, máximo de 3 cópias, propriedade suficiente e cartas suportadas para iniciar um duelo. Cada alteração é gravada imediatamente: um `draftDeck` incompleto é preservado para continuar a edição após recarregar, enquanto `deck` continua a apontar para o último deck completo válido.
-
-A coleção começa com `data-source/app/starter-deck.json`. O início de uma partida usa o deck salvo quando ele é válido e cai para o starter deck quando não é.
-
-### Drops e progresso
-
-Uma vitória local concede uma carta do pool oficial do duelista. O rank seleciona entre `SAPow`, `BCD` e `SATec`. `rewardAwarded` é marcado antes do registro para evitar duplicação. Partidas online não concedem drops.
-
-Os progressos de Simon, Iona e Guarda Real ficam em `src/ui/freeDuelProgress.ts`. Ao adicionar um duelista, atualize dados, narrativa, `DuelOrigin`, progresso, tela Free Duel e testes.
+- **IA:** `observation.ts` (visão sem cartas ocultas) → `strategy.ts` (pontuação) → `decisionEngine.ts` (simula jogadas) → `opponentAI.ts` (`stepAI` animado, `playAITurn` completo). `gameStore.stepOpponent()` não pode rodar fora do turno da IA, após `winner` nem em partida online.
+- **Coleção/deck:** `collectionStore.ts` guarda `owned`, `drops`, `deck`, `draftDeck` (e grava a cada alteração). Exige 40 cartas, máx. 3 cópias, posse suficiente e cartas suportadas. Coleção inicial: `data-source/app/starter-deck.json`. Se o deck salvo for inválido, o duelo cai no starter.
+- **Drops:** vitória local concede uma carta do pool do duelista; o rank escolhe entre `SAPow`, `BCD`, `SATec`. `rewardAwarded` é marcado **antes** do registro (evita duplicar). Partidas online não concedem drop. As cartas dropadas são sincronizadas com o servidor (`src/shop/dropSync.ts`) para a loja reconhecer a procedência.
+- **Duelistas narrativos:** Simon (1), Iona (40), Guarda Real (41), Dartz (42). Progresso em `src/ui/freeDuelProgress.ts`. Ao adicionar duelista, atualize dados, narrativa, `DuelOrigin`, progresso, tela Free Duel e testes.
 
 ---
 
-## 8. Autenticação, sincronização e persistência
+## 10. Autenticação, sincronização e persistência local
 
-### Supabase
+### Supabase no cliente
 
-`src/lib/supabase.ts` lê:
+`src/lib/supabase.ts` cria o cliente se `VITE_SUPABASE_URL` e `VITE_SUPABASE_PUBLISHABLE_KEY` existirem (`isSupabaseConfigured`). Sem elas o jogo funciona como convidado.
 
-```text
-VITE_SUPABASE_URL
-VITE_SUPABASE_PUBLISHABLE_KEY
-```
+`authStore.ts` usa `public.player_saves` (`user_id`, `collection`, `progress`, `settings`, `pvp_name`, perfil…) com **RLS por `auth.uid()`**. Um gatilho no banco impede o cliente de se dar cartas (`shop_guard_collection`): a coleção só aceita cartas do starter, da procedência registrada ou do ledger da loja.
 
-Se as duas variáveis existirem, cria um cliente Supabase com `persistSession`, `autoRefreshToken` e `detectSessionInUrl`. O frontend nunca deve receber uma service key.
+`syncUserData()` faz merge local/remoto: maior quantidade por carta, união dos drops, deck remoto se o local ainda é o starter, maiores contadores de vitória, configurações locais preservadas.
 
-`authStore.ts` usa `public.player_saves` com os campos `user_id`, `collection`, `progress`, `settings`, `pvp_name` e `updated_at`. O projeto pressupõe RLS por `auth.uid()` para que cada conta leia e grave apenas a própria linha. Alterações da coleção, do deck ou do rascunho são sincronizadas automaticamente com debounce de 250 ms; o logout aguarda o último autosave.
+Recuperação de senha: `/?reset=1` ou hash `type=recovery` → `authView = 'update-password'`.
 
-Ao autenticar, `syncUserData()` lê o save remoto, faz merge com o local e grava o resultado. O merge:
-
-- mantém a maior quantidade de cada carta;
-- une o histórico de drops;
-- escolhe o deck remoto quando o deck local ainda é o starter;
-- preserva o deck local quando ele já foi alterado;
-- usa os maiores contadores de vitória;
-- preserva configurações locais;
-- usa o nome PvP local e, na ausência dele, o remoto.
-
-A recuperação usa `/?reset=1` ou o hash `type=recovery`, muda `authView` para `update-password` e chama `supabase.auth.updateUser()`.
-
-O logout chama `supabase.auth.signOut()` quando disponível e, mesmo que a chamada falhe, limpa `user`, `session`, coleção, progresso e nome PvP local. Essa limpeza impede que os dados da conta anterior apareçam para o próximo utilizador.
+Logout: `signOut()` + limpeza local obrigatória (coleção, progresso, nome PvP, stores de loja/amigos/ranked).
 
 ### Chaves locais
 
 | Chave | Dono | Conteúdo |
 | --- | --- | --- |
-| `yugioh-eclipse:collection:v1` | `collectionStore.ts` | Coleção, drops, deck e rascunho |
-| `eclipse-millennium:simon-defeated` / `-defeat-count` | `freeDuelProgress.ts` | Progresso de Simon |
-| `eclipse-millennium:iona-defeated` / `-defeat-count` | `freeDuelProgress.ts` | Progresso de Iona |
-| `eclipse-millennium:royal-guard-defeated` / `-defeat-count` | `freeDuelProgress.ts` | Progresso do Guarda Real |
-| `eclipse:settings` | `settingsStore.ts` | `effectsMode` e `reducedMotion` |
-| `eclipse:pvp-name` | `authStore.ts` / `ui/pvpStorage.ts` | Nome apresentado no PvP |
-| `eclipse-pvp-session` | `onlineClient.ts` | Sala e token temporários de reconexão |
+| `yugioh-eclipse:collection:v1` | `collectionStore.ts` | Coleção, drops, deck, rascunho |
+| `eclipse-millennium:*-defeated` / `*-defeat-count` | `freeDuelProgress.ts` | Progresso de Simon, Iona, Guarda Real (e Dartz) |
+| `eclipse:settings` | `settingsStore.ts` | `effectsMode`, `reducedMotion` |
+| `eclipse:pvp-name` | `authStore.ts` / `ui/pvpStorage.ts` | Nome no PvP |
+| `eclipse-pvp-session` | `onlineClient.ts` | Sala e token de reconexão (sessionStorage; localStorage por 10 min no iOS/standalone) |
 
-As leituras locais são sanitizadas. Para resetar o estado durante um teste manual, apague estas chaves em DevTools → Application → Local Storage/Session Storage.
+Leituras locais são **sanitizadas**; formato novo ⇒ aceite o antigo ou migre na leitura. Para resetar num teste manual, apague essas chaves nas DevTools.
 
 ---
 
-## 9. Online PvP e WebSocket
+## 11. Supabase: migrações, RPCs e segurança
 
-A documentação operacional adicional está em [`docs/ONLINE-PVP.md`](docs/ONLINE-PVP.md).
+**As migrações NÃO são aplicadas automaticamente.** A pessoa responsável cola cada ficheiro no SQL Editor do Supabase, **em ordem**. Todas são aditivas e idempotentes.
 
-### Arquitetura
+| Ordem | Ficheiro | Para quê |
+| ---: | --- | --- |
+| 1 | `20261220000000_ranked_pvp.sql` | PvP ranqueado: perfis, partidas, temporadas, placar, RPCs. |
+| 2 | `20261221000000_deck_shop.sql` | Card Shop: Stars, catálogo, ledger, transações, admin, gatilho de `player_saves`. |
+| 3 | `20261222000000_shop_featured.sql` | Cartas em destaque (premium) definidas por admin. |
+| 4 | `20261223000000_shop_catalog_added_at.sql` | Data de entrada na loja (novidades no topo). |
+| 5 | `20261224000000_shop_dartz_drops.sql` | Drops do Dartz registrados como dropáveis. |
+| 6 | `20261225000000_shop_dartz_drops_v2.sql` | Drops do Dartz rebalanceados. |
+| 7 | `20261226000000_friends.sql` | Amigos: ID público, amizades, pedidos, convites de duelo. |
+| 8 | `20261227000000_leaderboard_identity.sql` | `ranked_leaderboard_v2` (avatar + ID público no placar). |
+| 9 | `20261228000000_christmas_gift.sql` | Presente de Natal (Santa Claws #723), 1 por conta Google. |
+
+Regras ao criar migração nova: nome com timestamp crescente; `create … if not exists` / `create or replace`; RLS habilitada; funções `SECURITY DEFINER` com `set search_path`, `revoke … from public, anon` e `grant execute … to authenticated`; **verifique `auth.uid()` dentro da função**; nunca confie em parâmetros do cliente para identidade/preço/posse. Se o cliente depende da migração, o cliente deve **degradar com elegância** quando ela ainda não foi aplicada (ex.: `loadLeaderboard` tenta `v2` e cai na v1).
+
+Ordem de deploy segura: **frontend primeiro**, depois a migração (versões antigas em cache não conhecem o gatilho novo) — detalhes em `docs/DECK-SHOP.md`. Registre no PR/commit: "requer aplicar `<arquivo>.sql`".
+
+**Testes de banco** (PGlite, sem Supabase real): `src/tests/support/{shopDb,rankedDb,friendsDb}.ts` carregam as migrações num Postgres em memória com stub de `auth`. Se criar migração que depende de outra, inclua-a na lista do helper correspondente.
+
+---
+
+## 12. Sistemas de produto
+
+### Card Shop (Stars)
+
+`DeckShopScreen` (`src/components/shop/`). Saldo, catálogo, preços, proveniência e admin vivem no Supabase e só mudam por RPCs. Abas: Loja, Vender, Administração (só admin, decidido no servidor). Compras/vendas são idempotentes (`request_id`) e atômicas. O cliente apenas exibe e chama `buyCard`/`sellCard`. **Mudanças visuais não podem tocar na lógica** (`shopStore`, `shopApi`, RPCs). `StarsBalance` é reutilizado no menu. Documentação: `docs/DECK-SHOP.md`.
+
+### PvP Ranqueado
+
+Config de balanceamento **somente** em `src/ranked/rankConfig.ts` (`RANKED_CONFIG`, `RANK_TIERS`). O servidor (`server/ranked/`) valida o JWT do Supabase e grava resultado/XP; o cliente nunca informa XP. Sem `SUPABASE_URL`/`SERVICE_ROLE_KEY` no Render o ranqueado fica `RANKED_UNAVAILABLE` e o PvP normal segue. A aba **Placar** mostra o top 10 e, se o jogador está abaixo, uma linha extra com a posição real. Testes: `rankedProgression`, `rankedBackend`, `rankedServer`, `rankedProtocol`, `rankedResultAnimation`.
+
+### Amigos
+
+ID público (`public_id`), pedidos, lista com presença (Realtime), desafio 1v1 por convite e perfil público. Tudo validado no banco/servidor; nunca em `localStorage`/`player_saves`. O desafio usa salas próprias no servidor PvP e não interfere na fila nem no ranqueado. Código: `src/friends/`, `src/components/friends/`.
+
+### Perfil
+
+Nome, avatar, favoritas e estatísticas (`profileStore`, `src/components/profile/`). Viaja dentro de `settings` do save e é limpo ao sair da conta.
+
+### Presente de Natal (Santa Claws)
+
+Elegível **só** quem entrou com Google (checado no banco via `auth.identities`). Uma cópia por conta, idempotente e atômica; o cliente mostra sucesso só depois da confirmação do servidor e **nunca** concede nada sozinho. O baú só aparece no menu se `christmas_gift_state()` retornar disponível. A carta #723 existe em `src/data/expansionCards.ts` (fora das 722 originais). Testes: `christmasGiftBackend`, `christmasGiftClient`.
+
+### Eventos especiais
+
+Tela **Extra** com cards: Natal de Dartz (neve, fundo próprio) e Iona. Dartz (id 42) tem deck, drops (`drops.json` + migrações) e diálogos próprios. Não sobrescreva o evento de Iona.
+
+### Termos e privacidade
+
+`src/legal/legalDocuments.ts` + `LegalConsent`/`LegalLinks`. O aceite é exigido para criar conta/vincular Google. O contato vem de `VITE_LEGAL_CONTACT_EMAIL`. Os textos devem ser revisados por um advogado antes de produção.
+
+---
+
+## 13. Online PvP e WebSocket
+
+Documentação operacional: [`docs/ONLINE-PVP.md`](docs/ONLINE-PVP.md).
 
 ```text
-Frontend Vercel ── wss://.../ws ──► Render Node/WebSocket
-                                         └─ engine + protocolo + salas em memória
+Frontend (Vercel) ── wss://…/ws ──► Render (Node + ws) ── motor + protocolo + salas em memória
 ```
 
-`src/online/onlineClient.ts` seleciona o endpoint nesta ordem:
+`src/online/onlineClient.ts` escolhe o endpoint: `VITE_PVP_WS_URL` → `wss://eclipse-pvp-server.onrender.com/ws` (HTTPS) → `ws://127.0.0.1:8787/ws`.
 
-1. `VITE_PVP_WS_URL`, quando definido no build.
-2. `wss://eclipse-pvp-server.onrender.com/ws` em páginas HTTPS.
-3. `ws://127.0.0.1:8787/ws` em desenvolvimento HTTP.
+`server/authoritative-server.ts`: fila FIFO e salas em memória; valida identidade e deck (`validateDeck(..., { requireSupported: true })`); usa o mesmo `createGame()`/`applyAction()`; snapshots por perspectiva (`redactForSeat()`, cartas ocultas com `cardId: 0`); `actionId` (idempotência) e `baseRevision` (estado desatualizado); revanche com aceite dos dois; heartbeat 15 s; reconexão `PVP_GRACE_MS`; salas encerradas e sem conexões são descartadas após 10 min.
 
-O cliente usa `sessionStorage` para a sala e o `resumeToken`. Em iOS ou no modo standalone, grava também no `localStorage` por 10 minutos para sobreviver ao descarte do processo.
+Protocolo `eclipse-pvp-v1` (64 KiB/mensagem). Cliente→servidor: `queue.join`, `queue.cancel`, `session.leave`, `session.resume`, `duel.action`, `duel.rematch`, `ping`. Servidor→cliente: `queue.waiting`, `duel.found`, `duel.snapshot`, `duel.rejected`, `duel.peer`, `duel.rematch`, `duel.result`, `pong`, `error` (mais mensagens de ranqueado/desafio). Ping do cliente a cada 15 s; sem mensagens por 40 s ⇒ socket zumbi; reconexão com backoff 1–15 s.
 
-### Servidor autoritativo
+**Cartas ocultas:** a UI usa `db.findCard()`; nunca `db.getCard(0)`.
 
-`server/authoritative-server.ts`:
+### Bundle do servidor (importante!)
 
-- mantém fila FIFO e salas em memória;
-- valida identidade e deck no servidor;
-- cria a partida com o mesmo `createGame()`;
-- aplica ações com `applyAction()`;
-- envia snapshots por perspectiva com `redactForSeat()`;
-- oculta mão, deck e cartas viradas do oponente;
-- remapeia eventos para o assento `player`/`opponent`;
-- usa `actionId` para idempotência;
-- usa `baseRevision` para detectar estado desatualizado;
-- exige aceite dos dois jogadores para revanche;
-- mantém heartbeat do WebSocket a cada 15 s;
-- usa `PVP_GRACE_MS`, padrão de 300000 ms, para reconexão;
-- descarta salas terminadas sem conexões depois de 10 minutos.
-
-As salas e os sockets não são persistentes. Uma reinicialização do processo encerra as partidas ativas.
-
-### Protocolo
-
-A versão atual é `eclipse-pvp-v1` e o limite por mensagem é 64 KiB.
-
-Mensagens do cliente: `queue.join`, `queue.cancel`, `session.leave`, `session.resume`, `duel.action`, `duel.rematch` e `ping`.
-
-Mensagens do servidor: `queue.waiting`, `duel.found`, `duel.snapshot`, `duel.rejected`, `duel.peer`, `duel.rematch`, `duel.result`, `pong` e `error`.
-
-O cliente envia ping de aplicação a cada 15 s. Se não receber mensagens durante 40 s, trata o socket como zumbi. Reconexões usam backoff de 1 s até 15 s, podem chegar a 15 tentativas agendadas e são aceleradas ao voltar o foco, a rede ou a página do bfcache. Uma ação sem confirmação em 6 s força a troca do socket.
-
-Cartas ocultas chegam com `cardId: 0`. A interface deve usar `db.findCard()` e nunca `db.getCard(0)` para dados redigidos.
-
-### Regenerar o bundle do servidor
-
-Depois de alterar o motor, o protocolo ou o servidor:
+`server/pvp-server.cjs` é o que o Render executa. Ele embute **o motor, os dados (`cards.json`, `drops.json`, expansão) e a config do ranqueado**. Fica desatualizado sempre que qualquer um desses mudar — e então o servidor recusa decks com cartas novas (ex.: Santa Claws #723 → `INVALID_DECK`) ou usa regras antigas.
 
 ```bash
-npx esbuild server/authoritative-server.ts \
-  --bundle --platform=node --format=cjs --external:node:* \
-  --outfile=server/pvp-server.cjs
+npx esbuild server/authoritative-server.ts --bundle --platform=node --format=cjs \
+  --external:node:* --outfile=server/pvp-server.cjs
 ```
 
-Comite o bundle regenerado junto com a fonte. Se mudar mensagens de forma incompatível, aumente `ONLINE_PROTOCOL_VERSION` e atualize cliente, servidor e testes.
+Commite o bundle junto com a fonte. Mudança **incompatível** de mensagens ⇒ suba `ONLINE_PROTOCOL_VERSION` e atualize cliente, servidor e testes. Depois do merge, **redeploy no Render** (Manual Deploy → Deploy latest commit, ou deploy automático se configurado). Dica: para checar se o bundle está em dia, gere em `/tmp` e compare com `diff`/`cmp`.
 
 ### Teste local
 
 ```bash
-npm run pvp:server
-npm run dev
+npm run pvp:server   # terminal 1
+npm run dev          # terminal 2
 ```
 
-Abra duas janelas com armazenamento separado, entre em ONLINE nas duas e teste fila, ação, resultado, revanche e reconexão. Para testar o retorno, recarregue uma janela durante o duelo dentro da janela de reconexão.
+Abra duas janelas com armazenamento separado, entre em ONLINE nas duas e teste fila, jogada, resultado, revanche e reconexão (recarregue uma janela durante o duelo).
 
 ---
 
-## 10. Dados gerados
-
-Os números atuais dos artefactos gerados são:
+## 14. Dados gerados e cartas de expansão
 
 | Recurso | Quantidade |
 | --- | ---: |
-| Cartas | 722 |
+| Cartas originais | 722 |
 | Entradas de fusão | 25.146 |
-| Cartas de equipamento | 34 |
+| Equipamentos | 34 |
 | Rituais | 24 |
-| Duelistas e pools | 41 |
+| Duelistas/pools | 41 (+ Dartz #42 em `drops.json`) |
 | Deck inicial | 40 |
 
-`src/data/index.ts` expõe `db`, `IONA_DUELIST_ID = 40` e `ROYAL_GUARD_DUELIST_ID = 41`. `db.getCard()` e `db.getDuelist()` lançam erro para ids inexistentes. `db.findCard()` é a variante segura para a UI e devolve `undefined` para `0` ou ids desconhecidos.
+`src/data/index.ts` expõe `db`: `db.getCard()`/`db.getDuelist()` **lançam** em id inexistente; `db.findCard()` é a variante segura (cartas ocultas/desconhecidas). `db.cards` mantém as **722** originais; cartas extras ficam em `db.expansionCards` (`src/data/expansionCards.ts`, ex.: Santa Claws #723) e entram em `db.cardById`. Mantenha o catálogo original intacto e **não invente fusões** para cartas de expansão.
 
-`scripts/build-data.mjs` lê `data-source/ygofm-gamedata/` e `data-source/app/starter-deck.json`, valida referências e sobrescreve os JSONs em `src/data/`.
+`scripts/build-data.mjs` lê `data-source/ygofm-gamedata/` e `data-source/app/starter-deck.json`, valida referências e sobrescreve `src/data/*.json`:
 
 ```bash
-npm run data:build
-git diff --stat -- src/data
-npm test
+npm run data:build && git diff --stat -- src/data && npx vitest run
 ```
-
-Não edite `src/data/*.json` manualmente. Uma nova execução de `data:build` apagará a edição.
 
 ---
 
-## 11. Interface, animações, responsividade e PWA
+## 15. Interface: CSS, sistema visual, animações, PWA
 
-### CSS e responsive
+### Sistema visual das telas "modernas" (Perfil, Amigos, Card Shop, Configurações)
 
-- `src/index.css` contém o layout geral, menu, autenticação, configurações, eventos e transições.
-- `src/duel-field.css` contém o campo e o tabuleiro.
-- `src/controls.css` é a camada final de controles.
-- `src/main.tsx` define a ordem de importação.
-- Os assets usam caminhos absolutos, como `/cards/<id>.jpg` e `/assets/...`; a hospedagem deve servir a aplicação na raiz.
+Todas compartilham a mesma linguagem: **superfícies planas, linhas de 1 px, dourado `#e7c772` como único acento, espaçamentos em múltiplos de 4 px**.
 
-As telas principais têm regras desktop e breakpoints mobile. O menu circular, a autenticação, o editor de deck, as configurações e o PvP devem ser testados em retrato, paisagem e alturas reduzidas. A tela de Configurações usa uma grelha de cards que passa para uma coluna em telas pequenas.
+- Raiz: `profile-screen` (fixa, rolável) + `<div className="profile-screen__backdrop">` (fundo natalino do menu `menu-christmas-desktop/mobile.webp`, escurecido).
+- Cabeçalho: `screen-header profile-header` + botão `btn-ghost btn-menu-return screen-return` + título `screen-title profile-heading`.
+- Painel: filete dourado fino, cantos em "colchetes" (`friends-tablet`, `shop-tablet`, `st-tablet`), seções separadas por linhas finas.
+- Botões: `friends-btn` (38 px, raio 10, plano; `.is-primary` dourado sólido com texto `#17120a`; `.is-danger`), abas sublinhadas, chips em pílula.
+- Variáveis `--pf-gold`, `--pf-line`, `--pf-hair`, `--pf-card`, `--pf-text`, `--pf-muted`, `--pf-danger` são **definidas por tela** (`.profile-screen`, `.friends-screen`, `.shop-screen`…). Elementos renderizados em **portal fora da tela** (diálogos, tooltips) **não herdam** essas variáveis — declare-as também no seletor do portal (ver `.shop-dialog` em `shop.css`).
+- Ao criar uma tela nova nesse estilo, copie a estrutura de `SettingsScreen.tsx`/`settings.css` (a mais enxuta).
 
-### Transições atuais
+### Armadilhas de CSS
 
-As animações de rota usam `route-screen-enter` e `route-screen-exit` para menu, Free Duel, Deck e Configurações. A entrada de Configurações passa pelo estado de saída do menu; o botão de retorno espera o fade antes de desmontar a tela.
+- **Classes legadas duplicadas** em `index.css`/`controls.css` (ex.: `.main-menu__gift`, `.settings-*`). Antes de nomear algo, `grep -rn "nome" src/*.css`. Use prefixos próprios (`st-`, `shop-`, `main-menu__xmas-gift`).
+- `position: fixed` dentro de uma tela precisa de `z-index` coerente com camadas irmãs (`.millennium-welcome > .main-menu__landscape` tem `z-index: 0`).
+- Uma animação CSS **substitui** a lista inteira `animation` de um elemento; ao animar elementos que já têm animação (ex.: baú com `bob`), liste todas ou anime um filho. Prefira as propriedades individuais `translate`/`scale` (não colidem com `transform`).
+- Overlays em portal (`createPortal` no `<body>`) escapam do escopo CSS da tela.
 
-O menu circular usa transições de seleção e entrada da opção. O botão `Sair` tem uma variante vermelha. O login usa troca de etapa entre escolhas e formulário e mantém os três métodos de acesso alinhados.
+### Animações e movimento reduzido
 
-Fluxos narrativos e efeitos específicos ficam em componentes e módulos de `src/ui/`, como `attackFx.ts`, `fusionFx.ts`, `equipFx.ts` e `eventFx.ts`. Diálogos usam `SimonIntro.tsx` com digitação progressiva e cenários desktop/mobile. `ArenaScenery.tsx` escolhe recursos de cenário por dispositivo.
+`settingsStore.ts` grava `effectsMode` (`full`/`reduced`/`off`) e `reducedMotion`, aplica `data-effects`/`data-motion` em `<html>` e expõe `shouldReduceMotion()`/`areEffectsDisabled()`. Toda animação nova respeita: `prefers-reduced-motion`, `html[data-motion="reduced"]`, `data-effects="reduced"|"off"`.
 
-### Movimento reduzido e efeitos
+Boas práticas de desempenho: só `opacity`/`translate`/`scale` (compostos na GPU), `will-change` apenas durante a animação, remova a classe de animação ao terminar (ex.: `.is-reveal` do menu), canvas único para partículas (`SnowFall`) com contagem reduzida em mobile.
 
-`settingsStore.ts` grava `effectsMode` e `reducedMotion`, aplica `data-effects` e `data-motion` no elemento `<html>` e expõe `shouldReduceMotion()`/`areEffectsDisabled()`.
+### Imagens
 
-Toda animação nova deve respeitar:
-
-- `prefers-reduced-motion: reduce`;
-- `html[data-motion="reduced"]`;
-- `html[data-effects="reduced"]`;
-- `html[data-effects="off"]`.
-
-Timers precisam ser limpos no unmount. Efeitos dependentes de `animationend` precisam de timeout de fallback.
-
-### Áudio
-
-Não há uma camada de áudio implementada no código atual. Não existem ficheiros `.mp3`, `.wav`, `.ogg`, `.m4a` ou um serviço de áudio nos módulos de runtime. Uma futura implementação deve ser isolada da lógica do motor, respeitar as preferências de efeitos e possuir fallback silencioso para browsers que bloquearem autoplay.
+Use **WebP otimizado** em `public/assets/`. Fundos do menu: `menu-christmas-desktop/mobile.webp`. Logo do menu: `duel-title-logo-christmas.webp` (a original `duel-title-logo.webp` fica guardada). Ao trocar uma arte, mantenha o ficheiro anterior se a pessoa pedir; se remover o fundo de uma imagem, **confira sobre um fundo contrastante** (magenta) para achar buracos transparentes. Se uma imagem mudar mantendo o nome, versione o nome para vencer o cache do service worker.
 
 ### PWA
 
-`vite.config.ts` usa `vite-plugin-pwa` com `registerType: 'autoUpdate'`. O manifest usa modo standalone, orientação livre e ícones em `public/icons/`. O service worker pré-armazena `js`, `css`, `html`, `ico`, `png`, `svg`, `webp`, `woff2` e `json` até 3 MiB. Imagens de cartas usam `CacheFirst` com 800 entradas e 30 dias.
-
-Se uma imagem mudar mantendo o mesmo nome, altere o nome do cache ou versione o recurso para evitar que utilizadores antigos recebam a cópia em cache.
+`vite-plugin-pwa` (`registerType: 'autoUpdate'`), manifest standalone, ícones em `public/icons/`. O service worker pré-armazena js/css/html e imagens; usuários antigos podem ver a versão em cache até o SW atualizar.
 
 ---
 
-## 12. Vercel e Render
+## 16. Deploy: Vercel, Render e Supabase
 
-Não há `vercel.json`, `render.yaml`, Dockerfile ou API serverless no repositório. O deploy é configurado no painel dos serviços.
+Não há `vercel.json`, `render.yaml` nem Dockerfile: tudo é configurado nos painéis.
 
-### Frontend na Vercel
+**Frontend (Vercel):** build `npm run build`, output `dist`, variáveis `VITE_*` (seção 5); novo deploy ao mudar qualquer `VITE_*`. Não crie proxy/rewrite de WebSocket na Vercel.
 
-1. Importe o repositório no projeto Vercel.
-2. Use `npm install` para instalar dependências.
-3. Use `npm run build` como build command.
-4. Use `dist` como output directory.
-5. Defina as variáveis públicas necessárias no ambiente de build:
-   - `VITE_SUPABASE_URL`;
-   - `VITE_SUPABASE_PUBLISHABLE_KEY`;
-   - `VITE_PVP_WS_URL`, normalmente `wss://eclipse-pvp-server.onrender.com/ws`.
-6. Faça novo deploy depois de alterar qualquer variável `VITE_*`, porque elas entram no bundle durante o build.
-7. Não crie função, proxy ou rewrite de PvP na Vercel. O WebSocket pertence ao serviço Render.
+**Servidor PvP (Render):** serviço Node persistente, start `npm run pvp:server:standalone`, `PVP_SERVER_MODE=standalone`, `PVP_HOST=0.0.0.0`, `PORT` do Render, e para o ranqueado `SUPABASE_URL` + `SUPABASE_SERVICE_ROLE_KEY`. `GET /` devolve JSON de saúde (`ok`, `protocol`, `queue`, `rooms`, `rankedEnabled`). WebSocket em `/ws`. **Uma única réplica.** No plano gratuito o serviço dorme e a 1ª conexão pode levar ~1 min.
 
-O fallback HTTPS do cliente já aponta para o endpoint Render atual, mas definir `VITE_PVP_WS_URL` por ambiente torna a configuração explícita.
+**Supabase:** aplicar migrações (seção 11); em Auth habilite Google e configure redirects; `player_saves` com RLS.
 
-### Servidor PvP no Render
-
-Crie um serviço Node persistente apontando para o mesmo repositório. Use:
-
-- Build/preparação: instalar dependências e regenerar `server/pvp-server.cjs` quando o motor ou servidor mudar.
-- Start command: `npm run pvp:server:standalone`.
-- `PVP_SERVER_MODE=standalone`.
-- `PVP_HOST=0.0.0.0`.
-- `PORT` fornecida pelo Render. O servidor aceita também `PVP_PORT`.
-- `PVP_GRACE_MS` opcional; padrão de 300000 ms.
-- `PVP_HEARTBEAT_MS` opcional; padrão de 15000 ms.
-
-O serviço expõe HTTP na raiz com um JSON de saúde contendo `ok`, `service`, `protocol`, `queue` e `rooms`. O endpoint WebSocket é `/ws` no mesmo host.
-
-Use uma única réplica. As filas, salas e tokens ficam em memória. Escalar horizontalmente sem uma camada de coordenação quebrará o pareamento e a reconexão.
-
-Depois do deploy do servidor, confirme a URL WebSocket e só então publique o frontend. O bundle do servidor precisa corresponder à versão do motor e do protocolo usada pelo frontend.
+**Ordem quando há mudança de protocolo/motor:** (1) regenerar bundle e commitar; (2) deploy do Render; (3) só então deploy do frontend. **Quando há migração:** frontend primeiro, depois a migração.
 
 ---
 
-## 13. Diagnóstico
+## 17. Diagnóstico de problemas
 
 | Sintoma | Causa provável | Onde verificar |
 | --- | --- | --- |
-| Clique de carta não produz jogada | `RuleError` ou alvo inválido | `gameStore.error`, `tryAction()` e o módulo de `engine/` correspondente. |
-| IA não termina | `stepOpponent()` sem ação ou exceção não tratada | `opponentAI.ts`, `decisionEngine.ts`; mantenha `end-turn` como saída. |
-| Teste muda entre execuções | RNG não determinístico | Remova `Math.random()`/`Date.now()` do motor e use seed fixa. |
-| Carta na coleção não entra no deck | Carta em `UNSUPPORTED` ou sem propriedade suficiente | `cardEffects.ts`, `validateCollectionDeck()` e `collectionStore.ts`. |
-| Drop duplicado | Recompensa registrada mais de uma vez | `rewardAwarded`, `gameStore` e `engine/drops.ts`. |
-| Drop de duelista errado | `opponentId`/origem incorretos | `DuelOrigin`, `startNewDuel()` e fluxo da vitória. |
-| Tela presa em animação | `animationend` não disparou | Adicione fallback por timeout e cleanup; compare com `SpecialEventsScreen`. |
-| Diálogo pós-duelo incorreto | Origem não definida | `ui/storyFlow.ts` e `duelOriginRef` em `App.tsx`. |
-| PvP conectando eternamente | Render adormecido, URL errada ou endpoint indisponível | `VITE_PVP_WS_URL`, consola do browser e health check HTTP. |
-| Ação PvP rejeitada | `baseRevision` antigo ou ação inválida | `duel.rejected`, snapshot mais recente e `server/authoritative-server.ts`. |
-| PvP diferente do local | Bundle standalone desatualizado | Regenere `server/pvp-server.cjs` e redeploy do Render. |
-| Tela online quebra ao ver carta oculta | Uso de `db.getCard(0)` | Use `db.findCard()` para cartas redigidas. |
-| Oponente desaparece | Janela `PVP_GRACE_MS` expirou ou sala reiniciada | `disconnectGrace.ts`, logs do servidor e estado `duel.peer`. |
-| CSS não muda | Regra sobrescrita em `controls.css` | DevTools, especificidade e ordem dos imports. |
-| Utilizador vê versão antiga | Service worker | Recarregue, limpe o service worker e verifique o cache da carta. |
-| `npm ci` falha | Lockfile não versionado | Use `npm install`. |
-| Tipo do servidor falha sem aparecer no build | `server/` está fora do `tsconfig` | Execute `npm run pvp:server` ou teste de servidor. |
-| JSON volta ao estado anterior | `data:build` regenerou os ficheiros | Edite `data-source/` e gere novamente. |
-| Teste de markup falha após ajuste visual | Atributo/handler removido | Preserve `data-testid`, `aria-*` e callbacks ou atualize o teste conscientemente. |
-
-Fluxo recomendado: reproduza o erro, isole-o num teste, corrija o menor módulo possível, execute o teste específico, execute a suíte inteira e rode `npm run build`.
-
----
-
-## 14. Receitas de manutenção
-
-### Implementar o efeito de uma carta
-
-1. Confirme os dados em `src/data/cards.json` e a fonte em `data-source/`.
-2. Adicione o efeito em `src/engine/cardEffects.ts`.
-3. Se for uma categoria nova, trate-a em `gameEngine.ts` e nos tipos.
-4. Remova o id de `UNSUPPORTED` apenas quando a regra estiver completa.
-5. Atualize a IA se a carta puder ser usada pela máquina.
-6. Teste alvo válido, alvo inválido, campo vazio e estado online.
-7. Regenere `server/pvp-server.cjs`.
-
-### Adicionar uma tela
-
-1. Crie o componente em `src/components/`.
-2. Adicione um valor a `OpeningStep` e um ramo em `App.tsx`.
-3. Integre a opção ao `TitleScreen` ou ao fluxo correto.
-4. Preserve transições, cleanup e `prefers-reduced-motion`.
-5. Crie `data-testid` e testes de markup.
-6. Verifique desktop, mobile retrato e mobile paisagem.
-
-### Adicionar um duelista narrativo
-
-1. Adicione dados de deck e drops em `data-source/` e rode `npm run data:build`.
-2. Crie diálogos em `src/data/` e assets em `public/assets/`.
-3. Integre `openingStep`, `DuelOrigin`, cenário e entrada em `App.tsx`.
-4. Adicione progresso em `freeDuelProgress.ts` e card em `FreeDuelScreen.tsx`.
-5. Cubra introdução, duelo, vitória, derrota, retorno e drop nos testes.
-
-### Alterar uma regra base
-
-Atualize a constante e todos os consumidores. Para LP, mão e deck, verifique `gameEngine.ts`, `deckManager.ts`, IA, dados do starter deck, editor, servidor PvP e testes de integração.
-
-### Alterar o protocolo online
-
-Edite tipos e parser em `online/protocol.ts`, cliente e servidor em conjunto. Suba `ONLINE_PROTOCOL_VERSION` para mudanças incompatíveis. Atualize testes de protocolo, reconexão, cartas ocultas e servidor. Regenere o bundle e faça deploy do Render antes do frontend.
-
-### Alterar persistência
-
-Mantenha sanitização, valores padrão e compatibilidade. Teste JSON inválido, chaves ausentes, deck inválido, conta nova, troca de conta e logout. Nunca deixe dados de uma conta sobreviverem ao `signOut()`.
+| Clique de carta não joga | `RuleError`/alvo inválido | `gameStore.error`, `tryAction()`, módulo de `engine/`. |
+| IA não termina o turno | Sem ação ou exceção | `opponentAI.ts`, `decisionEngine.ts` (mantenha `end-turn`). |
+| Teste varia entre execuções | RNG/tempo no motor | Troque por seed fixa; remova `Math.random()`/`Date.now()`. |
+| Carta não entra no deck | `UNSUPPORTED` ou posse insuficiente | `cardEffects.ts`, `validateCollectionDeck()`. |
+| Drop duplicado / errado | `rewardAwarded` ou `DuelOrigin` | `gameStore`, `engine/drops.ts`, `storyFlow.ts`. |
+| Tela presa em animação | `animationend` não disparou | Fallback por timeout + cleanup. |
+| PvP "não conecta" | Render dormindo, URL errada, offline | `VITE_PVP_WS_URL`, console do browser, `GET /` do Render. |
+| PvP "deck inválido" com carta nova | **Bundle do servidor desatualizado** | Regenerar `pvp-server.cjs` e redeploy (seção 13). |
+| Ranqueado indisponível | Faltam envs no Render (`RANKED_UNAVAILABLE`) ou sessão expirada (`INVALID_TOKEN`) | Env do Render; relogar. |
+| Ação PvP rejeitada | `baseRevision` antigo / ação inválida | `duel.rejected`, `authoritative-server.ts`. |
+| Tela online quebra com carta oculta | `db.getCard(0)` | Use `db.findCard()`. |
+| Loja/Presente/Amigos "não aparece" ou dá erro de RPC | **Migração não aplicada** | Seção 11; rode o `.sql` pendente. |
+| Presente de Natal não aparece | Migração não aplicada, conta não-Google ou já resgatado | `christmas_gift_state()`. |
+| Botão/painel invisível em diálogo | Variáveis CSS não herdadas em portal | Seção 15. |
+| CSS não muda | Regra sobrescrita por ficheiro importado depois / classe legada | `grep` nos `.css`, DevTools, ordem dos imports. |
+| Build falha mas testes passam | CSS/asset quebrado | `npx vite build`. |
+| Versão antiga para o usuário | Service worker | Recarregue/limpe o SW; versione o asset. |
+| `npm ci` falha | Sem lockfile | Use `npm install`. |
+| Erro de tipo só no servidor | `server/` fora do `tsconfig` | `npm run pvp:server` ou teste de servidor. |
+| JSON de dados "voltou" | `data:build` regenerou | Edite `data-source/`. |
+| Teste de markup quebrou após ajuste visual | `data-testid`/handler removido | Preserve contratos ou atualize o teste conscientemente. |
 
 ---
 
-## 15. Testes e checklist
+## 18. Receitas de manutenção
 
-### Testes
+**Implementar o efeito de uma carta:** confirme dados em `src/data/cards.json` → implemente em `cardEffects.ts` → trate categoria nova em `gameEngine.ts`/tipos → remova de `UNSUPPORTED` só quando completo → atualize IA → teste alvo válido, inválido, campo vazio e online → **regenerar bundle PvP**.
 
-A configuração de testes fica em `vite.config.ts`: ambiente Node e ficheiros `src/tests/**/*.test.ts`. Não há jsdom; os testes de componentes verificam markup renderizado e contratos, não interação real no browser.
+**Adicionar uma tela:** componente em `src/components/` → novo valor em `OpeningStep` e ramo em `App.tsx` → ponto de entrada (menu/fluxo) → CSS no padrão da seção 15 (novo ficheiro importado em `main.tsx`, se grande) → `data-testid` + teste de markup → movimento reduzido e cleanup → desktop e mobile.
 
-A suíte atual contém 42 ficheiros. Ela cobre motor, combate, fusões, rituais, drops, rank, dados, IA, cartas ocultas, deck editor, menu, autenticação, eventos, diálogos, efeitos, splash, paths de vitória, protocolo online, cliente, reconexão, iOS e servidor PvP.
+**Adicionar duelista narrativo:** deck e drops em `data-source/` + `npm run data:build` (ou `drops.json`+migração, como Dartz) → diálogos em `src/data/` e assets → `openingStep`, `DuelOrigin`, cenário em `App.tsx` → progresso em `freeDuelProgress.ts` + card em `FreeDuelScreen.tsx` → testes (intro, duelo, vitória, derrota, retorno, drop).
 
-Fixtures e helpers ficam em `src/tests/fixtures/` e `src/tests/helpers.ts`. Nomeie novos testes pela área e mantenha um comportamento por `it`.
+**Alterar regra base (LP, mão, deck):** atualize a constante e todos os consumidores (`gameEngine`, `deckManager`, IA, starter, editor, servidor, testes) → regenerar bundle.
 
-### Antes do commit
+**Alterar protocolo online:** `online/protocol.ts` + cliente + servidor juntos; suba `ONLINE_PROTOCOL_VERSION` se incompatível; testes de protocolo, reconexão e cartas ocultas; bundle + deploy do Render **antes** do frontend.
 
-- [ ] `npm run typecheck` sem erros.
-- [ ] `npm test` verde.
-- [ ] `npm run build` aprovado.
-- [ ] Alterou motor, protocolo ou servidor? Bundle PvP regenerado.
-- [ ] Alterou dados? `npm run data:build` executado e diff revisto.
-- [ ] Alterou UI? Desktop, mobile retrato e paisagem verificados.
-- [ ] Verificados `prefers-reduced-motion`, `data-motion` e `data-effects`.
-- [ ] Persistência antiga continua sanitizada ou foi migrada.
+**Criar migração/RPC:** seção 11; adicione teste PGlite (isolamento entre usuários, idempotência, tentativa de forjar pelo cliente, concorrência) e cliente com degradação graciosa.
+
+**Mudar balanceamento do ranqueado:** apenas `src/ranked/rankConfig.ts` + `rankedProgression.test.ts`; regenerar bundle.
+
+**Alterar persistência local:** mantenha sanitização, defaults e compatibilidade; teste JSON inválido, chave ausente, conta nova, troca de conta e logout.
+
+**Reestilizar uma tela existente:** só CSS/classes; não toque em stores/APIs; preserve `data-testid`; siga o sistema visual (seção 15); compare antes/depois.
+
+**Trocar imagem do menu/logo:** converta para WebP (largura ~1280 px, qualidade ~80), confira transparência, atualize `index.html` (preload), `TitleScreen.tsx`, `README` e testes que citam o caminho; mantenha o ficheiro antigo se pedido.
+
+---
+
+## 19. Testes e verificação visual
+
+### Suíte
+
+Vitest, ambiente **Node** (`src/tests/**/*.test.ts`), **sem jsdom**: componentes são testados por **markup estático** (`renderToStaticMarkup`) e por contratos, não por interação. Tipos de teste:
+
+- **Motor/regras** (`game`, `battle`, `fusion`, `drops`, `queries`…): seeds fixas e rejeição de ação inválida.
+- **UI por markup** (`menu`, `deckEditor`, `legalConsent`…): `data-testid`, textos, classes contratuais.
+- **Servidor** (`pvpServer*`, `online*`, `rankedServer`, `challengeServer`): sobem `ws` local.
+- **Banco** (`deckShopBackend`, `rankedBackend`, `friendsBackend`, `christmasGiftBackend`): PGlite + migrações reais.
+- **Clientes de API/stores** (`deckShopClient`, `friendsClient`, `christmasGiftClient`).
+
+Um comportamento por `it`; nomeie pela área.
+
+### Verificação visual (para mudanças de UI)
+
+Vitest não vê layout. Para conferir a tela de verdade:
+
+1. Crie uma página temporária (`harness.html` + `src/harness.tsx`) que monta **só o componente**, com stores mockados via `useXStore.setState({...})` (ex.: `status: 'ready'`, usuário fake). Importe **todos os CSS na ordem do `main.tsx`**.
+2. Suba `npx vite --port 5199` (para telas que dependem de Supabase configurado, defina `VITE_SUPABASE_URL` e `VITE_SUPABASE_PUBLISHABLE_KEY` fictícias).
+3. Capture com Playwright (Chromium) em **1280×800** e **390×844**.
+4. **Apague o harness** antes de commitar (`rm harness.html src/harness.tsx`) e encerre o servidor.
+
+Verifique também: estado vazio, estado de erro, texto longo, teclado (foco visível) e movimento reduzido.
+
+---
+
+## 20. Checklist antes do commit
+
+- [ ] `npx tsc --noEmit` sem erros.
+- [ ] `npx vitest run` verde.
+- [ ] `npx vite build` aprovado.
+- [ ] Mexeu em motor, protocolo, dados de carta/drop, config do ranqueado ou servidor? **Bundle PvP regenerado** e lembrete de redeploy no Render.
+- [ ] Criou/alterou SQL? Migração aditiva, idempotente, com RLS/`auth.uid()`, teste PGlite e aviso "aplicar `<arquivo>.sql`".
+- [ ] Alterou dados? `npm run data:build` e diff revisto.
+- [ ] Alterou UI? Desktop e mobile (390 px) vistos; estados vazio/erro; movimento reduzido.
+- [ ] Persistência antiga continua sanitizada ou migrada; troca de conta/logout testados.
 - [ ] `data-testid`, `aria-*` e handlers preservados.
-- [ ] Deploy do servidor precede deploy do frontend quando o protocolo mudou.
-- [ ] Guia, README e `docs/ONLINE-PVP.md` atualizados quando a estrutura mudou.
+- [ ] Nenhum segredo/`.env`, nenhum ficheiro temporário (harness, prints) no commit.
+- [ ] Guia/README/`docs/` atualizados se a estrutura mudou.
 - [ ] `git diff --check` limpo.
 
 ---
 
-## 16. Problemas conhecidos e limites
+## 21. Armadilhas já encontradas
 
-- A campanha continua indisponível.
-- O PvP não tem ranking nem autenticação própria. A identidade usada na fila é enviada pelo cliente.
-- Filas, salas e sessões do PvP ficam em memória. Reiniciar o Render encerra partidas.
-- O servidor é uma única réplica. Não há coordenação entre processos.
-- `server/pvp-server.cjs` é um bundle versionado manualmente e pode divergir da fonte.
-- `server/` não entra no `tsconfig.json` principal.
-- O projeto não versiona lockfile.
-- O bundle principal ultrapassa 500 kB após minificação. Code splitting pode ser avaliado para `DeckEditor`, `OnlinePvpScreen` e dados grandes.
-- `src/index.css` concentra estilos de muitas telas e requer atenção à ordem dos imports.
-- Nem todas as 722 cartas têm efeitos implementados.
-- Não há sistema de áudio no runtime atual.
-- Não há ficheiros `vercel.json`, `render.yaml`, Dockerfile ou migrations Supabase no repositório. Essas configurações ficam fora do código versionado.
+1. **Vitest passa e o build falha** — CSS quebrado/asset ausente só aparece em `vite build`.
+2. **Bundle do PvP defasado** — cartas novas viram "deck inválido" no PvP (Santa Claws). Regenere sempre que dados/motor mudarem.
+3. **Variáveis CSS em portal** — diálogo da loja ficou com botão invisível porque `--pf-*` só existia em `.shop-screen`.
+4. **Classe legada com o mesmo nome** — `.main-menu__gift` já existia e sobrescreveu o novo baú; renomeado para `main-menu__xmas-gift`. Sempre `grep` antes.
+5. **z-index entre camadas** — neve invisível atrás de `.main-menu__landscape` (z-index 0) até receber `z-index: 0`.
+6. **`min-height: 0` num botão** com `min-height: 42px` herdado colapsou o cabeçalho e sobrepôs o painel.
+7. **Grid + `max-height: 100%`** não limita altura; use flex com `height: 100dvh` e `min-height: 0` (diálogo de termos no mobile).
+8. **Flood-fill para remover fundo preto** apagou áreas escuras internas da logo; use a silhueta fechada (morfologia) e confira sobre magenta.
+9. **Animação substitui `animation`** — ao adicionar uma entrada, preserve as animações infinitas existentes (baú, anel dos cantos).
+10. **Coleção do cliente é "clampada" pelo gatilho** do banco (`shop_guard_collection`): em testes use cartas do starter/ledger.
+11. **Migração não aplicada** gera "função não existe" no cliente: trate o erro e avise a pessoa responsável.
+12. **`rm -rf` de pastas de trabalho e `push --force`** são bloqueados/indesejados; use `rm -f` em ficheiros e `rebase` + push normal.
 
 ---
 
-## 17. Licenças e marcas
+## 22. Problemas conhecidos e limites
 
-`data-source/ygofm-gamedata/LICENSE` aplica-se ao conjunto de dados indicado pelo próprio ficheiro. Não é uma licença geral para o código, marcas, imagens ou recursos de terceiros.
+- A campanha e o **Oracle** estão "em breve".
+- Filas, salas e sessões do PvP ficam em memória; reiniciar o Render encerra partidas. Servidor em **uma réplica**.
+- `server/pvp-server.cjs` é versionado à mão e pode divergir da fonte (seção 13).
+- `server/` não está no `tsconfig` principal.
+- Sem lockfile versionado.
+- O bundle principal passa de 500 kB; há margem para code splitting (`DeckEditor`, `OnlinePvpScreen`, dados grandes).
+- `src/index.css` concentra estilos de muitas telas.
+- Nem todas as 722 cartas têm efeito implementado.
+- Não há camada de áudio.
+- Textos legais precisam de revisão jurídica; `VITE_LEGAL_CONTACT_EMAIL` precisa ser configurado.
+- Não há `vercel.json`/`render.yaml`/Dockerfile; configurações de deploy ficam nos painéis. As migrações Supabase **estão** versionadas, mas aplicadas manualmente.
 
-Yu-Gi-Oh! e Forbidden Memories pertencem aos respetivos titulares. Este é um projeto independente e não oficial. Verifique os termos aplicáveis antes de redistribuir código, dados, imagens ou marcas.
+---
 
-## 18. PvP Ranqueado (dez/2026)
+## 23. Glossário
 
-Resumo operacional; detalhes completos em `docs/ONLINE-PVP.md` (seção "PvP Ranqueado").
+| Termo | Significado |
+| --- | --- |
+| **Stars** | Moeda da loja (Card Shop). Saldo no servidor. |
+| **Starchips** | Custo original de cartas no jogo base (não é a moeda da loja). |
+| **Drop** | Carta recebida por vitória contra um duelista. |
+| **Proveniência** | Registro de como cada cópia foi obtida (starter, drop, compra, presente). |
+| **POW / TEC (`SAPow`, `BCD`, `SATec`)** | Pools de drop por faixa de rank do duelo. |
+| **Seat** | Assento (`player`/`opponent`) na perspectiva de um jogador online. |
+| **Snapshot / `redactForSeat`** | Estado do duelo enviado ao cliente com cartas ocultas removidas. |
+| **`baseRevision` / `actionId`** | Detecção de estado desatualizado / idempotência de ações PvP. |
+| **Tier / Elo** | Faixa do ranqueado (Bronze → Lendário). |
+| **Temporada** | Ciclo mensal (UTC) do ranqueado, com soft reset. |
+| **`public_id`** | ID público do jogador para Amigos/placar (≠ `auth.uid()`). |
+| **Expansão** | Cartas fora das 722 originais (`expansionCards.ts`), ex.: #723. |
+| **Harness** | Página temporária para ver um componente isolado e tirar prints. |
+| **RPC `SECURITY DEFINER`** | Função do Postgres que roda com privilégios do dono e valida a identidade internamente. |
 
-- **Código**: regras e config central em `src/ranked/` (`rankConfig.ts` é o único lugar com valores de balanceamento); serviço/backend do servidor em `server/ranked/`; UI em `src/components/ranked/`; animação em `src/lib/rank-emblem/`; assets em `public/assets/ranked/`.
-- **Banco**: `supabase/migrations/20261220000000_ranked_pvp.sql` (aditiva; aplicar no Supabase antes de ligar o modo).
-- **Render**: definir `SUPABASE_URL` e `SUPABASE_SERVICE_ROLE_KEY` (somente servidor) e regenerar `server/pvp-server.cjs` com `npx esbuild server/authoritative-server.ts --bundle --platform=node --format=cjs --external:node:* --outfile=server/pvp-server.cjs` sempre que o código do servidor mudar.
-- **Ajustar balanceamento**: edite `RANKED_CONFIG`/`RANK_TIERS`; testes em `src/tests/rankedProgression.test.ts` cobrem as invariantes. Mudanças só valem para partidas futuras (o histórico guarda antes/depois).
-- **Diagnóstico**: `GET /` do servidor mostra `rankedEnabled`. `RANKED_UNAVAILABLE` = faltam as variáveis; `INVALID_TOKEN` = sessão expirada.
+---
 
-## 19. Deck Shop (Stars)
+## 24. Licenças e marcas
 
-O item **CARD SHOP** do menu abre a loja (`DeckShopScreen`). Saldo, catálogo, preços, proveniência das cartas e administração vivem no Supabase (`supabase/migrations/20261221000000_deck_shop.sql`) e só mudam por RPCs `SECURITY DEFINER`; um gatilho em `player_saves` impede o cliente de se dar cartas. Detalhes, modelo de segurança e operação em `docs/DECK-SHOP.md`.
+`data-source/ygofm-gamedata/LICENSE` aplica-se ao conjunto de dados indicado por esse ficheiro; não é licença geral para código, marcas, imagens ou recursos de terceiros. Yu-Gi-Oh! e Forbidden Memories pertencem aos respetivos titulares. Este é um projeto independente e não oficial; verifique os termos aplicáveis antes de redistribuir código, dados, imagens ou marcas.
