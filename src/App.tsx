@@ -23,6 +23,8 @@ import { DuelInviteLayer } from './components/friends/DuelInviteLayer';
 import { useFriendsBootstrap } from './friends/useFriendsBootstrap';
 import { AuthPanel } from './components/AuthPanel';
 import { MillenniumWelcomeScreen } from './components/MillenniumWelcomeScreen';
+import { ChristmasGiftScreen } from './components/ChristmasGiftScreen';
+import { useChristmasGiftStore } from './gift/christmasGiftStore';
 import { SIMON_POST_DUEL_DIALOGUES } from './data/simonIntro';
 import { ROYAL_GUARD_INTRO_DIALOGUES } from './data/royalGuardIntro';
 import { IONA_INTRO_DIALOGUES, IONA_REDEMPTION_DIALOGUES } from './data/ionaIntro';
@@ -39,7 +41,7 @@ import { forgetAllScreens, forgetScreen, popHistory, pushHistory } from './ui/na
 import { useScrollMemory } from './ui/useScreenMemory';
 
 type EntryPhase = 'idle' | 'duelists' | 'field' | 'scene' | 'lp';
-type OpeningStep = 'splash' | 'intro-video' | 'auth' | 'welcome' | 'menu' | 'settings' | 'profile' | 'friends' | 'public-profile' | 'special-events' | 'card-shop' | 'deck' | 'free-duel' | 'online' | 'simon' | 'iona-intro' | 'simon-post-duel' | 'royal-guard-dialogue' | 'iona-post-duel' | 'dartz-intro' | 'dartz-post-duel';
+type OpeningStep = 'splash' | 'intro-video' | 'auth' | 'welcome' | 'menu' | 'settings' | 'profile' | 'friends' | 'public-profile' | 'special-events' | 'card-shop' | 'christmas-gift' | 'deck' | 'free-duel' | 'online' | 'simon' | 'iona-intro' | 'simon-post-duel' | 'royal-guard-dialogue' | 'iona-post-duel' | 'dartz-intro' | 'dartz-post-duel';
 
 const SIMON_RESULT_HOLD_MS = 3_000;
 const POST_DUEL_TRANSITION_SWAP_MS = 900;
@@ -126,6 +128,14 @@ function AppScreens() {
     setOpeningStep(hasCompletedMillenniumWelcome(authUser?.id) ? 'menu' : 'welcome');
     setPlayerEntryRequested(false);
   }, [playerEntryRequested, authUser?.id, authSyncState, authView]);
+
+  // Presente de Natal: só é consultado no menu, com a conta já hidratada; o servidor decide elegibilidade e resgate.
+  const christmasGiftStatus = useChristmasGiftStore((s) => s.status);
+  useEffect(() => {
+    if (!authUser) { useChristmasGiftStore.getState().reset(); return; }
+    if (openingStep !== 'menu' || authSyncState === 'syncing') return;
+    void useChristmasGiftStore.getState().refresh(authUser.id);
+  }, [openingStep, authUser?.id, authSyncState, authDataRevision]);
 
   // O progresso é mantido em localStorage por compatibilidade, não num store
   // reativo. Releia-o quando a sessão muda ou quando a conta termina de ser
@@ -241,6 +251,9 @@ function AppScreens() {
   }, [openSection]);
   const enterCardShop = useCallback(() => {
     openSection('card-shop');
+  }, [openSection]);
+  const enterChristmasGift = useCallback(() => {
+    openSection('christmas-gift');
   }, [openSection]);
   const enterRoyalGuardDialogue = useCallback(() => {
     if (postDuelTransitionFallbackRef.current !== null) {
@@ -465,6 +478,7 @@ function AppScreens() {
     <TitleScreen
       authContent={openingStep === 'auth' ? <AuthPanel onGuest={requestPlayerEntry} /> : null}
       onStart={enterSimonIntro} onDeck={enterDeckEditor} onOpenFreeDuel={enterFreeDuel} onOpenSpecialEvents={enterSpecialEvents} onOpenCardShop={enterCardShop} onOpenOnline={enterOnline} onOpenSettings={enterSettings} onOpenProfile={enterProfile} onOpenFriends={enterFriends} onLogout={logout}
+      onOpenChristmasGift={openingStep === 'menu' && authUser && christmasGiftStatus === 'available' ? enterChristmasGift : undefined}
       entering={!menuEnteredRef.current}
     />
     {openingStep === 'menu' ? <ProfileNameGate /> : null}
@@ -476,6 +490,7 @@ function AppScreens() {
   if (openingStep === 'public-profile' && publicProfileId) return <PublicProfileScreen publicId={publicProfileId} onBack={goBack} />;
   if (openingStep === 'special-events') return <SpecialEventsScreen ionaUnlocked={ionaUnlocked} ionaDefeatCount={ionaDefeatCount} dartzUnlocked={dartzUnlocked} dartzDefeatCount={dartzDefeatCount} onBack={goBack} onStartEvent={enterIonaIntro} onStartDartzEvent={enterDartzIntro} />;
   if (openingStep === 'card-shop') return <DeckShopScreen onBack={goBack} />;
+  if (openingStep === 'christmas-gift') return <ChristmasGiftScreen onViewDeck={enterDeckEditor} onBack={goBack} />;
   if (openingStep === 'deck') return <DeckEditor onBack={goBack} backLabel={navStackRef.current[navStackRef.current.length - 1] === 'online' ? 'Voltar ao PvP online' : undefined} />;
   if (openingStep === 'free-duel') {
     return <FreeDuelScreen simonUnlocked={simonUnlocked} simonDefeatCount={simonDefeatCount} ionaUnlocked={ionaUnlocked} ionaDefeatCount={ionaDefeatCount} royalGuardUnlocked={royalGuardUnlocked} royalGuardDefeatCount={royalGuardDefeatCount} dartzUnlocked={dartzUnlocked} dartzDefeatCount={dartzDefeatCount} onBack={goBack} onSelectDuelist={startFreeDuel} />;

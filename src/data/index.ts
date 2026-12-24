@@ -5,6 +5,7 @@ import ritualsJson from './rituals.json';
 import duelistsJson from './duelists.json';
 import decksJson from './decks.json';
 import dropsJson from './drops.json';
+import { EXPANSION_CARDS } from './expansionCards';
 import type { Card, DeckPool, DropPoolKind, DuelistDropPools, DuelistInfo, RitualInfo } from '../types/card';
 
 const cards = cardsJson as unknown as Card[];
@@ -15,7 +16,8 @@ const pools = (decksJson as unknown as { pools: Record<string, [number, number][
 const starter = (decksJson as unknown as { starter: { name: string; cards: number[] } }).starter;
 const dropPools = dropsJson as unknown as Record<string, DuelistDropPools>;
 
-const cardById = new Map<number, Card>(cards.map((c) => [c.id, c]));
+// O catálogo original (`cards`, 722) fica intacto; a expansão só entra na consulta por id.
+const cardById = new Map<number, Card>([...cards, ...EXPANSION_CARDS].map((c) => [c.id, c]));
 const fusionMap = new Map<number, number>(
   (fusionsJson as unknown as [number, number, number][]).map(([a, b, r]) => [a * 1024 + b, r]),
 );
@@ -31,6 +33,8 @@ export const DARTZ_DUELIST_ID = 42;
 
 export const db = {
   cards,
+  /** Cartas de expansão (ids 723+), fora do catálogo original. */
+  expansionCards: EXPANSION_CARDS,
   duelists,
   rituals,
   starterDeck: { name: starter.name, cards: starter.cards as readonly number[] },

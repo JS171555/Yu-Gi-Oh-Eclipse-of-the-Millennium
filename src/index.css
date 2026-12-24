@@ -5293,3 +5293,21 @@ html[data-motion='reduced'] .millennium-welcome__actions { animation-duration: 1
 }
 /* Neve decorativa sobre o fundo do menu (atrás de todo o conteúdo e sem capturar toques). */
 .main-menu__snow { position: fixed; z-index: -1; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+
+/* Presente de Natal no menu principal (baú fechado + laço). Só aparece para contas Google elegíveis (servidor). */
+.main-menu__xmas-gift { position: fixed; z-index: 5; bottom: max(26px, env(safe-area-inset-bottom)); left: 50%; display: grid; justify-items: center; gap: 4px; width: 92px; padding: 0; border: 0; background: transparent; color: #ffe9a8; cursor: pointer; transform: translateX(-50%); -webkit-tap-highlight-color: transparent; animation: menu-xmas-gift-bob 2.8s ease-in-out infinite; }
+.main-menu__xmas-gift-glow { position: absolute; top: -10px; left: 50%; width: 110px; height: 110px; border-radius: 50%; background: radial-gradient(circle, rgba(255, 70, 80, .5), rgba(255, 190, 90, .22) 45%, transparent 70%); transform: translateX(-50%); animation: menu-xmas-gift-glow 2s ease-in-out infinite; pointer-events: none; }
+.main-menu__xmas-gift-chest { position: relative; width: 64px; height: 64px; object-fit: contain; filter: drop-shadow(0 4px 8px rgba(0, 0, 0, .7)) drop-shadow(0 0 10px rgba(255, 90, 90, .55)); }
+.main-menu__xmas-gift-bow { position: absolute; top: -10px; left: 50%; width: 46px; height: auto; transform: translateX(-50%); filter: drop-shadow(0 2px 3px rgba(0, 0, 0, .6)); pointer-events: none; }
+.main-menu__xmas-gift-label { position: relative; padding: 3px 9px 2px; border: 1px solid rgba(245, 217, 143, .75); border-radius: 3px; background: linear-gradient(180deg, #b01f2b, #6d0f19); font: 800 10px/1.2 var(--font-display); letter-spacing: .18em; text-indent: .18em; text-shadow: 0 1px 3px rgba(0, 0, 0, .9); box-shadow: 0 2px 8px rgba(0, 0, 0, .6); }
+.main-menu__xmas-gift:hover .main-menu__xmas-gift-chest, .main-menu__xmas-gift:focus-visible .main-menu__xmas-gift-chest { filter: drop-shadow(0 4px 8px rgba(0, 0, 0, .7)) drop-shadow(0 0 16px rgba(255, 210, 110, .95)); }
+.main-menu__xmas-gift:focus-visible { outline: 2px solid #f5d98f; outline-offset: 4px; }
+.main-menu__xmas-gift:disabled { pointer-events: none; opacity: .6; }
+@keyframes menu-xmas-gift-bob { 0%, 100% { translate: 0 0; } 50% { translate: 0 -4px; } }
+@keyframes menu-xmas-gift-glow { 0%, 100% { opacity: .65; } 50% { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .main-menu__xmas-gift, .main-menu__xmas-gift-glow { animation: none; } }
+:root[data-motion='reduced'] .main-menu__xmas-gift, :root[data-motion='reduced'] .main-menu__xmas-gift-glow { animation: none; }
+@media (max-width: 767px) { .main-menu__xmas-gift { bottom: max(20px, env(safe-area-inset-bottom)); width: 84px; } }
+
+/* Tela do presente: mesma estrutura da Caixa do Milênio; só destaca o aviso de erro de resgate. */
+.christmas-gift .christmas-gift__error { color: #ffb4a8; animation: none; }

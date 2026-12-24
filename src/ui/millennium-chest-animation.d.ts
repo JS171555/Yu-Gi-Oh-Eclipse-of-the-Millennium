@@ -46,6 +46,10 @@ export interface MillenniumChestOptions {
   onStateChange?: (state: ChestAnimationState) => void;
   /** Chamado quando o deck termina de subir e começa a flutuar. */
   onComplete?: () => void;
+  /** Opcional: segura a revelação até a Promise resolver true (o tremor fica no máximo). false/erro cancela e volta ao início. */
+  beforeBurst?: () => Promise<boolean>;
+  /** Chamado quando beforeBurst cancelou a sequência. */
+  onAbort?: () => void;
 }
 
 export class MillenniumChestAnimation {

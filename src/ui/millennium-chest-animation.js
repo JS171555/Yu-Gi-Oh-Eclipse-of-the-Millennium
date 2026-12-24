@@ -76,6 +76,8 @@ const DEFAULTS = {
 
   onStateChange: null,   // (state) => void
   onComplete: null,      // () => void — deck terminou de subir
+  beforeBurst: null,     // opcional: () => Promise<boolean> — só libera a revelação se resolver true (o tremor segura no máximo)
+  onAbort: null,         // () => void — beforeBurst recusou; a caixa volta a esperar o toque
 };
 
 /* ------------------------------------------------------------------ */
@@ -307,6 +309,13 @@ export class MillenniumChestAnimation {
     this._setState('shaking');
     this.stateT = 0;
     this.phase = 0;
+    // Opcional (presentes): a revelação só acontece depois que beforeBurst confirmar. Sem a opção nada muda.
+    this._gate = this.opt.beforeBurst ? 'pending' : null;
+    if (this._gate) {
+      Promise.resolve().then(() => this.opt.beforeBurst()).then((ok) => ok === true, () => false).then((ok) => {
+        if (this.state === 'shaking') this._gate = ok ? 'ok' : 'fail';
+      });
+    }
     return new Promise((res) => this._completeResolvers.push(res));
   }
 
@@ -531,7 +540,8 @@ export class MillenniumChestAnimation {
           life: 0.5 + Math.random() * 0.6, size: Wc * (star ? 0.05 : 0.025) * (0.6 + p), star, drag: 0.8,
         });
       }
-      if (p >= 1) this._startBurst();
+      if (this._gate === 'fail') this._abortShake();
+      else if (p >= 1 && this._gate !== 'pending') this._startBurst();
     }
 
     if (this.state === 'burst' || this.state === 'floating') {
@@ -594,6 +604,15 @@ export class MillenniumChestAnimation {
       p.x += p.vx * dt; p.y += p.vy * dt;
       p.rot += p.spin * dt;
     }
+  }
+
+  /** beforeBurst recusou: volta à caixa fechada, libera quem aguardava play() e avisa onAbort. */
+  _abortShake() {
+    this._gate = null;
+    const resolvers = this._completeResolvers.splice(0);
+    this.reset();
+    resolvers.forEach((res) => res());
+    if (this.opt.onAbort) this.opt.onAbort();
   }
 
   _startBurst() {

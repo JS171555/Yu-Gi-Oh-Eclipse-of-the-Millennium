@@ -48,7 +48,7 @@ const UTILITY_OPTIONS = [
 ] as const;
 
 /** Tela única de entrada: autenticação e menu principal compartilham cenário e título. */
-export function TitleScreen({ onStart, onDeck, onOpenFreeDuel, onOpenSpecialEvents, onOpenOnline, onOpenCardShop, onOpenSettings, onOpenProfile, onOpenFriends, onLogout, entering = false, authContent = null }: {
+export function TitleScreen({ onStart, onDeck, onOpenFreeDuel, onOpenSpecialEvents, onOpenOnline, onOpenCardShop, onOpenSettings, onOpenProfile, onOpenFriends, onLogout, onOpenChristmasGift, entering = false, authContent = null }: {
   onStart: () => void;
   onDeck: () => void;
   onOpenFreeDuel: () => void;
@@ -59,6 +59,8 @@ export function TitleScreen({ onStart, onDeck, onOpenFreeDuel, onOpenSpecialEven
   onOpenProfile?: () => void;
   onOpenFriends?: () => void;
   onLogout?: () => void;
+  /** Presente de Natal pendente: quando presente, o baú fechado aparece no menu (só decidido pelo servidor, ver christmasGiftStore). */
+  onOpenChristmasGift?: () => void;
   /** Entrada suave vinda da logo de abertura. */
   entering?: boolean;
   /** Quando presente, mostra a etapa de autenticação no lugar dos modos de jogo. */
@@ -275,6 +277,27 @@ export function TitleScreen({ onStart, onDeck, onOpenFreeDuel, onOpenSpecialEven
             <span className="main-menu__corner-ring"><img src={EXTRA_OPTION.icon} alt="" width={58} height={58} draggable={false} decoding="async" /><span className="main-menu__corner-label">EXTRA</span></span>
           </button>
         </>
+      )}
+
+      {isAuth || !onOpenChristmasGift ? null : (
+        <button
+          type="button"
+          className="main-menu__xmas-gift"
+          onClick={onOpenChristmasGift}
+          disabled={leavingTarget !== null || optionLaunching || exiting}
+          aria-label="Presente de Natal: abrir"
+          data-testid="menu-christmas-gift"
+        >
+          <span className="main-menu__xmas-gift-glow" aria-hidden="true" />
+          <img className="main-menu__xmas-gift-chest" src="/assets/intro/millennium-chest/caixa_fechada.webp" alt="" width={64} height={64} draggable={false} decoding="async" />
+          <svg className="main-menu__xmas-gift-bow" viewBox="0 0 64 40" aria-hidden="true">
+            <path d="M32 24 C18 30 4 26 6 14 C8 4 24 8 32 24Z" fill="#d6252f" stroke="#7d0f16" strokeWidth="1.6" />
+            <path d="M32 24 C46 30 60 26 58 14 C56 4 40 8 32 24Z" fill="#d6252f" stroke="#7d0f16" strokeWidth="1.6" />
+            <path d="M31 22 C26 32 20 36 16 38 M33 22 C38 32 44 36 48 38" fill="none" stroke="#b21a24" strokeWidth="4" strokeLinecap="round" />
+            <circle cx="32" cy="22" r="5.5" fill="#f0414b" stroke="#7d0f16" strokeWidth="1.6" />
+          </svg>
+          <span className="main-menu__xmas-gift-label">PRESENTE</span>
+        </button>
       )}
 
       <div className="main-menu__layout">
