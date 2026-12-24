@@ -133,3 +133,22 @@
   .special-event-card__description { font-size: 13px; line-height: 1.55; }
   .special-event-card__start { width: 100%; min-height: 46px; }
 }
+
+/* Cards mais altos e com folga nas laterais (o direito não encosta mais na borda da tela). */
+.special-event-card { min-height: 400px; }
+.special-event-card__map-frame { width: min(100%, 290px); }
+.special-events-screen__slide { padding-inline: 8px; }
+@media (max-width: 760px) {
+  .special-events-screen { padding-inline: max(26px, env(safe-area-inset-left)) max(26px, env(safe-area-inset-right)); }
+  .special-events-screen__slide { padding-inline: 6px; }
+  .special-event-card { min-height: clamp(560px, 70dvh, 660px); grid-template-rows: auto 1fr; }
+  .special-event-card__map-launch { padding: 26px 18px 10px; }
+  .special-event-card__map-frame { width: min(70%, 230px); }
+  .special-event-card__copy { gap: 14px; padding: 20px 22px 28px; justify-content: space-between; }
+  .special-event-card__copy h2 { font-size: clamp(24px, 7.4vw, 30px); }
+  .special-event-card__description { font-size: 14px; line-height: 1.6; }
+}
+@media (max-height: 560px) and (orientation: landscape) {
+  .special-event-card { min-height: 0; }
+  .special-events-screen { padding-inline: max(22px, env(safe-area-inset-left)) max(22px, env(safe-area-inset-right)); }
+}
