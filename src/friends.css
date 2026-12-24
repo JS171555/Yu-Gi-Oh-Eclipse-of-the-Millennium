@@ -178,3 +178,25 @@
 .friends-ico { display: inline-block; flex: none; width: 22px; height: 22px; object-fit: contain; }
 .friends-ico.is-sm { width: 18px; height: 18px; }
 .friends-btn:disabled .friends-ico { opacity: .6; filter: grayscale(.4); }
+
+/* ---------- Tábua: um único painel com moldura dupla e divisórias ornamentadas (sem cartões empilhados) ---------- */
+.friends-tablet { position: relative; display: flex; flex-direction: column; box-sizing: border-box; padding: 6px; border: 1px solid var(--pf-gold-soft); border-radius: 3px; background: linear-gradient(180deg, rgba(20, 18, 16, .88), rgba(9, 10, 15, .92)); box-shadow: 0 18px 40px rgba(0, 0, 0, .45); }
+.friends-tablet::before { content: ''; position: absolute; inset: 5px; border: 1px solid var(--pf-hair); border-radius: 1px; pointer-events: none; }
+.friends-tablet::after { content: ''; position: absolute; inset: -1px; pointer-events: none; background:
+  linear-gradient(var(--pf-gold), var(--pf-gold)) top left / 14px 2px no-repeat, linear-gradient(var(--pf-gold), var(--pf-gold)) top left / 2px 14px no-repeat,
+  linear-gradient(var(--pf-gold), var(--pf-gold)) top right / 14px 2px no-repeat, linear-gradient(var(--pf-gold), var(--pf-gold)) top right / 2px 14px no-repeat,
+  linear-gradient(var(--pf-gold), var(--pf-gold)) bottom left / 14px 2px no-repeat, linear-gradient(var(--pf-gold), var(--pf-gold)) bottom left / 2px 14px no-repeat,
+  linear-gradient(var(--pf-gold), var(--pf-gold)) bottom right / 14px 2px no-repeat, linear-gradient(var(--pf-gold), var(--pf-gold)) bottom right / 2px 14px no-repeat; }
+.friends-tablet > * { position: relative; margin: 0; padding: var(--fr-pad); border: 0; border-radius: 0; background: none; box-shadow: none; backdrop-filter: none; }
+.friends-tablet > * + * { padding-top: calc(var(--fr-pad) + 8px); }
+.friends-tablet > * + *::before { content: ''; position: absolute; top: 0; left: var(--fr-pad); right: var(--fr-pad); height: 1px; background: linear-gradient(90deg, transparent, var(--pf-gold-soft) 18%, var(--pf-gold-soft) 82%, transparent); }
+.friends-tablet > * + *::after { content: ''; position: absolute; top: -3px; left: 50%; width: 7px; height: 7px; background: var(--pf-gold); transform: translateX(-50%) rotate(45deg); box-shadow: 0 0 0 3px #0d0e14; }
+/* o aviso/ornamento da aba fica colado na linha de abas, sem diamante extra */
+.friends-tablet > .friends-tabs { padding: 0 var(--fr-pad); }
+.friends-tablet > .friends-tabs::before, .friends-tablet > .friends-tabs::after, .friends-tablet > .friends-tabs + *::before, .friends-tablet > .friends-tabs + *::after { content: none; }
+.friends-tablet > .friends-tabs + * { padding-top: 8px; }
+.friends-tablet > .profile-hero { padding-top: calc(var(--fr-pad) + 4px); }
+.friends-tablet .profile-card__label { letter-spacing: .22em; }
+@media (max-width: 560px) { .friends-tablet { --fr-pad: 16px; } }
+.friends-tablet .profile-perf__split span { letter-spacing: .06em; font-size: 10.5px; }
+.friends-tablet > .friends-tabs + * { padding-top: 14px; }

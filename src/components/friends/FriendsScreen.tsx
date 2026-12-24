@@ -76,7 +76,7 @@ export function FriendsScreen({ onBack, onOpenProfile }: { onBack: () => void; o
             <p>Entre na sua conta para adicionar amigos, ver quem está online e desafiar para duelos.</p>
           </section>
         ) : (
-          <>
+          <div className="friends-tablet">
             <section className="profile-card friends-id" aria-label="Seu ID de jogador">
               <div>
                 <p className="friends-id__label">Seu ID de jogador</p>
@@ -120,7 +120,7 @@ export function FriendsScreen({ onBack, onOpenProfile }: { onBack: () => void; o
             ) : null}
             {tab === 'requests' ? <RequestsPanel requests={requests} loaded={loaded} onOpenProfile={onOpenProfile} /> : null}
             {tab === 'add' ? <AddPanel onOpenProfile={onOpenProfile} /> : null}
-          </>
+          </div>
         )}
       </div>
       {notice ? (

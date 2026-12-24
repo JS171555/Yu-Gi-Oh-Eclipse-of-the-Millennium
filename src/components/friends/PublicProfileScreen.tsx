@@ -97,7 +97,7 @@ export function PublicProfileScreen({ publicId, onBack }: { publicId: string; on
         ) : null}
 
         {state === 'ready' && profile ? (
-          <>
+          <div className="friends-tablet">
             <section className="profile-hero" aria-label="Identidade">
               <span className="profile-avatar is-static">
                 <img src={avatarSrc(profile.avatar)} alt="" width={112} height={112} decoding="async" draggable={false} />
@@ -185,7 +185,7 @@ export function PublicProfileScreen({ publicId, onBack }: { publicId: string; on
                 </ul>
               )}
             </section>
-          </>
+          </div>
         ) : null}
       </div>
       {notice ? <div className={`friends-toast is-${notice.kind}`} role={notice.kind === 'error' ? 'alert' : 'status'} key={notice.id}><span>{notice.text}</span></div> : null}
