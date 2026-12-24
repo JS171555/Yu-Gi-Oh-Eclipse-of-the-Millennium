@@ -162,4 +162,57 @@ describe('desafio 1v1 entre amigos no servidor PvP', () => {
     expect((await c1.type('duel.found')).ranked).toBeUndefined();
     await c2.type('duel.found');
   });
+
+  it('desafio entre amigos e fila casual ao mesmo tempo: ninguém é roubado nem pareado com o outro grupo', async () => {
+    const { a, b, inviteId } = await acceptedInvite('Isolado Ana', 'Isolado Bia');
+    const q1 = await client(); const q2 = await client(); const q3 = await client();
+    const ca = await client(); const cb = await client();
+    // Um jogador casual já espera na fila quando o amigo entra na sala direta.
+    q1.send({ type: 'queue.join', protocol: ONLINE_PROTOCOL_VERSION, playerId: 'iso-q1', displayName: 'Casual 1', deck });
+    await q1.type('queue.waiting');
+    join(ca, a.token, inviteId);
+    await ca.type('queue.waiting');
+    join(cb, b.token, inviteId);
+    const fa = await ca.type('duel.found'); const fb = await cb.type('duel.found');
+    expect(fa.roomId).toBe(fb.roomId);
+    expect(fa.opponentName).toBe('Isolado Bia');
+    // O jogador casual continua esperando: não foi pareado com nenhum dos amigos.
+    await new Promise((r) => setTimeout(r, 400));
+    expect(q1.inbox.some((m) => m.type === 'duel.found')).toBe(false);
+    // E ainda encontra outro jogador casual normalmente.
+    q2.send({ type: 'queue.join', protocol: ONLINE_PROTOCOL_VERSION, playerId: 'iso-q2', displayName: 'Casual 2', deck });
+    const f1 = await q1.type('duel.found'); const f2 = await q2.type('duel.found');
+    expect(f1.roomId).toBe(f2.roomId);
+    expect(f1.roomId).not.toBe(fa.roomId);
+    expect(f1.ranked).toBeUndefined();
+    // Um terceiro casual na fila não entra no duelo dos amigos.
+    q3.send({ type: 'queue.join', protocol: ONLINE_PROTOCOL_VERSION, playerId: 'iso-q3', displayName: 'Casual 3', deck });
+    expect((await q3.type('queue.waiting')).queuePosition).toBe(1);
+  });
+
+  it('quem já está na fila casual não consegue entrar no desafio na mesma conexão (e vice-versa)', async () => {
+    const { a, inviteId } = await acceptedInvite('Duplo Um', 'Duplo Dois');
+    const queued = await client();
+    queued.send({ type: 'queue.join', protocol: ONLINE_PROTOCOL_VERSION, playerId: 'dup-q', displayName: 'Dup', deck });
+    await queued.type('queue.waiting');
+    join(queued, a.token, inviteId);
+    expect((await queued.type('error')).code).toBe('ALREADY_QUEUED');
+    const waiting = await client();
+    join(waiting, a.token, inviteId);
+    await waiting.type('queue.waiting');
+    waiting.send({ type: 'queue.join', protocol: ONLINE_PROTOCOL_VERSION, playerId: 'dup-w', displayName: 'Dup W', deck });
+    expect((await waiting.type('error')).code).toBe('ALREADY_QUEUED');
+  });
+
+  it('sair do duelo de amigos é só sair: sem derrota ranqueada e o adversário não ganha resultado ranqueado', async () => {
+    const { a, b, inviteId } = await acceptedInvite('Saida Ana', 'Saida Bia');
+    const ca = await client(); const cb = await client();
+    join(ca, a.token, inviteId); join(cb, b.token, inviteId);
+    await ca.type('duel.found'); await cb.type('duel.found');
+    ca.send({ type: 'session.leave' });
+    const msgs: Msg[] = [];
+    await new Promise((r) => setTimeout(r, 500));
+    msgs.push(...cb.inbox);
+    expect(msgs.some((m) => m.type === 'ranked.result' || m.ranked === true)).toBe(false);
+  });
 });
