@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { LegalConsent, LegalLinks } from './LegalConsent';
 import { RotateCcw, ArrowLeft, Check, LogOut } from '../ui/icons';
 import { shouldReduceMotion, useSettingsStore, type EffectsMode } from '../store/settingsStore';
 import { isSupabaseConfigured, useAuthStore } from '../store/authStore';
@@ -20,6 +21,7 @@ export function SettingsScreen({ onBack, onLogout }: { onBack: () => void; onLog
   const resetSettings = useSettingsStore((state) => state.resetSettings);
   const user = useAuthStore((state) => state.user);
   const signInWithGoogle = useAuthStore((state) => state.signInWithGoogle);
+  const legalAccepted = useAuthStore((state) => state.legalAccepted);
 
   useEffect(() => () => {
     if (exitTimer.current !== null) window.clearTimeout(exitTimer.current);
@@ -51,7 +53,8 @@ export function SettingsScreen({ onBack, onLogout }: { onBack: () => void; onLog
               <h2 id="google-save-title">Salvar seu progresso</h2>
               <p>Convidado: vincule o Google para sincronizar suas cartas, deck e vitórias sem perder o save local.</p>
             </div>
-            <button type="button" className="settings-google-button" onClick={() => void signInWithGoogle()} disabled={!isSupabaseConfigured}>
+            <LegalConsent />
+            <button type="button" className="settings-google-button" onClick={() => void signInWithGoogle()} disabled={!isSupabaseConfigured || !legalAccepted}>
               <img className="settings-google-button__icon" src="/icons/google.webp" alt="" aria-hidden="true" />
               <span><strong>Salvar dados com Google</strong><small>{isSupabaseConfigured ? 'Vincular e sincronizar agora' : 'Supabase indisponível neste ambiente'}</small></span>
             </button>
@@ -114,6 +117,7 @@ export function SettingsScreen({ onBack, onLogout }: { onBack: () => void; onLog
 
         <footer className="settings-footer">
           <span>Salvo automaticamente neste dispositivo.</span>
+          <LegalLinks />
           <button type="button" className="settings-reset" onClick={resetSettings}>
             <RotateCcw size={14} strokeWidth={1.8} aria-hidden="true" /> Restaurar padrão
           </button>

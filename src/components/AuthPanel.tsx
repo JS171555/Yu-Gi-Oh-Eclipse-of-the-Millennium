@@ -1,6 +1,7 @@
 import { FormEvent, useEffect, useState } from 'react';
 import { ArrowLeft, Check, LogOut, Mail, RefreshCw, Shield, UserRound, X } from '../ui/icons';
 import { isSupabaseConfigured, useAuthStore, type AuthView } from '../store/authStore';
+import { LegalConsent } from './LegalConsent';
 
 const titles: Record<AuthView, string> = {
   login: 'Entrar na conta',
@@ -25,6 +26,9 @@ export function AuthPanel({ onGuest }: { onGuest?: () => void }) {
   const signOut = useAuthStore((state) => state.signOut);
   const syncNow = useAuthStore((state) => state.syncNow);
   const clearFeedback = useAuthStore((state) => state.clearFeedback);
+  const legalAccepted = useAuthStore((state) => state.legalAccepted);
+  const needsConsent = authView === 'login' || authView === 'signup';
+  const consentBlocked = needsConsent && !legalAccepted;
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [confirmation, setConfirmation] = useState('');
@@ -87,13 +91,15 @@ export function AuthPanel({ onGuest }: { onGuest?: () => void }) {
         {showEmail && (gate || authView !== 'login') ? <button type="button" className="auth-back" onClick={gate ? goBack : () => setAuthView('login')} aria-label="Voltar"><ArrowLeft size={15} /></button> : null}
         <h3 id={gate ? 'account-title' : undefined}>{view === 'choices' ? 'Como deseja entrar?' : titles[authView]}</h3>
       </div>
-      {!gate && (authView === 'login' || authView === 'signup') ? <button type="button" className="google-button" onClick={() => void signInWithGoogle()} disabled={loading || !isSupabaseConfigured}><img src="/icons/google.webp" alt="" aria-hidden="true" />Entrar com o Google</button> : null}
+      {!gate && needsConsent ? <LegalConsent /> : null}
+      {!gate && (authView === 'login' || authView === 'signup') ? <button type="button" className="google-button" onClick={() => void signInWithGoogle()} disabled={loading || !isSupabaseConfigured || consentBlocked}><img src="/icons/google.webp" alt="" aria-hidden="true" />Entrar com o Google</button> : null}
       {view === 'choices' ? <>
+        <LegalConsent />
         <div className="auth-choice-list">
-          <button type="button" className="google-button email-button" onClick={() => setEmailOpen(true)}><Mail className="auth-choice-icon" size={17} strokeWidth={1.8} aria-hidden="true" />Entrar com e-mail</button>
+          <button type="button" className="google-button email-button" onClick={() => setEmailOpen(true)} disabled={!legalAccepted}><Mail className="auth-choice-icon" size={17} strokeWidth={1.8} aria-hidden="true" />Entrar com e-mail</button>
           <button type="button" className="guest-button" onClick={onGuest}><UserRound className="auth-choice-icon" size={17} strokeWidth={1.8} aria-hidden="true" />Jogar como convidado</button>
           <div className="auth-divider auth-choice-divider" aria-hidden="true"><span>ou</span></div>
-          <button type="button" className="google-button" onClick={() => void signInWithGoogle()} disabled={loading || !isSupabaseConfigured}><img src="/icons/google.webp" alt="" aria-hidden="true" />Entrar com o Google</button>
+          <button type="button" className="google-button" onClick={() => void signInWithGoogle()} disabled={loading || !isSupabaseConfigured || !legalAccepted}><img src="/icons/google.webp" alt="" aria-hidden="true" />Entrar com o Google</button>
         </div>
       </> : null}
       {!gate && (authView === 'login' || authView === 'signup') ? <div className="auth-divider"><span>ou use seu e-mail</span></div> : null}
@@ -103,7 +109,7 @@ export function AuthPanel({ onGuest }: { onGuest?: () => void }) {
         {authView !== 'recovery' ? <label>{authView === 'update-password' ? 'Nova senha' : 'Senha'}<input type="password" value={password} onChange={(event) => setPassword(event.target.value)} placeholder="Mínimo de 6 caracteres" minLength={6} autoComplete={authView === 'login' ? 'current-password' : 'new-password'} required /></label> : null}
         {authView === 'signup' || authView === 'update-password' ? <label>Confirmar senha<input type="password" value={confirmation} onChange={(event) => setConfirmation(event.target.value)} placeholder="Repita a senha" minLength={6} required /></label> : null}
         {(authView === 'signup' || authView === 'update-password') && password && confirmation && password !== confirmation ? <small className="auth-validation">As senhas precisam ser iguais.</small> : null}
-        <button type="submit" className="btn-gold auth-submit" disabled={loading || !isSupabaseConfigured}>{loading ? 'Aguarde…' : authView === 'recovery' ? 'Enviar link de recuperação' : authView === 'update-password' ? 'Atualizar senha' : authView === 'signup' ? 'Criar conta' : 'Entrar'}</button>
+        <button type="submit" className="btn-gold auth-submit" disabled={loading || !isSupabaseConfigured || consentBlocked}>{loading ? 'Aguarde…' : authView === 'recovery' ? 'Enviar link de recuperação' : authView === 'update-password' ? 'Atualizar senha' : authView === 'signup' ? 'Criar conta' : 'Entrar'}</button>
       </form>
       </> : null}
       {error ? <p className="auth-feedback is-error" role="alert"><X size={15} />{error}</p> : null}

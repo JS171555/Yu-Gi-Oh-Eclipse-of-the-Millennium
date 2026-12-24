@@ -12,6 +12,7 @@ import './shop.css';
 import './exit-loading.css';
 import './profile.css';
 import './friends.css';
+import './legal.css';
 import { App } from './App';
 
 const container = document.getElementById('root');

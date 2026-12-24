@@ -8,6 +8,7 @@ import { flushPendingDrops, setDropSyncUser } from '../shop/dropSync';
 import { useNewCardsStore } from './newCardsStore';
 import { getProfileSnapshot, useProfileStore } from './profileStore';
 import { useShopAlertStore } from './shopAlertStore';
+import { LEGAL_VERSION } from '../legal/legalDocuments';
 
 export type AuthView = 'login' | 'signup' | 'recovery' | 'update-password';
 export type SyncState = 'idle' | 'syncing' | 'synced' | 'error';
@@ -29,6 +30,9 @@ interface AuthStore {
   message: string | null;
   syncState: SyncState;
   dataRevision: number;
+  /** Aceite da Política de Privacidade e dos Termos nesta visita. Obrigatório para entrar com Google ou e-mail; o modo convidado não depende dele. */
+  legalAccepted: boolean;
+  setLegalAccepted: (accepted: boolean) => void;
   init: () => void;
   setAuthView: (view: AuthView) => void;
   signIn: (email: string, password: string) => Promise<boolean>;
@@ -47,6 +51,40 @@ let activeUserId: string | null = null;
 let syncGeneration = 0;
 let autoSyncTimer: number | null = null;
 let autoSyncBlocked = false;
+
+const LEGAL_PENDING_KEY = 'eclipse:legal-pending';
+export const LEGAL_REQUIRED_MESSAGE = 'Aceite a Política de Privacidade e os Termos e Condições para continuar.';
+
+/** Guarda (só até o login concluir) a versão e o instante do aceite, para gravá-los na conta; sobrevive ao redirecionamento do Google. */
+function markLegalPending(): { version: string; at: string } {
+  const consent = { version: LEGAL_VERSION, at: new Date().toISOString() };
+  try { window.sessionStorage.setItem(LEGAL_PENDING_KEY, JSON.stringify(consent)); } catch { /* sem armazenamento: o aceite do cadastro por e-mail ainda vai nos metadados */ }
+  return consent;
+}
+
+function takeLegalPending(): { version: string; at: string } | null {
+  try {
+    const raw = window.sessionStorage.getItem(LEGAL_PENDING_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as { version?: unknown; at?: unknown };
+    return typeof parsed.version === 'string' && typeof parsed.at === 'string' ? { version: parsed.version, at: parsed.at } : null;
+  } catch { return null; }
+}
+
+function clearLegalPending(): void {
+  try { window.sessionStorage.removeItem(LEGAL_PENDING_KEY); } catch { /* ignore */ }
+}
+
+/** Registra no perfil da conta (metadados de autenticação) a versão e a data do aceite feito no login. */
+async function recordLegalConsent(user: User): Promise<void> {
+  if (!supabase) return;
+  const pending = takeLegalPending();
+  if (!pending) return;
+  const current = (user.user_metadata as { legal_accepted?: { version?: string } } | undefined)?.legal_accepted;
+  if (current?.version === pending.version) { clearLegalPending(); return; }
+  const { error } = await supabase.auth.updateUser({ data: { legal_accepted: pending } });
+  if (!error) clearLegalPending();
+}
 
 function feedbackMessage(error: unknown): string {
   const message = error instanceof Error ? error.message : String(error);
@@ -196,6 +234,7 @@ export const useAuthStore = create<AuthStore>((set, get) => ({
   initialized: false,
   loading: false,
   authView: 'login',
+  legalAccepted: false,
   error: null,
   message: null,
   syncState: 'idle',
@@ -224,6 +263,7 @@ export const useAuthStore = create<AuthStore>((set, get) => ({
     const { data } = supabase.auth.onAuthStateChange((event, session) => {
       set({ session, user: session?.user ?? null });
       if (event === 'PASSWORD_RECOVERY') set({ authView: 'update-password', error: null, message: null });
+      if (session?.user && event === 'SIGNED_IN') void recordLegalConsent(session.user);
       if (session?.user && event !== 'TOKEN_REFRESHED') {
         beginUserSession(session.user.id);
         void syncUserData(session.user.id, true);
@@ -239,9 +279,12 @@ export const useAuthStore = create<AuthStore>((set, get) => ({
     });
     unsubscribe = () => data.subscription.unsubscribe();
   },
+  setLegalAccepted: (legalAccepted) => set(legalAccepted ? { legalAccepted, error: null } : { legalAccepted }),
   setAuthView: (authView) => set({ authView, error: null, message: null }),
   signIn: async (email, password) => {
+    if (!get().legalAccepted) { set({ error: LEGAL_REQUIRED_MESSAGE, message: null }); return false; }
     if (!supabase) { set({ error: 'A autenticação ainda não foi configurada neste ambiente.' }); return false; }
+    markLegalPending();
     set({ loading: true, error: null, message: null });
     const { error } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
     set({ loading: false });
@@ -249,16 +292,20 @@ export const useAuthStore = create<AuthStore>((set, get) => ({
     return true;
   },
   signUp: async (email, password) => {
+    if (!get().legalAccepted) { set({ error: LEGAL_REQUIRED_MESSAGE, message: null }); return false; }
     if (!supabase) { set({ error: 'A autenticação ainda não foi configurada neste ambiente.' }); return false; }
+    const consent = markLegalPending();
     set({ loading: true, error: null, message: null });
-    const { data, error } = await supabase.auth.signUp({ email: email.trim(), password });
+    const { data, error } = await supabase.auth.signUp({ email: email.trim(), password, options: { data: { legal_accepted: consent } } });
     set({ loading: false });
     if (error) { set({ error: feedbackMessage(error) }); return false; }
     set({ message: data.session ? 'Conta criada. Seu progresso já foi sincronizado.' : 'Conta criada. Verifique seu e-mail para confirmar o acesso.' });
     return true;
   },
   signInWithGoogle: async () => {
+    if (!get().legalAccepted) { set({ error: LEGAL_REQUIRED_MESSAGE, message: null }); return false; }
     if (!supabase) { set({ error: 'A autenticação ainda não foi configurada neste ambiente.' }); return false; }
+    markLegalPending();
     set({ loading: true, error: null });
     const { error } = await supabase.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: window.location.origin } });
     set({ loading: false });
