@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Arena } from './components/Arena';
-import { DARTZ_DUEL_SCENERY, IONA_DUEL_SCENERY } from './components/ArenaScenery';
+import { IONA_DUEL_SCENERY } from './components/ArenaScenery';
 import { DartzStarrySky } from './components/DartzStarrySky';
 import { DeckEditor } from './components/DeckEditor';
 import { DuelEntry } from './components/DuelEntry';
@@ -519,8 +519,8 @@ function AppScreens() {
       sceneLabel="Introdução narrativa de Dartz"
       dataTestId="dartz-intro-dialogue"
       finalPrompt={DARTZ_INTRO_PROMPT}
-      backgroundSrc={DARTZ_DUEL_SCENERY.desktopSrc}
-      mobileBackgroundSrc={DARTZ_DUEL_SCENERY.mobileSrc}
+      backgroundSrc="/assets/menu/menu-christmas-desktop.webp"
+      mobileBackgroundSrc="/assets/menu/menu-christmas-mobile.webp"
       characterSrc="/assets/intro/dartz-winter.webp"
       chapterTitle={DARTZ_INTRO_TITLE}
       variant="dartz"
