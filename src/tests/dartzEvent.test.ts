@@ -136,6 +136,20 @@ describe('evento de Natal do Dartz', () => {
     }
   });
 
+  it('cartas boas dropam raramente: fortes ≤ 8% e médias ≤ 25% em qualquer rank; Umi é rara', () => {
+    const chance = (kind: (typeof POOLS)[number], test: (id: number) => boolean) =>
+      db.getDropPool(DARTZ_DUELIST_ID, kind).filter(([id]) => test(id)).reduce((s, [, p]) => s + p, 0) / 2048;
+    const strong = (id: number) => { const c = db.getCard(id); return c.kind !== 'monster' || c.atk >= 1800 || c.def >= 2000; };
+    const mid = (id: number) => strong(id) || db.getCard(id).atk >= 1600;
+    for (const kind of POOLS) {
+      expect(chance(kind, strong)).toBeLessThanOrEqual(0.08);
+      expect(chance(kind, mid)).toBeLessThanOrEqual(0.25);
+    }
+    // as duas cartas mais fortes (Aqua Dragon e Sea King Dragon) ficam abaixo de 1% juntas
+    expect(chance('SAPow', (id) => id === 442 || id === 443)).toBeLessThan(0.01);
+    expect(chance('SATec', (id) => id === 334)).toBeLessThanOrEqual(0.03);
+  });
+
   it('a primeira vitória libera o Free Duel, incrementa o contador e persiste após recarregar', () => {
     const storage = memoryStorage();
     expect(hasDefeatedDartz(storage)).toBe(false);
