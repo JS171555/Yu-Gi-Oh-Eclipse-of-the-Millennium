@@ -4627,8 +4627,9 @@ html[data-motion='reduced'] .millennium-welcome__actions { animation-duration: 1
 }
 @media (max-width: 767px), (orientation: portrait) {
   .main-menu-screen .main-menu__landscape--hub {
-    background-image: url('/assets/menu/menu-christmas-mobile.webp');
+    background-image: url('/assets/menu/menu-santa-claws-mobile.webp');
     background-position: center 50%;
+    filter: saturate(1) contrast(1.03) brightness(.64);
   }}
 .main-menu-screen .main-menu__vignette--hub {
   background:
