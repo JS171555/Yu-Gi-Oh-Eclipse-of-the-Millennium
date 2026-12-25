@@ -5,6 +5,7 @@ import { newlyAttachedEquips, playEquipActivation } from './equipFx';
 import { playFusionArrival } from './fusionFx';
 import { attackTransform } from './attackFx';
 import { TERRAIN_PT } from './labels';
+import { starBoostLeadFor } from './starBoostFx';
 import { useUiStore } from './uiStore';
 import { areEffectsDisabled, shouldReduceMotion } from '../store/settingsStore';
 
@@ -270,8 +271,10 @@ export function runEventFx(events: readonly GameEvent[], game: GameState, prev: 
         } else {
           const reduceMotion = reducedMotion;
           if (!reduceMotion) {
-            deferredDamage.set(e.attacker, 520);
-            deferredDamage.set(otherPlayer(e.attacker), 520);
+            // Vantagem de Guardian Star: o dano espera a carta "ganhar força" antes do golpe chegar.
+            const starLead = starBoostLeadFor(prev, e.attacker, e.attackerSlot, e.target);
+            deferredDamage.set(e.attacker, 520 + starLead);
+            deferredDamage.set(otherPlayer(e.attacker), 520 + starLead);
           }
         }
         break;
@@ -287,9 +290,13 @@ export function runEventFx(events: readonly GameEvent[], game: GameState, prev: 
       case 'position':
         if (prev?.players[e.player].monsters[e.slot]?.faceDown && !e.faceDown) put(`${e.player}:${e.slot}`, 'fx-flip');
         break;
-      case 'destroyed':
-        ui.addGhost({ player: e.player, slot: e.slot, cardId: e.cardId });
+      case 'destroyed': {
+        // Vantagem de Guardian Star: a carta destruída só se desfaz depois do bônus animar.
+        const battle = events.find((event): event is Extract<GameEvent, { type: 'attack' }> => event.type === 'attack' && event.target !== 'direct');
+        const delayMs = battle && !attackCanceled ? starBoostLeadFor(prev, battle.attacker, battle.attackerSlot, battle.target) : 0;
+        ui.addGhost({ player: e.player, slot: e.slot, cardId: e.cardId, ...(delayMs ? { delayMs } : {}) });
         break;
+      }
       case 'damage':
         if (deferredDamage.has(e.player)) {
           const delay = deferredDamage.get(e.player) ?? 520;

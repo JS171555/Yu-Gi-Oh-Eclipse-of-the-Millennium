@@ -6,6 +6,7 @@ import { rollVictoryDrop, type DuelReward } from '../engine/drops';
 import { useCollectionStore, validateCollectionDeck } from './collectionStore';
 import type { GameAction, GameEvent, GameState } from '../types/game';
 import { captureAttackVisual, playAttackVisual } from '../ui/attackFx';
+import { prepareStarBoost } from '../ui/starBoostFx';
 import { attackCanceledByTrap } from '../ui/trapFx';
 import { getEquipRejectionAttempt, playEquipRejection } from '../ui/equipFx';
 import { useUiStore } from '../ui/uiStore';
@@ -180,12 +181,17 @@ function onlineHandlers(): OnlineClientHandlers {
         const opponentAttack = attackCanceledByTrap(events) ? undefined : events.find(
           (event): event is Extract<GameEvent, { type: 'attack' }> => event.type === 'attack' && event.attacker === 'opponent' && event.target !== 'direct',
         );
+        const opponentStarBoost = opponentAttack ? prepareStarBoost(get().game, 'opponent', opponentAttack.attackerSlot, opponentAttack.target) : null;
         const opponentAttackVisual = opponentAttack ? captureAttackVisual('opponent', opponentAttack.attackerSlot, opponentAttack.target) : null;
         useGameStore.setState({ game: state, prevGame: get().game, lastEvents: events, onlineRevision: snapshot.revision, ...(newMatchInRoom ? { onlineMatchSeq: get().onlineMatchSeq + 1 } : {}), online: true, error: null, onlineStatus: 'matched', ...(state.winner || rematchStarting ? {} : { onlineRematchStatus: 'idle', onlineRematchAccepted: false, onlineRematchAcceptedCount: 0 }) });
         if (opponentAttack) {
           try {
-            if (opponentAttackVisual) playAttackVisual(opponentAttackVisual);
-            else useUiStore.getState().addFx({ [`opponent:${opponentAttack.attackerSlot}`]: 'fx-lunge-down', [`player:${opponentAttack.target}`]: 'fx-hit' }, 900);
+            opponentStarBoost?.play();
+            const launch = () => {
+              if (opponentAttackVisual) playAttackVisual(opponentAttackVisual);
+              else useUiStore.getState().addFx({ [`opponent:${opponentAttack.attackerSlot}`]: 'fx-lunge-down', [`player:${opponentAttack.target}`]: 'fx-hit' }, 900);
+            };
+            if (opponentStarBoost) setTimeout(launch, opponentStarBoost.lead); else launch();
           } catch {
             // O snapshot já foi aplicado; falha visual não pode interromper o duelo.
           }
@@ -351,11 +357,17 @@ export const useGameStore = create<GameStore>((set, get) => ({
     const attackVisual = step.action.type === 'attack' && step.action.target !== 'direct'
       ? captureAttackVisual('opponent', step.action.attackerSlot, step.action.target)
       : null;
+    const aiStarBoost = step.action.type === 'attack' ? prepareStarBoost(game, 'opponent', step.action.attackerSlot, step.action.target) : null;
     commitResult(step.state, game, step.events);
     if (step.action.type === 'attack' && step.action.target !== 'direct' && !attackCanceledByTrap(step.events)) {
       try {
-        if (attackVisual) playAttackVisual(attackVisual);
-        else useUiStore.getState().addFx({ [`opponent:${step.action.attackerSlot}`]: 'fx-lunge-down', [`player:${step.action.target}`]: 'fx-hit' }, 900);
+        aiStarBoost?.play();
+        const aiAction = step.action;
+        const launch = () => {
+          if (attackVisual) playAttackVisual(attackVisual);
+          else useUiStore.getState().addFx({ [`opponent:${aiAction.attackerSlot}`]: 'fx-lunge-down', [`player:${aiAction.target}`]: 'fx-hit' }, 900);
+        };
+        if (aiStarBoost) setTimeout(launch, aiStarBoost.lead); else launch();
       } catch {
         // A ação da IA já foi aplicada; falha visual não pode interromper os próximos passos.
       }

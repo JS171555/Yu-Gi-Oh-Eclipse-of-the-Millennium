@@ -2,6 +2,7 @@ import { FIRST_OPPONENT_ID, deferOnlineEffects, useGameStore } from '../store/ga
 import { previewChain } from '../engine/gameEngine';
 import type { GameAction } from '../types/game';
 import { captureAttackVisual, playAttackVisual } from './attackFx';
+import { prepareStarBoost } from './starBoostFx';
 import { attackCanceledByTrap } from './trapFx';
 import { captureFusionSources, playFusionDiscard, playFusionSequence } from './fusionFx';
 import { cancelPreparedEquipActivations, getEquipRejectionAttempt, newlyAttachedEquips, playEquipRejection, prepareEquipActivations, retainAppliedEquipActivations } from './equipFx';
@@ -33,6 +34,7 @@ export function dispatchPlayer(action: GameAction, options: { fusionAlreadyPrevi
   const attackVisual = action.type === 'attack' && action.target !== 'direct'
     ? captureAttackVisual('player', action.attackerSlot, action.target)
     : null;
+  const starBoost = action.type === 'attack' ? prepareStarBoost(store.game, 'player', action.attackerSlot, action.target) : null;
   const ok = store.dispatch(action);
   if (!ok) {
     if (fusionAlreadyPreviewed) ui.setFusionPreviewCommitPending(false);
@@ -84,8 +86,14 @@ export function dispatchPlayer(action: GameAction, options: { fusionAlreadyPrevi
     }
     if (action.type === 'attack' && action.target !== 'direct' && !attackCanceledByTrap(useGameStore.getState().lastEvents)) {
       try {
-        if (attackVisual) playAttackVisual(attackVisual);
-        else ui.addFx({ [`player:${action.attackerSlot}`]: 'fx-lunge-up', [`opponent:${action.target}`]: 'fx-hit' }, 900);
+        starBoost?.play();
+        const attackerSlot = action.attackerSlot;
+        const target = action.target;
+        const launch = () => {
+          if (attackVisual) playAttackVisual(attackVisual);
+          else ui.addFx({ [`player:${attackerSlot}`]: 'fx-lunge-up', [`opponent:${target}`]: 'fx-hit' }, 900);
+        };
+        if (starBoost) setTimeout(launch, starBoost.lead); else launch();
       } catch {
         // Efeitos são opcionais; o despacho já foi aceito e a interface deve seguir normalmente.
       }

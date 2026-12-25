@@ -93,7 +93,7 @@ export function MonsterSlot({ game, owner, slot }: Props) {
         </button>
       ) : null}
       {myGhosts.map((g) => (
-        <div key={g.id} className="fx-ghost absolute inset-0 z-10" style={{ animationDelay: '0.3s' }}>
+        <div key={g.id} className="fx-ghost absolute inset-0 z-10" style={{ animationDelay: `${0.3 + (g.delayMs ?? 0) / 1000}s` }}>
           <CardView cardId={g.cardId} showIcons={false} />
         </div>
       ))}

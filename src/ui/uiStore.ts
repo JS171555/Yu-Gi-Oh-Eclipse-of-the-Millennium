@@ -19,6 +19,8 @@ export interface Ghost {
   player: PlayerId;
   slot: number;
   cardId: number;
+  /** Atraso extra (ms) antes de o fantasma desaparecer, p.ex. enquanto o bônus de Guardian Star anima. */
+  delayMs?: number;
 }
 
 export interface Floater {
@@ -231,7 +233,7 @@ export const useUiStore = create<UiStore>((set, get) => ({
   addGhost: (g) => {
     const id = next();
     set((s) => ({ ghosts: [...s.ghosts, { ...g, id }] }));
-    setTimeout(() => set((s) => ({ ghosts: s.ghosts.filter((x) => x.id !== id) })), 1100);
+    setTimeout(() => set((s) => ({ ghosts: s.ghosts.filter((x) => x.id !== id) })), 1100 + (g.delayMs ?? 0));
   },
 
   addFloater: (f) => {
