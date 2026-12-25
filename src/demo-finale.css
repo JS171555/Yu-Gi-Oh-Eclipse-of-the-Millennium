@@ -1,0 +1,50 @@
+/* Encerramento da Demo · eclipse sobre o templo à noite, título e convite para a jornada completa. */
+.demo-finale { position: fixed; z-index: 90; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: clamp(18px, 5dvh, 56px); overflow: hidden; background: #04030a; color: #f1e6ca; isolation: isolate; animation: demo-finale-in 1400ms ease-out both; }
+.demo-finale.is-leaving { opacity: 0; transition: opacity 700ms ease; }
+.demo-finale__scene { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 70%; filter: saturate(.7) brightness(.4); transform: scale(1.05); animation: demo-finale-drift 24s ease-in-out infinite alternate; }
+.demo-finale__shade { position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 28%, rgba(60, 40, 10, .1), rgba(3, 2, 8, .78) 78%), linear-gradient(180deg, rgba(4, 3, 12, .5), rgba(3, 2, 8, .35) 40%, rgba(3, 2, 8, .88)); }
+.demo-finale__stars { position: absolute; inset: 0; pointer-events: none; }
+.demo-finale__stars i { position: absolute; width: var(--star-size); height: var(--star-size); border-radius: 50%; background: #fff6dc; box-shadow: 0 0 8px 1px rgba(255, 226, 150, .7); opacity: .2; animation: demo-finale-twinkle var(--star-time) ease-in-out var(--star-delay) infinite; }
+
+/* Eclipse: a lua desliza até cobrir o sol e a coroa dourada se acende. */
+.demo-finale__eclipse { position: relative; z-index: 1; flex: none; width: clamp(96px, min(26vmin, 24dvh), 240px); aspect-ratio: 1; }
+.demo-finale__corona { position: absolute; inset: -55%; border-radius: 50%; background: radial-gradient(circle, rgba(255, 232, 160, .95) 0 26%, rgba(240, 180, 70, .5) 34%, rgba(200, 120, 30, .16) 52%, transparent 70%); opacity: 0; animation: demo-finale-corona 6500ms ease-in 800ms forwards, demo-finale-pulse 5s ease-in-out 7300ms infinite; }
+.demo-finale__moon { position: absolute; inset: 0; border-radius: 50%; background: radial-gradient(circle at 38% 34%, #15111f, #020105 70%); box-shadow: 0 0 0 1px rgba(255, 220, 140, .35), 0 0 22px 4px rgba(255, 200, 100, .25); transform: translateX(-130%); animation: demo-finale-moon 6500ms cubic-bezier(.45, 0, .25, 1) 800ms forwards; }
+
+.demo-finale__content { position: relative; z-index: 2; display: flex; flex-direction: column; align-items: center; gap: clamp(10px, 2dvh, 18px); width: min(92vw, 560px); padding-bottom: max(8px, env(safe-area-inset-bottom)); text-align: center; }
+.demo-finale__content > * { opacity: 0; animation: demo-finale-rise 1100ms ease-out forwards; }
+.demo-finale__eyebrow { margin: 0; color: #e7c772; font: 700 clamp(10px, 1.7vw, 13px)/1 var(--font-display); letter-spacing: .42em; animation-delay: 3000ms; }
+.demo-finale__logo { margin: 0; animation-delay: 4000ms; }
+.demo-finale__logo img { display: block; width: min(84vw, 440px); height: auto; filter: drop-shadow(0 6px 22px rgba(0, 0, 0, .7)); }
+.demo-finale__thanks { margin: 0; color: rgba(241, 230, 202, .9); font: 400 clamp(14px, 2.2vw, 17px)/1.4 var(--font-body, inherit); animation-delay: 5400ms; }
+.demo-finale__defeated { display: grid; gap: 6px; animation-delay: 6400ms; }
+.demo-finale__defeated span { color: rgba(231, 199, 114, .75); font: 700 9px/1 var(--font-display); letter-spacing: .3em; }
+.demo-finale__defeated strong { color: #f1e6ca; font: 600 clamp(12px, 1.9vw, 14px)/1.4 var(--font-display); letter-spacing: .08em; white-space: pre-wrap; }
+.demo-finale__continues { margin: 4px 0 0; color: #f2d98e; font: 700 clamp(11px, 1.8vw, 14px)/1 var(--font-display); letter-spacing: .34em; animation-delay: 7800ms; }
+.demo-finale__menu { min-width: min(76vw, 260px); height: 46px; margin-top: 6px; padding: 0 24px; border: 1px solid #e7c772; border-radius: 0; color: #f2d98e; background: rgba(8, 6, 14, .7); font: 700 12px/1 var(--font-display); letter-spacing: .22em; cursor: pointer; animation: none; opacity: 0; pointer-events: none; transition: opacity 900ms ease, background .2s ease, color .2s ease; }
+.demo-finale.is-ready .demo-finale__menu { opacity: 1; pointer-events: auto; }
+.demo-finale__menu:hover:not(:disabled), .demo-finale__menu:focus-visible { background: rgba(231, 199, 114, .14); color: #fff2c4; outline: none; }
+/* Toque antes do fim: tudo aparece de uma vez. */
+.demo-finale.is-ready .demo-finale__content > :not(.demo-finale__menu) { opacity: 1; animation: none; }
+
+@keyframes demo-finale-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes demo-finale-drift { from { transform: scale(1.05) translate3d(-1%, 0, 0); } to { transform: scale(1.11) translate3d(1%, -1%, 0); } }
+@keyframes demo-finale-twinkle { 0%, 100% { opacity: .15; transform: scale(.8); } 50% { opacity: 1; transform: scale(1.15); } }
+@keyframes demo-finale-moon { to { transform: translateX(0); } }
+@keyframes demo-finale-corona { to { opacity: 1; } }
+@keyframes demo-finale-pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.06); } }
+@keyframes demo-finale-rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+
+@media (max-height: 520px) and (orientation: landscape) {
+  .demo-finale { flex-direction: row; gap: 6vw; }
+  .demo-finale__eclipse { width: min(34vh, 150px); }
+  .demo-finale__content { width: min(56vw, 480px); gap: 6px; }
+  .demo-finale__logo img { width: min(40vw, 260px); }
+  .demo-finale__menu { height: 38px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .demo-finale, .demo-finale__scene, .demo-finale__stars i, .demo-finale__corona, .demo-finale__moon { animation: none; }
+  .demo-finale__corona { opacity: 1; }
+  .demo-finale__moon { transform: none; }
+  .demo-finale__content > :not(.demo-finale__menu) { opacity: 1; animation: none; }
+}

@@ -27,6 +27,7 @@ import { ChristmasGiftScreen } from './components/ChristmasGiftScreen';
 import { useChristmasGiftStore } from './gift/christmasGiftStore';
 import { SIMON_POST_DUEL_DIALOGUES } from './data/simonIntro';
 import { ROYAL_GUARD_INTRO_DIALOGUES } from './data/royalGuardIntro';
+import { DemoFinale } from './components/DemoFinale';
 import { IONA_INTRO_DIALOGUES, IONA_REDEMPTION_DIALOGUES } from './data/ionaIntro';
 import { DARTZ_INTRO_DIALOGUES, DARTZ_INTRO_PROMPT, DARTZ_INTRO_TITLE } from './data/dartzIntro';
 import { DARTZ_DUELIST_ID, IONA_DUELIST_ID, ROYAL_GUARD_DUELIST_ID } from './data';
@@ -34,20 +35,21 @@ import { getOpponentPortraitSrc } from './ui/duelistPortraits';
 import { FIRST_OPPONENT_ID, useGameStore } from './store/gameStore';
 import { startNewDuel } from './ui/actions';
 import { getDartzDefeatCount, hasDefeatedDartz, recordDartzVictory, getIonaDefeatCount, getRoyalGuardDefeatCount, getSimonDefeatCount, hasCompletedMillenniumWelcome, hasDefeatedIona, hasDefeatedRoyalGuard, hasDefeatedSimon, markMillenniumWelcomeComplete, recordIonaVictory, recordRoyalGuardVictory, recordSimonVictory } from './ui/freeDuelProgress';
-import { getDuelReturnStep, shouldShowDartzEpilogue, shouldShowIonaRedemptionDialogue, shouldShowSimonPostDuelDialogue, type DuelOrigin } from './ui/storyFlow';
+import { getDuelReturnStep, shouldShowDartzEpilogue, shouldShowDemoFinale, shouldShowIonaRedemptionDialogue, shouldShowSimonPostDuelDialogue, type DuelOrigin } from './ui/storyFlow';
 import { useUiStore } from './ui/uiStore';
 import { useAuthStore } from './store/authStore';
 import { forgetAllScreens, forgetScreen, popHistory, pushHistory } from './ui/navigationHistory';
 import { useScrollMemory } from './ui/useScreenMemory';
 
 type EntryPhase = 'idle' | 'duelists' | 'field' | 'scene' | 'lp';
-type OpeningStep = 'splash' | 'intro-video' | 'auth' | 'welcome' | 'menu' | 'settings' | 'profile' | 'friends' | 'public-profile' | 'special-events' | 'card-shop' | 'christmas-gift' | 'deck' | 'free-duel' | 'online' | 'simon' | 'iona-intro' | 'simon-post-duel' | 'royal-guard-dialogue' | 'iona-post-duel' | 'dartz-intro' | 'dartz-post-duel';
+type OpeningStep = 'splash' | 'intro-video' | 'auth' | 'welcome' | 'menu' | 'settings' | 'profile' | 'friends' | 'public-profile' | 'special-events' | 'card-shop' | 'christmas-gift' | 'deck' | 'free-duel' | 'online' | 'simon' | 'iona-intro' | 'simon-post-duel' | 'royal-guard-dialogue' | 'iona-post-duel' | 'dartz-intro' | 'dartz-post-duel' | 'demo-finale';
 
 const SIMON_RESULT_HOLD_MS = 3_000;
 const POST_DUEL_TRANSITION_SWAP_MS = 900;
 const POST_DUEL_TRANSITION_FALLBACK_MS = 2_300;
 const IONA_RESULT_HOLD_MS = 3_000;
 const DARTZ_RESULT_HOLD_MS = 3_000;
+const DEMO_FINALE_RESULT_HOLD_MS = 3_000;
 
 /** Fluxo inicial e telas do menu; o Free Duel reutiliza o fluxo normal de duelo. */
 /** Aplicação + camada global de convites de duelo (aparece sobre qualquer tela do menu). */
@@ -111,6 +113,7 @@ function AppScreens() {
   const [postDuelTransition, setPostDuelTransition] = useState(false);
   const showSimonPostDuelDialogue = shouldShowSimonPostDuelDialogue(duelOriginRef.current, game);
   const showDartzEpilogue = shouldShowDartzEpilogue(firstDartzVictory, game);
+  const showDemoFinale = shouldShowDemoFinale(duelOriginRef.current, game);
   const showIonaRedemptionDialogue = shouldShowIonaRedemptionDialogue(firstIonaVictory, game);
 
   useEffect(() => { initAuth(); }, [initAuth]);
@@ -284,6 +287,14 @@ function AppScreens() {
     setFirstDartzVictory(false);
     setOpeningStep(dartzPostDuelReturnStepRef.current);
   }, [setOpeningStep]);
+  const startDemoFinale = useCallback(() => {
+    if (!showDemoFinale) return;
+    duelOriginRef.current = null;
+    useGameStore.getState().leaveGame();
+    setEntryPhase('idle');
+    setOpeningStep('demo-finale');
+  }, [showDemoFinale, setOpeningStep]);
+  const finishDemoFinale = useCallback(() => setOpeningStep('menu'), [setOpeningStep]);
   const startRoyalGuardDuel = useCallback(() => {
     duelOriginRef.current = 'royal-guard-story';
     startDuel(ROYAL_GUARD_DUELIST_ID);
@@ -438,10 +449,10 @@ function AppScreens() {
           onMenu={online ? returnToOnline : returnToMenu}
           resultAutoContinueAfterMs={showSimonPostDuelDialogue
             ? SIMON_RESULT_HOLD_MS
-            : showIonaRedemptionDialogue ? IONA_RESULT_HOLD_MS : showDartzEpilogue ? DARTZ_RESULT_HOLD_MS : undefined}
+            : showIonaRedemptionDialogue ? IONA_RESULT_HOLD_MS : showDartzEpilogue ? DARTZ_RESULT_HOLD_MS : showDemoFinale ? DEMO_FINALE_RESULT_HOLD_MS : undefined}
           onResultAutoContinue={showSimonPostDuelDialogue
             ? startSimonPostDuelTransition
-            : showIonaRedemptionDialogue ? startIonaPostDuelTransition : showDartzEpilogue ? startDartzPostDuel : undefined}
+            : showIonaRedemptionDialogue ? startIonaPostDuelTransition : showDartzEpilogue ? startDartzPostDuel : showDemoFinale ? startDemoFinale : undefined}
           introActive={entryPhase === 'field'}
           onIntroComplete={finishFieldEntry}
           sceneRevealActive={entryPhase === 'scene'}
@@ -526,6 +537,7 @@ function AppScreens() {
       variant="dartz"
     />;
   }
+  if (openingStep === 'demo-finale') return <DemoFinale onComplete={finishDemoFinale} />;
   if (openingStep === 'dartz-post-duel') return <DartzStarrySky onComplete={finishDartzPostDuel} />;
   if (openingStep === 'iona-post-duel') {
     return <SimonIntro

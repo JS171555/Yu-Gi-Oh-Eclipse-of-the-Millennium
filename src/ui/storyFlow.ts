@@ -24,6 +24,13 @@ export function shouldShowDartzEpilogue(firstDartzVictory: boolean, game: GameSt
     && game.players.opponent.name === 'Dartz';
 }
 
+/** A finalização da Demo acontece ao derrotar o Guarda Real no caminho da história (não nos duelos livres). */
+export function shouldShowDemoFinale(origin: DuelOrigin, game: GameState | null): boolean {
+  return origin === 'royal-guard-story'
+    && game?.winner === 'player'
+    && game.players.opponent.name === 'Guarda Real';
+}
+
 /** Após fechar o resultado, retorna à tela de seleção que iniciou o duelo. */
 export function getDuelReturnStep(origin: DuelOrigin, game: GameState | null): DuelReturnStep {
   if (shouldShowSimonPostDuelDialogue(origin, game)) return 'simon-post-duel';
