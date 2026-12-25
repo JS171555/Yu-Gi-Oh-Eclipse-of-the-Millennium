@@ -27,7 +27,7 @@ function scorchLayers(seeds: Seed[], radii: number[], scale: number): string {
     const r = Math.max(0, radii[i]);
     if (r <= 0) return 'linear-gradient(transparent, transparent)';
     const w = scale;
-    return `radial-gradient(circle at ${s.x}px ${s.y}px, transparent ${r.toFixed(1)}px, rgba(255,244,170,.98) ${(r + 1.2 * w).toFixed(1)}px, rgba(255,150,30,.95) ${(r + 4 * w).toFixed(1)}px, rgba(120,36,6,.9) ${(r + 9 * w).toFixed(1)}px, rgba(26,8,2,.7) ${(r + 16 * w).toFixed(1)}px, transparent ${(r + 30 * w).toFixed(1)}px)`;
+    return `radial-gradient(circle at ${s.x}px ${s.y}px, transparent ${r.toFixed(1)}px, rgba(244,222,255,.98) ${(r + 1.2 * w).toFixed(1)}px, rgba(176,84,255,.95) ${(r + 4 * w).toFixed(1)}px, rgba(74,22,128,.9) ${(r + 9 * w).toFixed(1)}px, rgba(16,4,34,.7) ${(r + 16 * w).toFixed(1)}px, transparent ${(r + 30 * w).toFixed(1)}px)`;
   }).join(',');
 }
 
@@ -116,7 +116,7 @@ export function TrapBurnCard({ cardId }: { cardId: number }) {
       for (const q of particles) {
         if (q.kind !== 'smoke') continue;
         const t = q.age / q.life;
-        ctx.fillStyle = `rgba(40,30,28,${0.28 * (1 - t) * fade})`;
+        ctx.fillStyle = `rgba(34,24,50,${0.28 * (1 - t) * fade})`;
         ctx.beginPath(); ctx.arc(ox + q.x, oy + q.y, q.size * (0.8 + t * 1.4), 0, Math.PI * 2); ctx.fill();
       }
       ctx.globalCompositeOperation = 'lighter';
@@ -126,13 +126,13 @@ export function TrapBurnCard({ cardId }: { cardId: number }) {
           const rad = q.size * (1 - t * 0.7);
           const g = ctx.createRadialGradient(ox + q.x, oy + q.y, 0, ox + q.x, oy + q.y, rad);
           g.addColorStop(0, `rgba(255,${Math.round(250 - t * 90)},${Math.round(190 - t * 160)},${(1 - t) * 0.5 * fade})`);
-          g.addColorStop(0.45, `rgba(255,${Math.round(150 - t * 80)},30,${(1 - t) * 0.5 * fade})`);
-          g.addColorStop(1, 'rgba(180,30,0,0)');
+          g.addColorStop(0.45, `rgba(${Math.round(160 - t * 50)},${Math.round(60 - t * 30)},${Math.round(240 - t * 60)},${(1 - t) * 0.5 * fade})`);
+          g.addColorStop(1, 'rgba(70,10,150,0)');
           ctx.fillStyle = g;
           ctx.beginPath(); ctx.arc(ox + q.x, oy + q.y, rad, 0, Math.PI * 2); ctx.fill();
         } else if (q.kind === 'ember') {
           const flick = 0.55 + 0.45 * Math.sin((q.age + q.seed) * 38);
-          ctx.fillStyle = `rgba(255,${Math.round(190 - t * 90)},70,${(1 - t) * flick * fade})`;
+          ctx.fillStyle = `rgba(${Math.round(220 - t * 60)},${Math.round(150 - t * 70)},255,${(1 - t) * flick * fade})`;
           ctx.fillRect(ox + q.x - q.size / 2, oy + q.y - q.size / 2, q.size, q.size);
         }
       }
