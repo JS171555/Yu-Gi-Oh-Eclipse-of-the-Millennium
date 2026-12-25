@@ -133,8 +133,6 @@ const PRESAS_DE_CIMA: Ponto[][] = [
   [[505,600],[556,600],[535,698]], [[600,600],[650,600],[625,698]],
   [[688,595],[752,585],[712,782]], [[786,570],[835,520],[820,668]],
 ];
-/** Fração da subida da mandíbula aplicada ao queixo (1 = igual ao interior da boca). */
-const QUEIXO = 0.08;
 const BRASAS: Ponto[] = [[352,245], [806,245]];
 
 /** Altura de um contorno na coluna x. */
@@ -216,15 +214,14 @@ export class IonaDemonioFalando extends RostoFalando {
       const topo = 600; // gengiva de cima: parada
       const ini = Math.max(topo + 30, media(DENTRO) - 70);
       const fim = Math.max(ini + 20, media(FORA) + 15);
-      // o queixo sobe um pouco menos que o interior da boca, para não ficar afundado quando ela fecha
-      const ini2 = Math.max(topo + 8, ini - d), fim2 = fim - d * QUEIXO;
+      const ini2 = Math.max(topo + 8, ini - d), fim2 = fim - d;
 
       for (let j = 0; j < A; j++) {
         const y = ((Y + j + 0.5) / ESC - 185) * 8;
         // para cada pixel de destino, de que altura da arte ele vem
         const v = y <= topo || y >= 1330 ? y
           : y < ini2 ? topo + ((y - topo) * (ini - topo)) / (ini2 - topo)
-          : y < fim2 ? ini + ((y - ini2) * (fim - ini)) / (fim2 - ini2) // mandíbula esticada até o queixo, sem repetir linhas
+          : y < fim2 ? y + (ini - ini2)
           : fim + ((y - fim2) * (1330 - fim)) / (1330 - fim2);
         const linha = Math.min(A - 1, Math.max(0, (185 + v / 8) * ESC - Y - 0.5));
         const l0 = Math.floor(linha), l1 = Math.min(A - 1, l0 + 1), f = linha - l0;
