@@ -16,7 +16,7 @@ export const RECORTE_DARTZ: Recorte = { escala: 0.881, origem: [90.25, 0.25] };
 
 export class DartzFalando extends RostoFalando {
   constructor(canvas: HTMLCanvasElement, arte: HTMLImageElement, animar = true) {
-    super(canvas, arte, RECORTE_DARTZ, animar, 170);
+    super(canvas, arte, RECORTE_DARTZ, animar, 230);
   }
 
   protected rosto(pisca: number): void {
