@@ -37,7 +37,7 @@ describe('introdução narrativa de Iona', () => {
     expect(markup).toContain('data-testid="iona-intro-dialogue"');
     expect(markup).toContain('src="/assets/intro/iona-atlantis-desktop.webp"');
     expect(markup).toContain('src="/assets/intro/iona-atlantis-mobile.webp"');
-    expect(markup).toContain('src="/assets/intro/iona.webp"');
+    expect(markup).toMatch(/<canvas[^>]*class="simon-intro__character[^"]*"[^>]*width="1303" height="1207"/);
     expect(markup).toContain('ATLÂNTIDA · MEMÓRIAS ESQUECIDAS');
     expect(markup).not.toContain('/assets/intro/temple-night-simon.webp');
     expect(markup).toContain('IONA');
@@ -66,8 +66,8 @@ describe('introdução narrativa de Iona', () => {
     }));
 
     expect(markup).toContain('data-testid="iona-redemption-dialogue"');
-    expect(markup).toContain('src="/assets/intro/iona-human.webp"');
-    expect(markup).toContain('simon-intro__character--iona-human');
+    // a arte vira canvas (boca e olhos animados) com as proporções da imagem 1062x1482 e o mesmo tratamento tonal
+    expect(markup).toMatch(/<canvas[^>]*class="simon-intro__character[^"]*simon-intro__character--iona-human[^"]*"[^>]*width="1062" height="1482"/);
     expect(markup).toContain('ATLÂNTIDA · A ALMA LIBERTA');
   });
 

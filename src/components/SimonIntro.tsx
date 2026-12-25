@@ -127,10 +127,14 @@ export function SimonIntro({
     advance();
   }
 
-  // Quem tem a boca animada: Dartz, Simon Muran (a arte padrão do Simon) e o Guarda Real. A boca mexe enquanto a fala dele
+  // Quem tem a boca animada: Dartz, Simon Muran (a arte padrão do Simon), o Guarda Real e a Iona (forma humana e demônio). A boca mexe enquanto a fala dele
   // está sendo digitada e para nas pausas de pontuação, nas falas do Atem e ao completar a linha.
-  const talker = variant === 'dartz' ? 'dartz' : variant === 'simon' ? 'simon' : variant === 'royal-guard' ? 'guarda' : null;
-  const speaking = talker !== null && currentDialogue.speaker === (talker === 'dartz' ? 'DARTZ' : talker === 'guarda' ? 'GUARDA REAL' : 'SIMON MURAN')
+  const talker = variant === 'dartz' ? 'dartz'
+    : variant === 'simon' ? 'simon'
+      : variant === 'royal-guard' ? 'guarda'
+        : variant === 'iona' ? (characterTone === 'iona-human' ? 'iona-princesa' : 'iona-demonio')
+          : null;
+  const speaking = talker !== null && currentDialogue.speaker === (talker === 'dartz' ? 'DARTZ' : talker === 'guarda' ? 'GUARDA REAL' : talker.startsWith('iona') ? 'IONA' : 'SIMON MURAN')
     && entered && !leaving && !lineComplete && !/[.,!?…]/.test(dialogue[revealedCharacters - 1] ?? '');
 
   const speakerTitle = currentDialogue.speaker === 'ATEM'
@@ -183,7 +187,7 @@ export function SimonIntro({
       {talker ? (
         <TalkingCanvas
           falante={talker}
-          className={`simon-intro__character${entered ? ' is-visible' : ''}`}
+          className={`simon-intro__character${entered ? ' is-visible' : ''}${characterTone === 'iona-human' ? ' simon-intro__character--iona-human' : ''}`}
           src={characterSrc}
           speaking={speaking}
         />

@@ -20,6 +20,8 @@ export abstract class RostoFalando {
   private sujo = true; // há algo desenhado por cima da arte que precisa ser limpo
   private raf = 0;
   private parado = false;
+  /** Personagens com brilho que pulsa sozinho (ex.: olhos da Iona demônio) redesenham a cada quadro. */
+  protected animacaoContinua = false;
 
   constructor(
     protected canvas: HTMLCanvasElement,
@@ -64,7 +66,7 @@ export abstract class RostoFalando {
     }
 
     // parado e limpo: não redesenha (poupa bateria)
-    const animando = pisca > 0.02 || this.boca > 0.02;
+    const animando = pisca > 0.02 || this.boca > 0.02 || this.animacaoContinua;
     if (animando || this.sujo) {
       this.desenhar(pisca);
       this.sujo = animando;
