@@ -32,3 +32,40 @@ describe('bônus de Guardian Star animado', () => {
     expect(computeStarBoost(scenario('Mars', 'Jupiter'), 'player', 0, 3)).toBeNull();
   });
 });
+
+describe('bônus de Guardian Star no PvP online', () => {
+  async function battle(defenderStar: string, faceDown: boolean) {
+    const { createGame, applyAction } = await import('../engine/gameEngine');
+    const { redactForSeat } = await import('../online/protocol');
+    const { runEventFx } = await import('../ui/eventFx');
+    const { useUiStore } = await import('../ui/uiStore');
+    const { mon } = await import('./helpers');
+    const monsters = db.cards.filter((c) => c.kind === 'monster' && c.atk >= 800 && c.atk <= 1500).slice(0, 2);
+    const state = createGame({ seed: 4, playerDeck: db.starterDeck.cards, opponentDeck: db.starterDeck.cards, duelistId: 1 }).state;
+    state.players.player.monsters[0] = mon(monsters[0]!.id, { star: 'Mars' } as never);
+    state.players.opponent.monsters[0] = mon(monsters[1]!.id, { star: defenderStar, faceDown, position: 'defense' } as never);
+    state.active = 'player'; state.turn = 2; state.phase = 'battle';
+    const after = applyAction(state, { type: 'attack', attackerSlot: 0, target: 0 });
+    return { state, after, redactForSeat, runEventFx, useUiStore };
+  }
+
+  it('cada assento calcula a vantagem sem lançar erro, mesmo com carta oculta (cardId 0)', async () => {
+    const { state, after, redactForSeat, runEventFx, useUiStore } = await battle('Jupiter', true);
+    for (const seat of ['player', 'opponent'] as const) {
+      const prev = redactForSeat(state, seat);
+      const next = redactForSeat(after.state, seat);
+      const attacker = seat === 'player' ? 'player' : 'opponent';
+      expect(() => computeStarBoost(prev, attacker, 0, 0)).not.toThrow();
+      expect(() => runEventFx(after.events, next, prev)).not.toThrow();
+    }
+    useUiStore.getState().resetAll();
+  });
+
+  it('visão do defensor (assento do oponente) vê a vantagem do atacante; o atacante não vê a estrela oculta', async () => {
+    const { state, redactForSeat } = await battle('Jupiter', true);
+    const defenderView = redactForSeat(state, 'opponent');
+    expect(computeStarBoost(defenderView, 'opponent', 0, 0)).toMatchObject({ side: 'attacker', star: 'Mars' });
+    const attackerView = redactForSeat(state, 'player');
+    expect(computeStarBoost(attackerView, 'player', 0, 0)).toBeNull();
+  });
+});
