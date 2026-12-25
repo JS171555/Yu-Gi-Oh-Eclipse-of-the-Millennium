@@ -312,3 +312,6 @@
 /* Monstro no modelo grande: sem linha de tipo (o ícone vai para a fileira de nível); ATK/DEF centralizados na faixa */
 :is(.dk-preview__art, .card-preview-overlay--official, .terrain-spell-card, .trap-activation-card, .shop-tile__art, .shop-dialog__art) .fm-card-stats--band { justify-content: center; }
 .dk-preview__art .fm-card-level-type:first-child, .dk-preview__art .fm-card-level > .fm-card-level-type:not(.fm-card-level-label + .fm-card-level-type) { margin-left: auto; }
+
+/* Mesmo tamanho do ATK/DEF em todos os lugares que usam o modelo grande (a prévia do duelo tinha fonte menor) */
+.card-preview-overlay--official .fm-card-stats--band { font-size: 9cqw; padding-inline: 2.5cqw; gap: 0; }
