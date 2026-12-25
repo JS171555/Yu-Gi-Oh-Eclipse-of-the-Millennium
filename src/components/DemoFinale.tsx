@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react';
 import { ROYAL_GUARD_VICTORY_DIALOGUES } from '../data/demoFinale';
-import { ArrowLeft } from '../ui/icons';
 import { SimonIntro } from './SimonIntro';
 import '../demo-finale.css';
 
@@ -82,7 +81,7 @@ export function DemoFinale({ onComplete }: { onComplete: (destino: DemoFinaleDes
         </h1>
         <div className="demo-finale__hang">
           <button type="button" className="main-menu__corner demo-finale__ornament demo-finale__ornament--left" data-testid="demo-finale-menu" aria-label="Voltar ao menu" onClick={(event) => { event.stopPropagation(); finish('menu'); }} disabled={!ready} tabIndex={ready ? 0 : -1}>
-            <span className="main-menu__corner-ring"><ArrowLeft size={36} strokeWidth={2} color="#f5d98f" aria-hidden="true" /><span className="main-menu__corner-label">VOLTAR</span></span>
+            <span className="main-menu__corner-ring"><img src="/assets/duel-buttons/mobile/back.webp" alt="" width={58} height={58} draggable={false} decoding="async" /><span className="main-menu__corner-label">VOLTAR</span></span>
           </button>
           <button type="button" className="main-menu__corner demo-finale__ornament demo-finale__ornament--center" data-testid="demo-finale-extra" aria-label="Extra: eventos especiais" onClick={(event) => { event.stopPropagation(); finish('special-events'); }} disabled={!ready} tabIndex={ready ? 0 : -1}>
             <span className="main-menu__corner-ring"><img src="/assets/menu/icons/special-events.webp" alt="" width={58} height={58} draggable={false} decoding="async" /><span className="main-menu__corner-label">EXTRA</span></span>
