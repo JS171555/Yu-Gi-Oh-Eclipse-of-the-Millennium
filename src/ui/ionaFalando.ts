@@ -134,7 +134,7 @@ const PRESAS_DE_CIMA: Ponto[][] = [
   [[688,595],[752,585],[712,782]], [[786,570],[835,520],[820,668]],
 ];
 /** Fração da subida da mandíbula aplicada ao queixo (1 = igual ao interior da boca). */
-const QUEIXO = 0.55;
+const QUEIXO = 0.08;
 const BRASAS: Ponto[] = [[352,245], [806,245]];
 
 /** Altura de um contorno na coluna x. */
