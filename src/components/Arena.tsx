@@ -125,7 +125,7 @@ function MagicActivationCinematic({
       </div>
       {activation.cardId !== null ? (
         <div className="terrain-spell-card">
-          <CardView cardId={activation.cardId} magicMetadataLabel="MAGIC" className="terrain-spell-card-view" />
+          <CardView cardId={activation.cardId} showLevelStars className="terrain-spell-card-view" />
         </div>
       ) : null}
     </div>
@@ -189,7 +189,7 @@ function TrapActivationCinematic({
       }}
     >
       <div className="trap-activation-card" ref={cardRef}>
-        <CardView cardId={event.cardId} className="terrain-spell-card-view" />
+        <CardView cardId={event.cardId} showLevelStars className="terrain-spell-card-view" />
       </div>
     </div>
   );
