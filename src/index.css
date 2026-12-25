@@ -4699,13 +4699,9 @@ html[data-motion='reduced'] .millennium-welcome__actions { animation-duration: 1
   100% { rotate: 0deg; }
 }
 
-/* Botões superiores: bolinhas coloridas com brilho, cápsula dourada e fio. */
+/* Botões superiores: sem fundo; só o aro, a cápsula dourada e o fio, balançando como enfeite pendurado. */
 .main-menu-screen .main-menu__utility {
-  --orn-a: rgba(113, 81, 34, .82); --orn-b: rgba(12, 10, 12, .93);
-  background:
-    radial-gradient(ellipse 36% 22% at 31% 21%, rgba(255, 255, 255, .6), rgba(255, 255, 255, 0) 100%),
-    radial-gradient(circle at 50% 118%, rgba(255, 255, 255, .2), rgba(255, 255, 255, 0) 55%),
-    radial-gradient(circle at 38% 30%, var(--orn-a), var(--orn-b) 76%);
+  background: none;
   transform-origin: 50% -24px;
   animation: menu-ornament-swing var(--dur, 5s) linear var(--dl, 0s) infinite;
 }
