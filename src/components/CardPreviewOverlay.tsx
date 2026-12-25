@@ -24,6 +24,8 @@ export function CardPreviewOverlay({ game }: { game: GameState }) {
     : cardIndex === null ? undefined : game.players.player.hand[cardIndex];
   const card = cardId === undefined ? undefined : db.findCard(cardId);
   const isMonster = card?.kind === 'monster';
+  // Carta que sobra de uma fusão falha (magia, armadilha, equip ou ritual) usa o mesmo modelo grande do editor de deck.
+  const officialLayout = fusionPreviewResultActive && !fusionPreviewIsFusionResult && card !== undefined && !isMonster;
   const faceDown = isMonster && (posChoice === 'attack-facedown' || posChoice === 'facedown');
   const overlayRef = useRef<HTMLDivElement>(null);
 
@@ -117,14 +119,14 @@ export function CardPreviewOverlay({ game }: { game: GameState }) {
   return createPortal(
     <div
       ref={overlayRef}
-      className={`card-preview-overlay ${fusionResultTextureActive ? 'is-fusion-result-preview' : ''}`}
+      className={`card-preview-overlay ${fusionResultTextureActive ? 'is-fusion-result-preview' : ''} ${officialLayout ? 'card-preview-overlay--official' : ''}`}
       data-testid="card-preview-overlay"
       data-card-id={cardId}
       aria-hidden="true"
     >
       <div className={`card-preview-flipper ${faceDown ? 'is-face-down' : ''}`}>
         <div className="card-preview-face card-preview-front">
-          <CardView cardId={cardId} showStatLabels hideMagicMetadata isFusionResult={fusionResultTextureActive} />
+          <CardView cardId={cardId} showStatLabels={!officialLayout} hideMagicMetadata={!officialLayout} showLevelStars={officialLayout} isFusionResult={fusionResultTextureActive} />
         </div>
         <div className="card-preview-face card-preview-back">
           <CardView cardId={null} faceDown />

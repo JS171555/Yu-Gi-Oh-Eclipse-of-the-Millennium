@@ -240,6 +240,79 @@ export function PlayBuilder({ game }: { game: GameState }) {
       : verb === 'Invocar' || verb === 'Fundir e invocar' ? verb : undefined;
   const isInvokeOrFusionAction = verb !== 'Equipar';
 
+  // Carta que sobra de uma combinação falha (magia, armadilha, equip ou ritual): a prévia mostra os mesmos botões do uso normal da carta.
+  const leftoverCard = preview.fallbackPlay && fusionPreviewEligible && fusionPreviewPhase === 'result' && result && result.kind !== 'monster' ? result : null;
+  if (leftoverCard) {
+    const leftoverRitual = leftoverCard.kind === 'ritual' ? db.getRitual(leftoverCard.id) : null;
+    const leftoverRitualResult = leftoverRitual ? db.getCard(leftoverRitual.result) : null;
+    const ritualPlacement = leftoverRitualResult ? buildPlacement(leftoverRitualResult, posChoice, starIndex) : undefined;
+    const commitLeftover = (extra: Partial<Extract<GameAction, { type: 'play' }>>) => {
+      if (invocationInProgress) return;
+      const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+      setInvocationInProgress(true);
+      const accepted = dispatchPlayer({ type: 'play', handIndices: sel, fieldSlot: fieldTarget ?? undefined, ...extra }, { fusionAlreadyPreviewed: true });
+      if (!accepted) {
+        setInvocationInProgress(false);
+        return;
+      }
+      window.setTimeout(() => setInvocationInProgress(false), reduceMotion ? 50 : 820);
+    };
+    const magicButtonClass = 'flex h-10 flex-1 items-center justify-center p-0';
+    return (
+      <div className="play-builder" data-testid="play-builder">
+        <p className="play-hint" role="status">Prévia do resultado: {leftoverCard.name}</p>
+        {selectionSummary}
+        {leftoverRitual && leftoverRitualResult ? (
+          <div className="play-ritual-info">
+            <p>Ritual → <b>{leftoverRitualResult.name}</b> <span>({leftoverRitualResult.atk}/{leftoverRitualResult.def})</span></p>
+            <p className="play-ritual-materials">
+              {matchRitualMaterials(leftoverRitual.materials, game.players.player.monsters).map((match, index) => {
+                const m = leftoverRitual.materials[index];
+                const ok = match !== null;
+                return (
+                  <span key={`${m}:${index}`} className={ok ? 'text-emerald-300' : 'text-red-300'}>
+                    {ok ? '✓' : '×'} {name(m)}
+                  </span>
+                );
+              })}
+            </p>
+            <PlacementPicker card={leftoverRitualResult} disabled={invocationInProgress} />
+          </div>
+        ) : null}
+        {blocked}
+        <div className={leftoverCard.kind === 'magic' || leftoverCard.kind === 'ritual' ? 'play-actions' : 'play-actions w-full'}>
+          {leftoverCard.kind === 'magic' ? (
+            <>
+              <button type="button" disabled={invocationInProgress || Boolean(block)} className={`btn-gold ${magicButtonClass}`} aria-label="Ativar magia" data-testid="leftover-activate" onClick={() => commitLeftover({})}>
+                <Sparkles className="h-5 w-5" aria-hidden="true" /><span className="magic-activate-asset" aria-hidden="true" /><span className="desktop-button-label">Ativar magia</span>
+              </button>
+              <button type="button" disabled={invocationInProgress || Boolean(block)} className={`btn-ghost ${magicButtonClass}`} aria-label="Baixar carta de magia" data-testid="leftover-set" onClick={() => commitLeftover({ faceDown: true })}>
+                <LayerArrowDownIcon className="h-5 w-5" aria-hidden="true" /><span className="magic-set-asset" aria-hidden="true" /><span className="desktop-button-label">Baixar magia</span>
+              </button>
+            </>
+          ) : leftoverCard.kind === 'ritual' ? (
+            <>
+              <button type="button" disabled={invocationInProgress || Boolean(block)} className="btn-gold flex-1 py-2 text-sm" data-testid="leftover-activate" onClick={() => commitLeftover({ placement: ritualPlacement })}>
+                Realizar ritual
+              </button>
+              <button type="button" disabled={invocationInProgress || Boolean(block)} className="btn-ghost inline-flex items-center justify-center gap-1.5 px-3 py-2 text-sm" data-testid="leftover-set" onClick={() => commitLeftover({ faceDown: true })}>
+                <LayerArrowDownIcon className="h-5 w-5" aria-hidden="true" /><span>Baixar</span>
+              </button>
+            </>
+          ) : leftoverCard.kind === 'trap' ? (
+            <button type="button" disabled={invocationInProgress || Boolean(block)} className="btn-ghost flex h-10 w-full items-center justify-center p-0" aria-label="Baixar armadilha" data-testid="leftover-set" data-trap-set-plate="true" onClick={() => commitLeftover({ faceDown: true })}>
+              <LayerArrowDownIcon className="h-5 w-5" aria-hidden="true" /><span className="trap-set-asset" aria-hidden="true" /><span className="desktop-button-label">Baixar armadilha</span>
+            </button>
+          ) : (
+            <button type="button" disabled={invocationInProgress || Boolean(block)} className="btn-ghost flex h-10 w-full items-center justify-center p-0" aria-label="Baixar carta de equip" data-testid="leftover-set" data-equip-set-plate="true" onClick={() => commitLeftover({ faceDown: true })}>
+              <LayerArrowDownIcon className="h-5 w-5" aria-hidden="true" /><span className="equip-set-asset" aria-hidden="true" /><span className="desktop-button-label">Baixar equipamento</span>
+            </button>
+          )}
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="play-builder" data-testid="play-builder">
       {fusionPreviewPhase !== 'idle' ? (
