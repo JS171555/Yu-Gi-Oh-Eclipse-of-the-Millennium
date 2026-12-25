@@ -75,7 +75,7 @@ export function DeckCardPreview(props: DeckCardPreviewProps) {
         </button>
 
         <div className="dk-preview__art">
-          <CardView cardId={card.id} showIcons={false} />
+          <CardView cardId={card.id} showLevelStars />
         </div>
 
         <div className="dk-preview__info">

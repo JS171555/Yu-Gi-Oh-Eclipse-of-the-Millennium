@@ -197,10 +197,11 @@ describe('editor de deck', () => {
     expect(canAddCardToDeck(4, 2, 39, true)).toBe(true);
   });
 
-  it('mostra a dica de toque e de arrastar, sem a prévia aberta nem a zona de soltar', () => {
+  it('não mostra avisos de toque/arrastar, nem a prévia aberta nem a zona de soltar', () => {
     const markup = renderToStaticMarkup(createElement(DeckEditor, { onBack: vi.fn() }));
-    expect(markup).toContain('Toque para ver a carta');
-    expect(markup).toContain('Arraste até a coleção para remover');
+    expect(markup).not.toContain('Toque para ver a carta ·');
+    expect(markup).not.toContain('SOLTE AQUI');
+    expect(markup).not.toContain('dk-hint');
     expect(markup).not.toContain('data-testid="deck-card-preview"');
     expect(markup).not.toContain('data-testid="deck-dropzone"');
     expect(markup).not.toContain('data-testid="deck-drag-ghost"');

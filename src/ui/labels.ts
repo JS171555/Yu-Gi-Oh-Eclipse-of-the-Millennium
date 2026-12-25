@@ -118,4 +118,5 @@ export function cardMonsterTypeIconPath(card: Card): string | undefined {
 export const CARD_STAT_ICON_PATHS = {
   atk: '/card-icons/stats/stat_atk.png',
   def: '/card-icons/stats/stat_def.png',
+  level: '/card-icons/stats/stat_level.png',
 } as const;

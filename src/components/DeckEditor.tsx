@@ -376,7 +376,6 @@ export function DeckEditor({ onBack, backLabel = 'Voltar ao menu' }: { onBack: (
           </div>
           {draggingKey !== null ? (
             <div className="dk-dropzone" aria-hidden="true" data-testid="deck-dropzone">
-              <span className="dk-dropzone__label">SOLTE AQUI PARA REMOVER DO DECK</span>
             </div>
           ) : null}
         </section>
@@ -449,7 +448,6 @@ export function DeckEditor({ onBack, backLabel = 'Voltar ao menu' }: { onBack: (
                 </button>
             ))}
           </div>
-          <p className="dk-hint">Toque para ver a carta · Arraste até a coleção para remover</p>
         </section>
       </div>
       </div>

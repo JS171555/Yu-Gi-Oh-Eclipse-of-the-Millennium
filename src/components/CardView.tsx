@@ -17,6 +17,8 @@ export interface CardViewProps {
   showIcons?: boolean;
   /** Exibe ou oculta apenas os ícones ATK/DEF, preservando os demais ícones da carta. */
   showStatIcons?: boolean;
+  /** Mostra o nível como uma fileira de estrelas abaixo do nome, da esquerda para a direita (como nas cartas oficiais). */
+  showLevelStars?: boolean;
   /** Escreve ATK e DEF ao lado dos valores. */
   showStatLabels?: boolean;
   /** Oculta o badge e o texto superior de cartas Magic em prévias animadas. */
@@ -45,7 +47,7 @@ function CardIcon({ src, className }: { src: string; className: string }) {
 }
 
 /** Carta de proporção tradicional que escala por container query (funciona em qualquer tamanho). */
-export const CardView = memo(function CardView({ cardId, faceDown = false, star, stats, useLocalArt = false, showIcons = true, showStatIcons = true, showStatLabels = false, hideMagicMetadata = false, magicMetadataLabel, isFusionResult = false, className = '' }: CardViewProps) {
+export const CardView = memo(function CardView({ cardId, faceDown = false, star, stats, useLocalArt = false, showIcons = true, showStatIcons = true, showLevelStars = false, showStatLabels = false, hideMagicMetadata = false, magicMetadataLabel, isFusionResult = false, className = '' }: CardViewProps) {
   // Carta oculta do oponente no PvP chega com cardId 0: sempre mostra o verso, nunca consulta o catálogo.
   const card = cardId === null || faceDown ? undefined : db.findCard(cardId);
   if (!card) {
@@ -73,6 +75,7 @@ export const CardView = memo(function CardView({ cardId, faceDown = false, star,
     ? '/card-icons/attributes/att_spell.png'
     : cardBadgeIconPath(card);
   const visibleStar = showIcons ? star : undefined;
+  const levelStars = showLevelStars && isMonster ? Math.max(0, Math.min(12, Math.round(card.level))) : 0;
   const atk = stats?.atk ?? card.atk;
   const def = stats?.def ?? card.def;
   const tone = (now: number, base: number) => (now > base ? 'up' : now < base ? 'down' : '');
@@ -80,6 +83,11 @@ export const CardView = memo(function CardView({ cardId, faceDown = false, star,
     <div className={`card-wrap ${className}`} aria-label={card.name}>
       <div className={`fm-card kind-${card.kind} ${attrClass(card)} ${texture ? `texture-${texture}` : ''}`} data-texture={texture ?? undefined}>
         <div className={`fm-card-name ${visibleStar ? 'fm-card-name--has-star' : ''}`}>{card.name}</div>
+        {levelStars > 0 ? (
+          <div className="fm-card-level" aria-hidden="true" data-level={levelStars}>
+            {Array.from({ length: levelStars }, (_, i) => <img key={i} src={CARD_STAT_ICON_PATHS.level} alt="" draggable={false} />)}
+          </div>
+        ) : null}
         <div className="fm-card-art">
           <Art cardId={card.id} Icon={Icon} useLocalArt={useLocalArt} showIcons={showIcons} />
         </div>
@@ -87,7 +95,7 @@ export const CardView = memo(function CardView({ cardId, faceDown = false, star,
           <div className="fm-card-meta">
             <span className="fm-card-meta-item">
               {showIcons && !(card.kind === 'magic' && magicMetadataLabel) ? <CardIcon src={cardBadgeIconPath(card)} className="fm-card-badge-icon" /> : null}
-              {isMonster ? `★${card.level}` : card.kind === 'magic' ? (magicMetadataLabel ?? 'MAGIA') : card.kind === 'equip' ? 'EQUIP' : card.kind === 'ritual' ? 'RITUAL' : 'TRAP'}
+              {isMonster ? (levelStars > 0 ? '' : `★${card.level}`) : card.kind === 'magic' ? (magicMetadataLabel ?? 'MAGIA') : card.kind === 'equip' ? 'EQUIP' : card.kind === 'ritual' ? 'RITUAL' : 'TRAP'}
             </span>
             <span className="fm-card-meta-item">
               {showIcons && cardTypeIconPath(card) ? <CardIcon src={cardTypeIconPath(card)!} className="fm-card-type-icon" /> : null}
