@@ -13,6 +13,7 @@ import './exit-loading.css';
 import './profile.css';
 import './friends.css';
 import './settings.css';
+import './free-duel.css';
 import './deck-editor.css';
 import './legal.css';
 import { App } from './App';

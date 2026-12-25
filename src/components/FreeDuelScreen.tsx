@@ -57,148 +57,81 @@ export function FreeDuelScreen({ simonUnlocked, simonDefeatCount, ionaUnlocked =
     transitionTimer.current = window.setTimeout(finishNavigation, ROUTE_SETTLE_MS);
   }
 
-  const hasAvailableDuelists = ionaUnlocked || simonUnlocked || royalGuardUnlocked || dartzUnlocked;
+  const roster = [
+    { show: ionaUnlocked, key: 'iona', id: 40, name: 'IONA', subtitle: 'DEMÔNIO · SENHORA DOS MORTOS', portrait: '/assets/portraits/iona-demon-centered.webp', count: ionaDefeatCount, label: 'Iona, Demônio', defeated: 'Derrotada' },
+    { show: simonUnlocked, key: 'simon', id: 1, name: 'SIMON MURAN', subtitle: 'CONSELHEIRO DO REINO', portrait: '/assets/portraits/simon-muran-centered.webp', count: simonDefeatCount, label: 'Simon Muran', defeated: 'Derrotado' },
+    { show: royalGuardUnlocked, key: 'royal-guard', id: ROYAL_GUARD_DUELIST_ID, name: 'GUARDA REAL', subtitle: 'PROTETOR DO PALÁCIO', portrait: '/assets/portraits/royal-guard-centered.webp', count: royalGuardDefeatCount, label: 'o Guarda Real', defeated: 'Derrotado' },
+    { show: dartzUnlocked, key: 'dartz', id: DARTZ_DUELIST_ID, name: 'DARTZ', subtitle: 'REI DE ATLÂNTIDA', portrait: '/assets/portraits/dartz-centered.webp', count: dartzDefeatCount, label: 'Dartz, Rei de Atlântida', defeated: 'Derrotado' },
+  ].filter((entry) => entry.show);
 
   return (
     <main
-      className={`free-duel-screen${leaving ? ' is-leaving' : ''}`}
+      className={`fd-screen profile-screen${leaving ? ' is-leaving' : ''}`}
       data-testid="free-duel-screen"
       aria-label="Duelo livre"
       onAnimationEnd={handleExitAnimationEnd}
     >
-      <div className="free-duel-screen__landscape" aria-hidden="true" />
-      <div className="free-duel-screen__vignette" aria-hidden="true" />
-      <header className="screen-header free-duel-screen__header">
-        <button
-          type="button"
-          className="free-duel-screen__back btn-menu-return screen-return"
-          onClick={() => leaveTo(onBack, true)}
-          disabled={leaving}
-          aria-label="Voltar ao menu"
-          data-testid="free-duel-back"
-        >
-          <ArrowLeft size={18} aria-hidden="true" />
-          <span>Voltar ao menu</span>
-        </button>
-        <h1 id="free-duel-title" className="screen-title">FREE DUEL</h1>
-      </header>
-
-      <section className="free-duel-screen__content" aria-labelledby="free-duel-title">
-        <p className="free-duel-screen__eyebrow">MODO DE JOGO</p>
-        <div className="free-duel-screen__rule" aria-hidden="true"><span /></div>
-        <p className="free-duel-screen__caption">DUELISTAS DISPONÍVEIS</p>
-
-        <div className="free-duel-screen__roster" data-testid="free-duel-roster">
-          {ionaUnlocked && <button
+      <div className="profile-screen__backdrop" aria-hidden="true" />
+      <div className="profile-shell fd-shell">
+        <header className="screen-header profile-header">
+          <button
             type="button"
-            className="free-duelist-card"
-            onClick={() => leaveTo(() => onSelectDuelist(40), true)}
-            data-testid="free-duel-iona"
-            aria-label={`Iniciar duelo contra Iona, Demônio. Derrotada ${ionaDefeatCount} ${ionaDefeatCount === 1 ? 'vez' : 'vezes'}`}
+            className="btn-ghost btn-menu-return screen-return fd-back"
+            onClick={() => leaveTo(onBack, true)}
+            disabled={leaving}
+            aria-label="Voltar ao menu"
+            data-testid="free-duel-back"
           >
-            <span className="free-duelist-card__portrait">
-              <img src="/assets/portraits/iona-demon-centered.webp" alt="" draggable={false} />
-            </span>
-            <span className="free-duelist-card__copy">
-              <strong>IONA</strong>
-              <small>DEMÔNIO · SENHORA DOS MORTOS</small>
-            </span>
-            <span
-              className="free-duelist-card__wins"
-              data-testid="free-duel-iona-defeats"
-              aria-hidden="true"
-            >
-              {ionaDefeatCount}
-            </span>
-            <img className="free-duelist-card__action" src={ATTACK_ICON} alt="" aria-hidden="true" draggable={false} />
-          </button>}
+            <ArrowLeft size={18} aria-hidden="true" />
+            <span>Voltar ao menu</span>
+          </button>
+          <h1 id="free-duel-title" className="screen-title profile-heading">FREE DUEL</h1>
+        </header>
 
-          {simonUnlocked && (
-            <button
-              type="button"
-              className="free-duelist-card"
-              onClick={() => leaveTo(() => onSelectDuelist(1), true)}
-              data-testid="free-duel-simon"
-              aria-label={`Iniciar duelo contra Simon Muran. Derrotado ${simonDefeatCount} ${simonDefeatCount === 1 ? 'vez' : 'vezes'}`}
-            >
-              <span className="free-duelist-card__portrait">
-                <img src="/assets/portraits/simon-muran-centered.webp" alt="" draggable={false} />
-              </span>
-              <span className="free-duelist-card__copy">
-                <strong>SIMON MURAN</strong>
-                <small>CONSELHEIRO DO REINO</small>
-              </span>
-              <span
-                className="free-duelist-card__wins"
-                data-testid="free-duel-simon-defeats"
-                aria-hidden="true"
+        <section className="fd-panel" aria-labelledby="free-duel-title">
+          <div className="fd-head">
+            <h2>Duelistas disponíveis</h2>
+            <span className="fd-count" aria-hidden="true">{roster.length}</span>
+          </div>
+
+          <div className="fd-list" data-testid="free-duel-roster">
+            {roster.map((entry) => (
+              <button
+                key={entry.key}
+                type="button"
+                className="free-duelist-card fd-row"
+                onClick={() => leaveTo(() => onSelectDuelist(entry.id), true)}
+                data-testid={`free-duel-${entry.key}`}
+                aria-label={`Iniciar duelo contra ${entry.label}. ${entry.defeated} ${entry.count} ${entry.count === 1 ? 'vez' : 'vezes'}`}
               >
-                {simonDefeatCount}
-              </span>
-              <img className="free-duelist-card__action" src={ATTACK_ICON} alt="" aria-hidden="true" draggable={false} />
-            </button>
-          )}
+                <span className="free-duelist-card__portrait fd-row__portrait">
+                  <img src={entry.portrait} alt="" draggable={false} />
+                </span>
+                <span className="free-duelist-card__copy fd-row__copy">
+                  <strong>{entry.name}</strong>
+                  <small>{entry.subtitle}</small>
+                </span>
+                <span
+                  className="free-duelist-card__wins fd-row__wins"
+                  data-testid={`free-duel-${entry.key}-defeats`}
+                  data-label="Vitórias"
+                  aria-hidden="true"
+                >
+                  {entry.count}
+                </span>
+                <img className="free-duelist-card__action fd-row__action" src={ATTACK_ICON} alt="" aria-hidden="true" draggable={false} />
+              </button>
+            ))}
 
-          {royalGuardUnlocked && (
-            <button
-              type="button"
-              className="free-duelist-card"
-              onClick={() => leaveTo(() => onSelectDuelist(ROYAL_GUARD_DUELIST_ID), true)}
-              data-testid="free-duel-royal-guard"
-              aria-label={`Iniciar duelo contra o Guarda Real. Derrotado ${royalGuardDefeatCount} ${royalGuardDefeatCount === 1 ? 'vez' : 'vezes'}`}
-            >
-              <span className="free-duelist-card__portrait">
-                <img src="/assets/portraits/royal-guard-centered.webp" alt="" draggable={false} />
-              </span>
-              <span className="free-duelist-card__copy">
-                <strong>GUARDA REAL</strong>
-                <small>PROTETOR DO PALÁCIO</small>
-              </span>
-              <span
-                className="free-duelist-card__wins"
-                data-testid="free-duel-royal-guard-defeats"
-                aria-hidden="true"
-              >
-                {royalGuardDefeatCount}
-              </span>
-              <img className="free-duelist-card__action" src={ATTACK_ICON} alt="" aria-hidden="true" draggable={false} />
-            </button>
-          )}
-
-          {dartzUnlocked && (
-            <button
-              type="button"
-              className="free-duelist-card"
-              onClick={() => leaveTo(() => onSelectDuelist(DARTZ_DUELIST_ID), true)}
-              data-testid="free-duel-dartz"
-              aria-label={`Iniciar duelo contra Dartz, Rei de Atlântida. Derrotado ${dartzDefeatCount} ${dartzDefeatCount === 1 ? 'vez' : 'vezes'}`}
-            >
-              <span className="free-duelist-card__portrait">
-                <img src="/assets/portraits/dartz-centered.webp" alt="" draggable={false} />
-              </span>
-              <span className="free-duelist-card__copy">
-                <strong>DARTZ</strong>
-                <small>REI DE ATLÂNTIDA</small>
-              </span>
-              <span
-                className="free-duelist-card__wins"
-                data-testid="free-duel-dartz-defeats"
-                aria-hidden="true"
-              >
-                {dartzDefeatCount}
-              </span>
-              <img className="free-duelist-card__action" src={ATTACK_ICON} alt="" aria-hidden="true" draggable={false} />
-            </button>
-          )}
-
-          {!hasAvailableDuelists && (
-            <div className="free-duel-screen__empty" data-testid="free-duel-empty-state">
-              <span className="free-duel-screen__empty-mark" aria-hidden="true">◇</span>
-              <p>NENHUM DUELISTA LIBERADO</p>
-            </div>
-          )}
-        </div>
-      </section>
+            {roster.length === 0 && (
+              <div className="free-duel-screen__empty fd-empty" data-testid="free-duel-empty-state">
+                <span aria-hidden="true">◇</span>
+                <p>NENHUM DUELISTA LIBERADO</p>
+              </div>
+            )}
+          </div>
+        </section>
+      </div>
     </main>
   );
 }
