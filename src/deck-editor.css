@@ -298,3 +298,4 @@
 .dk-preview__art .fm-card-level-label { margin-left: auto; font: 800 6.4cqw/1 var(--font-display); letter-spacing: .01em; }
 .dk-preview__art .fm-card .fm-card-level-label { color: #000 !important; -webkit-text-fill-color: #000; text-shadow: none; }
 .dk-preview__art .fm-card-level-type { margin-left: 1.2cqw; }
+.dk-preview__art .fm-card-stats--attribute { margin-block: auto; transform: translateY(2cqw); }
