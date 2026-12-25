@@ -315,3 +315,7 @@
 
 /* Mesmo tamanho do ATK/DEF em todos os lugares que usam o modelo grande (a prévia do duelo tinha fonte menor) */
 .card-preview-overlay--official .fm-card-stats--band { font-size: 9cqw; padding-inline: 2.5cqw; gap: 0; }
+
+/* Ícone de tipo sempre no canto direito da fileira, separado das estrelas (que encolhem se faltar espaço) */
+:is(.dk-preview__art, .card-preview-overlay--official, .terrain-spell-card, .trap-activation-card, .shop-tile__art, .shop-dialog__art) .fm-card-level > img:not(.fm-card-level-type) { flex: 0 1 auto; min-width: 0; height: auto; aspect-ratio: 1; }
+:is(.dk-preview__art, .card-preview-overlay--official, .terrain-spell-card, .trap-activation-card, .shop-tile__art, .shop-dialog__art) .fm-card-level > .fm-card-level-type { flex: 0 0 auto; margin-left: auto; box-sizing: content-box; padding-left: 4.5cqw; }
