@@ -39,7 +39,7 @@ export function ShopCardTile({ cardId, price, children, footnote, status, fx, in
       <div className="shop-tile__stage">
         {featured ? <span className="shop-tile__ribbon">Destaque</span> : null}
         <div className="shop-tile__art">
-          <CardView cardId={card.id} />
+          <CardView cardId={card.id} showLevelStars />
         </div>
         {fx ? <span className="shop-tile__badge" role="status">Adquirida</span> : null}
       </div>

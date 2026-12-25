@@ -26,7 +26,7 @@ export function SellDialog({ cardId, busy, onConfirm, onCancel }: { cardId: numb
       <div className="shop-dialog__panel" role="alertdialog" aria-modal="true" aria-labelledby="sell-title" aria-describedby="sell-desc" data-testid="sell-dialog">
         <p className="shop-dialog__kicker">Confirmar venda</p>
         <div className="shop-dialog__stage">
-          <div className="shop-dialog__art" data-sell-art><CardView cardId={card.id} /></div>
+          <div className="shop-dialog__art" data-sell-art><CardView cardId={card.id} showLevelStars /></div>
         </div>
         <h2 id="sell-title">{card.name}</h2>
         <p className="shop-dialog__meta">{KIND_LABEL[card.kind]} · Nível {card.level}</p>
