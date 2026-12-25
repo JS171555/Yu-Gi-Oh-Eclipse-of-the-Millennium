@@ -133,9 +133,12 @@ const PRESAS_DE_CIMA: Ponto[][] = [
   [[505,600],[556,600],[535,698]], [[600,600],[650,600],[625,698]],
   [[688,595],[752,585],[712,782]], [[786,570],[835,520],[820,668]],
 ];
-/** Região do queixo na arte iona.webp (px da arte) e quanto ele sobe no centro com a boca totalmente fechada. */
-const AREA_QUEIXO = { x: 622, y: 314, l: 72, a: 26 };
-const SUBIDA_QUEIXO = 28;
+/** Área do queixo na arte iona.webp (px da arte): do lábio de baixo até a curva do queixo, com as laterais da mandíbula. */
+const AREA_QUEIXO = { x: 626, y: 308, l: 56, a: 32 };
+const CONTORNO_QUEIXO: Ponto[] = ([
+  [68, 140], [72, 146], [78, 148.5], [90, 150], [102, 149], [110, 146.5], [114, 142], [118, 138],
+  [120, 148], [117, 158], [111, 164], [101, 168], [90, 168], [81, 165], [74, 159], [69, 150],
+] as Ponto[]).map(([px, py]) => [px + 560, py + 170]);
 const BRASAS: Ponto[] = [[352,245], [806,245]];
 
 /** Altura de um contorno na coluna x. */
@@ -254,8 +257,9 @@ export class IonaDemonioFalando extends RostoFalando {
   private queixo?: HTMLCanvasElement;
 
   /**
-   * O queixo da arte original é recortado e colocado por cima do queixo deformado, acompanhando a subida
-   * da mandíbula quadro a quadro, para o formato do queixo ficar sempre igual ao da arte.
+   * Toda a área do queixo (do lábio de baixo até a curva do queixo, com as laterais da mandíbula) é recortada da arte
+   * original e encaixada, coluna a coluna, por cima da mandíbula deformada: cada coluna sobe exatamente o que a
+   * deformação sobe naquela coluna, então o contorno do queixo fica sempre igual ao da arte e sem queixo duplo.
    */
   private queixoOriginal(fecha: number): void {
     const ctx = this.ctx;
@@ -265,22 +269,21 @@ export class IonaDemonioFalando extends RostoFalando {
     if (!this.queixo) {
       const c = Object.assign(document.createElement('canvas'), { width: l, height: a });
       const g = c.getContext('2d')!;
-      g.drawImage(this.arte, ox - x, oy - y); // pixels originais da região do queixo
-      // bordas suaves: o queixo se funde com a pele deformada ao redor
-      g.globalCompositeOperation = 'destination-in';
-      g.translate(l / 2, a * 0.12);
-      g.scale(1, (a * 0.92) / (l * 0.5)); // elipse: as bordas somem em todos os lados, inclusive embaixo
-      const m = g.createRadialGradient(0, 0, l * 0.3, 0, 0, l * 0.5);
-      m.addColorStop(0, 'rgba(0,0,0,1)');
-      m.addColorStop(1, 'rgba(0,0,0,0)');
-      g.fillStyle = m;
-      g.fillRect(-l, -l, l * 2, l * 2);
+      g.beginPath();
+      CONTORNO_QUEIXO.forEach(([px, py], i) => (i ? g.lineTo(px - x, py - y) : g.moveTo(px - x, py - y)));
+      g.closePath();
+      g.clip();
+      g.drawImage(this.arte, ox - x, oy - y); // pixels originais só dentro do contorno
       this.queixo = c;
     }
-    const sobe = SUBIDA_QUEIXO * fecha; // quanto o queixo deformado subiu neste quadro
     ctx.save();
     ctx.setTransform(1, 0, 0, 1, 0, 0);
-    ctx.drawImage(this.queixo, (x - ox) * k, (y - oy - sobe) * k, l * k, a * k);
+    for (let i = 0; i < l; i++) {
+      const gx = ((x + i + 0.5) / ESC - 582) * 8; // mesma coluna da deformação da mandíbula
+      const u = (gx - 580) / 390;
+      const sobe = ((225 * fecha * Math.pow(Math.max(0, 1 - u * u), 1.3)) / 8) * ESC;
+      ctx.drawImage(this.queixo, i, 0, 1, a, (x + i - ox) * k, (y - oy - sobe) * k, k + 0.5, a * k);
+    }
     ctx.restore();
   }
 
