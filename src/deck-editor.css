@@ -299,3 +299,6 @@
 :is(.dk-preview__art, .card-preview-overlay--official) .fm-card .fm-card-level-label { color: #000 !important; -webkit-text-fill-color: #000; text-shadow: none; }
 :is(.dk-preview__art, .card-preview-overlay--official) .fm-card-level-type { margin-left: 1.2cqw; }
 :is(.dk-preview__art, .card-preview-overlay--official) .fm-card-stats--attribute { margin-block: auto; transform: translateY(0.7cqw); }
+:is(.dk-preview__art, .card-preview-overlay--official) .fm-card-stats:not(.fm-card-stats--attribute) { font-size: 6.8cqw; gap: .6cqw; padding-inline: 1cqw; }
+:is(.dk-preview__art, .card-preview-overlay--official) .fm-card-stats:not(.fm-card-stats--attribute) .fm-card-stat { gap: .6cqw; }
+:is(.dk-preview__art, .card-preview-overlay--official) .fm-card-stat-icon { width: 6.2cqw; height: 6.2cqw; }
