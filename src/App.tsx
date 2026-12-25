@@ -1,3 +1,4 @@
+import { instalarSomVoltar } from './ui/menuSound';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Arena } from './components/Arena';
 import { DARTZ_DUEL_SCENERY, IONA_DUEL_SCENERY } from './components/ArenaScenery';
@@ -117,6 +118,7 @@ function AppScreens() {
   const showIonaRedemptionDialogue = shouldShowIonaRedemptionDialogue(firstIonaVictory, game);
 
   useEffect(() => { initAuth(); }, [initAuth]);
+  useEffect(() => instalarSomVoltar(), []);
 
   const requestPlayerEntry = useCallback(() => setPlayerEntryRequested(true), []);
 

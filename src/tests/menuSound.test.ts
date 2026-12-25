@@ -17,3 +17,15 @@ describe('som dos botões do menu', () => {
     expect(() => aoTocarBotaoDoMenu({ target: null })).not.toThrow();
   });
 });
+
+import { instalarSomVoltar, tocarSomVoltar } from '../ui/menuSound';
+import { iniciarMusicaMenu, pararMusicaMenu } from '../ui/menuMusic';
+
+describe('som de voltar e música do menu', () => {
+  it('não quebram onde não existe áudio ou documento (SSR/testes)', () => {
+    expect(() => tocarSomVoltar()).not.toThrow();
+    expect(() => instalarSomVoltar()()).not.toThrow();
+    expect(() => iniciarMusicaMenu()).not.toThrow();
+    expect(() => pararMusicaMenu()).not.toThrow();
+  });
+});

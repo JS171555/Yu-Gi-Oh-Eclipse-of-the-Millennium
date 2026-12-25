@@ -53,6 +53,15 @@ export default defineConfig({
         maximumFileSizeToCacheInBytes: 3 * 1024 * 1024,
         runtimeCaching: [
           {
+            urlPattern: /\/assets\/audio\/.+\.mp3$/i,
+            handler: 'CacheFirst',
+            options: {
+              cacheName: 'eclipse-of-the-millennium-audio-v1',
+              cacheableResponse: { statuses: [200] },
+              expiration: { maxEntries: 8 },
+            },
+          },
+          {
             urlPattern: /\/cards\/\d+\.jpg$/i,
             handler: 'CacheFirst',
             options: {
