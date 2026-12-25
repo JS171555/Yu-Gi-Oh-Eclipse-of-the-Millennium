@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { X } from '../ui/icons';
 import { useAuthStore } from '../store/authStore';
 import { LEGAL_DOCUMENTS, LEGAL_UPDATED_LABEL, type LegalBlock, type LegalDocument, type LegalDocumentId } from '../legal/legalDocuments';
@@ -40,7 +41,7 @@ export function LegalDialog({ initial, onClose }: { initial: LegalDocumentId; on
 
   useEffect(() => { bodyRef.current?.scrollTo({ top: 0 }); }, [active]);
 
-  return (
+  return createPortal(
     <div className="legal-dialog" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) onClose(); }}>
       <div className="legal-dialog__panel" role="dialog" aria-modal="true" aria-labelledby={titleId} data-testid="legal-dialog">
         <header className="legal-dialog__head">
@@ -57,7 +58,8 @@ export function LegalDialog({ initial, onClose }: { initial: LegalDocumentId; on
         </div>
         <footer className="legal-dialog__foot"><span>Versão de {LEGAL_UPDATED_LABEL}</span></footer>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }
 
