@@ -91,14 +91,14 @@ export const CardView = memo(function CardView({ cardId, faceDown = false, star,
           <div className="fm-card-level" aria-hidden="true" data-level={levelStars}>
             {Array.from({ length: levelStars }, (_, i) => <img key={i} src={CARD_STAT_ICON_PATHS.level} alt="" draggable={false} />)}
             {!isMonster ? <span className="fm-card-level-label">{card.kind === 'magic' ? '[Magic Card]' : card.kind === 'trap' ? '[Trap Card]' : card.kind === 'equip' ? '[Equip Card]' : '[Spell Card]'}</span> : null}
-            {!isMonster && showIcons && cardTypeIconPath(card) ? <CardIcon src={cardTypeIconPath(card)!} className="fm-card-level-type" /> : null}
+            {official && showIcons && cardTypeIconPath(card) ? <CardIcon src={cardTypeIconPath(card)!} className="fm-card-level-type" /> : null}
           </div>
         ) : null}
         <div className="fm-card-art">
           <Art cardId={card.id} Icon={Icon} useLocalArt={useLocalArt} showIcons={showIcons} />
         </div>
-        {!(hideMagicMetadata && card.kind === 'magic') && !(official && !isMonster) ? (
-          <div className={`fm-card-meta ${official && isMonster ? 'fm-card-meta--type-left' : ''}`}>
+        {!(hideMagicMetadata && card.kind === 'magic') && !official ? (
+          <div className="fm-card-meta">
             {official && isMonster ? null : <span className="fm-card-meta-item">
               {showIcons && !(card.kind === 'magic' && magicMetadataLabel) ? <CardIcon src={cardBadgeIconPath(card)} className="fm-card-badge-icon" /> : null}
               {isMonster ? (levelStars > 0 ? '' : `★${card.level}`) : card.kind === 'magic' ? (magicMetadataLabel ?? 'MAGIA') : card.kind === 'equip' ? 'EQUIP' : card.kind === 'ritual' ? 'RITUAL' : 'TRAP'}
@@ -110,7 +110,7 @@ export const CardView = memo(function CardView({ cardId, faceDown = false, star,
           </div>
         ) : null}
         {isMonster ? (
-          <div className="fm-card-stats">
+          <div className={`fm-card-stats ${official ? 'fm-card-stats--band' : ''}`}>
             <span className={`fm-card-stat ${tone(atk, card.atk)}`}>{showIcons && showStatIcons ? <CardIcon src={CARD_STAT_ICON_PATHS.atk} className="fm-card-stat-icon" /> : null}{showStatLabels ? <span className="fm-card-stat-label">ATK</span> : null}{atk}</span>
             /
             <span className={`fm-card-stat ${tone(def, card.def)}`}>{showIcons && showStatIcons ? <CardIcon src={CARD_STAT_ICON_PATHS.def} className="fm-card-stat-icon" /> : null}{showStatLabels ? <span className="fm-card-stat-label">DEF</span> : null}{def}</span>
