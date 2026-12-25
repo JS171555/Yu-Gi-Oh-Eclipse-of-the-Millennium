@@ -75,6 +75,7 @@ export const CardView = memo(function CardView({ cardId, faceDown = false, star,
     ? '/card-icons/attributes/att_spell.png'
     : cardBadgeIconPath(card);
   const visibleStar = showIcons ? star : undefined;
+  const official = showLevelStars;
   const levelStars = showLevelStars && isMonster ? Math.max(0, Math.min(12, Math.round(card.level))) : 0;
   const atk = stats?.atk ?? card.atk;
   const def = stats?.def ?? card.def;
@@ -82,8 +83,11 @@ export const CardView = memo(function CardView({ cardId, faceDown = false, star,
   return (
     <div className={`card-wrap ${className}`} aria-label={card.name}>
       <div className={`fm-card kind-${card.kind} ${attrClass(card)} ${texture ? `texture-${texture}` : ''}`} data-texture={texture ?? undefined}>
-        <div className={`fm-card-name ${visibleStar ? 'fm-card-name--has-star' : ''}`}>{card.name}</div>
-        {levelStars > 0 ? (
+        <div className={`fm-card-name ${visibleStar ? 'fm-card-name--has-star' : ''}`}>
+          {card.name}
+          {official && isMonster && showIcons ? <CardIcon src={cardBadgeIconPath(card)} className="fm-card-name-attribute" /> : null}
+        </div>
+        {official ? (
           <div className="fm-card-level" aria-hidden="true" data-level={levelStars}>
             {Array.from({ length: levelStars }, (_, i) => <img key={i} src={CARD_STAT_ICON_PATHS.level} alt="" draggable={false} />)}
           </div>
@@ -92,11 +96,11 @@ export const CardView = memo(function CardView({ cardId, faceDown = false, star,
           <Art cardId={card.id} Icon={Icon} useLocalArt={useLocalArt} showIcons={showIcons} />
         </div>
         {!(hideMagicMetadata && card.kind === 'magic') ? (
-          <div className="fm-card-meta">
-            <span className="fm-card-meta-item">
+          <div className={`fm-card-meta ${official && isMonster ? 'fm-card-meta--type-left' : ''}`}>
+            {official && isMonster ? null : <span className="fm-card-meta-item">
               {showIcons && !(card.kind === 'magic' && magicMetadataLabel) ? <CardIcon src={cardBadgeIconPath(card)} className="fm-card-badge-icon" /> : null}
               {isMonster ? (levelStars > 0 ? '' : `★${card.level}`) : card.kind === 'magic' ? (magicMetadataLabel ?? 'MAGIA') : card.kind === 'equip' ? 'EQUIP' : card.kind === 'ritual' ? 'RITUAL' : 'TRAP'}
-            </span>
+            </span>}
             <span className="fm-card-meta-item">
               {showIcons && cardTypeIconPath(card) ? <CardIcon src={cardTypeIconPath(card)!} className="fm-card-type-icon" /> : null}
               {isMonster ? card.type : ''}

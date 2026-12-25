@@ -270,9 +270,16 @@
   .dk-panel--collection.is-drop-ready { animation: none; }
   .dk-ghost { transition: none; }
 }
-/* Carta grande: nome em uma linha quando cabe e fileira de estrelas de nível logo abaixo, da esquerda para a direita */
-.dk-preview__art .fm-card-name { min-height: 1.15em; }
-.dk-preview__art .fm-card-level { position: relative; z-index: 2; display: flex; flex-wrap: nowrap; align-items: center; justify-content: flex-start; gap: .6cqw; padding: .6cqw 3cqw 1cqw; }
-.dk-preview__art .fm-card-level img { flex: 0 0 auto; width: 8cqw; height: 8cqw; object-fit: contain; filter: drop-shadow(0 .3cqw .4cqw rgba(0, 0, 0, .75)); }
-.dk-preview__art .fm-card-level[data-level="9"] img, .dk-preview__art .fm-card-level[data-level="10"] img { width: 7.4cqw; height: 7.4cqw; }
-.dk-preview__art .fm-card-level[data-level="11"] img, .dk-preview__art .fm-card-level[data-level="12"] img { width: 6.6cqw; height: 6.6cqw; }
+/* Carta grande (layout oficial): nome com atributo no canto superior direito, fileira de estrelas e arte quadrada sempre do mesmo tamanho */
+.dk-preview__art .fm-card { gap: .8cqw; }
+.dk-preview__art .fm-card-name { position: relative; flex: 0 0 auto; font-size: 7.8cqw; height: 2.2em; min-height: 2.2em; padding-top: .6cqw; padding-bottom: .6cqw; padding-right: 12cqw; align-content: center; }
+.dk-preview__art .fm-card-name-attribute { position: absolute; top: 50%; right: 2cqw; width: 9.5cqw; height: 9.5cqw; transform: translateY(-50%); object-fit: contain; }
+.dk-preview__art .fm-card-level { position: relative; z-index: 2; flex: 0 0 auto; height: 7.4cqw; display: flex; flex-wrap: nowrap; align-items: center; justify-content: flex-start; gap: .6cqw; padding: 0 3cqw; }
+.dk-preview__art .fm-card-level img { flex: 0 0 auto; width: 6.8cqw; height: 6.8cqw; object-fit: contain; filter: drop-shadow(0 .3cqw .4cqw rgba(0, 0, 0, .75)); }
+.dk-preview__art .fm-card-level[data-level="9"] img, .dk-preview__art .fm-card-level[data-level="10"] img { width: 6.4cqw; height: 6.4cqw; }
+.dk-preview__art .fm-card-level[data-level="11"] img, .dk-preview__art .fm-card-level[data-level="12"] img { width: 6.4cqw; height: 6.4cqw; }
+.dk-preview__art .fm-card .fm-card-art { flex: 0 0 auto; width: 100%; aspect-ratio: 1; }
+.dk-preview__art .fm-card-meta { padding-block: .3cqw; }
+.dk-preview__art .fm-card-stats { padding-block: .8cqw; }
+.dk-preview__art .fm-card-meta--type-left { justify-content: flex-start; }
+.dk-preview__art .fm-card-attribute-icon { width: 11cqw; height: 11cqw; }
