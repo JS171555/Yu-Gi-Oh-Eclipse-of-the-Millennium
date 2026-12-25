@@ -299,4 +299,11 @@
 :is(.dk-preview__art, .card-preview-overlay--official, .terrain-spell-card, .trap-activation-card) .fm-card .fm-card-level-label { color: #000 !important; -webkit-text-fill-color: #000; text-shadow: none; }
 :is(.dk-preview__art, .card-preview-overlay--official, .terrain-spell-card, .trap-activation-card) .fm-card-level-type { margin-left: 1.2cqw; }
 :is(.dk-preview__art, .card-preview-overlay--official, .terrain-spell-card, .trap-activation-card) .fm-card-stats--attribute { margin-block: auto; transform: translateY(0.7cqw); }
-.terrain-spell-card .fm-card .fm-card-stats.fm-card-stats--attribute { background: none !important; }
+.terrain-spell-card .fm-card .fm-card-stats.fm-card-stats--attribute {
+  box-sizing: border-box;
+  height: 17cqw;
+  align-items: center;
+  background: linear-gradient(180deg, rgba(32, 32, 44, 0.42), rgba(32, 32, 44, 0.26)) !important;
+  border: 0.55cqw solid rgba(255, 255, 255, 0.2) !important;
+  border-radius: 1.5cqw !important;
+}
