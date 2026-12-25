@@ -6,6 +6,7 @@ import { useAuthStore } from '../store/authStore';
 import { ArrowLeft, Check, Globe, Search, Sparkles } from '../ui/icons';
 import { readPvpPlayerName, savePvpPlayerName } from '../ui/pvpStorage';
 import { supabase } from '../lib/supabase';
+import { OnlineWaitingCards } from './OnlineWaitingCards';
 import { RankedPanel, type PlayerTarget } from './ranked/RankedPanel';
 import { useRankedStore } from '../ranked/rankedStore';
 
@@ -38,7 +39,8 @@ export function OnlinePvpScreen({ onBack, onOpenDeck, onOpenPlayer }: { onBack: 
   const statusInfo = statusCopy(status);
   const deckLabel = useMemo(() => `${deck.length} / 40 cartas`, [deck.length]);
   const isBusy = status === 'waiting' || status === 'connecting' || status === 'matched' || status.includes('disconnected');
-  const isSearching = status === 'waiting';
+  // A espera pelo servidor (conectando ou na fila) usa a mesma tela, com as cartas para passar o tempo.
+  const isSearching = status === 'waiting' || status === 'connecting';
 
   useEffect(() => () => {
     if (keepSessionRef.current) return;
@@ -89,14 +91,15 @@ export function OnlinePvpScreen({ onBack, onOpenDeck, onOpenPlayer }: { onBack: 
       <main className="online-screen online-screen--searching" data-testid="online-pvp-screen">
         <div className="online-screen__backdrop" aria-hidden="true" />
         <div className="online-screen__grid" aria-hidden="true" />
-        <section className="online-search-state" aria-live="polite" aria-label="Procurando adversário">
+        <OnlineWaitingCards />
+        <section className="online-search-state" aria-live="polite" aria-label={status === 'connecting' ? 'Conectando ao servidor' : 'Procurando adversário'}>
           <div className="online-search-state__icon search-sparkles" role="img" aria-label="search-sparkles">
             <Search size={88} strokeWidth={1.25} aria-hidden="true" />
             <Sparkles className="online-search-state__sparkles" size={32} strokeWidth={1.4} aria-hidden="true" />
           </div>
           <p className="online-search-state__eyebrow">{challenge ? 'DESAFIO ENTRE AMIGOS' : searchMode === 'ranked' ? 'PVP RANQUEADO' : 'PVP ONLINE'}</p>
-          <h1>{challenge ? 'Aguardando seu amigo' : 'Procurando adversário'}</h1>
-          <p className="online-search-state__detail">{challenge ? 'O duelo começa assim que vocês dois estiverem conectados.' : 'A aguardar um duelista disponível.'}</p>
+          <h1>{status === 'connecting' ? 'Conectando ao servidor' : challenge ? 'Aguardando seu amigo' : 'Procurando adversário'}</h1>
+          <p className="online-search-state__detail">{status === 'connecting' ? 'Estabelecendo o canal seguro de duelo.' : challenge ? 'O duelo começa assim que vocês dois estiverem conectados.' : 'A aguardar um duelista disponível.'}</p>
           <button type="button" className="online-search-state__cancel" onClick={cancelMatchmaking}>Cancelar</button>
         </section>
       </main>
