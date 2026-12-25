@@ -224,7 +224,7 @@ export class IonaDemonioFalando extends RostoFalando {
         // para cada pixel de destino, de que altura da arte ele vem
         const v = y <= topo || y >= 1330 ? y
           : y < ini2 ? topo + ((y - topo) * (ini - topo)) / (ini2 - topo)
-          : y < fim2 ? y + (ini - ini2)
+          : y < fim2 ? ini + ((y - ini2) * (fim - ini)) / (fim2 - ini2) // mandíbula esticada até o queixo, sem repetir linhas
           : fim + ((y - fim2) * (1330 - fim)) / (1330 - fim2);
         const linha = Math.min(A - 1, Math.max(0, (185 + v / 8) * ESC - Y - 0.5));
         const l0 = Math.floor(linha), l1 = Math.min(A - 1, l0 + 1), f = linha - l0;
