@@ -4701,21 +4701,20 @@ html[data-motion='reduced'] .millennium-welcome__actions { animation-duration: 1
 
 /* Botões superiores: bolinhas coloridas com brilho, cápsula dourada e fio. */
 .main-menu-screen .main-menu__utility {
-  --orn-a: #a8782a; --orn-b: #3a2608;
+  --orn-a: rgba(113, 81, 34, .82); --orn-b: rgba(12, 10, 12, .93);
   background:
     radial-gradient(ellipse 36% 22% at 31% 21%, rgba(255, 255, 255, .6), rgba(255, 255, 255, 0) 100%),
     radial-gradient(circle at 50% 118%, rgba(255, 255, 255, .2), rgba(255, 255, 255, 0) 55%),
     radial-gradient(circle at 38% 30%, var(--orn-a), var(--orn-b) 76%);
-  box-shadow: inset 0 -4px 7px rgba(0, 0, 0, .38), inset 0 1px 2px rgba(255, 255, 255, .25), 0 0 14px color-mix(in srgb, var(--orn-a) 42%, transparent), 0 6px 14px rgba(0, 0, 0, .45);
   transform-origin: 50% -24px;
   animation: menu-ornament-swing var(--dur, 5s) linear var(--dl, 0s) infinite;
 }
-.main-menu-screen .main-menu__utility.is-deck { --orn-a: #b88a30; --orn-b: #3f2a08; --sw: 2.2deg; --dur: 5.2s; --dl: 0s; }
-.main-menu-screen .main-menu__utility.is-profile { --orn-a: #cf3340; --orn-b: #4e0a13; --sw: 2.6deg; --dur: 4.4s; --dl: .5s; }
-.main-menu-screen .main-menu__utility.is-friends { --orn-a: #2a9a60; --orn-b: #062b1b; --sw: 2.3deg; --dur: 5.8s; --dl: 1.1s; }
-.main-menu-screen .main-menu__utility.is-oracle { --orn-a: #4378cc; --orn-b: #0b1f48; --sw: 2.5deg; --dur: 4.8s; --dl: .3s; }
-.main-menu-screen .main-menu__utility.is-settings { --orn-a: #98a5b8; --orn-b: #232a36; --sw: 2.1deg; --dur: 5.4s; --dl: 1.4s; }
-.main-menu-screen .main-menu__utility.is-logout { --orn-a: #a8305a; --orn-b: #380a1d; --sw: 2.4deg; --dur: 4.2s; --dl: .8s; }
+.main-menu-screen .main-menu__utility.is-deck { --sw: 2.2deg; --dur: 5.2s; --dl: 0s; }
+.main-menu-screen .main-menu__utility.is-profile { --sw: 2.6deg; --dur: 4.4s; --dl: .5s; }
+.main-menu-screen .main-menu__utility.is-friends { --sw: 2.3deg; --dur: 5.8s; --dl: 1.1s; }
+.main-menu-screen .main-menu__utility.is-oracle { --sw: 2.5deg; --dur: 4.8s; --dl: .3s; }
+.main-menu-screen .main-menu__utility.is-settings { --sw: 2.1deg; --dur: 5.4s; --dl: 1.4s; }
+.main-menu-screen .main-menu__utility.is-logout { --sw: 2.4deg; --dur: 4.2s; --dl: .8s; }
 .main-menu-screen .main-menu__utility:active:not(:disabled) { transform-origin: 50% 50%; }
 .main-menu__utility::before {
   position: absolute;
@@ -4788,18 +4787,9 @@ html[data-motion='reduced'] .millennium-welcome__actions { animation-duration: 1
     transform-origin: 50% -80px;
     animation: menu-ornament-swing var(--dur, 5s) linear var(--dl, 0s) infinite;
   }
-  .main-menu__hang .main-menu__corner--left { left: 6%; right: auto; --sw: 2.6deg; --dur: 4.6s; --dl: .4s; --orn-a: #d23a46; --orn-b: #520b14; }
-  .main-menu__hang .main-menu__corner--right { right: 6%; left: auto; --sw: -2.6deg; --dur: 5.2s; --dl: 1s; --orn-a: #6a52c4; --orn-b: #170f45; }
+  .main-menu__hang .main-menu__corner--left { left: 6%; right: auto; --sw: 2.6deg; --dur: 4.6s; --dl: .4s }
+  .main-menu__hang .main-menu__corner--right { right: 6%; left: auto; --sw: -2.6deg; --dur: 5.2s; --dl: 1s }
   .main-menu__hang .main-menu__corner:active:not(:disabled) { transform-origin: 50% 50%; }
-  .main-menu__hang .main-menu__corner-ring {
-    animation: none;
-    border-color: rgba(231, 199, 114, .75);
-    background:
-      radial-gradient(ellipse 36% 22% at 31% 21%, rgba(255, 255, 255, .55), rgba(255, 255, 255, 0) 100%),
-      radial-gradient(circle at 50% 118%, rgba(255, 255, 255, .2), rgba(255, 255, 255, 0) 55%),
-      radial-gradient(circle at 38% 30%, var(--orn-a), var(--orn-b) 76%);
-    box-shadow: inset 0 -5px 9px rgba(0, 0, 0, .38), inset 0 1px 2px rgba(255, 255, 255, .25), 0 0 16px color-mix(in srgb, var(--orn-a) 45%, transparent), 0 8px 16px rgba(0, 0, 0, .5);
-  }
   .main-menu__hang .main-menu__corner::before {
     position: absolute; bottom: calc(100% - 3px); left: 50%; z-index: 2;
     width: 20px; height: 83px; translate: -50% 0; content: '';
