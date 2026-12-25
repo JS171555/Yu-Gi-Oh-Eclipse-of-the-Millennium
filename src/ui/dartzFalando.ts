@@ -1,10 +1,9 @@
 /**
  * Animação de fala do Dartz (olhos e boca sobre a arte original), adaptada do `dialogo.ts` enviado.
- * Só anima: o texto, o avanço e o efeito de digitação continuam sendo do SimonIntro, que informa
- * pelo `falando` quando a boca deve se mexer. As coordenadas de OLHOS/BOCA estão na arte original
- * (1024x1536); a arte do diálogo é um recorte dela, então `RECORTE` converte para o canvas.
+ * As coordenadas de OLHOS/BOCA estão na arte original (1024x1536); a arte do diálogo é um recorte dela,
+ * então `RECORTE_DARTZ` converte para o canvas.
  */
-type Ponto = [number, number];
+import { RostoFalando, type Ponto, type Recorte } from './rostoFalando';
 
 const OLHOS: Ponto[][] = [
   [[463.7, 145.6], [473.7, 146.2], [485, 148.7], [495, 155.2], [496.9, 156.9], [481.2, 157.7], [471.2, 156.5], [466.9, 152.5]],
@@ -13,77 +12,14 @@ const OLHOS: Ponto[][] = [
 const BOCA = { esq: 495.6, dir: 521.1, y: 195.4, abre: 15 };
 
 /** Posição do recorte `dartz-winter.webp` (810x678) dentro da arte original: escala e canto superior esquerdo. */
-export const RECORTE = { escala: 0.881, origem: [90.25, 0.25] as Ponto };
+export const RECORTE_DARTZ: Recorte = { escala: 0.881, origem: [90.25, 0.25] };
 
-export class DartzFalando {
-  /** Defina como true enquanto o Dartz estiver falando (texto sendo digitado). */
-  falando = false;
-
-  private ctx: CanvasRenderingContext2D;
-  private boca = 0;
-  private fase = 0;
-  private piscaEm = 1500;
-  private antes = 0;
-  private sujo = true; // há algo desenhado por cima da arte que precisa ser limpo
-  private raf = 0;
-  private parado = false;
-
-  constructor(
-    private canvas: HTMLCanvasElement,
-    private arte: HTMLImageElement,
-    animar = true,
-  ) {
-    this.ctx = canvas.getContext('2d')!;
-    this.desenhar(0);
-    this.sujo = false;
-    if (animar) this.raf = requestAnimationFrame(this.quadro);
+export class DartzFalando extends RostoFalando {
+  constructor(canvas: HTMLCanvasElement, arte: HTMLImageElement, animar = true) {
+    super(canvas, arte, RECORTE_DARTZ, animar, 170);
   }
 
-  destruir(): void {
-    this.parado = true;
-    cancelAnimationFrame(this.raf);
-  }
-
-  private quadro = (t: number): void => {
-    if (this.parado) return;
-    const dt = this.antes ? Math.min(t - this.antes, 50) : 16;
-    this.antes = t;
-
-    // ciclo fixo: sempre vai até a abertura máxima e volta a fechar
-    if (this.falando || this.fase > 0) {
-      this.fase += dt / 170;
-      if (this.fase >= 1) this.fase = this.falando ? this.fase % 1 : 0;
-    }
-    this.boca = Math.min(1, Math.sin(Math.PI * this.fase) * 1.25);
-
-    // piscada: fecha rápido, abre um pouco mais devagar
-    let pisca = 0;
-    const p = t - this.piscaEm;
-    if (p >= 0) {
-      pisca = p < 40 ? p / 40 : p < 110 ? 1 : Math.max(0, 1 - (p - 110) / 70);
-      if (p > 180) this.piscaEm = t + (Math.random() < 0.15 ? 120 : 2200 + Math.random() * 2800);
-    }
-
-    // parado e limpo: não redesenha (poupa bateria)
-    const animando = pisca > 0.02 || this.boca > 0.02;
-    if (animando || this.sujo) {
-      this.desenhar(pisca);
-      this.sujo = animando;
-    }
-    this.raf = requestAnimationFrame(this.quadro);
-  };
-
-  private desenhar(pisca: number): void {
-    const { ctx, canvas, arte } = this;
-    const { escala, origem } = RECORTE;
-    ctx.setTransform(1, 0, 0, 1, 0, 0);
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
-    ctx.imageSmoothingQuality = 'high';
-    ctx.drawImage(arte, 0, 0, canvas.width, canvas.height);
-    // coordenadas da arte original -> pixels do canvas
-    const k = (canvas.width / arte.naturalWidth) * escala;
-    ctx.setTransform(k, 0, 0, k, -origem[0] * k, -origem[1] * k);
-    ctx.lineCap = 'round';
+  protected rosto(pisca: number): void {
     if (pisca > 0.02) OLHOS.forEach((o) => this.palpebra(o, pisca));
     if (this.boca > 0.02) this.sombra(this.boca);
     if (this.boca > 0.06) this.abrirBoca(this.boca);

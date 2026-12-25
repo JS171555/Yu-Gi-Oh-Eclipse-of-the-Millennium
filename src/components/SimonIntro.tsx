@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type KeyboardEvent, type TransitionEvent }
 import { SIMON_INTRO_DIALOGUES, type DialogueLine } from '../data/simonIntro';
 import { SIMON_DUEL_SCENERY } from './ArenaScenery';
 import { SnowFall } from './SnowFall';
-import { DartzTalkingCanvas } from './DartzTalkingCanvas';
+import { TalkingCanvas } from './TalkingCanvas';
 
 const ENTRY_DURATION_MS = 1_450;
 const CINEMATIC_ENTRY_DURATION_MS = 2_300;
@@ -127,9 +127,11 @@ export function SimonIntro({
     advance();
   }
 
-  // A boca do Dartz mexe enquanto a fala dele está sendo digitada (e para nas pausas de pontuação).
-  const dartzSpeaking = variant === 'dartz' && currentDialogue.speaker === 'DARTZ' && entered && !leaving && !lineComplete
-    && !/[.,!?…]/.test(dialogue[revealedCharacters - 1] ?? '');
+  // Quem tem a boca animada: Dartz e Simon Muran (a arte padrão do Simon). A boca mexe enquanto a fala dele
+  // está sendo digitada e para nas pausas de pontuação, nas falas do Atem e ao completar a linha.
+  const talker = variant === 'dartz' ? 'dartz' : variant === 'simon' ? 'simon' : null;
+  const speaking = talker !== null && currentDialogue.speaker === (talker === 'dartz' ? 'DARTZ' : 'SIMON MURAN')
+    && entered && !leaving && !lineComplete && !/[.,!?…]/.test(dialogue[revealedCharacters - 1] ?? '');
 
   const speakerTitle = currentDialogue.speaker === 'ATEM'
     ? 'FALA DO JOGADOR'
@@ -178,11 +180,12 @@ export function SimonIntro({
         <span>{chapterTitle}</span>
       </div>
 
-      {variant === 'dartz' ? (
-        <DartzTalkingCanvas
+      {talker ? (
+        <TalkingCanvas
+          falante={talker}
           className={`simon-intro__character${entered ? ' is-visible' : ''}`}
           src={characterSrc}
-          speaking={dartzSpeaking}
+          speaking={speaking}
         />
       ) : (
         <img
