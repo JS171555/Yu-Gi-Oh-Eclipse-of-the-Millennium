@@ -151,7 +151,6 @@
 }
 /* Cantos retos em todos os botões e controles da tela; voltar sem tom azulado. */
 .dk-screen .dk-btn, .dk-screen .dk-sort select, .dk-screen .dk-count, .dk-screen .dk-tab span, .dk-screen .dk-row__add, .dk-screen .dk-tag, .dk-screen .dk-notice, .dk-screen .dk-empty, .dk-screen .dk-screen .dk-back { border: 1px solid var(--pf-line); border-radius: 0; color: var(--pf-text); background: rgba(255, 255, 255, .03); box-shadow: none; }
-.dk-screen .dk-back:hover:not(:disabled) { border-color: var(--pf-gold-soft); background: rgba(231, 199, 114, .06); color: var(--pf-text); }
 @media (prefers-reduced-motion: reduce) { .dk-tab, .dk-row, .dk-row__add, .dk-tile, .dk-tile::after, .dk-sort select { transition: none; } .dk-notice { animation: none; } }
 
 /* ---------- Arrastar para remover: tocar abre a carta grande; segurar e arrastar até a coleção remove ---------- */
