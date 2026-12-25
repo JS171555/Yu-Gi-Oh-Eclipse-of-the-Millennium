@@ -133,6 +133,9 @@ const PRESAS_DE_CIMA: Ponto[][] = [
   [[505,600],[556,600],[535,698]], [[600,600],[650,600],[625,698]],
   [[688,595],[752,585],[712,782]], [[786,570],[835,520],[820,668]],
 ];
+/** Região do queixo na arte iona.webp (px da arte) e quanto ele sobe no centro com a boca totalmente fechada. */
+const AREA_QUEIXO = { x: 622, y: 314, l: 72, a: 26 };
+const SUBIDA_QUEIXO = 28;
 const BRASAS: Ponto[] = [[352,245], [806,245]];
 
 /** Altura de um contorno na coluna x. */
@@ -237,6 +240,8 @@ export class IonaDemonioFalando extends RostoFalando {
     ctx.drawImage(tela, (X - ox) * k, (Y - oy) * k, L * k, A * k);
     ctx.restore();
 
+    this.queixoOriginal(fecha);
+
     // presas de cima ficam na frente da mandíbula
     for (const presa of PRESAS_DE_CIMA) {
       ctx.save();
@@ -244,6 +249,39 @@ export class IonaDemonioFalando extends RostoFalando {
       this.arteNaGrade(ctx);
       ctx.restore();
     }
+  }
+
+  private queixo?: HTMLCanvasElement;
+
+  /**
+   * O queixo da arte original é recortado e colocado por cima do queixo deformado, acompanhando a subida
+   * da mandíbula quadro a quadro, para o formato do queixo ficar sempre igual ao da arte.
+   */
+  private queixoOriginal(fecha: number): void {
+    const ctx = this.ctx;
+    const [ox, oy] = this.recorte.origem;
+    const k = (ctx.canvas.width / this.arte.naturalWidth) * this.recorte.escala;
+    const { x, y, l, a } = AREA_QUEIXO;
+    if (!this.queixo) {
+      const c = Object.assign(document.createElement('canvas'), { width: l, height: a });
+      const g = c.getContext('2d')!;
+      g.drawImage(this.arte, ox - x, oy - y); // pixels originais da região do queixo
+      // bordas suaves: o queixo se funde com a pele deformada ao redor
+      g.globalCompositeOperation = 'destination-in';
+      g.translate(l / 2, a * 0.12);
+      g.scale(1, (a * 0.92) / (l * 0.5)); // elipse: as bordas somem em todos os lados, inclusive embaixo
+      const m = g.createRadialGradient(0, 0, l * 0.3, 0, 0, l * 0.5);
+      m.addColorStop(0, 'rgba(0,0,0,1)');
+      m.addColorStop(1, 'rgba(0,0,0,0)');
+      g.fillStyle = m;
+      g.fillRect(-l, -l, l * 2, l * 2);
+      this.queixo = c;
+    }
+    const sobe = SUBIDA_QUEIXO * fecha; // quanto o queixo deformado subiu neste quadro
+    ctx.save();
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.drawImage(this.queixo, (x - ox) * k, (y - oy - sobe) * k, l * k, a * k);
+    ctx.restore();
   }
 
   private olhos(pisca: number): void {
