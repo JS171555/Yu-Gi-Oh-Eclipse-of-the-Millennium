@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react';
 import { DEMO_DEFEATED_DUELISTS, ROYAL_GUARD_VICTORY_DIALOGUES } from '../data/demoFinale';
+import { ArrowLeft } from '../ui/icons';
 import { SimonIntro } from './SimonIntro';
 import '../demo-finale.css';
 
@@ -17,9 +18,9 @@ const STARS = Array.from({ length: 52 }, (_, index) => ({
 
 /**
  * Encerramento da Demo: o Guarda Real libera o caminho e a cena final mostra o eclipse cobrindo o sol,
- * o título do jogo e o convite para a jornada completa. Os botões Voltar (menu) e Extra (eventos especiais) só aparecem no fim.
+ * o título do jogo e o convite para a jornada completa. Os enfeites Voltar (menu), Extra (eventos especiais) e Free (duelo livre) pendem do título e só aparecem no fim.
  */
-export type DemoFinaleDestino = 'menu' | 'special-events';
+export type DemoFinaleDestino = 'menu' | 'special-events' | 'free-duel';
 
 export function DemoFinale({ onComplete }: { onComplete: (destino: DemoFinaleDestino) => void }) {
   const [phase, setPhase] = useState<'dialogue' | 'ending'>('dialogue');
@@ -79,20 +80,23 @@ export function DemoFinale({ onComplete }: { onComplete: (destino: DemoFinaleDes
         <h1 className="demo-finale__logo">
           <img src="/assets/menu/duel-title-logo-christmas.webp" alt="Yu-Gi-Oh! Eclipse of the Millennium" decoding="async" draggable={false} />
         </h1>
+        <div className="demo-finale__hang">
+          <button type="button" className="main-menu__corner demo-finale__ornament demo-finale__ornament--left" data-testid="demo-finale-menu" aria-label="Voltar ao menu" onClick={(event) => { event.stopPropagation(); finish('menu'); }} disabled={!ready} tabIndex={ready ? 0 : -1}>
+            <span className="main-menu__corner-ring"><ArrowLeft size={36} strokeWidth={2} color="#f5d98f" aria-hidden="true" /><span className="main-menu__corner-label">VOLTAR</span></span>
+          </button>
+          <button type="button" className="main-menu__corner demo-finale__ornament demo-finale__ornament--center" data-testid="demo-finale-extra" aria-label="Extra: eventos especiais" onClick={(event) => { event.stopPropagation(); finish('special-events'); }} disabled={!ready} tabIndex={ready ? 0 : -1}>
+            <span className="main-menu__corner-ring"><img src="/assets/menu/icons/special-events.webp" alt="" width={58} height={58} draggable={false} decoding="async" /><span className="main-menu__corner-label">EXTRA</span></span>
+          </button>
+          <button type="button" className="main-menu__corner demo-finale__ornament demo-finale__ornament--right" data-testid="demo-finale-free-duel" aria-label="Free Duel: duelo livre" onClick={(event) => { event.stopPropagation(); finish('free-duel'); }} disabled={!ready} tabIndex={ready ? 0 : -1}>
+            <span className="main-menu__corner-ring"><img src="/assets/menu/icons/free-duel.webp" alt="" width={58} height={58} draggable={false} decoding="async" /><span className="main-menu__corner-label">FREE</span></span>
+          </button>
+        </div>
         <p className="demo-finale__thanks">Obrigado por jogar.</p>
         <div className="demo-finale__defeated">
           <span>DUELISTAS DERROTADOS</span>
           <strong>{DEMO_DEFEATED_DUELISTS.join('  ·  ')}</strong>
         </div>
         <p className="demo-finale__continues">A JORNADA CONTINUA…</p>
-        <div className="demo-finale__actions">
-          <button type="button" className="demo-finale__menu" data-testid="demo-finale-menu" onClick={(event) => { event.stopPropagation(); finish('menu'); }} disabled={!ready} tabIndex={ready ? 0 : -1}>
-            VOLTAR
-          </button>
-          <button type="button" className="demo-finale__menu" data-testid="demo-finale-extra" onClick={(event) => { event.stopPropagation(); finish('special-events'); }} disabled={!ready} tabIndex={ready ? 0 : -1}>
-            EXTRA
-          </button>
-        </div>
       </section>
     </main>
   );

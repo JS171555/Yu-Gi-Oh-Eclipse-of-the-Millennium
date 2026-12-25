@@ -294,10 +294,6 @@ function AppScreens() {
     setEntryPhase('idle');
     setOpeningStep('demo-finale');
   }, [showDemoFinale, setOpeningStep]);
-  const finishDemoFinale = useCallback((destino: DemoFinaleDestino) => {
-    setOpeningStep('menu');
-    if (destino === 'special-events') openSection('special-events');
-  }, [setOpeningStep, openSection]);
   const startRoyalGuardDuel = useCallback(() => {
     duelOriginRef.current = 'royal-guard-story';
     startDuel(ROYAL_GUARD_DUELIST_ID);
@@ -314,6 +310,11 @@ function AppScreens() {
     duelOriginRef.current = null;
     openSection('free-duel');
   }, [openSection]);
+  const finishDemoFinale = useCallback((destino: DemoFinaleDestino) => {
+    setOpeningStep('menu');
+    if (destino === 'special-events') openSection('special-events');
+    else if (destino === 'free-duel') enterFreeDuel();
+  }, [setOpeningStep, openSection, enterFreeDuel]);
   const enterOnline = useCallback(() => {
     duelOriginRef.current = null;
     openSection('online');

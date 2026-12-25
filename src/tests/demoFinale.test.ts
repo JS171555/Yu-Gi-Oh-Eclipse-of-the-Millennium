@@ -38,5 +38,6 @@ describe('finalização da Demo', () => {
     expect(markup).toContain('<canvas');
     expect(markup).not.toContain('demo-finale-menu');
     expect(markup).not.toContain('demo-finale-extra');
+    expect(markup).not.toContain('demo-finale-free-duel');
   });
 });
