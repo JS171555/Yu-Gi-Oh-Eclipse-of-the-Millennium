@@ -163,7 +163,7 @@ export class IonaDemonioFalando extends RostoFalando {
   private tela?: HTMLCanvasElement;
 
   constructor(canvas: HTMLCanvasElement, arte: HTMLImageElement, animar = true) {
-    super(canvas, arte, RECORTE_IONA, animar, 260);
+    super(canvas, arte, RECORTE_IONA, animar, 420);
   }
 
   private grade(g: CanvasRenderingContext2D): void {
