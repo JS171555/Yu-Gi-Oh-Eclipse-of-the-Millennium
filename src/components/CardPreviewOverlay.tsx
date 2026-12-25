@@ -24,8 +24,8 @@ export function CardPreviewOverlay({ game }: { game: GameState }) {
     : cardIndex === null ? undefined : game.players.player.hand[cardIndex];
   const card = cardId === undefined ? undefined : db.findCard(cardId);
   const isMonster = card?.kind === 'monster';
-  // Carta que sobra de uma fusão falha (magia, armadilha, equip ou ritual) usa o mesmo modelo grande do editor de deck.
-  const officialLayout = fusionPreviewResultActive && !fusionPreviewIsFusionResult && card !== undefined && !isMonster;
+  // Toda prévia no campo de duelo (invocação, fusão, carta que sobra) usa o mesmo modelo da carta grande do editor de deck.
+  const officialLayout = card !== undefined;
   const faceDown = isMonster && (posChoice === 'attack-facedown' || posChoice === 'facedown');
   const overlayRef = useRef<HTMLDivElement>(null);
 
