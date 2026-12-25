@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type KeyboardEvent, type TransitionEvent }
 import { SIMON_INTRO_DIALOGUES, type DialogueLine } from '../data/simonIntro';
 import { SIMON_DUEL_SCENERY } from './ArenaScenery';
 import { SnowFall } from './SnowFall';
+import { DartzTalkingCanvas } from './DartzTalkingCanvas';
 
 const ENTRY_DURATION_MS = 1_450;
 const CINEMATIC_ENTRY_DURATION_MS = 2_300;
@@ -126,6 +127,10 @@ export function SimonIntro({
     advance();
   }
 
+  // A boca do Dartz mexe enquanto a fala dele está sendo digitada (e para nas pausas de pontuação).
+  const dartzSpeaking = variant === 'dartz' && currentDialogue.speaker === 'DARTZ' && entered && !leaving && !lineComplete
+    && !/[.,!?…]/.test(dialogue[revealedCharacters - 1] ?? '');
+
   const speakerTitle = currentDialogue.speaker === 'ATEM'
     ? 'FALA DO JOGADOR'
     : currentDialogue.speaker === 'IONA'
@@ -173,13 +178,21 @@ export function SimonIntro({
         <span>{chapterTitle}</span>
       </div>
 
-      <img
-        className={`simon-intro__character${entered ? ' is-visible' : ''}${characterTone === 'iona-human' ? ' simon-intro__character--iona-human' : ''}`}
-        src={characterSrc}
-        alt=""
-        aria-hidden="true"
-        draggable={false}
-      />
+      {variant === 'dartz' ? (
+        <DartzTalkingCanvas
+          className={`simon-intro__character${entered ? ' is-visible' : ''}`}
+          src={characterSrc}
+          speaking={dartzSpeaking}
+        />
+      ) : (
+        <img
+          className={`simon-intro__character${entered ? ' is-visible' : ''}${characterTone === 'iona-human' ? ' simon-intro__character--iona-human' : ''}`}
+          src={characterSrc}
+          alt=""
+          aria-hidden="true"
+          draggable={false}
+        />
+      )}
 
       <section className="simon-intro__dialogue" aria-hidden="true">
         <div className="simon-intro__dialogue-heading">

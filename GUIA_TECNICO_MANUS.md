@@ -142,7 +142,7 @@ Não encadeie com `;` depois de um comando que pode falhar — use `&&` para par
 | Card Shop (comprar/vender/admin) | `src/shop/`, `src/components/shop/`, `src/shop.css`, migrações `…deck_shop.sql` e `…shop_*.sql`, `docs/DECK-SHOP.md` | Lógica sensível: só aparência no cliente. |
 | PvP ranqueado (XP, elos, placar, temporada) | `src/ranked/`, `src/components/ranked/`, `server/ranked/`, migração `…ranked_pvp.sql`, `docs/ONLINE-PVP.md` | Balanceamento só em `src/ranked/rankConfig.ts`. |
 | Presente de Natal (Santa Claws) | `src/gift/`, `src/components/ChristmasGiftScreen.tsx`, `src/data/expansionCards.ts`, migração `…christmas_gift.sql` | Só contas Google; resgate decidido no banco. |
-| Eventos especiais (Iona, Dartz, Natal) | `src/components/SpecialEventsScreen.tsx`, `SimonIntro.tsx`, `DartzStarrySky.tsx`, `src/data/*Dialogues*`, `src/special-events.css` | |
+| Eventos especiais (Iona, Dartz, Natal) | `src/components/SpecialEventsScreen.tsx`, `SimonIntro.tsx`, `DartzTalkingCanvas.tsx` + `src/ui/dartzFalando.ts` (boca/olhos animados do Dartz no diálogo; coordenadas na arte original 1024x1536, `RECORTE` converte para o recorte `dartz-winter.webp`), `DartzStarrySky.tsx`, `src/data/*Dialogues*`, `src/special-events.css` | |
 | Neve / efeitos de menu | `src/components/SnowFall.tsx` | Respeita `shouldReduceMotion()`. |
 | Termos e privacidade | `src/legal/legalDocuments.ts`, `src/components/LegalConsent.tsx`, `src/legal.css` | Texto precisa de revisão jurídica. |
 | Protocolo/servidor PvP | `src/online/`, `server/authoritative-server.ts`, `docs/ONLINE-PVP.md` | Regenerar bundle + redeploy Render. |
