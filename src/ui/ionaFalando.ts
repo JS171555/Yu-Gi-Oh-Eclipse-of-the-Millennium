@@ -135,6 +135,9 @@ const PRESAS_DE_CIMA: Ponto[][] = [
 ];
 /** Área do queixo na arte iona.webp (px da arte): do lábio de baixo até a curva do queixo, com as laterais da mandíbula. */
 const AREA_QUEIXO = { x: 626, y: 308, l: 56, a: 32 };
+/** Linha (px da arte) a partir da qual o queixo estica para baixo e quanto ele cresce quando a boca fecha. */
+const PIVO_QUEIXO = 322;
+const EXTENSAO_QUEIXO = 9;
 const CONTORNO_QUEIXO: Ponto[] = ([
   [68, 140], [72, 146], [78, 148.5], [90, 150], [102, 149], [110, 146.5], [114, 142], [118, 138],
   [120, 148], [117, 158], [111, 164], [101, 168], [90, 168], [81, 165], [74, 159], [69, 150],
@@ -278,11 +281,17 @@ export class IonaDemonioFalando extends RostoFalando {
     }
     ctx.save();
     ctx.setTransform(1, 0, 0, 1, 0, 0);
+    // A parte de cima do recorte fica como está (já encaixa no lábio); só a de baixo estica até a curva do queixo.
+    const estica = EXTENSAO_QUEIXO * Math.min(1, fecha * 1.6);
+    const corte = PIVO_QUEIXO - y; // linha (no recorte) a partir da qual o queixo estica
+    const baixo = a - corte;
     for (let i = 0; i < l; i++) {
       const gx = ((x + i + 0.5) / ESC - 582) * 8; // mesma coluna da deformação da mandíbula
       const u = (gx - 580) / 390;
       const sobe = ((225 * fecha * Math.pow(Math.max(0, 1 - u * u), 1.3)) / 8) * ESC;
-      ctx.drawImage(this.queixo, i, 0, 1, a, (x + i - ox) * k, (y - oy - sobe) * k, k + 0.5, a * k);
+      const dx = (x + i - ox) * k;
+      ctx.drawImage(this.queixo, i, 0, 1, corte, dx, (y - oy - sobe) * k, k + 0.5, corte * k);
+      ctx.drawImage(this.queixo, i, corte, 1, baixo, dx, (PIVO_QUEIXO - oy - sobe) * k, k + 0.5, (baixo + estica) * k);
     }
     ctx.restore();
   }
