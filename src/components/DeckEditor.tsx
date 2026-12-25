@@ -1,19 +1,24 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { db } from '../data';
 import { DECK_SIZE, MAX_COPIES } from '../engine/deckManager';
 import { isSupported } from '../engine/cardEffects';
 import { useCollectionStore, validateCollectionDeck } from '../store/collectionStore';
 import { useNewCardsStore } from '../store/newCardsStore';
-import { ArrowLeft, Minus, Plus, RefreshCw, X } from '../ui/icons';
+import { ArrowLeft, Minus, Plus, RefreshCw } from '../ui/icons';
 import { KIND_PT } from '../ui/labels';
 import type { Card } from '../types/card';
 import { CardView } from './CardView';
+import { DeckCardPreview } from './DeckCardPreview';
+import { useDeckDrag } from './useDeckDrag';
 
 type CollectionTab = 'drops' | 'all';
 type SortMode = 'id' | 'name' | 'atk';
+type PreviewState = { source: 'deck' | 'collection'; index: number };
 
 const NOTICE_MS = 2200;
 const ROUTE_EXIT_MS = 260;
+const COLLECTION_HOLD_MS = 450;
 
 function compareCards(a: Card, b: Card, mode: SortMode): number {
   if (mode === 'name') return a.name.localeCompare(b.name, 'pt-BR');
@@ -33,6 +38,15 @@ function countById(ids: readonly number[]): Map<number, number> {
 
 export function canAddCardToDeck(ownedCopies: number, inDeck: number, deckSize: number, supported: boolean): boolean {
   return supported && deckSize < DECK_SIZE && inDeck < MAX_COPIES && inDeck < ownedCopies;
+}
+
+/** Motivo pelo qual a carta não pode entrar no deck agora, ou null se pode. */
+export function deckAddBlockReason(card: Pick<Card, 'name'>, ownedCopies: number, inDeck: number, deckSize: number, supported: boolean): string | null {
+  if (deckSize >= DECK_SIZE) return 'O deck já tem 40 cartas. Remova uma antes de adicionar.';
+  if (inDeck >= MAX_COPIES) return `Limite de ${MAX_COPIES} cópias de ${card.name}.`;
+  if (inDeck >= ownedCopies) return `Você possui ${ownedCopies} cópia(s) de ${card.name}.`;
+  if (!supported) return `${card.name} ainda não tem efeito implementado nesta demo.`;
+  return null;
 }
 
 /**
@@ -60,6 +74,10 @@ export function DeckEditor({ onBack, backLabel = 'Voltar ao menu' }: { onBack: (
   const [deckSort, setDeckSort] = useState<SortMode>('id');
   const [notice, setNotice] = useState<string | null>(null);
   const [leaving, setLeaving] = useState(false);
+  const [preview, setPreview] = useState<PreviewState | null>(null);
+  const collectionPanelRef = useRef<HTMLElement>(null);
+  const holdTimer = useRef<number | null>(null);
+  const holdFired = useRef(false);
   const leavingRef = useRef(false);
   const noticeTimer = useRef<number | null>(null);
   const leaveTimer = useRef<number | null>(null);
@@ -67,6 +85,7 @@ export function DeckEditor({ onBack, backLabel = 'Voltar ao menu' }: { onBack: (
   useEffect(() => () => {
     if (noticeTimer.current !== null) window.clearTimeout(noticeTimer.current);
     if (leaveTimer.current !== null) window.clearTimeout(leaveTimer.current);
+    if (holdTimer.current !== null) window.clearTimeout(holdTimer.current);
   }, []);
 
   const dropCounts = useMemo(() => countById(drops), [drops]);
@@ -122,22 +141,9 @@ export function DeckEditor({ onBack, backLabel = 'Voltar ao menu' }: { onBack: (
   }
 
   function addCard(card: Card) {
-    const ownedCopies = owned[card.id] ?? 0;
-    const inDeck = deckCounts.get(card.id) ?? 0;
-    if (draft.length >= DECK_SIZE) {
-      showNotice('O deck já tem 40 cartas. Remova uma antes de adicionar.');
-      return;
-    }
-    if (inDeck >= MAX_COPIES) {
-      showNotice(`Limite de ${MAX_COPIES} cópias de ${card.name}.`);
-      return;
-    }
-    if (inDeck >= ownedCopies) {
-      showNotice(`Você possui ${ownedCopies} cópia(s) de ${card.name}.`);
-      return;
-    }
-    if (!isSupported(card)) {
-      showNotice(`${card.name} ainda não tem efeito implementado nesta demo.`);
+    const reason = deckAddBlockReason(card, owned[card.id] ?? 0, deckCounts.get(card.id) ?? 0, draft.length, isSupported(card));
+    if (reason) {
+      showNotice(reason);
       return;
     }
     updateDraft([...draft, card.id]);
@@ -146,6 +152,62 @@ export function DeckEditor({ onBack, backLabel = 'Voltar ao menu' }: { onBack: (
   function removeAt(index: number) {
     if (index < 0) return;
     updateDraft(draft.filter((_, i) => i !== index));
+  }
+
+  const { ghost, draggingKey, begin: beginDrag, consumeClick } = useDeckDrag({
+    getDropRect: () => collectionPanelRef.current?.getBoundingClientRect() ?? null,
+    onDrop: (item) => {
+      const entry = sortedDraft.find((e) => e.tileKey === item.key);
+      if (!entry) return;
+      removeAt(entry.originalIndex);
+      showNotice(`${entry.card.name} removida do deck.`);
+    },
+  });
+
+  function openDeckPreview(index: number) {
+    if (consumeClick()) return;
+    setPreview({ source: 'deck', index });
+  }
+
+  function openCollectionPreview(card: Card) {
+    const index = ownedCards.findIndex((c) => c.id === card.id);
+    if (index < 0) return;
+    acknowledgeNew(card.id);
+    setPreview({ source: 'collection', index });
+  }
+
+  /** Segurar uma carta da coleção abre a prévia (um toque simples continua adicionando). */
+  function startHold(card: Card) {
+    holdFired.current = false;
+    if (holdTimer.current !== null) window.clearTimeout(holdTimer.current);
+    holdTimer.current = window.setTimeout(() => {
+      holdTimer.current = null;
+      holdFired.current = true;
+      openCollectionPreview(card);
+    }, COLLECTION_HOLD_MS);
+  }
+
+  function cancelHold() {
+    if (holdTimer.current !== null) window.clearTimeout(holdTimer.current);
+    holdTimer.current = null;
+  }
+
+  const previewLength = preview ? (preview.source === 'deck' ? sortedDraft.length : ownedCards.length) : 0;
+  const previewEntry = preview
+    ? preview.source === 'deck'
+      ? sortedDraft[preview.index] ? { card: sortedDraft[preview.index].card, originalIndex: sortedDraft[preview.index].originalIndex } : null
+      : ownedCards[preview.index] ? { card: ownedCards[preview.index], originalIndex: -1 } : null
+    : null;
+
+  function stepPreview(delta: number) {
+    setPreview((current) => (current && previewLength > 0 ? { ...current, index: (current.index + delta + previewLength) % previewLength } : current));
+  }
+
+  function removeFromPreview() {
+    if (!preview || !previewEntry) return;
+    removeAt(previewEntry.originalIndex);
+    const remaining = sortedDraft.length - 1;
+    setPreview(remaining <= 0 ? null : { source: 'deck', index: Math.min(preview.index, remaining - 1) });
   }
 
   function clearDeck() {
@@ -201,7 +263,12 @@ export function DeckEditor({ onBack, backLabel = 'Voltar ao menu' }: { onBack: (
       </header>
 
       <div className="dk-body">
-        <section className="dk-panel dk-panel--collection" aria-label="Cartas dropadas e coleção" data-testid="deck-collection">
+        <section
+          ref={collectionPanelRef}
+          className={`dk-panel dk-panel--collection${draggingKey !== null ? ' is-drop-ready' : ''}${ghost?.over ? ' is-drop-over' : ''}`}
+          aria-label="Cartas dropadas e coleção"
+          data-testid="deck-collection"
+        >
           <header className="dk-head">
             <h2>{tab === 'drops' ? 'COLEÇÃO' : 'TODAS AS CARTAS'}</h2>
           </header>
@@ -268,10 +335,19 @@ export function DeckEditor({ onBack, backLabel = 'Voltar ao menu' }: { onBack: (
                   type="button"
                   key={card.id}
                   className={`dk-row${canAdd ? '' : ' is-disabled'}${isFresh ? ' is-new' : ''}`}
-                  onClick={() => { acknowledgeNew(card.id); if (canAdd) addCard(card); }}
+                  onClick={() => {
+                    if (holdFired.current) { holdFired.current = false; return; }
+                    acknowledgeNew(card.id);
+                    if (canAdd) addCard(card);
+                  }}
+                  onPointerDown={() => startHold(card)}
+                  onPointerUp={cancelHold}
+                  onPointerLeave={cancelHold}
+                  onPointerCancel={cancelHold}
+                  onContextMenu={(event) => { event.preventDefault(); cancelHold(); holdFired.current = false; openCollectionPreview(card); }}
                   aria-disabled={!canAdd || undefined}
                   data-testid={`deck-card-${card.id}`}
-                  aria-label={`Adicionar ${card.name}. Possui ${ownedCopies}; ${inDeck} no deck.`}
+                  aria-label={`Adicionar ${card.name}. Possui ${ownedCopies}; ${inDeck} no deck. Segure para ver a carta.`}
                   title={supported ? undefined : 'Efeito ainda não implementado nesta demo'}
                 >
                   <span className="dk-row__art">
@@ -298,6 +374,11 @@ export function DeckEditor({ onBack, backLabel = 'Voltar ao menu' }: { onBack: (
               );
             })}
           </div>
+          {draggingKey !== null ? (
+            <div className="dk-dropzone" aria-hidden="true" data-testid="deck-dropzone">
+              <span className="dk-dropzone__label">SOLTE AQUI PARA REMOVER DO DECK</span>
+            </div>
+          ) : null}
         </section>
 
         <section className="dk-panel dk-panel--deck" aria-label="Seu deck" data-testid="deck-list">
@@ -352,24 +433,56 @@ export function DeckEditor({ onBack, backLabel = 'Voltar ao menu' }: { onBack: (
                 <strong>Seu deck está vazio.</strong>
                 <span>Toque em uma carta da coleção para adicioná-la.</span>
               </div>
-            ) : sortedDraft.map(({ card, originalIndex, tileKey }) => (
+            ) : sortedDraft.map(({ card, tileKey }, index) => (
                 <button
                   type="button"
                   key={tileKey}
-                  className="dk-tile"
-                  onClick={() => removeAt(originalIndex)}
-                  aria-label={`Remover ${card.name} do deck`}
+                  className={`dk-tile${draggingKey === tileKey ? ' is-dragging' : ''}`}
+                  onClick={() => openDeckPreview(index)}
+                  onPointerDown={(event) => beginDrag(event, { key: tileKey, index, cardId: card.id })}
+                  onContextMenu={(event) => event.preventDefault()}
+                  onDragStart={(event) => event.preventDefault()}
+                  aria-label={`${card.name}. Toque para ver a carta; arraste até a coleção para remover.`}
                   data-testid={`deck-remove-${card.id}`}
-                  title={`Remover ${card.name}`}
                 >
                   <CardView cardId={card.id} showIcons={false} />
-                  <span className="dk-tile__x" aria-hidden><X size={12} /></span>
                 </button>
             ))}
           </div>
+          <p className="dk-hint">Toque para ver a carta · Arraste até a coleção para remover</p>
         </section>
       </div>
       </div>
+
+      {preview && previewEntry ? (
+        <DeckCardPreview
+          card={previewEntry.card}
+          source={preview.source}
+          ownedCopies={owned[previewEntry.card.id] ?? 0}
+          inDeck={deckCounts.get(previewEntry.card.id) ?? 0}
+          supported={isSupported(previewEntry.card)}
+          addBlockedReason={deckAddBlockReason(previewEntry.card, owned[previewEntry.card.id] ?? 0, deckCounts.get(previewEntry.card.id) ?? 0, draft.length, isSupported(previewEntry.card))}
+          position={`${preview.source === 'deck' ? 'SEU DECK' : 'COLEÇÃO'} · ${preview.index + 1} DE ${previewLength}`}
+          canNavigate={previewLength > 1}
+          onAdd={() => addCard(previewEntry.card)}
+          onRemove={removeFromPreview}
+          onPrev={() => stepPreview(-1)}
+          onNext={() => stepPreview(1)}
+          onClose={() => setPreview(null)}
+        />
+      ) : null}
+
+      {ghost ? createPortal(
+        <div
+          className={`dk-ghost${ghost.over ? ' is-over' : ''}`}
+          style={{ left: ghost.x, top: ghost.y, width: ghost.width, height: ghost.height }}
+          aria-hidden="true"
+          data-testid="deck-drag-ghost"
+        >
+          <CardView cardId={ghost.cardId} showIcons={false} />
+        </div>,
+        document.body,
+      ) : null}
 
       {notice ? (
         <div key={notice} className="dk-notice" role="status" aria-live="polite">

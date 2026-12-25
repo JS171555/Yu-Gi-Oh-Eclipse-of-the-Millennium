@@ -131,7 +131,7 @@ Não encadeie com `;` depois de um comando que pode falhar — use `&&` para par
 | --- | --- | --- |
 | Regra de combate, fusão, ritual, efeito de carta | `src/engine/` (`battleRules.ts`, `fusionEngine.ts`, `cardEffects.ts`, `turnManager.ts`…) | Teste com seed fixa. Regenerar bundle PvP. |
 | Comportamento da IA | `src/ai/` (`decisionEngine.ts`, `strategy.ts`, `opponentAI.ts`) | Sempre deixe `end-turn` como saída. |
-| Deck, coleção, validação de 40 cartas | `src/store/collectionStore.ts`, `src/engine/deckManager.ts`, `src/components/DeckEditor.tsx`, `src/deck-editor.css` (classes `dk-*`) | Visual no padrão Perfil/Amigos; não reutilize `.deck-*` (removido). |
+| Deck, coleção, validação de 40 cartas | `src/store/collectionStore.ts`, `src/engine/deckManager.ts`, `src/components/DeckEditor.tsx`, `DeckCardPreview.tsx` (carta grande ao tocar), `useDeckDrag.ts` (arrastar carta do deck até a coleção para remover; segurar ~0,2 s no toque), `src/deck-editor.css` (classes `dk-*`; `.dk-preview`/`.dk-ghost` ficam em portal e definem as próprias variáveis de cor) | Visual no padrão Perfil/Amigos; não reutilize `.deck-*` (removido). |
 | Recompensas / drops de duelista | `src/engine/drops.ts`, `data-source/` e `src/data/drops.json` | Dartz (id 42): migração `shop_dartz_drops*.sql` junto. |
 | Menu principal, botões, animação de entrada | `src/components/TitleScreen.tsx`, regras `.main-menu__*` em `src/index.css` e `src/controls.css` | Cuidado com classes legadas duplicadas (seção 21). |
 | Roteamento de telas / fluxo narrativo | `src/App.tsx`, `src/ui/storyFlow.ts` | `openingStep` + `duelOriginRef`. |

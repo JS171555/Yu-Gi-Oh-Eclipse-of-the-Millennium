@@ -1,7 +1,7 @@
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { canAddCardToDeck, DeckEditor } from '../components/DeckEditor';
+import { canAddCardToDeck, deckAddBlockReason, DeckEditor } from '../components/DeckEditor';
 import { db } from '../data';
 import {
   COLLECTION_STORAGE_KEY,
@@ -197,4 +197,25 @@ describe('editor de deck', () => {
     expect(canAddCardToDeck(4, 2, 39, true)).toBe(true);
   });
 
+  it('mostra a dica de toque e de arrastar, sem a prévia aberta nem a zona de soltar', () => {
+    const markup = renderToStaticMarkup(createElement(DeckEditor, { onBack: vi.fn() }));
+    expect(markup).toContain('Toque para ver a carta');
+    expect(markup).toContain('Arraste até a coleção para remover');
+    expect(markup).not.toContain('data-testid="deck-card-preview"');
+    expect(markup).not.toContain('data-testid="deck-dropzone"');
+    expect(markup).not.toContain('data-testid="deck-drag-ghost"');
+    expect(markup).not.toContain('is-drop-ready');
+    // tocar não remove mais: não há botão X nas cartas do deck
+    expect(markup).not.toContain('dk-tile__x');
+    expect(markup).toContain('Toque para ver a carta; arraste até a coleção para remover.');
+  });
+
+  it('explica por que uma carta não pode entrar no deck', () => {
+    const card = { name: 'Kuriboh' };
+    expect(deckAddBlockReason(card, 3, 0, 40, true)).toContain('40 cartas');
+    expect(deckAddBlockReason(card, 5, 3, 39, true)).toContain('Limite de 3 cópias');
+    expect(deckAddBlockReason(card, 1, 1, 39, true)).toContain('Você possui 1 cópia(s)');
+    expect(deckAddBlockReason(card, 3, 0, 39, false)).toContain('não tem efeito implementado');
+    expect(deckAddBlockReason(card, 3, 1, 39, true)).toBeNull();
+  });
 });
