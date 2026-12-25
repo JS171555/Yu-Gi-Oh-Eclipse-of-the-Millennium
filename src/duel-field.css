@@ -380,9 +380,9 @@
   .terrain-transition::after { animation-duration: 800ms; }
 }
 
-/* ---------- Fake Trap: a carta do campo vira para cima e depois cresce até o centro (sem brilho nem partículas) ---------- */
+/* ---------- Fake Trap: a carta do campo vira para cima, cresce até o centro e pega fogo até virar cinzas (TrapBurnCard) ---------- */
 /* Linha do tempo: 0–0,45s giro no campo (fx-flip, o mesmo das outras cartas); 0,45–2,65s carta ampliada (mesmo tamanho da de terreno). A sobreposição dura 2,65s e bloqueia as ações. */
-.trap-activation-transition { animation: trap-overlay-life 2.65s linear both; }
+.trap-activation-transition { animation: trap-overlay-life 4.5s linear both; }
 .trap-activation-transition::before,
 .trap-activation-transition::after { display: none; }
 .trap-activation-card {
@@ -392,7 +392,7 @@
   aspect-ratio: 59 / 86;
   opacity: 0;
   filter: drop-shadow(0 12px 20px rgba(0, 0, 0, 0.72));
-  animation: trap-card-sequence 2.2s cubic-bezier(0.18, 0.72, 0.2, 1) 0.45s forwards;
+  animation: trap-card-sequence 4.05s cubic-bezier(0.18, 0.72, 0.2, 1) 0.45s forwards;
 }
 .trap-activation-card .card-wrap { width: 100%; height: 100%; aspect-ratio: 59 / 86; }
 .trap-activation-card .fm-card-art img { width: 100%; height: 100%; object-fit: cover; object-position: center; }
@@ -401,8 +401,8 @@
 }
 @keyframes trap-card-sequence {
   0% { opacity: 1; transform: translate(var(--trap-from-x, 0px), var(--trap-from-y, 0px)) scale(var(--trap-from-scale, 0.4)); }
-  30% { opacity: 1; transform: translate(0, 0) scale(1.08); }
-  42%, 78% { opacity: 1; transform: translate(0, 0) scale(1); }
+  17% { opacity: 1; transform: translate(0, 0) scale(1.08); }
+  24%, 97% { opacity: 1; transform: translate(0, 0) scale(1); }
   100% { opacity: 0; transform: translate(0, 0) scale(1); }
 }
 @media (max-width: 767px) {

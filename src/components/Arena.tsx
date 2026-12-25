@@ -17,6 +17,7 @@ import { OnlineRecoveryPanel } from './OnlineRecoveryPanel';
 import { ResultOverlay } from './ResultOverlay';
 import { RaigekiLightningEffect } from './RaigekiLightningEffect';
 import { fakeTrapActivation, type FakeTrapEvent } from '../ui/trapFx';
+import { TrapBurnCard } from './TrapBurnCard';
 import { SwordsOfRevealingLightEffect } from './SwordsOfRevealingLightEffect';
 import type { GameEvent, GameState } from '../types/game';
 import type { Terrain } from '../types/field';
@@ -171,7 +172,7 @@ function TrapActivationCinematic({
   }, [event]);
 
   useEffect(() => {
-    const timeout = window.setTimeout(() => onCompleteRef.current(id), 4200);
+    const timeout = window.setTimeout(() => onCompleteRef.current(id), 5400);
     return () => window.clearTimeout(timeout);
   }, [id]);
 
@@ -189,7 +190,7 @@ function TrapActivationCinematic({
       }}
     >
       <div className="trap-activation-card" ref={cardRef}>
-        <CardView cardId={event.cardId} showLevelStars className="terrain-spell-card-view" />
+        <TrapBurnCard cardId={event.cardId} />
       </div>
     </div>
   );
