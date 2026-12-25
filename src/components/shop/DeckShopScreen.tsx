@@ -9,6 +9,7 @@ import { SHOP_CATEGORIES, canAfford, filterCards, sellBlockedByDeck, saleValue, 
 import { ShopCardTile } from './ShopCardTile';
 import { StarsAmount, StarsBalance } from './StarsBalance';
 import { SellDialog } from './SellDialog';
+import { PurchaseAchievement } from './PurchaseAchievement';
 import { AdminPanel } from './AdminPanel';
 import { flyStarsToCounter } from './shopFx';
 
@@ -32,6 +33,7 @@ export function DeckShopScreen({ onBack }: { onBack: () => void }) {
   const [selling, setSelling] = useState<number | null>(null);
   // Efeitos: carta recém-comprada, contador congelado durante o voo das estrelas e pulso na chegada.
   const [boughtId, setBoughtId] = useState<number | null>(null);
+  const [achievementId, setAchievementId] = useState<number | null>(null);
   const [holdBalance, setHoldBalance] = useState(false);
   const [pulse, setPulse] = useState(0);
   const mounted = useRef(true);
@@ -44,7 +46,7 @@ export function DeckShopScreen({ onBack }: { onBack: () => void }) {
 
   async function confirmBuy(cardId: number) {
     const ok = await buy(cardId);
-    if (ok && mounted.current) { setBoughtId(cardId); setPulse((n) => n + 1); }
+    if (ok && mounted.current) { setBoughtId(cardId); setAchievementId(cardId); setPulse((n) => n + 1); }
   }
 
   // Carrega do servidor ao abrir, ao trocar de conta e quando a aba volta a ficar visível.
@@ -195,6 +197,7 @@ export function DeckShopScreen({ onBack }: { onBack: () => void }) {
           </div>
         )}
       </div>
+      {achievementId !== null ? <PurchaseAchievement key={achievementId} cardId={achievementId} onClose={() => setAchievementId(null)} /> : null}
       {selling !== null ? <SellDialog cardId={selling} busy={busy !== null} onConfirm={() => void confirmSell()} onCancel={() => setSelling(null)} /> : null}
     </main>
   );
