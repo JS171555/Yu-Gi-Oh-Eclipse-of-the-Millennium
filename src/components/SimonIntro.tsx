@@ -127,10 +127,10 @@ export function SimonIntro({
     advance();
   }
 
-  // Quem tem a boca animada: Dartz e Simon Muran (a arte padrão do Simon). A boca mexe enquanto a fala dele
+  // Quem tem a boca animada: Dartz, Simon Muran (a arte padrão do Simon) e o Guarda Real. A boca mexe enquanto a fala dele
   // está sendo digitada e para nas pausas de pontuação, nas falas do Atem e ao completar a linha.
-  const talker = variant === 'dartz' ? 'dartz' : variant === 'simon' ? 'simon' : null;
-  const speaking = talker !== null && currentDialogue.speaker === (talker === 'dartz' ? 'DARTZ' : 'SIMON MURAN')
+  const talker = variant === 'dartz' ? 'dartz' : variant === 'simon' ? 'simon' : variant === 'royal-guard' ? 'guarda' : null;
+  const speaking = talker !== null && currentDialogue.speaker === (talker === 'dartz' ? 'DARTZ' : talker === 'guarda' ? 'GUARDA REAL' : 'SIMON MURAN')
     && entered && !leaving && !lineComplete && !/[.,!?…]/.test(dialogue[revealedCharacters - 1] ?? '');
 
   const speakerTitle = currentDialogue.speaker === 'ATEM'

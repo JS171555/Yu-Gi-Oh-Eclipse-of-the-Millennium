@@ -1,12 +1,14 @@
 import { useEffect, useRef } from 'react';
 import { DartzFalando } from '../ui/dartzFalando';
+import { GuardaFalando } from '../ui/guardaFalando';
 import { SimonFalando } from '../ui/simonFalando';
 import type { RostoFalando } from '../ui/rostoFalando';
 
-export type Falante = 'dartz' | 'simon';
+export type Falante = 'dartz' | 'simon' | 'guarda';
 
 const FALANTES: Record<Falante, { largura: number; altura: number; criar: (c: HTMLCanvasElement, a: HTMLImageElement, animar: boolean) => RostoFalando }> = {
   dartz: { largura: 810, altura: 678, criar: (c, a, animar) => new DartzFalando(c, a, animar) },
+  guarda: { largura: 503, altura: 690, criar: (c, a, animar) => new GuardaFalando(c, a, animar) },
   simon: { largura: 1280, altura: 1570, criar: (c, a, animar) => new SimonFalando(c, a, animar) },
 };
 
