@@ -133,6 +133,8 @@ const PRESAS_DE_CIMA: Ponto[][] = [
   [[505,600],[556,600],[535,698]], [[600,600],[650,600],[625,698]],
   [[688,595],[752,585],[712,782]], [[786,570],[835,520],[820,668]],
 ];
+/** Fração da subida da mandíbula aplicada ao queixo (1 = igual ao interior da boca). */
+const QUEIXO = 0.55;
 const BRASAS: Ponto[] = [[352,245], [806,245]];
 
 /** Altura de um contorno na coluna x. */
@@ -214,7 +216,8 @@ export class IonaDemonioFalando extends RostoFalando {
       const topo = 600; // gengiva de cima: parada
       const ini = Math.max(topo + 30, media(DENTRO) - 70);
       const fim = Math.max(ini + 20, media(FORA) + 15);
-      const ini2 = Math.max(topo + 8, ini - d), fim2 = fim - d;
+      // o queixo sobe um pouco menos que o interior da boca, para não ficar afundado quando ela fecha
+      const ini2 = Math.max(topo + 8, ini - d), fim2 = fim - d * QUEIXO;
 
       for (let j = 0; j < A; j++) {
         const y = ((Y + j + 0.5) / ESC - 185) * 8;
