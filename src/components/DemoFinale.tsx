@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react';
-import { DEMO_DEFEATED_DUELISTS, ROYAL_GUARD_VICTORY_DIALOGUES } from '../data/demoFinale';
+import { ROYAL_GUARD_VICTORY_DIALOGUES } from '../data/demoFinale';
 import { ArrowLeft } from '../ui/icons';
 import { SimonIntro } from './SimonIntro';
 import '../demo-finale.css';
@@ -62,7 +62,7 @@ export function DemoFinale({ onComplete }: { onComplete: (destino: DemoFinaleDes
     <main
       className={`demo-finale${ready ? ' is-ready' : ''}${leaving ? ' is-leaving' : ''}`}
       data-testid="demo-finale"
-      aria-label="Fim da demo. Obrigado por jogar. A jornada continua."
+      aria-label="Fim da demo."
       onClick={() => setReady(true)}
     >
       <img className="demo-finale__scene" src="/assets/intro/temple-night.webp" alt="" aria-hidden="true" draggable={false} />
@@ -91,12 +91,6 @@ export function DemoFinale({ onComplete }: { onComplete: (destino: DemoFinaleDes
             <span className="main-menu__corner-ring"><img src="/assets/menu/icons/free-duel.webp" alt="" width={58} height={58} draggable={false} decoding="async" /><span className="main-menu__corner-label">FREE</span></span>
           </button>
         </div>
-        <p className="demo-finale__thanks">Obrigado por jogar.</p>
-        <div className="demo-finale__defeated">
-          <span>DUELISTAS DERROTADOS</span>
-          <strong>{DEMO_DEFEATED_DUELISTS.join('  ·  ')}</strong>
-        </div>
-        <p className="demo-finale__continues">A JORNADA CONTINUA…</p>
       </section>
     </main>
   );

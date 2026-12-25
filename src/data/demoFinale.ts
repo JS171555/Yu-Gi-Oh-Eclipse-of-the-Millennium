@@ -12,5 +12,3 @@ export const ROYAL_GUARD_VICTORY_DIALOGUES = [
   { speaker: 'GUARDA REAL', text: 'Então vá. Que os deuses guiem seus passos. Os portões do palácio estão abertos.' },
 ] as const satisfies readonly DialogueLine[];
 
-/** Duelistas enfrentados no caminho da demo, mostrados na tela final. */
-export const DEMO_DEFEATED_DUELISTS = ['Simon Muran', 'Guarda Real'] as const;

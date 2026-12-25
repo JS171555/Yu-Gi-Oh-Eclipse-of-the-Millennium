@@ -14,16 +14,11 @@
 .demo-finale__content { --logo-w: min(84vw, 440px); position: relative; z-index: 2; display: flex; flex-direction: column; align-items: center; gap: clamp(10px, 2dvh, 18px); width: min(92vw, 560px); padding-bottom: max(8px, env(safe-area-inset-bottom)); text-align: center; }
 .demo-finale__content > :not(.demo-finale__hang) { opacity: 0; animation: demo-finale-rise 1100ms ease-out forwards; }
 .demo-finale__eyebrow { margin: 0; color: #e7c772; font: 700 clamp(10px, 1.7vw, 13px)/1 var(--font-display); letter-spacing: .42em; animation-delay: 3000ms; }
-.demo-finale__logo { margin: 0; animation-delay: 4000ms; }
+.demo-finale__logo { position: relative; z-index: 2; margin: 0; animation-delay: 4000ms; }
 .demo-finale__logo img { display: block; width: var(--logo-w); height: auto; filter: drop-shadow(0 6px 22px rgba(0, 0, 0, .7)); }
-.demo-finale__thanks { margin: 0; color: rgba(241, 230, 202, .9); font: 400 clamp(14px, 2.2vw, 17px)/1.4 var(--font-body, inherit); animation-delay: 5400ms; }
-.demo-finale__defeated { display: grid; gap: 6px; animation-delay: 6400ms; }
-.demo-finale__defeated span { color: rgba(231, 199, 114, .75); font: 700 9px/1 var(--font-display); letter-spacing: .3em; }
-.demo-finale__defeated strong { color: #f1e6ca; font: 600 clamp(12px, 1.9vw, 14px)/1.4 var(--font-display); letter-spacing: .08em; white-space: pre-wrap; }
-.demo-finale__continues { margin: 4px 0 0; color: #f2d98e; font: 700 clamp(11px, 1.8vw, 14px)/1 var(--font-display); letter-spacing: .34em; animation-delay: 7800ms; }
 
 /* Enfeites pendurados no título: mesmas bolas do menu (Voltar, Extra e Free Duel), aparecem só no fim. */
-.demo-finale__hang { position: relative; z-index: 3; width: var(--logo-w); height: 0; margin-bottom: 124px; opacity: 0; pointer-events: none; transition: opacity 900ms ease; animation: none; }
+.demo-finale__hang { position: relative; z-index: 1; width: var(--logo-w); height: 0; margin-bottom: 124px; opacity: 0; pointer-events: none; transition: opacity 900ms ease; animation: none; }
 .demo-finale.is-ready .demo-finale__hang { opacity: 1; pointer-events: auto; }
 .demo-finale__ornament { position: absolute; top: 46px; bottom: auto; z-index: 3; width: auto; height: auto; transform-origin: 50% -86px; animation: demo-finale-swing var(--dur, 5s) linear var(--dl, 0s) infinite; cursor: pointer; }
 .demo-finale__ornament:disabled { cursor: default; }
@@ -61,7 +56,6 @@
   .demo-finale__ornament .main-menu__corner-ring { width: 62px; height: 62px; gap: 3px; }
   .demo-finale__ornament img, .demo-finale__ornament svg { width: 24px; height: 24px; }
   .demo-finale__ornament .main-menu__corner-label { font-size: 8px; }
-  .demo-finale__thanks { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
   .demo-finale__ornament { animation: none; }
