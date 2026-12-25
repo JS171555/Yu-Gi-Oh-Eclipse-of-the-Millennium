@@ -1,0 +1,74 @@
+/* ---------- Tela de login: mesmo padrão visual de Perfil, Amigos, Configurações, Editor de Deck e Free Duel ----------
+   Tábua escura com filete fino e cantos dourados, botões e campos retos de 1 px, dourado só como acento.
+   Vale só para a entrada do jogo (.is-auth); o cartão de conta das Configurações não muda. */
+.main-menu-screen.is-auth {
+  --pf-gold: #e7c772;
+  --pf-gold-soft: rgba(231, 199, 114, .28);
+  --pf-line: rgba(231, 199, 114, .18);
+  --pf-hair: rgba(241, 230, 202, .08);
+  --pf-text: #f1e6ca;
+  --pf-muted: rgba(241, 230, 202, .58);
+  --pf-danger: #f0a090;
+}
+.main-menu-screen.is-auth .auth-panel--gate.account-card {
+  border: 1px solid var(--pf-gold-soft); border-radius: 3px;
+  background: linear-gradient(180deg, rgba(14, 15, 22, .86), rgba(8, 9, 14, .9));
+  box-shadow: 0 18px 44px rgba(0, 0, 0, .5); backdrop-filter: blur(10px);
+}
+.main-menu-screen.is-auth .auth-panel--gate.account-card::before { content: ''; position: absolute; inset: 5px; border: 1px solid var(--pf-hair); border-radius: 1px; pointer-events: none; }
+.main-menu-screen.is-auth .auth-panel--gate.account-card::after { content: ''; position: absolute; inset: -1px; pointer-events: none; background:
+  linear-gradient(var(--pf-gold), var(--pf-gold)) top left / 14px 2px no-repeat, linear-gradient(var(--pf-gold), var(--pf-gold)) top left / 2px 14px no-repeat,
+  linear-gradient(var(--pf-gold), var(--pf-gold)) top right / 14px 2px no-repeat, linear-gradient(var(--pf-gold), var(--pf-gold)) top right / 2px 14px no-repeat,
+  linear-gradient(var(--pf-gold), var(--pf-gold)) bottom left / 14px 2px no-repeat, linear-gradient(var(--pf-gold), var(--pf-gold)) bottom left / 2px 14px no-repeat,
+  linear-gradient(var(--pf-gold), var(--pf-gold)) bottom right / 14px 2px no-repeat, linear-gradient(var(--pf-gold), var(--pf-gold)) bottom right / 2px 14px no-repeat; }
+
+/* Aviso de configuração */
+.main-menu-screen.is-auth .auth-panel--gate .account-card__notice { padding: 10px 12px; border: 1px solid var(--pf-hair); border-radius: 0; color: var(--pf-muted); background: rgba(255, 255, 255, .03); font-size: 12px; line-height: 1.5; }
+
+/* Título da etapa */
+.main-menu-screen.is-auth .auth-panel__title-row { margin-bottom: 18px; padding-bottom: 14px; border-bottom: 1px solid var(--pf-hair); }
+.main-menu-screen.is-auth .auth-panel__title-row h3 { color: var(--pf-gold); font: 700 11px/1.3 var(--font-display); letter-spacing: .22em; }
+.main-menu-screen.is-auth .auth-back { border: 1px solid var(--pf-line); border-radius: 0; color: var(--pf-text); background: rgba(255, 255, 255, .03); }
+.main-menu-screen.is-auth .auth-back:hover { border-color: var(--pf-gold-soft); background: rgba(231, 199, 114, .06); }
+
+/* Botões: retos, 1 px; o principal leva o dourado */
+.main-menu-screen.is-auth .auth-panel--gate :is(.google-button, .guest-button, .auth-submit) {
+  min-height: 48px; border: 1px solid var(--pf-line); border-radius: 0; color: var(--pf-text); background: rgba(255, 255, 255, .03);
+  box-shadow: none; filter: none; font: 700 10px/1.35 var(--font-display); letter-spacing: .16em;
+  transition: border-color 140ms ease, background-color 140ms ease, color 140ms ease;
+}
+.main-menu-screen.is-auth .auth-panel--gate :is(.google-button, .guest-button, .auth-submit):hover:not(:disabled) { border-color: var(--pf-gold-soft); background: rgba(231, 199, 114, .06); color: var(--pf-text); transform: none; }
+.main-menu-screen.is-auth .auth-panel--gate :is(.google-button, .guest-button, .auth-submit):active:not(:disabled) { background: rgba(231, 199, 114, .1); transform: none; }
+.main-menu-screen.is-auth .auth-panel--gate :is(.google-button, .guest-button, .auth-submit):focus-visible { outline: 2px solid var(--pf-gold); outline-offset: 2px; }
+.main-menu-screen.is-auth .auth-panel--gate :is(.email-button, .auth-submit) { border-color: var(--pf-gold-soft); color: var(--pf-gold); background: rgba(231, 199, 114, .08); }
+.main-menu-screen.is-auth .auth-panel--gate :is(.email-button, .auth-submit):hover:not(:disabled) { border-color: var(--pf-gold); color: #f7e3a6; background: rgba(231, 199, 114, .14); }
+.main-menu-screen.is-auth .auth-panel--gate :is(.google-button, .email-button, .auth-submit):disabled { opacity: .4; }
+.main-menu-screen.is-auth .auth-panel--gate .auth-choice-icon { margin-right: 10px; }
+
+/* Divisor */
+.main-menu-screen.is-auth .auth-panel--gate .auth-divider { color: var(--pf-muted); font: 600 9px/1 var(--font-display); letter-spacing: .2em; }
+.main-menu-screen.is-auth .auth-panel--gate .auth-divider::before,
+.main-menu-screen.is-auth .auth-panel--gate .auth-divider::after { background: var(--pf-hair); transform: none; }
+
+/* Campos */
+.main-menu-screen.is-auth .auth-form label { color: var(--pf-muted); font: 700 9px/1.25 var(--font-display); letter-spacing: .2em; }
+.main-menu-screen.is-auth .auth-form input { min-height: 46px; border: 1px solid var(--pf-line); border-radius: 0; color: var(--pf-text); background: rgba(0, 0, 0, .35); }
+.main-menu-screen.is-auth .auth-form input::placeholder { color: rgba(241, 230, 202, .32); }
+.main-menu-screen.is-auth .auth-form input:focus-visible { border-color: var(--pf-gold); outline: 0; box-shadow: none; background: rgba(0, 0, 0, .5); }
+.main-menu-screen.is-auth .auth-validation { color: var(--pf-danger); }
+.main-menu-screen.is-auth .auth-feedback { padding: 10px 12px; border: 1px solid var(--pf-hair); border-radius: 0; background: rgba(255, 255, 255, .03); }
+.main-menu-screen.is-auth .auth-feedback.is-error { border-color: rgba(240, 160, 144, .4); color: var(--pf-danger); }
+.main-menu-screen.is-auth .auth-feedback.is-success { border-color: rgba(111, 214, 154, .35); color: #b9e7cb; }
+
+/* Links secundários */
+.main-menu-screen.is-auth .auth-links { padding-top: 14px; border-top: 1px solid var(--pf-hair); }
+.main-menu-screen.is-auth .auth-links button { color: var(--pf-muted); font: 700 10px/1.2 var(--font-display); letter-spacing: .14em; text-decoration: none; }
+.main-menu-screen.is-auth .auth-links button:hover { color: var(--pf-gold); }
+.main-menu-screen.is-auth .auth-links button:focus-visible { outline: 2px solid var(--pf-gold); outline-offset: 3px; }
+
+/* Aceite legal: linha plana, caixa reta */
+.main-menu-screen.is-auth .auth-panel--gate .legal-consent { padding: 12px 0 0; border: 0; border-top: 1px solid var(--pf-hair); border-radius: 0; background: none; color: var(--pf-muted); font-size: 12.5px; }
+.main-menu-screen.is-auth .auth-panel--gate .legal-consent.is-invalid { border-top-color: rgba(240, 160, 144, .6); }
+.main-menu-screen.is-auth .auth-panel--gate .legal-consent input { border-color: var(--pf-gold-soft); border-radius: 0; }
+.main-menu-screen.is-auth .auth-panel--gate .legal-consent input:checked { border-color: var(--pf-gold); background: var(--pf-gold); }
+.main-menu-screen.is-auth .auth-panel--gate .legal-consent__link { color: var(--pf-gold); }

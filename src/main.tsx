@@ -16,6 +16,7 @@ import './settings.css';
 import './free-duel.css';
 import './deck-editor.css';
 import './legal.css';
+import './auth-login.css';
 import { App } from './App';
 
 const container = document.getElementById('root');
