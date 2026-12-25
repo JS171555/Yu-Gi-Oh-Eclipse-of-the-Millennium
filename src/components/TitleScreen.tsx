@@ -9,6 +9,7 @@ import { useShopStore } from '../shop/shopStore';
 import { StarsBalance } from './shop/StarsBalance';
 import { useMediaQuery } from '../ui/hooks';
 import { useRememberedState } from '../ui/useScreenMemory';
+import { aoTocarBotaoDoMenu } from '../ui/menuSound';
 import { TempleOrbBackdrop } from './TempleOrbBackdrop';
 import { PyramidOrbBackdrop } from './PyramidOrbBackdrop';
 import { OrbExit } from './ExitLoading';
@@ -259,6 +260,7 @@ export function TitleScreen({ onStart, onDeck, onOpenFreeDuel, onOpenSpecialEven
 
   return (
     <main
+      onClickCapture={aoTocarBotaoDoMenu}
       className={`main-menu-screen${isEntering ? ' is-entering' : ''}${reveal && !isAuth ? ' is-reveal' : ''}${isAuth ? ' is-auth' : ''}${isEntering || isAuth || swappedRef.current ? ' is-animated' : ''}${leavingTarget ? ` is-leaving is-${leavingTarget}-leaving` : ''}${optionLaunching ? ' is-option-launching' : ''}${exiting ? ' is-exiting' : ''}`}
       data-testid={isAuth ? 'auth-screen' : 'main-menu'}
       aria-label={isAuth ? 'Entrada do jogo' : 'Menu principal'}
