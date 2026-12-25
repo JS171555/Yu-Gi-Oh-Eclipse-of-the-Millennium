@@ -27,7 +27,7 @@ import { ChristmasGiftScreen } from './components/ChristmasGiftScreen';
 import { useChristmasGiftStore } from './gift/christmasGiftStore';
 import { SIMON_POST_DUEL_DIALOGUES } from './data/simonIntro';
 import { ROYAL_GUARD_INTRO_DIALOGUES } from './data/royalGuardIntro';
-import { DemoFinale } from './components/DemoFinale';
+import { DemoFinale, type DemoFinaleDestino } from './components/DemoFinale';
 import { IONA_INTRO_DIALOGUES, IONA_REDEMPTION_DIALOGUES } from './data/ionaIntro';
 import { DARTZ_INTRO_DIALOGUES, DARTZ_INTRO_PROMPT, DARTZ_INTRO_TITLE } from './data/dartzIntro';
 import { DARTZ_DUELIST_ID, IONA_DUELIST_ID, ROYAL_GUARD_DUELIST_ID } from './data';
@@ -294,7 +294,10 @@ function AppScreens() {
     setEntryPhase('idle');
     setOpeningStep('demo-finale');
   }, [showDemoFinale, setOpeningStep]);
-  const finishDemoFinale = useCallback(() => setOpeningStep('menu'), [setOpeningStep]);
+  const finishDemoFinale = useCallback((destino: DemoFinaleDestino) => {
+    setOpeningStep('menu');
+    if (destino === 'special-events') openSection('special-events');
+  }, [setOpeningStep, openSection]);
   const startRoyalGuardDuel = useCallback(() => {
     duelOriginRef.current = 'royal-guard-story';
     startDuel(ROYAL_GUARD_DUELIST_ID);

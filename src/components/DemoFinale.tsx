@@ -17,9 +17,11 @@ const STARS = Array.from({ length: 52 }, (_, index) => ({
 
 /**
  * Encerramento da Demo: o Guarda Real libera o caminho e a cena final mostra o eclipse cobrindo o sol,
- * o título do jogo e o convite para a jornada completa. O botão de voltar ao menu só aparece no fim.
+ * o título do jogo e o convite para a jornada completa. Os botões Voltar (menu) e Extra (eventos especiais) só aparecem no fim.
  */
-export function DemoFinale({ onComplete }: { onComplete: () => void }) {
+export type DemoFinaleDestino = 'menu' | 'special-events';
+
+export function DemoFinale({ onComplete }: { onComplete: (destino: DemoFinaleDestino) => void }) {
   const [phase, setPhase] = useState<'dialogue' | 'ending'>('dialogue');
   const [ready, setReady] = useState(false);
   const [leaving, setLeaving] = useState(false);
@@ -33,10 +35,10 @@ export function DemoFinale({ onComplete }: { onComplete: () => void }) {
     return () => window.clearTimeout(timer);
   }, [phase]);
 
-  const finish = useCallback(() => {
+  const finish = useCallback((destino: DemoFinaleDestino) => {
     setLeaving(true);
     const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
-    window.setTimeout(() => callback.current(), reduced ? 0 : EXIT_MS);
+    window.setTimeout(() => callback.current(destino), reduced ? 0 : EXIT_MS);
   }, []);
 
   if (phase === 'dialogue') {
@@ -83,9 +85,14 @@ export function DemoFinale({ onComplete }: { onComplete: () => void }) {
           <strong>{DEMO_DEFEATED_DUELISTS.join('  ·  ')}</strong>
         </div>
         <p className="demo-finale__continues">A JORNADA CONTINUA…</p>
-        <button type="button" className="demo-finale__menu" data-testid="demo-finale-menu" onClick={(event) => { event.stopPropagation(); finish(); }} disabled={!ready} tabIndex={ready ? 0 : -1}>
-          VOLTAR AO MENU
-        </button>
+        <div className="demo-finale__actions">
+          <button type="button" className="demo-finale__menu" data-testid="demo-finale-menu" onClick={(event) => { event.stopPropagation(); finish('menu'); }} disabled={!ready} tabIndex={ready ? 0 : -1}>
+            VOLTAR
+          </button>
+          <button type="button" className="demo-finale__menu" data-testid="demo-finale-extra" onClick={(event) => { event.stopPropagation(); finish('special-events'); }} disabled={!ready} tabIndex={ready ? 0 : -1}>
+            EXTRA
+          </button>
+        </div>
       </section>
     </main>
   );
