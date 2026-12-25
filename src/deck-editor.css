@@ -298,7 +298,7 @@
 :is(.dk-preview__art, .card-preview-overlay--official, .terrain-spell-card, .trap-activation-card) .fm-card-level-label { margin-left: auto; font: 800 6.4cqw/1 var(--font-display); letter-spacing: .01em; }
 :is(.dk-preview__art, .card-preview-overlay--official, .terrain-spell-card, .trap-activation-card) .fm-card .fm-card-level-label { color: #000 !important; -webkit-text-fill-color: #000; text-shadow: none; }
 :is(.dk-preview__art, .card-preview-overlay--official, .terrain-spell-card, .trap-activation-card) .fm-card-level-type { margin-left: 1.2cqw; }
-:is(.dk-preview__art, .card-preview-overlay--official, .terrain-spell-card, .trap-activation-card) .fm-card-stats--attribute { margin-block: auto; transform: translateY(0.7cqw); }
+:is(.dk-preview__art, .card-preview-overlay--official, .terrain-spell-card, .trap-activation-card) .fm-card-stats--attribute, :is(.dk-preview__art, .card-preview-overlay--official, .terrain-spell-card, .trap-activation-card) .fm-card-stats--band { margin-block: auto; transform: translateY(-0.3cqw); }
 :is(.dk-preview__art, .card-preview-overlay--official, .terrain-spell-card, .trap-activation-card) .fm-card .fm-card-stats.fm-card-stats--attribute,
 :is(.dk-preview__art, .card-preview-overlay--official, .terrain-spell-card, .trap-activation-card) .fm-card .fm-card-stats.fm-card-stats--band {
   box-sizing: border-box;
@@ -310,5 +310,5 @@
 }
 
 /* Monstro no modelo grande: sem linha de tipo (o ícone vai para a fileira de nível); ATK/DEF centralizados na faixa */
-.dk-preview__art .fm-card-stats--band { justify-content: center; margin-block: auto; transform: translateY(0.7cqw); }
+:is(.dk-preview__art, .card-preview-overlay--official) .fm-card-stats--band { justify-content: center; }
 .dk-preview__art .fm-card-level-type:first-child, .dk-preview__art .fm-card-level > .fm-card-level-type:not(.fm-card-level-label + .fm-card-level-type) { margin-left: auto; }
