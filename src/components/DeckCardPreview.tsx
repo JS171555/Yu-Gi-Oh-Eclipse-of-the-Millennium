@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { MAX_COPIES } from '../engine/deckManager';
 import type { Card } from '../types/card';
-import { CARD_STAT_ICON_PATHS, KIND_PT, STAR_INFO, cardBadgeIconPath, cardMonsterTypeIconPath } from '../ui/labels';
+import { STAR_INFO } from '../ui/labels';
 import { ChevronLeft, ChevronRight, Minus, Plus, X } from '../ui/icons';
 import { CardView } from './CardView';
 
@@ -62,10 +62,6 @@ export function DeckCardPreview(props: DeckCardPreviewProps) {
   }, []);
 
   const isMonster = card.kind === 'monster';
-  const typeIcon = cardMonsterTypeIconPath(card);
-  const icon = (src: string, cls = 'dk-preview__icon') => (
-    <img className={cls} src={src} alt="" aria-hidden="true" draggable={false} onError={(e) => { e.currentTarget.hidden = true; }} />
-  );
 
   return createPortal(
     <div className="dk-preview" data-testid="deck-card-preview" onClick={(event) => { if (event.target === event.currentTarget) onClose(); }}>
@@ -80,25 +76,7 @@ export function DeckCardPreview(props: DeckCardPreviewProps) {
 
         <div className="dk-preview__info">
           <p className="dk-preview__kicker">{position}</p>
-          <h2 id="dk-preview-title" className="dk-preview__name">{card.name}</h2>
-
-          <p className="dk-preview__tags">
-            <span className="dk-preview__tag">{icon(cardBadgeIconPath(card))}{KIND_PT[card.kind]}</span>
-            {isMonster ? (
-              <>
-                <span className="dk-preview__tag">{typeIcon ? icon(typeIcon) : null}{card.type}</span>
-                <span className="dk-preview__tag">{card.attribute ?? 'Dark'}</span>
-              </>
-            ) : null}
-          </p>
-
-          {isMonster ? (
-            <div className="dk-preview__stats">
-              <div className="dk-preview__stat">{icon(CARD_STAT_ICON_PATHS.atk, 'dk-preview__stat-icon')}<span>ATK</span><b>{card.atk}</b></div>
-              <div className="dk-preview__stat">{icon(CARD_STAT_ICON_PATHS.def, 'dk-preview__stat-icon')}<span>DEF</span><b>{card.def}</b></div>
-              <div className="dk-preview__stat is-level"><span>NÍVEL</span><b>{card.level}</b></div>
-            </div>
-          ) : null}
+          <h2 id="dk-preview-title" className="dk-preview__name dk-preview__sr">{card.name}</h2>
 
           {isMonster && card.stars ? (
             <p className="dk-preview__stars">
