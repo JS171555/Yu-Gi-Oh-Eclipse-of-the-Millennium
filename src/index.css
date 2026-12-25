@@ -4835,3 +4835,9 @@ html[data-motion='reduced'] .millennium-welcome__actions { animation-duration: 1
   /* Saldo de Stars sempre legível sobre o logo e o cenário. */
   .main-menu__stars-slot .shop-balance { text-shadow: 0 1px 3px rgba(0, 0, 0, .95), 0 0 8px rgba(0, 0, 0, .8); }
   .main-menu__stars-slot .shop-balance__icon img { filter: drop-shadow(0 1px 3px rgba(0, 0, 0, .9)); }}
+/* Menu circular: sem preenchimento; ficam o aro dourado, o brilho e o conteúdo. */
+.main-menu-screen .main-menu__orb-option,
+.main-menu-screen .main-menu__orb-option.is-online,
+.main-menu-screen .main-menu__orb-option.is-campaign,
+.main-menu-screen .main-menu__orb-option.is-oracle,
+.main-menu-screen .main-menu__orb-option.is-logout { background: none; }
