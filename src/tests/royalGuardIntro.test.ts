@@ -36,6 +36,7 @@ describe('cena do Corredor Principal do Palácio', () => {
     expect(markup).toContain('PROTETOR DO PALÁCIO');
     expect(markup).toContain('/assets/intro/palace-main-corridor-desktop.webp');
     expect(markup).toContain('/assets/intro/palace-main-corridor.webp');
-    expect(markup).toContain('/assets/intro/royal-guard.webp');
+    // a arte do guarda vira canvas (boca animada), com as mesmas proporções da imagem 503x690
+    expect(markup).toMatch(/<canvas[^>]*class="simon-intro__character[^"]*"[^>]*width="503" height="690"/);
   });
 });
