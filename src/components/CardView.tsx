@@ -90,6 +90,7 @@ export const CardView = memo(function CardView({ cardId, faceDown = false, star,
         {official ? (
           <div className="fm-card-level" aria-hidden="true" data-level={levelStars}>
             {Array.from({ length: levelStars }, (_, i) => <img key={i} src={CARD_STAT_ICON_PATHS.level} alt="" draggable={false} />)}
+            {!isMonster && showIcons && cardTypeIconPath(card) ? <CardIcon src={cardTypeIconPath(card)!} className="fm-card-level-type" /> : null}
           </div>
         ) : null}
         <div className="fm-card-art">
@@ -101,10 +102,10 @@ export const CardView = memo(function CardView({ cardId, faceDown = false, star,
               {showIcons && !(card.kind === 'magic' && magicMetadataLabel) ? <CardIcon src={cardBadgeIconPath(card)} className="fm-card-badge-icon" /> : null}
               {isMonster ? (levelStars > 0 ? '' : `★${card.level}`) : card.kind === 'magic' ? (magicMetadataLabel ?? 'MAGIA') : card.kind === 'equip' ? 'EQUIP' : card.kind === 'ritual' ? 'RITUAL' : 'TRAP'}
             </span>}
-            <span className="fm-card-meta-item">
+            {official && !isMonster ? null : <span className="fm-card-meta-item">
               {showIcons && cardTypeIconPath(card) ? <CardIcon src={cardTypeIconPath(card)!} className="fm-card-type-icon" /> : null}
               {isMonster ? card.type : ''}
-            </span>
+            </span>}
           </div>
         ) : null}
         {isMonster ? (

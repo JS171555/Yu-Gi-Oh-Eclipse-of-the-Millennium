@@ -286,7 +286,8 @@
 
 /* Prévia: arte sem borda escura; cartas sem nível sobem a arte; conteúdo inferior centralizado no espaço restante; nome só para leitores de tela */
 .dk-preview__art .fm-card .fm-card-art { border: 0; box-shadow: inset 0 0 0 0.55cqw rgba(235, 203, 139, 0.18), 0 0.9cqw 1.8cqw rgba(0, 0, 0, 0.5); }
-.dk-preview__art .fm-card-level[data-level="0"] { display: none; }
+.dk-preview__art .fm-card-level-type { margin-left: auto; width: 6.8cqw; height: 6.8cqw; object-fit: contain; filter: drop-shadow(0 .3cqw .4cqw rgba(0, 0, 0, .75)); }
+.dk-preview__art .fm-card-art img { object-fit: fill; }
 .dk-preview__art .fm-card-meta { margin-top: auto; }
 .dk-preview__art .fm-card-stats { margin-bottom: auto; }
 .dk-preview__sr { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
