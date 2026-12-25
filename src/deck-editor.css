@@ -293,3 +293,8 @@
 .dk-preview__sr { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 .dk-preview__art .fm-card-stats { padding-block: .4cqw; }
 .dk-preview__art .fm-card-meta:last-of-type { margin-bottom: auto; }
+
+/* Cartas que não são de monstro: rótulo preto da categoria, à direita, ao lado do ícone de tipo */
+.dk-preview__art .fm-card-level-label { margin-left: auto; font: 800 6.4cqw/1 var(--font-display); letter-spacing: .01em; }
+.dk-preview__art .fm-card .fm-card-level-label { color: #000 !important; -webkit-text-fill-color: #000; text-shadow: none; }
+.dk-preview__art .fm-card-level-type { margin-left: 1.2cqw; }

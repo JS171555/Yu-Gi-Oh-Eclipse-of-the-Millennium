@@ -85,18 +85,19 @@ export const CardView = memo(function CardView({ cardId, faceDown = false, star,
       <div className={`fm-card kind-${card.kind} ${attrClass(card)} ${texture ? `texture-${texture}` : ''}`} data-texture={texture ?? undefined}>
         <div className={`fm-card-name ${visibleStar ? 'fm-card-name--has-star' : ''}`}>
           {card.name}
-          {official && isMonster && showIcons ? <CardIcon src={cardBadgeIconPath(card)} className="fm-card-name-attribute" /> : null}
+          {official && showIcons ? <CardIcon src={cardBadgeIconPath(card)} className="fm-card-name-attribute" /> : null}
         </div>
         {official ? (
           <div className="fm-card-level" aria-hidden="true" data-level={levelStars}>
             {Array.from({ length: levelStars }, (_, i) => <img key={i} src={CARD_STAT_ICON_PATHS.level} alt="" draggable={false} />)}
+            {!isMonster ? <span className="fm-card-level-label">{card.kind === 'magic' ? '[Magic Card]' : card.kind === 'trap' ? '[Trap Card]' : card.kind === 'equip' ? '[Equip Card]' : '[Spell Card]'}</span> : null}
             {!isMonster && showIcons && cardTypeIconPath(card) ? <CardIcon src={cardTypeIconPath(card)!} className="fm-card-level-type" /> : null}
           </div>
         ) : null}
         <div className="fm-card-art">
           <Art cardId={card.id} Icon={Icon} useLocalArt={useLocalArt} showIcons={showIcons} />
         </div>
-        {!(hideMagicMetadata && card.kind === 'magic') ? (
+        {!(hideMagicMetadata && card.kind === 'magic') && !(official && !isMonster) ? (
           <div className={`fm-card-meta ${official && isMonster ? 'fm-card-meta--type-left' : ''}`}>
             {official && isMonster ? null : <span className="fm-card-meta-item">
               {showIcons && !(card.kind === 'magic' && magicMetadataLabel) ? <CardIcon src={cardBadgeIconPath(card)} className="fm-card-badge-icon" /> : null}
