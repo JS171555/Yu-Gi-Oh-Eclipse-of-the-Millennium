@@ -3234,7 +3234,8 @@ button:focus-visible {
 .main-menu__orb-option:focus-visible { outline: 2px solid #f5d98f; outline-offset: 5px; }
 .main-menu__orb-option:active:not(:disabled) { filter: brightness(.94); }
 .main-menu__orb-option:disabled { cursor: wait; opacity: .7; }
-.main-menu__orb-mark { position: relative; z-index: 2; width: clamp(52px, 7vw, 78px); height: clamp(52px, 7vw, 78px); object-fit: contain; opacity: .45; pointer-events: none; user-select: none; filter: none; }
+.main-menu__orb-mark { position: relative; z-index: 2; width: clamp(52px, 7vw, 78px); height: clamp(52px, 7vw, 78px); object-fit: contain; opacity: 1; pointer-events: none; user-select: none; filter: none; }
+.main-menu__orb-option.is-campaign .main-menu__orb-mark { opacity: .45; }
 .main-menu__orb-kicker { color: rgba(239, 213, 157, .68); font: 700 7px/1 var(--font-display); letter-spacing: .2em; }
 .main-menu__orb-option > .main-menu__orb-kicker,
 .main-menu__orb-option > strong,
