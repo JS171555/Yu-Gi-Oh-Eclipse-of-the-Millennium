@@ -10,6 +10,25 @@ import { OnlineWaitingCards } from './OnlineWaitingCards';
 import { RankedPanel, type PlayerTarget } from './ranked/RankedPanel';
 import { useRankedStore } from '../ranked/rankedStore';
 
+const CONNECTING_PHRASES = [
+  'Conectando ao servidor…',
+  'Preparando o campo de duelo…',
+  'Embaralhando o seu deck…',
+  'Estabelecendo o canal seguro de duelo…',
+  'Despertando o servidor…',
+  'Alinhando as cartas na arena…',
+];
+
+// Frases que se alternam enquanto o servidor ainda está sendo conectado (antes de procurar adversário).
+function ConnectingPhrases() {
+  const [i, setI] = useState(0);
+  useEffect(() => {
+    const t = window.setInterval(() => setI((n) => (n + 1) % CONNECTING_PHRASES.length), 2400);
+    return () => window.clearInterval(t);
+  }, []);
+  return <span key={i} className="online-search-state__phrase">{CONNECTING_PHRASES[i]}</span>;
+}
+
 function statusCopy(status: string): { title: string; detail: string; tone: 'idle' | 'active' | 'warning' } {
   if (status === 'waiting') return { title: 'Procurando duelista', detail: 'Você será conectado automaticamente quando outro jogador entrar na fila.', tone: 'active' };
   if (status === 'matched') return { title: 'Oponente encontrado', detail: 'Preparando a arena e sincronizando os dois decks.', tone: 'active' };
@@ -99,7 +118,7 @@ export function OnlinePvpScreen({ onBack, onOpenDeck, onOpenPlayer }: { onBack: 
           </div>
           <p className="online-search-state__eyebrow">{challenge ? 'DESAFIO ENTRE AMIGOS' : searchMode === 'ranked' ? 'PVP RANQUEADO' : 'PVP ONLINE'}</p>
           <h1>{status === 'connecting' ? 'Conectando ao servidor' : challenge ? 'Aguardando seu amigo' : 'Procurando adversário'}</h1>
-          <p className="online-search-state__detail">{status === 'connecting' ? 'Estabelecendo o canal seguro de duelo.' : challenge ? 'O duelo começa assim que vocês dois estiverem conectados.' : 'A aguardar um duelista disponível.'}</p>
+          <p className="online-search-state__detail">{status === 'connecting' ? <ConnectingPhrases /> : challenge ? 'O duelo começa assim que vocês dois estiverem conectados.' : 'A aguardar um duelista disponível.'}</p>
           <button type="button" className="online-search-state__cancel" onClick={cancelMatchmaking}>Cancelar</button>
         </section>
       </main>

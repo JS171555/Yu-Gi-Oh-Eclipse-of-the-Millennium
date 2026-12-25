@@ -27,3 +27,8 @@
   .wait-card.is-leaving { animation: wait-card-fade 200ms linear forwards; }
 }
 @keyframes wait-card-fade { to { opacity: 0; } }
+
+.online-search-state__phrase { display: inline-block; animation: wait-phrase-in 420ms ease-out both; }
+@keyframes wait-phrase-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .online-search-state__phrase { animation: none; } }
+.online-search-state__detail { min-height: 2.6em; }
