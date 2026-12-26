@@ -1,5 +1,5 @@
 import { db } from '../data';
-import { ATRASO_ATAQUE_DIRETO_S, AVANCO_CARTA_S, PASSO_COMPRA_S, somAtaqueDireto, somCartaNaMao, somEquipar, somPassarTurno } from './duelSfx';
+import { ATRASO_ATAQUE_DIRETO_S, AVANCO_CARTA_S, PICO_SOM_ATAQUE_S, PASSO_COMPRA_S, somAtaque, somAtaqueDireto, somCartaNaMao, somEquipar, somPassarTurno } from './duelSfx';
 import type { GameEvent, GameState } from '../types/game';
 import { otherPlayer, type PlayerId } from '../types/player';
 import { newlyAttachedEquips, playEquipActivation } from './equipFx';
@@ -284,6 +284,7 @@ export function runEventFx(events: readonly GameEvent[], game: GameState, prev: 
             deferredDamage.set(e.attacker, 520 + starLead);
             deferredDamage.set(otherPlayer(e.attacker), 520 + starLead);
           }
+          if (!attackCanceled) somAtaque.tocar(reduceMotion ? 0 : Math.max(0, (520 + starBoostLeadFor(prev, e.attacker, e.attackerSlot, e.target)) / 1000 - PICO_SOM_ATAQUE_S));
         }
         break;
       case 'trap': {

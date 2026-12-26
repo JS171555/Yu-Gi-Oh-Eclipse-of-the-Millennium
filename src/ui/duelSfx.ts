@@ -8,6 +8,8 @@ export const somEquipar = criarSomArquivo('/assets/audio/equip-card.mp3', 0.9);
 export const somGuardianStar = criarSomArquivo('/assets/audio/guardian-star.mp3', 0.9);
 /** Ataque direto atingindo os Life Points de quem recebe. */
 export const somAtaqueDireto = criarSomArquivo('/assets/audio/direct-attack.mp3', 0.9);
+/** Ataque de um monstro contra outro monstro em campo. */
+export const somAtaque = criarSomArquivo('/assets/audio/attack.mp3', 0.9);
 /** Ao passar a fala numa caixa de diálogo. */
 export const somDialogo = criarSomArquivo('/assets/audio/dialogue.mp3', 0.9);
 /** Transição ao fim de uma conversa. */
@@ -24,6 +26,7 @@ export function precarregarSonsDoDuelo(): void {
   somGuardianStar.precarregar();
   somAtaqueDireto.precarregar();
   somDialogo.precarregar();
+  somAtaque.precarregar();
   somTransicao.precarregar();
   somSelecaoCarta.precarregar();
 }
@@ -34,5 +37,7 @@ export const PASSO_DISTRIBUICAO_S = 0.11;
 /** Pequeno avanço para o som cair quando a carta já está chegando, não quando começa a animar. */
 export const AVANCO_CARTA_S = 0.08;
 
-/** O pico do som de ataque direto fica ~0,2 s depois do início; o golpe chega ao alvo ~0,69 s depois de sair. */
-export const ATRASO_ATAQUE_DIRETO_S = 0.49;
+/** O pico do som de ataque direto está no início do arquivo; o golpe chega ao alvo ~0,69 s depois de sair. */
+export const ATRASO_ATAQUE_DIRETO_S = 0.66;
+/** O pico do som de ataque entre monstros fica ~0,2 s depois do início do arquivo. */
+export const PICO_SOM_ATAQUE_S = 0.2;
