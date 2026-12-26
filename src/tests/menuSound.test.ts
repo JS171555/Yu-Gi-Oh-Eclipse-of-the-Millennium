@@ -36,6 +36,8 @@ describe('música por tela', () => {
     for (const tela of ['settings', 'profile', 'friends', 'deck', 'free-duel']) {
       expect(musicaDaTela(tela, false)).toEqual({ faixa: 'menu', nivel: 'fundo' });
     }
+    expect(musicaDaTela('auth', false)).toEqual({ faixa: 'login', nivel: 'normal' });
+    expect(resolverAlvo({ faixa: 'login', nivel: 'normal' })).toEqual({ arquivo: '/assets/audio/login-theme.mp3', nivel: 'normal' });
     expect(musicaDaTela('menu', true)).toBeNull();
     for (const tela of ['splash', 'intro-video', 'simon', 'iona-intro', 'dartz-intro']) expect(musicaDaTela(tela, false)).toBeNull();
   });

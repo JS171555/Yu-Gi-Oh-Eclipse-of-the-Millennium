@@ -7,12 +7,13 @@
  * Toca via Web Audio (loop sem pausa). Navegadores só liberam áudio depois de um toque, então a música
  * começa no primeiro toque/tecla se ainda estiver bloqueada.
  */
-export type Faixa = 'menu' | 'shop' | 'online' | 'demo' | 'extra';
+export type Faixa = 'login' | 'menu' | 'shop' | 'online' | 'demo' | 'extra';
 export type Nivel = 'normal' | 'fundo';
 export interface AlvoMusica { faixa: Faixa; nivel: Nivel }
 
 /** Arquivo de cada faixa. Faixas ausentes caem na trilha do menu, em volume de fundo. */
 export const TRILHAS: Partial<Record<Faixa, string>> = {
+  login: '/assets/audio/login-theme.mp3', // mesma trilha do menu, só com pads e drone (sem instrumentos)
   menu: '/assets/audio/menu-theme.mp3',
   // shop: '/assets/audio/shop-theme.mp3',
   // online: '/assets/audio/online-theme.mp3',
@@ -28,8 +29,9 @@ const TROCA_S = 0.9;
 export function musicaDaTela(tela: string, emDuelo: boolean): AlvoMusica | null {
   if (emDuelo) return null;
   switch (tela) {
-    case 'menu':
     case 'auth':
+      return { faixa: 'login', nivel: 'normal' };
+    case 'menu':
       return { faixa: 'menu', nivel: 'normal' };
     case 'card-shop': return { faixa: 'shop', nivel: 'normal' };
     case 'online': return { faixa: 'online', nivel: 'normal' };
