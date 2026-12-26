@@ -1,3 +1,4 @@
+import { somSelecaoCarta } from '../ui/duelSfx';
 import { useLayoutEffect, useRef } from 'react';
 import { db } from '../data';
 import type { GameState } from '../types/game';
@@ -85,7 +86,7 @@ export function Hand({ game }: { game: GameState }) {
               aria-pressed={order >= 0}
               aria-label={`${db.getCard(id).name}${order >= 0 ? `, selecionada em ${order + 1}º` : selectionLocked && myTurn ? ', indisponível durante a prévia da carta selecionada' : ''}`}
               data-testid={`hand-card-${i}`}
-              onClick={() => (myTurn ? toggleHand(i) : setFocus({ kind: 'hand', index: i }))}
+              onClick={() => { somSelecaoCarta.tocar(); if (myTurn) toggleHand(i); else setFocus({ kind: 'hand', index: i }); }}
             >
               <CardView cardId={id} showIcons={false} />
             </button>

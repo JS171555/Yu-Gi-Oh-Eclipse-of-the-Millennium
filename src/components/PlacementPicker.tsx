@@ -1,6 +1,7 @@
 import { STRONG_AGAINST } from '../engine/guardianStars';
 import type { Card } from '../types/card';
 import type { Placement } from '../types/game';
+import { somCartaNaMao } from '../ui/duelSfx';
 import { RotateCcw } from '../ui/icons';
 import { STAR_INFO } from '../ui/labels';
 import { useUiStore, type PosChoice } from '../ui/uiStore';
@@ -18,7 +19,7 @@ export function PlacementFaceToggle({ disabled = false }: { disabled?: boolean }
     <button
       type="button"
       disabled={disabled}
-      onClick={() => setPosChoice(nextPreviewPosition(posChoice))}
+      onClick={() => { somCartaNaMao.tocar(); setPosChoice(nextPreviewPosition(posChoice)); }}
       className="btn-ghost preview-face-toggle"
       aria-label={label}
       title={label}

@@ -10,6 +10,10 @@ export const somGuardianStar = criarSomArquivo('/assets/audio/guardian-star.mp3'
 export const somAtaqueDireto = criarSomArquivo('/assets/audio/direct-attack.mp3', 0.9);
 /** Ao passar a fala numa caixa de diálogo. */
 export const somDialogo = criarSomArquivo('/assets/audio/dialogue.mp3', 0.9);
+/** Transição ao fim de uma conversa. */
+export const somTransicao = criarSomArquivo('/assets/audio/transition.mp3', 0.9);
+/** Ao tocar numa carta da mão para selecioná-la. */
+export const somSelecaoCarta = criarSomArquivo('/assets/audio/card-select.mp3', 0.9);
 /** Ao passar o turno (início do turno de quem joga em seguida). */
 export const somPassarTurno = criarSomArquivo('/assets/audio/turn-pass.mp3', 0.9);
 
@@ -20,6 +24,8 @@ export function precarregarSonsDoDuelo(): void {
   somGuardianStar.precarregar();
   somAtaqueDireto.precarregar();
   somDialogo.precarregar();
+  somTransicao.precarregar();
+  somSelecaoCarta.precarregar();
 }
 
 /** Mesmo ritmo da animação da mão: a carta `i` entra `i * passo` depois da primeira. */

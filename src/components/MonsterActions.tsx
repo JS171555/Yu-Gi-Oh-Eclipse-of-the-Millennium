@@ -1,3 +1,4 @@
+import { somCartaNaMao } from '../ui/duelSfx';
 import { attackBlockReason, positionBlockReason } from '../engine/queries';
 import type { GameState } from '../types/game';
 import { dispatchPlayer } from '../ui/actions';
@@ -41,7 +42,7 @@ export function MonsterActions({ game, slot, compact }: { game: GameState; slot:
           disabled={posReason !== null}
           aria-label={nextPosition === 'attack' ? 'Mudar para ataque' : 'Mudar para defesa'}
           title={nextPosition === 'attack' ? 'Mudar para ataque' : 'Mudar para defesa'}
-          onClick={() => dispatchPlayer({ type: 'setPosition', slot, position: nextPosition })}
+          onClick={() => { somCartaNaMao.tocar(); dispatchPlayer({ type: 'setPosition', slot, position: nextPosition }); }}
         >
           <span className="duel-action-asset duel-action-asset--position" aria-hidden="true" />
           {nextPosition === 'attack' ? <Sword className="h-5 w-5" aria-hidden="true" /> : <Shield className="h-5 w-5" aria-hidden="true" />}

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type KeyboardEvent, type TransitionEvent } from 'react';
-import { somDialogo } from '../ui/duelSfx';
+import { somDialogo, somTransicao } from '../ui/duelSfx';
 import { SIMON_INTRO_DIALOGUES, type DialogueLine } from '../data/simonIntro';
 import { SIMON_DUEL_SCENERY } from './ArenaScenery';
 import { SnowFall } from './SnowFall';
@@ -114,6 +114,7 @@ export function SimonIntro({
     }
 
     if (isLastLine) {
+      somTransicao.tocar();
       setLeaving(true);
       return;
     }
