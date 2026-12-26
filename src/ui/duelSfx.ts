@@ -4,6 +4,12 @@ import { criarSomArquivo } from './sfxArquivo';
 export const somCartaNaMao = criarSomArquivo('/assets/audio/card-draw.mp3', 0.9);
 /** Ao equipar uma carta em um monstro. */
 export const somEquipar = criarSomArquivo('/assets/audio/equip-card.mp3', 0.9);
+/** Carta com vantagem de Guardian Star ganhando força no campo. */
+export const somGuardianStar = criarSomArquivo('/assets/audio/guardian-star.mp3', 0.9);
+/** Ataque direto atingindo os Life Points de quem recebe. */
+export const somAtaqueDireto = criarSomArquivo('/assets/audio/direct-attack.mp3', 0.9);
+/** Ao passar a fala numa caixa de diálogo. */
+export const somDialogo = criarSomArquivo('/assets/audio/dialogue.mp3', 0.9);
 /** Ao passar o turno (início do turno de quem joga em seguida). */
 export const somPassarTurno = criarSomArquivo('/assets/audio/turn-pass.mp3', 0.9);
 
@@ -11,6 +17,9 @@ export function precarregarSonsDoDuelo(): void {
   somCartaNaMao.precarregar();
   somEquipar.precarregar();
   somPassarTurno.precarregar();
+  somGuardianStar.precarregar();
+  somAtaqueDireto.precarregar();
+  somDialogo.precarregar();
 }
 
 /** Mesmo ritmo da animação da mão: a carta `i` entra `i * passo` depois da primeira. */
@@ -18,3 +27,6 @@ export const PASSO_COMPRA_S = 0.09;
 export const PASSO_DISTRIBUICAO_S = 0.11;
 /** Pequeno avanço para o som cair quando a carta já está chegando, não quando começa a animar. */
 export const AVANCO_CARTA_S = 0.08;
+
+/** O pico do som de ataque direto fica ~0,2 s depois do início; o golpe chega ao alvo ~0,69 s depois de sair. */
+export const ATRASO_ATAQUE_DIRETO_S = 0.49;

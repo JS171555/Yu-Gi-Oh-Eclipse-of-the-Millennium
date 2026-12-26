@@ -1,5 +1,5 @@
 import { db } from '../data';
-import { AVANCO_CARTA_S, PASSO_COMPRA_S, somCartaNaMao, somEquipar, somPassarTurno } from './duelSfx';
+import { ATRASO_ATAQUE_DIRETO_S, AVANCO_CARTA_S, PASSO_COMPRA_S, somAtaqueDireto, somCartaNaMao, somEquipar, somPassarTurno } from './duelSfx';
 import type { GameEvent, GameState } from '../types/game';
 import { otherPlayer, type PlayerId } from '../types/player';
 import { newlyAttachedEquips, playEquipActivation } from './equipFx';
@@ -271,6 +271,7 @@ export function runEventFx(events: readonly GameEvent[], game: GameState, prev: 
           } catch {
             // A apresentação pode falhar em alguns navegadores; o dano já foi resolvido pelo motor.
           }
+          somAtaqueDireto.tocar(motion === 'full' ? ATRASO_ATAQUE_DIRETO_S : 0);
           if (motion === 'full') deferredDamage.set(otherPlayer(e.attacker), 650);
           else if (motion === 'unavailable') {
             fx[`${e.attacker}:${e.attackerSlot}`] = e.attacker === 'player' ? 'fx-lunge-up' : 'fx-lunge-down';

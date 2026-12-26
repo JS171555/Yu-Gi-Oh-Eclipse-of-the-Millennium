@@ -5,6 +5,7 @@ import type { PlayerId } from '../types/player';
 import type { GuardianStarName } from '../types/card';
 import { STAR_INFO } from './labels';
 import { areEffectsDisabled, shouldReduceMotion } from '../store/settingsStore';
+import { somGuardianStar } from './duelSfx';
 import '../star-boost.css';
 
 /** Tempo que a carta com vantagem de Guardian Star usa para "ganhar força" antes do golpe chegar. */
@@ -92,6 +93,7 @@ export function playStarBoostOverlay(boost: StarBoost, rect: { left: number; top
       + `<b class="star-boost__delta">+${STAR_BONUS}</b>`
       + `<span class="star-boost__stat"><em>${boost.stat}</em> <strong>${boost.from}</strong></span>`;
     document.body.appendChild(root);
+    somGuardianStar.tocar();
 
     const value = root.querySelector('strong');
     const start = performance.now() + 140;
