@@ -20,7 +20,7 @@ export const somFusaoErro = criarSomArquivo('/assets/audio/fusion-error.mp3', 0.
 export const somEquipRecusado = criarSomArquivo('/assets/audio/equip-refused.mp3', 0.9);
 /** Transição (cortina) ao iniciar um evento especial: Iona ou Dartz. */
 export const somTransicaoEvento = criarSomArquivo('/assets/audio/event-transition.mp3', 0.9);
-/** Ativação de magia (e de terreno): acompanha a carta chegando, o brilho e a saída (~4,6 s). */
+/** Ativação de magia (e de terreno): acompanha a carta chegando, o brilho e a saída (arquivo enviado pelo dono do jogo). */
 export const somAtivacaoMagia = criarSomArquivo('/assets/audio/spell-activation.mp3', 0.9);
 /** Ao passar a fala numa caixa de diálogo. */
 export const somDialogo = criarSomArquivo('/assets/audio/dialogue.mp3', 0.9);
