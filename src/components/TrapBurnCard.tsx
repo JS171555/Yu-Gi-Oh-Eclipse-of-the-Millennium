@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import { precarregarSomFogo, tocarSomFogo } from '../ui/trapBurnSound';
 import { CardView } from './CardView';
 import { shouldReduceMotion } from '../store/settingsStore';
 import '../trap-burn.css';
@@ -39,6 +40,7 @@ export function TrapBurnCard({ cardId }: { cardId: number }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
+    precarregarSomFogo();
     if (shouldReduceMotion()) return undefined;
     const box = boxRef.current;
     const card = cardRef.current;
@@ -50,6 +52,7 @@ export function TrapBurnCard({ cardId }: { cardId: number }) {
 
     let raf = 0;
     let started = 0;
+    let somTocado = false;
     let last = 0;
     let seeds: Seed[] = [];
     let W = 0;
@@ -153,6 +156,7 @@ export function TrapBurnCard({ cardId }: { cardId: number }) {
       const dt = Math.min(0.05, (now - last) / 1000);
       last = now;
       const p = Math.min(1, Math.max(0, elapsed / TRAP_BURN_DURATION_MS));
+      if (elapsed >= 0 && !somTocado) { somTocado = true; tocarSomFogo(); }
       if (elapsed >= 0) {
         const eased = p * p * (3 - 2 * p) * 0.35 + p * 0.65;
         const radii = seeds.map((s) => {
