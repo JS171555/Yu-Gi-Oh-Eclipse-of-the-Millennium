@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type KeyboardEvent, type TransitionEvent } from 'react';
+import { tocarSomDialogo } from '../ui/menuSound';
 import { SIMON_INTRO_DIALOGUES, type DialogueLine } from '../data/simonIntro';
 import { SIMON_DUEL_SCENERY } from './ArenaScenery';
 import { SnowFall } from './SnowFall';
@@ -117,6 +118,7 @@ export function SimonIntro({
       return;
     }
 
+    tocarSomDialogo();
     setLineIndex((current) => current + 1);
     setRevealedCharacters(0);
   }

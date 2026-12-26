@@ -138,3 +138,48 @@ export function instalarSomVoltar(): () => void {
   document.addEventListener('click', aoClicar, true);
   return () => document.removeEventListener('click', aoClicar, true);
 }
+
+/** Som de passar a fala: dois toques suaves de sino de pedra, o segundo uma terça acima ("ti-tim"). */
+export function montarSomDialogo(ctx: BaseAudioContext, destino: AudioNode, t: number): void {
+  const nota = (freq: number, inicio: number, ganhoNota: number): void => {
+    const saida = ctx.createGain();
+    saida.gain.setValueAtTime(0.0001, inicio);
+    saida.gain.exponentialRampToValueAtTime(ganhoNota, inicio + 0.005);
+    saida.gain.exponentialRampToValueAtTime(0.0001, inicio + 0.22);
+    saida.connect(destino);
+
+    const corpo = ctx.createOscillator();
+    corpo.type = 'triangle';
+    corpo.frequency.setValueAtTime(freq, inicio);
+    corpo.connect(saida);
+
+    const harmonico = ctx.createOscillator();
+    harmonico.type = 'sine';
+    harmonico.frequency.setValueAtTime(freq * 2.76, inicio); // parcial de sino
+    const gH = ctx.createGain();
+    gH.gain.setValueAtTime(0.3, inicio);
+    gH.gain.exponentialRampToValueAtTime(0.0001, inicio + 0.12);
+    harmonico.connect(gH).connect(saida);
+
+    corpo.start(inicio);
+    harmonico.start(inicio);
+    corpo.stop(inicio + 0.24);
+    harmonico.stop(inicio + 0.24);
+  };
+  nota(784, t, 0.2);
+  nota(988, t + 0.075, 0.24);
+}
+
+export function tocarSomDialogo(): void {
+  const ctx = obterContexto();
+  if (!ctx) return;
+  const agora = performance.now();
+  if (agora - ultimoToque < 60) return;
+  ultimoToque = agora;
+  try {
+    if (ctx.state === 'suspended') void ctx.resume();
+    montarSomDialogo(ctx, ctx.destination, ctx.currentTime);
+  } catch {
+    // áudio é só um acabamento
+  }
+}
