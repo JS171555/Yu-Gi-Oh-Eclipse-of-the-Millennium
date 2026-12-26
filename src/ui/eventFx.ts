@@ -1,4 +1,5 @@
 import { db } from '../data';
+import { tocarSomTurno } from './menuSound';
 import type { GameEvent, GameState } from '../types/game';
 import { otherPlayer, type PlayerId } from '../types/player';
 import { newlyAttachedEquips, playEquipActivation } from './equipFx';
@@ -221,6 +222,7 @@ export function runEventFx(events: readonly GameEvent[], game: GameState, prev: 
     switch (e.type) {
       case 'turn-start':
         ui.showBanner(e.player === 'player' ? 'Seu turno' : `Turno de ${game.players.opponent.name}`);
+        if (e.turn > 1) tocarSomTurno(e.player === 'player'); // o 1º turno abre o duelo, sem som de troca
         break;
       case 'draw':
         if (e.player === 'player') drawn++;

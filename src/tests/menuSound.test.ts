@@ -18,7 +18,7 @@ describe('som dos botões do menu', () => {
   });
 });
 
-import { instalarSomVoltar, tocarSomDialogo, tocarSomVoltar } from '../ui/menuSound';
+import { instalarSomVoltar, tocarSomDialogo, tocarSomTurno, tocarSomVoltar } from '../ui/menuSound';
 import { tocarSomApresentacao } from '../ui/duelEntrySound';
 import { definirMusica, musicaDaTela, resolverAlvo } from '../ui/menuMusic';
 
@@ -26,6 +26,8 @@ describe('som de voltar e música do menu', () => {
   it('não quebram onde não existe áudio ou documento (SSR/testes)', () => {
     expect(() => tocarSomVoltar()).not.toThrow();
     expect(() => tocarSomDialogo()).not.toThrow();
+    expect(() => tocarSomTurno(true)).not.toThrow();
+    expect(() => tocarSomTurno(false)).not.toThrow();
     expect(() => tocarSomApresentacao()).not.toThrow();
     expect(() => instalarSomVoltar()()).not.toThrow();
     expect(() => definirMusica({ faixa: 'menu', nivel: 'normal' })).not.toThrow();
