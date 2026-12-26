@@ -15,7 +15,7 @@ export interface AlvoMusica { faixa: Faixa; nivel: Nivel }
 export const TRILHAS: Partial<Record<Faixa, string>> = {
   login: '/assets/audio/login-theme.mp3', // mesma trilha do menu, só com pads e drone (sem instrumentos)
   menu: '/assets/audio/menu-theme.mp3',
-  // shop: '/assets/audio/shop-theme.mp3',
+  shop: '/assets/audio/shop-theme.mp3', // Card Shop: trilha exclusiva
   // online: '/assets/audio/online-theme.mp3',
   // demo: '/assets/audio/demo-theme.mp3',
   // extra: '/assets/audio/extra-theme.mp3',
