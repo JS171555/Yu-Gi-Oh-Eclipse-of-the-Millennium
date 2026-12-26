@@ -100,7 +100,7 @@ function sino(ctx: BaseAudioContext, saida: AudioNode, t: number, freq: number, 
 }
 
 /** Monta a apresentação inteira no grafo dado, começando em `t0` (também usado para renderizar a prévia offline). */
-export function montarSomApresentacao(ctx: BaseAudioContext, destino: AudioNode, t0: number): void {
+export function montarSomApresentacao(ctx: BaseAudioContext, destino: AudioNode, t0: number, golpe: AudioBuffer | null = null): void {
   const mestre = ctx.createGain();
   mestre.gain.value = 0.62;
   const satura = ctx.createWaveShaper();
@@ -110,7 +110,18 @@ export function montarSomApresentacao(ctx: BaseAudioContext, destino: AudioNode,
   compressor.ratio.value = 8;
   compressor.attack.value = 0.004;
   compressor.release.value = 0.25;
-  mestre.connect(satura).connect(compressor).connect(destino);
+  // limitador final: nada passa de ~-2 dB, nem a soma do golpe de espada com os impactos
+  const limitador = ctx.createDynamicsCompressor();
+  limitador.threshold.value = -6;
+  limitador.knee.value = 0;
+  limitador.ratio.value = 20;
+  limitador.attack.value = 0.001;
+  limitador.release.value = 0.12;
+  const saida = ctx.createGain();
+  saida.gain.value = 0.85;
+  compressor.connect(limitador);
+  limitador.connect(saida).connect(destino);
+  mestre.connect(satura).connect(compressor);
 
   // 0 → 1,3 s: rumor grave que cresce até o emblema e some devagar
   const rumor = ctx.createOscillator();
@@ -125,9 +136,19 @@ export function montarSomApresentacao(ctx: BaseAudioContext, destino: AudioNode,
   rumor.start(t0);
   rumor.stop(t0 + 3.1);
 
-  // 0,27 s: whoosh de cada lado
-  whoosh(ctx, mestre, t0 + 0.27, -0.85);
-  whoosh(ctx, mestre, t0 + 0.27, 0.85);
+  // Golpe de espada (arquivo enviado): o pico do corte (~0,35 s no arquivo) cai na chegada dos duelistas, ~1,0 s.
+  // Sem o arquivo carregado, cada lado ganha um whoosh sintético no lugar.
+  if (golpe) {
+    const corte = ctx.createBufferSource();
+    corte.buffer = golpe;
+    const gcorte = ctx.createGain();
+    gcorte.gain.value = 0.7;
+    corte.connect(gcorte).connect(compressor); // sem a saturação: o arquivo soa como foi enviado
+    corte.start(t0 + 0.62);
+  } else {
+    whoosh(ctx, mestre, t0 + 0.27, -0.85);
+    whoosh(ctx, mestre, t0 + 0.27, 0.85);
+  }
 
   // 0,3 → 1,3 s: pad do selo (D menor, mesma tonalidade da trilha) crescendo
   const pad = ctx.createGain();
@@ -189,6 +210,24 @@ export function montarSomApresentacao(ctx: BaseAudioContext, destino: AudioNode,
   sino(ctx, mestre, t0 + 1.33, 880, 0.08, 2.4);
 }
 
+const ARQUIVO_GOLPE = '/assets/audio/duel-entry-slice.mp3';
+let golpe: AudioBuffer | null = null;
+let carregandoGolpe = false;
+
+/** Baixa e decodifica o golpe de espada antes de precisar dele (o som da apresentação é sincronizado ao milissegundo). */
+export function precarregarSomApresentacao(): void {
+  if (golpe || carregandoGolpe || typeof window === 'undefined') return;
+  const ctx = obterContexto();
+  if (!ctx) return;
+  carregandoGolpe = true;
+  fetch(ARQUIVO_GOLPE)
+    .then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(String(r.status)))))
+    .then((dados) => ctx.decodeAudioData(dados))
+    .then((b) => { golpe = b; })
+    .catch(() => undefined)
+    .finally(() => { carregandoGolpe = false; });
+}
+
 let ultimaVez = 0;
 
 export function tocarSomApresentacao(): void {
@@ -197,9 +236,10 @@ export function tocarSomApresentacao(): void {
   const agora = performance.now();
   if (agora - ultimaVez < 1500) return; // StrictMode/remontagem não toca duas vezes
   ultimaVez = agora;
+  if (!golpe) precarregarSomApresentacao();
   try {
     if (ctx.state === 'suspended') void ctx.resume();
-    montarSomApresentacao(ctx, ctx.destination, ctx.currentTime + 0.02);
+    montarSomApresentacao(ctx, ctx.destination, ctx.currentTime + 0.02, golpe);
   } catch {
     // áudio é só um acabamento
   }

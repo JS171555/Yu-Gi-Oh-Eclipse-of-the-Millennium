@@ -1,3 +1,4 @@
+import { precarregarSomApresentacao } from './ui/duelEntrySound';
 import { definirMusica, musicaDaTela } from './ui/menuMusic';
 import { instalarSomVoltar } from './ui/menuSound';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
@@ -120,6 +121,7 @@ function AppScreens() {
 
   useEffect(() => { initAuth(); }, [initAuth]);
   useEffect(() => instalarSomVoltar(), []);
+  useEffect(() => { precarregarSomApresentacao(); }, []);
   const emDuelo = Boolean(game);
   useEffect(() => { definirMusica(musicaDaTela(openingStep, emDuelo)); }, [openingStep, emDuelo]);
 
