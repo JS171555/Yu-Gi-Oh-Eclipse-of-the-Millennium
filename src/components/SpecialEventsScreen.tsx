@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type AnimationEvent, type CSSProperties, type ReactNode } from 'react';
 import { ArrowLeft } from '../ui/icons';
+import { somSelecaoCarta, somTransicaoEvento } from '../ui/duelSfx';
 import { SnowFall } from './SnowFall';
 
 interface Props {
@@ -47,8 +48,15 @@ export function SpecialEventsScreen({ ionaUnlocked, ionaDefeatCount, dartzUnlock
   const beginEventTransition = (event: EventId) => {
     if (transitionStarted.current) return;
     transitionStarted.current = true;
+    somSelecaoCarta.tocar();
+    somTransicaoEvento.tocar();
     setTransitioningEvent(event);
   };
+
+  useEffect(() => {
+    somTransicaoEvento.precarregar();
+    somSelecaoCarta.precarregar();
+  }, []);
 
   useEffect(() => {
     startEventCallbacks.current = { iona: onStartEvent, dartz: onStartDartzEvent };
