@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
-import { tocarSomArrasto } from '../ui/deckDragSound';
+import { somSoltarCarta, tocarSomArrasto } from '../ui/deckDragSound';
 
 export interface DragItem {
   key: string;
@@ -112,6 +112,7 @@ export function useDeckDrag(options: Options) {
     function onUp(e: PointerEvent) {
       if (e.pointerId !== pointerId) return;
       const dropped = active && isOver(e.clientX, e.clientY);
+      if (active) somSoltarCarta.tocar();
       stop();
       if (dropped) optionsRef.current.onDrop(item);
     }

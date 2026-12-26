@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { precarregarSomArrasto } from '../ui/deckDragSound';
+import { precarregarSomArrasto, somSoltarCarta } from '../ui/deckDragSound';
 import { createPortal } from 'react-dom';
 import { db } from '../data';
 import { DECK_SIZE, MAX_COPIES } from '../engine/deckManager';
@@ -155,7 +155,7 @@ export function DeckEditor({ onBack, backLabel = 'Voltar ao menu' }: { onBack: (
     updateDraft(draft.filter((_, i) => i !== index));
   }
 
-  useEffect(() => { precarregarSomArrasto(); }, []);
+  useEffect(() => { precarregarSomArrasto(); somSoltarCarta.precarregar(); }, []);
   const { ghost, draggingKey, begin: beginDrag, consumeClick } = useDeckDrag({
     getDropRect: () => collectionPanelRef.current?.getBoundingClientRect() ?? null,
     onDrop: (item) => {

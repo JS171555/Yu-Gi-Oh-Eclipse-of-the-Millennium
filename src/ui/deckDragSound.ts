@@ -3,6 +3,10 @@
  * e passa a ser arrastada. Usa só o arquivo enviado (/assets/audio/deck-drag.mp3), sem som sintético.
  */
 import { obterContexto } from './menuSound';
+import { criarSomArquivo } from './sfxArquivo';
+
+/** Soltar a carta arrastada no editor de deck. */
+export const somSoltarCarta = criarSomArquivo('/assets/audio/deck-drop.mp3', 0.9);
 
 const ARQUIVO = '/assets/audio/deck-drag.mp3';
 const VOLUME = 0.9;

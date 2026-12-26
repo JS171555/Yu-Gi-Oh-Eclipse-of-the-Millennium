@@ -141,7 +141,7 @@ export function PlayBuilder({ game }: { game: GameState }) {
             disabled={invocationInProgress}
             className={isMagic ? `btn-ghost ${magicButtonClass}` : 'btn-ghost inline-flex items-center justify-center gap-1.5 px-3 py-2 text-sm'}
             aria-label={isMagic ? 'Baixar carta de magia' : undefined}
-            onClick={() => dispatchPlayer({ type: 'play', handIndices: sel, faceDown: true })}
+            onClick={() => { somCartaNaMao.tocar(); dispatchPlayer({ type: 'play', handIndices: sel, faceDown: true }); }}
           >
             {isMagic ? <><LayerArrowDownIcon className="h-5 w-5" aria-hidden="true" /><span className="magic-set-asset" aria-hidden="true" /><span className="desktop-button-label">Baixar magia</span></> : (
               <>
@@ -169,7 +169,7 @@ export function PlayBuilder({ game }: { game: GameState }) {
             className="btn-ghost flex h-10 w-full items-center justify-center p-0"
             aria-label="Baixar carta de equip"
             data-equip-set-plate="true"
-            onClick={() => dispatchPlayer({ type: 'play', handIndices: sel, faceDown: true })}
+            onClick={() => { somCartaNaMao.tocar(); dispatchPlayer({ type: 'play', handIndices: sel, faceDown: true }); }}
           >
             <LayerArrowDownIcon className="h-5 w-5" aria-hidden="true" />
             <span className="equip-set-asset" aria-hidden="true" />
@@ -287,7 +287,7 @@ export function PlayBuilder({ game }: { game: GameState }) {
               <button type="button" disabled={invocationInProgress || Boolean(block)} className={`btn-gold ${magicButtonClass}`} aria-label="Ativar magia" data-testid="leftover-activate" onClick={() => commitLeftover({})}>
                 <Sparkles className="h-5 w-5" aria-hidden="true" /><span className="magic-activate-asset" aria-hidden="true" /><span className="desktop-button-label">Ativar magia</span>
               </button>
-              <button type="button" disabled={invocationInProgress || Boolean(block)} className={`btn-ghost ${magicButtonClass}`} aria-label="Baixar carta de magia" data-testid="leftover-set" onClick={() => commitLeftover({ faceDown: true })}>
+              <button type="button" disabled={invocationInProgress || Boolean(block)} className={`btn-ghost ${magicButtonClass}`} aria-label="Baixar carta de magia" data-testid="leftover-set" onClick={() => { somCartaNaMao.tocar(); commitLeftover({ faceDown: true }); }}>
                 <LayerArrowDownIcon className="h-5 w-5" aria-hidden="true" /><span className="magic-set-asset" aria-hidden="true" /><span className="desktop-button-label">Baixar magia</span>
               </button>
             </>
@@ -305,7 +305,7 @@ export function PlayBuilder({ game }: { game: GameState }) {
               <LayerArrowDownIcon className="h-5 w-5" aria-hidden="true" /><span className="trap-set-asset" aria-hidden="true" /><span className="desktop-button-label">Baixar armadilha</span>
             </button>
           ) : (
-            <button type="button" disabled={invocationInProgress || Boolean(block)} className="btn-ghost flex h-10 w-full items-center justify-center p-0" aria-label="Baixar carta de equip" data-testid="leftover-set" data-equip-set-plate="true" onClick={() => commitLeftover({ faceDown: true })}>
+            <button type="button" disabled={invocationInProgress || Boolean(block)} className="btn-ghost flex h-10 w-full items-center justify-center p-0" aria-label="Baixar carta de equip" data-testid="leftover-set" data-equip-set-plate="true" onClick={() => { somCartaNaMao.tocar(); commitLeftover({ faceDown: true }); }}>
               <LayerArrowDownIcon className="h-5 w-5" aria-hidden="true" /><span className="equip-set-asset" aria-hidden="true" /><span className="desktop-button-label">Baixar equipamento</span>
             </button>
           )}
