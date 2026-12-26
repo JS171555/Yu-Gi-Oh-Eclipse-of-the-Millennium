@@ -7,7 +7,7 @@
  * Toca via Web Audio (loop sem pausa). Navegadores só liberam áudio depois de um toque, então a música
  * começa no primeiro toque/tecla se ainda estiver bloqueada.
  */
-export type Faixa = 'login' | 'menu' | 'duelo' | 'duelo-iona' | 'shop' | 'online' | 'demo' | 'extra';
+export type Faixa = 'login' | 'menu' | 'duelo-iona' | 'shop' | 'online' | 'demo' | 'extra';
 export type Nivel = 'normal' | 'fundo';
 export interface AlvoMusica { faixa: Faixa; nivel: Nivel }
 
@@ -15,12 +15,11 @@ export interface AlvoMusica { faixa: Faixa; nivel: Nivel }
 export const TRILHAS: Partial<Record<Faixa, string>> = {
   login: '/assets/audio/login-theme.mp3', // mesma trilha do menu, só com pads e drone (sem instrumentos)
   menu: '/assets/audio/menu-theme.mp3',
-  duelo: '/assets/audio/duelo-dartz.mp3', // trilha de duelo em loop (Duelo_Dartz)
   'duelo-iona': '/assets/audio/duelo-iona.mp3', // duelo contra a Iona (Duelo_Iona)
-  shop: '/assets/audio/shop-theme.mp3', // Card Shop: trilha exclusiva
+  // shop: '/assets/audio/shop-theme.mp3',
   // online: '/assets/audio/online-theme.mp3',
   // demo: '/assets/audio/demo-theme.mp3',
-  extra: '/assets/audio/extra-theme.mp3', // tela Extra: flauta solo, triste
+  // extra: '/assets/audio/extra-theme.mp3',
 };
 
 const VOLUME: Record<Nivel, number> = { normal: 0.55, fundo: 0.16 };
@@ -31,11 +30,12 @@ const TROCA_S = 0.9;
 
 /**
  * Qual música cada tela pede. `null` = silêncio (aberturas e diálogos).
- * Em duelo, a trilha toca enquanto o duelo está rolando (`duelando`) e some quando ele acaba
- * ou durante a apresentação dos duelistas.
+ * Em duelo, só o duelo contra a Iona tem trilha: ela toca enquanto o duelo está rolando (`duelando`)
+ * e some quando ele acaba ou durante a apresentação dos duelistas.
  */
 export function musicaDaTela(tela: string, emDuelo: boolean, duelando = false, contraIona = false): AlvoMusica | null {
-  if (emDuelo) return duelando ? { faixa: contraIona ? 'duelo-iona' : 'duelo', nivel: 'normal' } : null;
+  // só o duelo contra a Iona tem trilha própria; os demais duelos ficam sem música
+  if (emDuelo) return duelando && contraIona ? { faixa: 'duelo-iona', nivel: 'normal' } : null;
   switch (tela) {
     case 'auth':
       return { faixa: 'login', nivel: 'normal' };
