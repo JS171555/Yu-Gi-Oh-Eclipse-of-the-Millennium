@@ -43,6 +43,8 @@ describe('música por tela', () => {
     expect(resolverAlvo({ faixa: 'login', nivel: 'normal' })).toEqual({ arquivo: '/assets/audio/login-theme.mp3', nivel: 'normal' });
     expect(musicaDaTela('menu', true)).toBeNull();
     expect(musicaDaTela('menu', true, true)).toEqual({ faixa: 'duelo', nivel: 'normal' });
+    expect(musicaDaTela('menu', true, true, true)).toEqual({ faixa: 'duelo-iona', nivel: 'normal' });
+    expect(resolverAlvo({ faixa: 'duelo-iona', nivel: 'normal' })).toEqual({ arquivo: '/assets/audio/duelo-iona.mp3', nivel: 'normal' });
     expect(resolverAlvo({ faixa: 'duelo', nivel: 'normal' })).toEqual({ arquivo: '/assets/audio/duelo-dartz.mp3', nivel: 'normal' });
     for (const tela of ['splash', 'intro-video', 'simon', 'iona-intro', 'dartz-intro']) expect(musicaDaTela(tela, false)).toBeNull();
   });

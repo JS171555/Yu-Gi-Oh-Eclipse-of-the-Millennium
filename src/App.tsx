@@ -126,11 +126,12 @@ function AppScreens() {
   // apresentação dos duelistas (mesma condição que mostra o DuelEntry) e fim do duelo ficam sem trilha de duelo
   const apresentandoDuelistas = entryPhase === 'duelists' || (online && entryPhase === 'idle' && presentedMatchSeq !== onlineMatchSeq && !game?.winner);
   const duelando = emDuelo && !game?.winner && !apresentandoDuelistas;
+  const contraIona = game?.opponentId === IONA_DUELIST_ID;
   useEffect(() => {
-    definirMusica(musicaDaTela(openingStep, emDuelo, duelando), emDuelo && game?.winner ? SAIDA_DUELO_S : undefined);
+    definirMusica(musicaDaTela(openingStep, emDuelo, duelando, contraIona), emDuelo && game?.winner ? SAIDA_DUELO_S : undefined);
     // `game?.winner` só decide a duração do fade; o efeito reage a `duelando`
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [openingStep, emDuelo, duelando]);
+  }, [openingStep, emDuelo, duelando, contraIona]);
 
   const requestPlayerEntry = useCallback(() => setPlayerEntryRequested(true), []);
 
