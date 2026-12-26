@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
+import { tocarSomArrasto } from '../ui/deckDragSound';
 
 export interface DragItem {
   key: string;
@@ -79,6 +80,7 @@ export function useDeckDrag(options: Options) {
       active = true;
       suppressClick.current = true;
       setDraggingKey(item.key);
+      tocarSomArrasto();
       window.addEventListener('touchmove', blockScroll, { passive: false });
       try { navigator.vibrate?.(12); } catch { /* sem vibração */ }
       paint();
