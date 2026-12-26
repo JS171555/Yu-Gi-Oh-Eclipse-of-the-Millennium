@@ -20,7 +20,7 @@ export const TRILHAS: Partial<Record<Faixa, string>> = {
   shop: '/assets/audio/shop-theme.mp3', // Card Shop: trilha exclusiva
   // online: '/assets/audio/online-theme.mp3',
   // demo: '/assets/audio/demo-theme.mp3',
-  // extra: '/assets/audio/extra-theme.mp3',
+  extra: '/assets/audio/extra-theme.mp3', // tela Extra: flauta solo, triste
 };
 
 const VOLUME: Record<Nivel, number> = { normal: 0.55, fundo: 0.16 };
