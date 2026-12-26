@@ -1,4 +1,5 @@
 import { precarregarSomApresentacao } from './ui/duelEntrySound';
+import { AVANCO_CARTA_S, PASSO_DISTRIBUICAO_S, precarregarSonsDoDuelo, somCartaNaMao } from './ui/duelSfx';
 import { definirMusica, musicaDaTela, SAIDA_DUELO_S } from './ui/menuMusic';
 import { instalarSomVoltar } from './ui/menuSound';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
@@ -121,7 +122,7 @@ function AppScreens() {
 
   useEffect(() => { initAuth(); }, [initAuth]);
   useEffect(() => instalarSomVoltar(), []);
-  useEffect(() => { precarregarSomApresentacao(); }, []);
+  useEffect(() => { precarregarSomApresentacao(); precarregarSonsDoDuelo(); }, []);
   const emDuelo = Boolean(game);
   // apresentação dos duelistas (mesma condição que mostra o DuelEntry) e fim do duelo ficam sem trilha de duelo
   const apresentandoDuelistas = entryPhase === 'duelists' || (online && entryPhase === 'idle' && presentedMatchSeq !== onlineMatchSeq && !game?.winner);
@@ -418,7 +419,10 @@ function AppScreens() {
   const finishFieldEntry = useCallback(() => setEntryPhase('scene'), []);
   const finishSceneReveal = useCallback(() => {
     const initialHandCount = useGameStore.getState().game?.players.player.hand.length ?? 0;
-    if (initialHandCount > 0) useUiStore.getState().setFreshDraw(initialHandCount);
+    if (initialHandCount > 0) {
+      useUiStore.getState().setFreshDraw(initialHandCount);
+      for (let i = 0; i < initialHandCount; i++) somCartaNaMao.tocar(AVANCO_CARTA_S + i * PASSO_DISTRIBUICAO_S);
+    }
     setEntryPhase('lp');
   }, []);
   const finishLpReveal = useCallback(() => {

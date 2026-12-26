@@ -1,4 +1,5 @@
 import { db } from '../data';
+import { AVANCO_CARTA_S, PASSO_COMPRA_S, somCartaNaMao, somEquipar, somPassarTurno } from './duelSfx';
 import type { GameEvent, GameState } from '../types/game';
 import { otherPlayer, type PlayerId } from '../types/player';
 import { newlyAttachedEquips, playEquipActivation } from './equipFx';
@@ -33,6 +34,7 @@ function queueEquipActivation(
   } catch {
     // Um efeito visual não pode interromper os eventos nem o andamento do duelo.
   }
+  somEquipar.tocar();
   put(`${activation.player}:${activation.slot}`, 'fx-equip');
 }
 
@@ -221,9 +223,14 @@ export function runEventFx(events: readonly GameEvent[], game: GameState, prev: 
     switch (e.type) {
       case 'turn-start':
         ui.showBanner(e.player === 'player' ? 'Seu turno' : `Turno de ${game.players.opponent.name}`);
+        if (e.turn > 1) somPassarTurno.tocar(); // o 1º turno abre o duelo, sem som de troca
         break;
       case 'draw':
-        if (e.player === 'player') drawn++;
+        if (e.player === 'player') {
+          // a distribuição inicial (turno 1) toca em App.finishSceneReveal, junto com a animação da mão
+          if (game.turn > 1) somCartaNaMao.tocar(AVANCO_CARTA_S + drawn * PASSO_COMPRA_S);
+          drawn++;
+        }
         break;
       case 'fusion':
         pendingReveal = e.player === 'player' && playerFusionWasPreviewed ? null : 'fusion';
