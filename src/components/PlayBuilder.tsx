@@ -1,3 +1,4 @@
+import { somCartaNaMao } from '../ui/duelSfx';
 import { db } from '../data';
 import { effectiveStats } from '../engine/fieldEngine';
 import { previewChain } from '../engine/gameEngine';
@@ -362,11 +363,13 @@ export function PlayBuilder({ game }: { game: GameState }) {
           if (fusionPreviewEligible) {
             if (fusionPreviewPhase === 'idle') {
               if (preview.resultCardId === undefined) return;
+              somCartaNaMao.tocar();
               playFusionPreviewSequence(sel, finishFusionPreviewAnimation, discardedHandIndices, fieldTarget ?? undefined);
               startFusionPreview(preview.resultCardId, resultIsFusionResult);
               return;
             }
             if (fusionPreviewPhase === 'combining' || invocationInProgress) return;
+            somCartaNaMao.tocar();
 
             const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
             setInvocationInProgress(true);
@@ -383,10 +386,12 @@ export function PlayBuilder({ game }: { game: GameState }) {
             return;
           }
           if (!invocationPreviewActive) {
+            somCartaNaMao.tocar();
             setInvocationPreviewActive(true);
             return;
           }
 
+          somCartaNaMao.tocar();
           const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
           setInvocationInProgress(true);
           const accepted = dispatchPlayer(action);

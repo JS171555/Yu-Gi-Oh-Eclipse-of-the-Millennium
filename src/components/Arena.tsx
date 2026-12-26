@@ -1,3 +1,4 @@
+import { somCartaNaMao } from '../ui/duelSfx';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { useGameStore } from '../store/gameStore';
 import { dispatchPlayer } from '../ui/actions';
@@ -153,6 +154,7 @@ function TrapActivationCinematic({
   // 2) A mesma carta sai do espaço e cresce até o centro (mesma cena e tamanho da carta de terreno).
   // A armadilha continua no campo até o fim; só então o estado final (cemitério) é exibido.
   useEffect(() => {
+    somCartaNaMao.tocar();
     useUiStore.getState().setTrapReveal({ owner: event.player, slot: event.slot, cardId: event.cardId });
     return () => useUiStore.getState().setTrapReveal(null);
   }, [event]);
@@ -399,6 +401,7 @@ export function Arena({ onRestart, onMenu, resultAutoContinueAfterMs, onResultAu
     // só depois da rotação a animação de ativação existente começa.
     const flipSlot = magicEvent ? faceDownSpellSlot(magicEvent, prevGameRef.current, useGameStore.getState().game) : null;
     if (!magicEvent || flipSlot === null) { start(); return undefined; }
+    somCartaNaMao.tocar();
     useUiStore.getState().setTrapReveal({ owner: magicEvent.player, slot: flipSlot, cardId: magicEvent.cardId });
     flipRevealRef.current = true;
     const timer = window.setTimeout(start, SET_SPELL_FLIP_MS);

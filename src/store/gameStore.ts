@@ -1,3 +1,4 @@
+import { ATRASO_SOM_ATAQUE_S, somAtaque } from '../ui/duelSfx';
 import { create } from 'zustand';
 import { playAITurn, stepAI } from '../ai/opponentAI';
 import { db } from '../data';
@@ -188,6 +189,7 @@ function onlineHandlers(): OnlineClientHandlers {
           try {
             opponentStarBoost?.play();
             const launch = () => {
+              somAtaque.tocar(ATRASO_SOM_ATAQUE_S);
               if (opponentAttackVisual) playAttackVisual(opponentAttackVisual);
               else useUiStore.getState().addFx({ [`opponent:${opponentAttack.attackerSlot}`]: 'fx-lunge-down', [`player:${opponentAttack.target}`]: 'fx-hit' }, 900);
             };
@@ -364,6 +366,7 @@ export const useGameStore = create<GameStore>((set, get) => ({
         aiStarBoost?.play();
         const aiAction = step.action;
         const launch = () => {
+          somAtaque.tocar(ATRASO_SOM_ATAQUE_S);
           if (attackVisual) playAttackVisual(attackVisual);
           else useUiStore.getState().addFx({ [`opponent:${aiAction.attackerSlot}`]: 'fx-lunge-down', [`player:${aiAction.target}`]: 'fx-hit' }, 900);
         };

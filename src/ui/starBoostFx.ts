@@ -9,7 +9,7 @@ import { somGuardianStar } from './duelSfx';
 import '../star-boost.css';
 
 /** Tempo que a carta com vantagem de Guardian Star usa para "ganhar força" antes do golpe chegar. */
-export const STAR_BOOST_LEAD_MS = 760;
+export const STAR_BOOST_LEAD_MS = 1000;
 
 export interface StarBoost {
   /** Quem recebe os +500: o atacante (ATK) ou o defensor (ATK em ataque, DEF em defesa). */

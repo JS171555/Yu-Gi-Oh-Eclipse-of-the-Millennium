@@ -5,7 +5,7 @@ import { criarSomArquivo } from './sfxArquivo';
 
 export const somVoltar = criarSomArquivo('/assets/audio/back.mp3', 0.9);
 
-const SELETOR_VOLTAR = '.screen-return, .btn-menu-return, .auth-back, .online-back, .shop-back, .settings-back, .special-events-screen__back, .cancel-attack-button, [aria-label="Fechar"], [aria-label="Fechar detalhes"], [aria-label="Fechar aviso"]';
+const SELETOR_VOLTAR = '.screen-return, .btn-menu-return, .auth-back, .online-back, .shop-back, .settings-back, .special-events-screen__back, [aria-label="Fechar"], [aria-label="Fechar detalhes"], [aria-label="Fechar aviso"]';
 
 /** Escuta o app inteiro: qualquer botão de voltar habilitado toca o som de voltar. Devolve a função que desliga. */
 export function instalarSomVoltar(): () => void {

@@ -51,5 +51,5 @@ export const AVANCO_CARTA_S = 0.08;
 
 /** O pico do som de ataque direto está no início do arquivo; o golpe chega ao alvo ~0,69 s depois de sair. */
 export const ATRASO_ATAQUE_DIRETO_S = 0.66;
-/** O pico do som de ataque entre monstros fica ~0,2 s depois do início do arquivo. */
-export const PICO_SOM_ATAQUE_S = 0.2;
+/** O pico do som de ataque entre monstros fica ~0,2 s depois do início; o golpe acerta ~0,25 s depois de lançado. */
+export const ATRASO_SOM_ATAQUE_S = 0.05;

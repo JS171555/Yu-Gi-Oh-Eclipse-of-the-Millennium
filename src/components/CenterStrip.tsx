@@ -1,3 +1,4 @@
+import { somSelecaoCarta } from '../ui/duelSfx';
 import type { GameState } from '../types/game';
 import { PHASE_PT, TERRAIN_PT } from '../ui/labels';
 import { X } from '../ui/icons';
@@ -19,7 +20,7 @@ export function CenterStrip({ game }: { game: GameState }) {
         {attackerSlot !== null ? (
           <span className="inline-flex items-center gap-2">
             <span>Selecione um alvo</span>
-            <button type="button" aria-label="Cancelar ataque" className="cancel-attack-button" onClick={() => setAttacker(null)}>
+            <button type="button" aria-label="Cancelar ataque" className="cancel-attack-button" onClick={() => { somSelecaoCarta.tocar(); setAttacker(null); }}>
               <X size={11} aria-hidden="true" />
               <span>Cancelar</span>
             </button>

@@ -1,3 +1,4 @@
+import { ATRASO_SOM_ATAQUE_S, somAtaque } from './duelSfx';
 import { FIRST_OPPONENT_ID, deferOnlineEffects, useGameStore } from '../store/gameStore';
 import { previewChain } from '../engine/gameEngine';
 import type { GameAction } from '../types/game';
@@ -90,6 +91,7 @@ export function dispatchPlayer(action: GameAction, options: { fusionAlreadyPrevi
         const attackerSlot = action.attackerSlot;
         const target = action.target;
         const launch = () => {
+          somAtaque.tocar(ATRASO_SOM_ATAQUE_S);
           if (attackVisual) playAttackVisual(attackVisual);
           else ui.addFx({ [`player:${attackerSlot}`]: 'fx-lunge-up', [`opponent:${target}`]: 'fx-hit' }, 900);
         };
