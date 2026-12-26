@@ -1,3 +1,4 @@
+import { definirMusica, musicaDaTela } from './ui/menuMusic';
 import { instalarSomVoltar } from './ui/menuSound';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Arena } from './components/Arena';
@@ -119,6 +120,8 @@ function AppScreens() {
 
   useEffect(() => { initAuth(); }, [initAuth]);
   useEffect(() => instalarSomVoltar(), []);
+  const emDuelo = Boolean(game);
+  useEffect(() => { definirMusica(musicaDaTela(openingStep, emDuelo)); }, [openingStep, emDuelo]);
 
   const requestPlayerEntry = useCallback(() => setPlayerEntryRequested(true), []);
 

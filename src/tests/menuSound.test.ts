@@ -19,13 +19,33 @@ describe('som dos botões do menu', () => {
 });
 
 import { instalarSomVoltar, tocarSomVoltar } from '../ui/menuSound';
-import { iniciarMusicaMenu, pararMusicaMenu } from '../ui/menuMusic';
+import { definirMusica, musicaDaTela, resolverAlvo } from '../ui/menuMusic';
 
 describe('som de voltar e música do menu', () => {
   it('não quebram onde não existe áudio ou documento (SSR/testes)', () => {
     expect(() => tocarSomVoltar()).not.toThrow();
     expect(() => instalarSomVoltar()()).not.toThrow();
-    expect(() => iniciarMusicaMenu()).not.toThrow();
-    expect(() => pararMusicaMenu()).not.toThrow();
+    expect(() => definirMusica({ faixa: 'menu', nivel: 'normal' })).not.toThrow();
+    expect(() => definirMusica(null)).not.toThrow();
+  });
+});
+
+describe('música por tela', () => {
+  it('menu toca normal; telas de navegação deixam a trilha de fundo; duelo e aberturas ficam em silêncio', () => {
+    expect(musicaDaTela('menu', false)).toEqual({ faixa: 'menu', nivel: 'normal' });
+    for (const tela of ['settings', 'profile', 'friends', 'deck', 'free-duel']) {
+      expect(musicaDaTela(tela, false)).toEqual({ faixa: 'menu', nivel: 'fundo' });
+    }
+    expect(musicaDaTela('menu', true)).toBeNull();
+    for (const tela of ['splash', 'intro-video', 'simon', 'iona-intro', 'dartz-intro']) expect(musicaDaTela(tela, false)).toBeNull();
+  });
+
+  it('shop, online, demo e extra pedem faixa própria e, sem arquivo, usam a trilha do menu de fundo', () => {
+    expect(musicaDaTela('card-shop', false)?.faixa).toBe('shop');
+    expect(musicaDaTela('online', false)?.faixa).toBe('online');
+    expect(musicaDaTela('demo-finale', false)?.faixa).toBe('demo');
+    expect(musicaDaTela('special-events', false)?.faixa).toBe('extra');
+    expect(resolverAlvo({ faixa: 'shop', nivel: 'normal' })).toEqual({ arquivo: '/assets/audio/menu-theme.mp3', nivel: 'fundo' });
+    expect(resolverAlvo({ faixa: 'menu', nivel: 'fundo' })).toEqual({ arquivo: '/assets/audio/menu-theme.mp3', nivel: 'fundo' });
   });
 });

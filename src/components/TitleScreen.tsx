@@ -10,7 +10,6 @@ import { StarsBalance } from './shop/StarsBalance';
 import { useMediaQuery } from '../ui/hooks';
 import { useRememberedState } from '../ui/useScreenMemory';
 import { aoTocarBotaoDoMenu } from '../ui/menuSound';
-import { iniciarMusicaMenu, pararMusicaMenu } from '../ui/menuMusic';
 import { TempleOrbBackdrop } from './TempleOrbBackdrop';
 import { PyramidOrbBackdrop } from './PyramidOrbBackdrop';
 import { OrbExit } from './ExitLoading';
@@ -82,11 +81,6 @@ export function TitleScreen({ onStart, onDeck, onOpenFreeDuel, onOpenSpecialEven
     const timer = window.setTimeout(() => setReveal(false), 2000);
     return () => window.clearTimeout(timer);
   }, [reveal]);
-  // Trilha do menu: toca enquanto esta tela está montada.
-  useEffect(() => {
-    iniciarMusicaMenu();
-    return () => pararMusicaMenu();
-  }, []);
   // Mantém o login montado enquanto a animação de saída acontece.
   const lastAuthRef = useRef<ReactNode>(authContent);
   if (authContent) lastAuthRef.current = authContent;

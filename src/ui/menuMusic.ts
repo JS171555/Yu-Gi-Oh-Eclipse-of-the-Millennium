@@ -1,19 +1,68 @@
 /**
- * Trilha do menu: loop original (sintetizado e gravado em /assets/audio/menu-theme.mp3).
- * Toca via Web Audio para o loop não ter pausa. Navegadores só liberam áudio depois de um toque,
- * então a música começa no primeiro toque/tecla se ainda estiver bloqueada.
+ * Música de fundo do app. A trilha do menu (loop original em /assets/audio/menu-theme.mp3) continua tocando
+ * nas telas de navegação, só mais baixa ("de fundo"), e volta ao volume normal ao retornar ao menu.
+ * Shop, PvP online, Demo e Extra podem ter trilha própria: basta colocar o arquivo em `TRILHAS` abaixo.
+ * Enquanto uma dessas telas não tem arquivo, ela usa a trilha do menu em volume de fundo.
+ *
+ * Toca via Web Audio (loop sem pausa). Navegadores só liberam áudio depois de um toque, então a música
+ * começa no primeiro toque/tecla se ainda estiver bloqueada.
  */
-const ARQUIVO = '/assets/audio/menu-theme.mp3';
-const VOLUME = 0.55;
+export type Faixa = 'menu' | 'shop' | 'online' | 'demo' | 'extra';
+export type Nivel = 'normal' | 'fundo';
+export interface AlvoMusica { faixa: Faixa; nivel: Nivel }
+
+/** Arquivo de cada faixa. Faixas ausentes caem na trilha do menu, em volume de fundo. */
+export const TRILHAS: Partial<Record<Faixa, string>> = {
+  menu: '/assets/audio/menu-theme.mp3',
+  // shop: '/assets/audio/shop-theme.mp3',
+  // online: '/assets/audio/online-theme.mp3',
+  // demo: '/assets/audio/demo-theme.mp3',
+  // extra: '/assets/audio/extra-theme.mp3',
+};
+
+const VOLUME: Record<Nivel, number> = { normal: 0.55, fundo: 0.16 };
 const ENTRADA_S = 2.2;
-const SAIDA_S = 0.9;
+const TROCA_S = 0.9;
+
+/** Qual música cada tela pede. `null` = silêncio (duelo, aberturas e diálogos). */
+export function musicaDaTela(tela: string, emDuelo: boolean): AlvoMusica | null {
+  if (emDuelo) return null;
+  switch (tela) {
+    case 'menu':
+    case 'auth':
+      return { faixa: 'menu', nivel: 'normal' };
+    case 'card-shop': return { faixa: 'shop', nivel: 'normal' };
+    case 'online': return { faixa: 'online', nivel: 'normal' };
+    case 'demo-finale': return { faixa: 'demo', nivel: 'normal' };
+    case 'special-events': return { faixa: 'extra', nivel: 'normal' };
+    case 'welcome':
+    case 'settings':
+    case 'profile':
+    case 'friends':
+    case 'public-profile':
+    case 'deck':
+    case 'free-duel':
+    case 'christmas-gift':
+      return { faixa: 'menu', nivel: 'fundo' };
+    default:
+      return null;
+  }
+}
+
+/** Arquivo e volume realmente usados: faixa sem arquivo vira trilha do menu em volume de fundo. */
+export function resolverAlvo(alvo: AlvoMusica): { arquivo: string; nivel: Nivel } {
+  const proprio = TRILHAS[alvo.faixa];
+  if (proprio) return { arquivo: proprio, nivel: alvo.nivel };
+  return { arquivo: TRILHAS.menu as string, nivel: 'fundo' };
+}
 
 let contexto: AudioContext | null = null;
-let buffer: AudioBuffer | null = null;
-let carregando: Promise<AudioBuffer | null> | null = null;
+const buffers = new Map<string, AudioBuffer>();
+const carregando = new Map<string, Promise<AudioBuffer | null>>();
 let fonte: AudioBufferSourceNode | null = null;
 let ganho: GainNode | null = null;
-let quer = false;
+let arquivoAtual: string | null = null;
+let pedido: { arquivo: string; nivel: Nivel } | null = null;
 let ouvindoGesto = false;
 let ouvindoVisibilidade = false;
 
@@ -30,32 +79,50 @@ function criarContexto(): AudioContext | null {
   return contexto;
 }
 
-function carregar(ctx: AudioContext): Promise<AudioBuffer | null> {
-  if (buffer) return Promise.resolve(buffer);
-  carregando ??= fetch(ARQUIVO)
-    .then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(String(r.status)))))
-    .then((dados) => ctx.decodeAudioData(dados))
-    .then((b) => { buffer = b; return b; })
-    .catch(() => { carregando = null; return null; });
-  return carregando;
+function carregar(ctx: AudioContext, arquivo: string): Promise<AudioBuffer | null> {
+  const pronto = buffers.get(arquivo);
+  if (pronto) return Promise.resolve(pronto);
+  let p = carregando.get(arquivo);
+  if (!p) {
+    p = fetch(arquivo)
+      .then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(String(r.status)))))
+      .then((dados) => ctx.decodeAudioData(dados))
+      .then((b) => { buffers.set(arquivo, b); return b; })
+      .catch(() => { carregando.delete(arquivo); return null; });
+    carregando.set(arquivo, p);
+  }
+  return p;
 }
 
 function aoGesto(): void {
   window.removeEventListener('pointerdown', aoGesto, true);
   window.removeEventListener('keydown', aoGesto, true);
   ouvindoGesto = false;
-  if (quer) void tocar();
+  void aplicar();
 }
 
 function aoMudarVisibilidade(): void {
   if (!contexto) return;
   if (document.hidden) void contexto.suspend().catch(() => undefined);
-  else if (quer) void contexto.resume().catch(() => undefined);
+  else if (pedido) void contexto.resume().catch(() => undefined);
 }
 
-async function tocar(): Promise<void> {
+function sumir(f: AudioBufferSourceNode, g: GainNode, ctx: AudioContext, segundos: number): void {
+  try {
+    const t = ctx.currentTime;
+    g.gain.cancelScheduledValues(t);
+    g.gain.setValueAtTime(Math.max(g.gain.value, 0.0001), t);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + segundos);
+    f.stop(t + segundos + 0.05);
+  } catch {
+    try { f.stop(); } catch { /* já parou */ }
+  }
+}
+
+async function aplicar(): Promise<void> {
+  const alvo = pedido;
   const ctx = criarContexto();
-  if (!ctx || fonte) return;
+  if (!alvo || !ctx) return;
   if (!ouvindoVisibilidade) {
     ouvindoVisibilidade = true;
     document.addEventListener('visibilitychange', aoMudarVisibilidade);
@@ -73,11 +140,20 @@ async function tocar(): Promise<void> {
     }
     return;
   }
-  const dados = await carregar(ctx);
-  if (!dados || !quer || fonte) return;
+  // mesma trilha tocando: só ajusta o volume (de fundo ↔ normal)
+  if (fonte && ganho && arquivoAtual === alvo.arquivo) {
+    const t = ctx.currentTime;
+    ganho.gain.cancelScheduledValues(t);
+    ganho.gain.setValueAtTime(Math.max(ganho.gain.value, 0.0001), t);
+    ganho.gain.exponentialRampToValueAtTime(VOLUME[alvo.nivel], t + TROCA_S);
+    return;
+  }
+  const dados = await carregar(ctx, alvo.arquivo);
+  if (!dados || pedido !== alvo) return;
+  if (fonte && ganho) sumir(fonte, ganho, ctx, TROCA_S);
   const g = ctx.createGain();
   g.gain.setValueAtTime(0.0001, ctx.currentTime);
-  g.gain.exponentialRampToValueAtTime(VOLUME, ctx.currentTime + ENTRADA_S);
+  g.gain.exponentialRampToValueAtTime(VOLUME[alvo.nivel], ctx.currentTime + ENTRADA_S);
   const f = ctx.createBufferSource();
   f.buffer = dados;
   f.loop = true;
@@ -85,30 +161,22 @@ async function tocar(): Promise<void> {
   f.start();
   fonte = f;
   ganho = g;
+  arquivoAtual = alvo.arquivo;
 }
 
-/** Começa a trilha do menu (com fade-in). Pode ser chamada várias vezes. */
-export function iniciarMusicaMenu(): void {
-  quer = true;
-  void tocar();
-}
-
-/** Para a trilha com fade-out. */
-export function pararMusicaMenu(): void {
-  quer = false;
-  const ctx = contexto;
-  const f = fonte;
-  const g = ganho;
-  fonte = null;
-  ganho = null;
-  if (!ctx || !f || !g) return;
-  try {
-    const t = ctx.currentTime;
-    g.gain.cancelScheduledValues(t);
-    g.gain.setValueAtTime(Math.max(g.gain.value, 0.0001), t);
-    g.gain.exponentialRampToValueAtTime(0.0001, t + SAIDA_S);
-    f.stop(t + SAIDA_S + 0.05);
-  } catch {
-    try { f.stop(); } catch { /* já parou */ }
+/** Define a música do momento (ou `null` para silêncio). Pode ser chamada a cada troca de tela. */
+export function definirMusica(alvo: AlvoMusica | null): void {
+  if (!alvo) {
+    pedido = null;
+    const ctx = contexto;
+    const f = fonte;
+    const g = ganho;
+    fonte = null;
+    ganho = null;
+    arquivoAtual = null;
+    if (ctx && f && g) sumir(f, g, ctx, TROCA_S);
+    return;
   }
+  pedido = resolverAlvo(alvo);
+  void aplicar();
 }
