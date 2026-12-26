@@ -18,7 +18,7 @@ describe('som dos botões do menu', () => {
   });
 });
 
-import { somAtaqueDireto, somDialogo, somGuardianStar, somAtaque, somTransicaoEvento, somEquipRecusado, somFusao, somFusaoErro, somSelecaoCarta, somTransicao } from '../ui/duelSfx';
+import { somAtaqueDireto, somDialogo, somGuardianStar, somAtaque, somAtivacaoMagia, somTransicaoEvento, somEquipRecusado, somFusao, somFusaoErro, somSelecaoCarta, somTransicao } from '../ui/duelSfx';
 import { instalarSomVoltar, somVoltar } from '../ui/backSound';
 import { tocarSomApresentacao } from '../ui/duelEntrySound';
 import { somCartaNaMao, somEquipar, somPassarTurno } from '../ui/duelSfx';
@@ -31,6 +31,7 @@ describe('som de voltar e música do menu', () => {
     expect(() => somGuardianStar.tocar()).not.toThrow();
     expect(() => somAtaqueDireto.tocar()).not.toThrow();
     expect(() => somTransicaoEvento.tocar()).not.toThrow();
+    expect(() => somAtivacaoMagia.tocar()).not.toThrow();
     expect(() => somFusao.tocar()).not.toThrow();
     expect(() => somFusaoErro.tocar()).not.toThrow();
     expect(() => somEquipRecusado.tocar()).not.toThrow();

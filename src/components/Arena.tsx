@@ -1,4 +1,4 @@
-import { somCartaNaMao } from '../ui/duelSfx';
+import { somAtivacaoMagia, somCartaNaMao } from '../ui/duelSfx';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { useGameStore } from '../store/gameStore';
 import { dispatchPlayer } from '../ui/actions';
@@ -87,6 +87,7 @@ function MagicActivationCinematic({
   }, [onComplete]);
 
   useEffect(() => {
+    somAtivacaoMagia.tocar();
     const timeout = window.setTimeout(() => onCompleteRef.current(activation.id), 5200);
     return () => window.clearTimeout(timeout);
   }, [activation.id]);
