@@ -7,7 +7,7 @@ type ContextoAudio = AudioContext;
 let contexto: ContextoAudio | null = null;
 let ultimoToque = 0;
 
-function obterContexto(): ContextoAudio | null {
+export function obterContexto(): ContextoAudio | null {
   if (typeof window === 'undefined') return null;
   if (contexto) return contexto;
   const Construtor = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
