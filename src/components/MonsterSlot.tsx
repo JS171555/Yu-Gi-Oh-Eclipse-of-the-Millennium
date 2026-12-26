@@ -1,3 +1,4 @@
+import { somDialogo } from '../ui/duelSfx';
 import { effectiveStats } from '../engine/fieldEngine';
 import { previewBattle } from '../engine/queries';
 import { db } from '../data';
@@ -41,6 +42,7 @@ export function MonsterSlot({ game, owner, slot }: Props) {
 
   const onClick = () => {
     if (!m) return;
+    somDialogo.tocar();
     if (isOwn) {
       if (game.active === 'player' && focus?.kind === 'spell' && focus.owner === 'player') {
         const spell = game.players.player.spells[focus.slot];

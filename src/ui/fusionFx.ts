@@ -1,3 +1,4 @@
+import { somFusao } from './duelSfx';
 import { areEffectsDisabled, shouldReduceMotion } from '../store/settingsStore';
 
 export interface FusionSource {
@@ -109,6 +110,7 @@ function showVortex(x: number, y: number, size: number): void {
 }
 
 function showFusionBurst(x: number, y: number, cardWidth: number, compact = false, anchor?: HTMLElement, followFusionPreview = false): void {
+  somFusao.tocar();
   if (areEffectsDisabled()) return;
   const mobile = mobileLayout();
   const sizeScale = compact ? 1.75 : 2.2;

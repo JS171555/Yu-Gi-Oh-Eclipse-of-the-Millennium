@@ -1,3 +1,4 @@
+import { somDialogo } from '../ui/duelSfx';
 import { db } from '../data';
 import { useUiStore } from '../ui/uiStore';
 import type { GameState } from '../types/game';
@@ -52,7 +53,7 @@ export function SpellSlot({ game, owner, slot }: Props) {
       <button
         type="button"
         disabled={fusionPreviewPhase !== 'idle'}
-        onClick={() => setFocus({ kind: 'spell', owner, slot })}
+        onClick={() => { somDialogo.tocar(); setFocus({ kind: 'spell', owner, slot }); }}
         aria-label={hidden || !card ? 'Carta virada para baixo' : card.name}
         className={`absolute inset-0 grid place-items-center overflow-hidden rounded-md text-[9px] leading-tight ${selected ? 'is-selected' : ''} ${fxClass ?? ''}`}
         style={{ background: 'transparent', border: 0 }}

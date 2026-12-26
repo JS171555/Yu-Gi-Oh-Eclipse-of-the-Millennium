@@ -12,6 +12,12 @@ export const somAtaqueDireto = criarSomArquivo('/assets/audio/direct-attack.mp3'
 export const somAtaque = criarSomArquivo('/assets/audio/attack.mp3', 0.9);
 /** Cada raio do Raigeki que atinge uma zona. */
 export const somRaioRaigeki = criarSomArquivo('/assets/audio/raigeki-bolt.mp3', 0.8);
+/** Cartas se fundindo (clarão da fusão). */
+export const somFusao = criarSomArquivo('/assets/audio/fusion.mp3', 0.9);
+/** Fusão que falhou. */
+export const somFusaoErro = criarSomArquivo('/assets/audio/fusion-error.mp3', 0.9);
+/** Equipamento recusado por monstro incompatível. */
+export const somEquipRecusado = criarSomArquivo('/assets/audio/equip-refused.mp3', 0.9);
 /** Ao passar a fala numa caixa de diálogo. */
 export const somDialogo = criarSomArquivo('/assets/audio/dialogue.mp3', 0.9);
 /** Transição ao fim de uma conversa. */
@@ -28,6 +34,9 @@ export function precarregarSonsDoDuelo(): void {
   somGuardianStar.precarregar();
   somAtaqueDireto.precarregar();
   somDialogo.precarregar();
+  somFusao.precarregar();
+  somFusaoErro.precarregar();
+  somEquipRecusado.precarregar();
   somRaioRaigeki.precarregar();
   somAtaque.precarregar();
   somTransicao.precarregar();

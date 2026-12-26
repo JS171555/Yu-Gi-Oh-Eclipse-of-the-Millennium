@@ -1,5 +1,5 @@
 import { db } from '../data';
-import { ATRASO_ATAQUE_DIRETO_S, AVANCO_CARTA_S, PICO_SOM_ATAQUE_S, PASSO_COMPRA_S, somAtaque, somAtaqueDireto, somCartaNaMao, somEquipar, somPassarTurno } from './duelSfx';
+import { ATRASO_ATAQUE_DIRETO_S, AVANCO_CARTA_S, PICO_SOM_ATAQUE_S, PASSO_COMPRA_S, somAtaque, somAtaqueDireto, somCartaNaMao, somFusaoErro, somEquipar, somPassarTurno } from './duelSfx';
 import type { GameEvent, GameState } from '../types/game';
 import { otherPlayer, type PlayerId } from '../types/player';
 import { newlyAttachedEquips, playEquipActivation } from './equipFx';
@@ -237,6 +237,7 @@ export function runEventFx(events: readonly GameEvent[], game: GameState, prev: 
         break;
       case 'fusion-failed':
         pendingReveal = null;
+        somFusaoErro.tocar();
         ui.showBanner('Fusão falhou');
         break;
       case 'summon':

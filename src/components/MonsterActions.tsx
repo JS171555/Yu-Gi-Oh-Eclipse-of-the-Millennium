@@ -1,4 +1,5 @@
 import { somSelecaoCarta } from '../ui/duelSfx';
+import { somVoltar } from '../ui/backSound';
 import { attackBlockReason, positionBlockReason } from '../engine/queries';
 import type { GameState } from '../types/game';
 import { dispatchPlayer } from '../ui/actions';
@@ -28,8 +29,7 @@ export function MonsterActions({ game, slot, compact }: { game: GameState; slot:
           disabled={!canAttack && !attacking}
           aria-label={attacking ? 'Cancelar' : 'Atacar'}
           onClick={() => {
-            if (attacking) setAttacker(null);
-            else setAttacker(slot);
+            if (attacking) { somVoltar.tocar(); setAttacker(null); } else { somSelecaoCarta.tocar(); setAttacker(slot); }
           }}
         >
           <span className={`duel-action-asset ${attacking ? 'duel-action-asset--cancel' : 'duel-action-asset--attack'}`} aria-hidden="true" />

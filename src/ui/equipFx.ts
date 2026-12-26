@@ -1,3 +1,4 @@
+import { somEquipRecusado } from './duelSfx';
 import { db } from '../data';
 import type { GameAction, GameState } from '../types/game';
 import type { PlayerId } from '../types/player';
@@ -201,6 +202,7 @@ export function playEquipRejection(attempt: EquipRejectionAttempt): void {
   const targetCard = targetContainer?.querySelector<HTMLElement>('.card-wrap') ?? null;
   const targetRect = rectOf(targetCard) ?? rectOf(targetContainer);
   if (!targetRect) return;
+  somEquipRecusado.tocar();
   const sourceRect = rectOf(sourceCard) ?? rectOf(sourceContainer) ?? fallbackSource(player, targetRect);
 
   const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
