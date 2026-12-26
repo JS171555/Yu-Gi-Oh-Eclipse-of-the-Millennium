@@ -17,7 +17,7 @@ export const TRILHAS: Partial<Record<Faixa, string>> = {
   menu: '/assets/audio/menu-theme.mp3',
   duelo: '/assets/audio/duelo-dartz.mp3', // trilha de duelo em loop (Duelo_Dartz)
   'duelo-iona': '/assets/audio/duelo-iona.mp3', // duelo contra a Iona (Duelo_Iona)
-  // shop: '/assets/audio/shop-theme.mp3',
+  shop: '/assets/audio/shop-theme.mp3', // Card Shop: trilha exclusiva
   // online: '/assets/audio/online-theme.mp3',
   // demo: '/assets/audio/demo-theme.mp3',
   // extra: '/assets/audio/extra-theme.mp3',

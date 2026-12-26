@@ -49,12 +49,13 @@ describe('música por tela', () => {
     for (const tela of ['splash', 'intro-video', 'simon', 'iona-intro', 'dartz-intro']) expect(musicaDaTela(tela, false)).toBeNull();
   });
 
-  it('shop, online, demo e extra pedem faixa própria e, sem arquivo, usam a trilha do menu de fundo', () => {
+  it('shop, online, demo e extra pedem faixa própria; a Shop já tem arquivo e as demais, sem arquivo, usam a trilha do menu de fundo', () => {
     expect(musicaDaTela('card-shop', false)?.faixa).toBe('shop');
     expect(musicaDaTela('online', false)?.faixa).toBe('online');
     expect(musicaDaTela('demo-finale', false)?.faixa).toBe('demo');
     expect(musicaDaTela('special-events', false)?.faixa).toBe('extra');
-    expect(resolverAlvo({ faixa: 'shop', nivel: 'normal' })).toEqual({ arquivo: '/assets/audio/menu-theme.mp3', nivel: 'fundo' });
+    expect(resolverAlvo({ faixa: 'shop', nivel: 'normal' })).toEqual({ arquivo: '/assets/audio/shop-theme.mp3', nivel: 'normal' });
+    expect(resolverAlvo({ faixa: 'online', nivel: 'normal' })).toEqual({ arquivo: '/assets/audio/menu-theme.mp3', nivel: 'fundo' });
     expect(resolverAlvo({ faixa: 'menu', nivel: 'fundo' })).toEqual({ arquivo: '/assets/audio/menu-theme.mp3', nivel: 'fundo' });
   });
 });
