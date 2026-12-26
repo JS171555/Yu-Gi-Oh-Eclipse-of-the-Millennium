@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef } from 'react';
+import { tocarSomApresentacao } from '../ui/duelEntrySound';
 import type { AnimationEvent as ReactAnimationEvent } from 'react';
 import { shouldReduceMotion } from '../store/settingsStore';
 
@@ -36,6 +37,8 @@ export function DuelEntry({ playerName, opponentName, opponentPortraitSrc = '/as
     completionCalled.current = true;
     onCompleteRef.current();
   }, []);
+
+  useEffect(() => { tocarSomApresentacao(); }, []);
 
   useEffect(() => {
     const reducedMotion = shouldReduceMotion();

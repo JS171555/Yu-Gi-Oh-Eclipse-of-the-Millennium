@@ -1,0 +1,179 @@
+/**
+ * Som da apresentação dos duelistas (DuelEntry, 3,9 s), sincronizado com a animação:
+ *  0,27 s  os dois duelistas entram de lados opostos (whoosh em cada lado)
+ *  0,3–1,3 s  o selo gira (pad sombrio crescendo) e o feixe de luz se abre (brilho subindo)
+ *  ~1,0 s  os duelistas chegam ao centro (dois impactos graves, um de cada lado)
+ *  ~1,29 s  o emblema VS aparece (grande impacto + sinos)
+ *  depois  cauda de brilho até a cena clarear.
+ * Tudo sintetizado com Web Audio (sem arquivos), original.
+ */
+import { obterContexto } from './menuSound';
+
+function ruido(ctx: BaseAudioContext, segundos: number): AudioBuffer {
+  const n = Math.floor(ctx.sampleRate * segundos);
+  const b = ctx.createBuffer(1, n, ctx.sampleRate);
+  const d = b.getChannelData(0);
+  let semente = 1234567;
+  for (let i = 0; i < n; i++) {
+    semente = (semente * 1664525 + 1013904223) >>> 0; // gerador fixo: o som é sempre o mesmo
+    d[i] = (semente / 0xffffffff) * 2 - 1;
+  }
+  return b;
+}
+
+function painel(ctx: BaseAudioContext, destino: AudioNode, pan: number): AudioNode {
+  if (typeof ctx.createStereoPanner !== 'function') return destino;
+  const p = ctx.createStereoPanner();
+  p.pan.value = pan;
+  p.connect(destino);
+  return p;
+}
+
+function whoosh(ctx: BaseAudioContext, saida: AudioNode, t: number, pan: number): void {
+  const fonte = ctx.createBufferSource();
+  fonte.buffer = ruido(ctx, 1.2);
+  const filtro = ctx.createBiquadFilter();
+  filtro.type = 'bandpass';
+  filtro.Q.value = 1.4;
+  filtro.frequency.setValueAtTime(3200, t);
+  filtro.frequency.exponentialRampToValueAtTime(260, t + 0.78);
+  const g = ctx.createGain();
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.exponentialRampToValueAtTime(0.5, t + 0.32);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + 0.95);
+  fonte.connect(filtro).connect(g).connect(painel(ctx, saida, pan));
+  fonte.start(t);
+  fonte.stop(t + 1.0);
+}
+
+function impacto(ctx: BaseAudioContext, saida: AudioNode, t: number, pan: number, f0: number, forca: number, dur: number): void {
+  const alvo = painel(ctx, saida, pan);
+  const corpo = ctx.createOscillator();
+  corpo.type = 'sine';
+  corpo.frequency.setValueAtTime(f0 * 2.4, t);
+  corpo.frequency.exponentialRampToValueAtTime(f0, t + 0.09);
+  const gc = ctx.createGain();
+  gc.gain.setValueAtTime(0.0001, t);
+  gc.gain.exponentialRampToValueAtTime(forca, t + 0.006);
+  gc.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  corpo.connect(gc).connect(alvo);
+  corpo.start(t);
+  corpo.stop(t + dur + 0.05);
+
+  const estalo = ctx.createBufferSource();
+  estalo.buffer = ruido(ctx, 0.3);
+  const fl = ctx.createBiquadFilter();
+  fl.type = 'lowpass';
+  fl.frequency.setValueAtTime(2600, t);
+  fl.frequency.exponentialRampToValueAtTime(220, t + 0.14);
+  const ge = ctx.createGain();
+  ge.gain.setValueAtTime(forca * 0.55, t);
+  ge.gain.exponentialRampToValueAtTime(0.0001, t + 0.16);
+  estalo.connect(fl).connect(ge).connect(alvo);
+  estalo.start(t);
+  estalo.stop(t + 0.3);
+}
+
+function sino(ctx: BaseAudioContext, saida: AudioNode, t: number, freq: number, ganho: number, dur: number): void {
+  for (const [razao, peso] of [[1, 1], [2.76, 0.5], [5.4, 0.28], [8.9, 0.14]] as const) {
+    const o = ctx.createOscillator();
+    o.type = 'sine';
+    o.frequency.setValueAtTime(freq * razao, t);
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(ganho * peso, t + 0.004);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur / (0.6 + razao * 0.25));
+    o.connect(g).connect(saida);
+    o.start(t);
+    o.stop(t + dur);
+  }
+}
+
+/** Monta a apresentação inteira no grafo dado, começando em `t0` (também usado para renderizar a prévia offline). */
+export function montarSomApresentacao(ctx: BaseAudioContext, destino: AudioNode, t0: number): void {
+  const mestre = ctx.createGain();
+  mestre.gain.value = 0.7;
+  const compressor = ctx.createDynamicsCompressor();
+  compressor.threshold.value = -14;
+  compressor.ratio.value = 4;
+  compressor.attack.value = 0.004;
+  compressor.release.value = 0.25;
+  mestre.connect(compressor).connect(destino);
+
+  // 0 → 1,3 s: rumor grave que cresce até o emblema e some devagar
+  const rumor = ctx.createOscillator();
+  rumor.type = 'sine';
+  rumor.frequency.setValueAtTime(38, t0);
+  rumor.frequency.exponentialRampToValueAtTime(52, t0 + 1.3);
+  const gr = ctx.createGain();
+  gr.gain.setValueAtTime(0.0001, t0);
+  gr.gain.exponentialRampToValueAtTime(0.5, t0 + 1.25);
+  gr.gain.exponentialRampToValueAtTime(0.0001, t0 + 3.0);
+  rumor.connect(gr).connect(mestre);
+  rumor.start(t0);
+  rumor.stop(t0 + 3.1);
+
+  // 0,27 s: whoosh de cada lado
+  whoosh(ctx, mestre, t0 + 0.27, -0.85);
+  whoosh(ctx, mestre, t0 + 0.27, 0.85);
+
+  // 0,3 → 1,3 s: pad do selo (D menor, mesma tonalidade da trilha) crescendo
+  const pad = ctx.createGain();
+  pad.gain.setValueAtTime(0.0001, t0 + 0.3);
+  pad.gain.exponentialRampToValueAtTime(0.2, t0 + 1.3);
+  pad.gain.exponentialRampToValueAtTime(0.0001, t0 + 3.5);
+  const lp = ctx.createBiquadFilter();
+  lp.type = 'lowpass';
+  lp.frequency.setValueAtTime(380, t0 + 0.3);
+  lp.frequency.exponentialRampToValueAtTime(2400, t0 + 1.3);
+  lp.connect(pad).connect(mestre);
+  for (const [f, d] of [[146.83, -6], [146.83, 7], [220, -5], [220, 6], [293.66, -7], [349.23, 5]] as const) {
+    const o = ctx.createOscillator();
+    o.type = 'sawtooth';
+    o.frequency.setValueAtTime(f, t0 + 0.3);
+    o.detune.value = d;
+    const gv = ctx.createGain();
+    gv.gain.value = 0.22;
+    o.connect(gv).connect(lp);
+    o.start(t0 + 0.3);
+    o.stop(t0 + 3.6);
+  }
+
+  // 0,5 → 1,64 s: brilho do feixe de luz abrindo (varredura aguda subindo)
+  const feixe = ctx.createOscillator();
+  feixe.type = 'sine';
+  feixe.frequency.setValueAtTime(520, t0 + 0.5);
+  feixe.frequency.exponentialRampToValueAtTime(3100, t0 + 1.64);
+  const gf = ctx.createGain();
+  gf.gain.setValueAtTime(0.0001, t0 + 0.5);
+  gf.gain.exponentialRampToValueAtTime(0.07, t0 + 1.4);
+  gf.gain.exponentialRampToValueAtTime(0.0001, t0 + 2.4);
+  feixe.connect(gf).connect(mestre);
+  feixe.start(t0 + 0.5);
+  feixe.stop(t0 + 2.5);
+
+  // ~1,0 s: os duelistas chegam ao centro
+  impacto(ctx, mestre, t0 + 0.98, -0.5, 68, 0.62, 0.7);
+  impacto(ctx, mestre, t0 + 1.02, 0.5, 74, 0.62, 0.7);
+
+  // 1,29 s: emblema — golpe grande e sinos (D5 + A5), com cauda
+  impacto(ctx, mestre, t0 + 1.29, 0, 49, 0.95, 1.5);
+  sino(ctx, mestre, t0 + 1.29, 587.33, 0.09, 2.6);
+  sino(ctx, mestre, t0 + 1.33, 880, 0.06, 2.4);
+}
+
+let ultimaVez = 0;
+
+export function tocarSomApresentacao(): void {
+  const ctx = obterContexto();
+  if (!ctx) return;
+  const agora = performance.now();
+  if (agora - ultimaVez < 1500) return; // StrictMode/remontagem não toca duas vezes
+  ultimaVez = agora;
+  try {
+    if (ctx.state === 'suspended') void ctx.resume();
+    montarSomApresentacao(ctx, ctx.destination, ctx.currentTime + 0.02);
+  } catch {
+    // áudio é só um acabamento
+  }
+}
