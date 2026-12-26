@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
+import { somRaioRaigeki } from '../ui/duelSfx';
 import type { PlayerId } from '../types/player';
 import {
   DESIGN_TARGET_SPACING,
@@ -70,7 +71,7 @@ export function RaigekiLightningEffect({ targetOwner, onComplete }: Props) {
             y: ((targetSlots[slot - 1]?.getBoundingClientRect().top ?? rect.top)
               + (targetSlots[slot - 1]?.getBoundingClientRect().height ?? rect.height) / 2) / scale,
           })),
-          onStrike: () => board?.animate?.(
+          onStrike: () => { somRaioRaigeki.tocar(); board?.animate?.(
             [
               { transform: 'translate(0,0)' },
               { transform: 'translate(-6px,4px)' },
@@ -79,7 +80,7 @@ export function RaigekiLightningEffect({ targetOwner, onComplete }: Props) {
               { transform: 'translate(0,0)' },
             ],
             { duration: 220, composite: 'add' },
-          ),
+          ); },
         });
         lightning.play();
       }

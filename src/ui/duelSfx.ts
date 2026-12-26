@@ -10,6 +10,8 @@ export const somGuardianStar = criarSomArquivo('/assets/audio/guardian-star.mp3'
 export const somAtaqueDireto = criarSomArquivo('/assets/audio/direct-attack.mp3', 0.9);
 /** Ataque de um monstro contra outro monstro em campo. */
 export const somAtaque = criarSomArquivo('/assets/audio/attack.mp3', 0.9);
+/** Cada raio do Raigeki que atinge uma zona. */
+export const somRaioRaigeki = criarSomArquivo('/assets/audio/raigeki-bolt.mp3', 0.8);
 /** Ao passar a fala numa caixa de diálogo. */
 export const somDialogo = criarSomArquivo('/assets/audio/dialogue.mp3', 0.9);
 /** Transição ao fim de uma conversa. */
@@ -26,6 +28,7 @@ export function precarregarSonsDoDuelo(): void {
   somGuardianStar.precarregar();
   somAtaqueDireto.precarregar();
   somDialogo.precarregar();
+  somRaioRaigeki.precarregar();
   somAtaque.precarregar();
   somTransicao.precarregar();
   somSelecaoCarta.precarregar();

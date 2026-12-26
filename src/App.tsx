@@ -1,7 +1,7 @@
 import { precarregarSomApresentacao } from './ui/duelEntrySound';
 import { AVANCO_CARTA_S, PASSO_DISTRIBUICAO_S, precarregarSonsDoDuelo, somCartaNaMao } from './ui/duelSfx';
 import { definirMusica, musicaDaTela, SAIDA_DUELO_S } from './ui/menuMusic';
-import { instalarSomVoltar } from './ui/menuSound';
+import { instalarSomVoltar } from './ui/backSound';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Arena } from './components/Arena';
 import { DARTZ_DUEL_SCENERY, IONA_DUEL_SCENERY } from './components/ArenaScenery';

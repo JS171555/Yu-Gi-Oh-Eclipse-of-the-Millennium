@@ -19,14 +19,14 @@ describe('som dos botões do menu', () => {
 });
 
 import { somAtaqueDireto, somDialogo, somGuardianStar, somAtaque, somSelecaoCarta, somTransicao } from '../ui/duelSfx';
-import { instalarSomVoltar, tocarSomVoltar } from '../ui/menuSound';
+import { instalarSomVoltar, somVoltar } from '../ui/backSound';
 import { tocarSomApresentacao } from '../ui/duelEntrySound';
 import { somCartaNaMao, somEquipar, somPassarTurno } from '../ui/duelSfx';
 import { definirMusica, musicaDaTela, resolverAlvo } from '../ui/menuMusic';
 
 describe('som de voltar e música do menu', () => {
   it('não quebram onde não existe áudio ou documento (SSR/testes)', () => {
-    expect(() => tocarSomVoltar()).not.toThrow();
+    expect(() => somVoltar.tocar()).not.toThrow();
     expect(() => somDialogo.tocar()).not.toThrow();
     expect(() => somGuardianStar.tocar()).not.toThrow();
     expect(() => somAtaqueDireto.tocar()).not.toThrow();
