@@ -7,7 +7,7 @@
  * Toca via Web Audio (loop sem pausa). Navegadores só liberam áudio depois de um toque, então a música
  * começa no primeiro toque/tecla se ainda estiver bloqueada.
  */
-export type Faixa = 'login' | 'menu' | 'shop' | 'online' | 'demo' | 'extra';
+export type Faixa = 'login' | 'menu' | 'duelo' | 'shop' | 'online' | 'demo' | 'extra';
 export type Nivel = 'normal' | 'fundo';
 export interface AlvoMusica { faixa: Faixa; nivel: Nivel }
 
@@ -15,6 +15,7 @@ export interface AlvoMusica { faixa: Faixa; nivel: Nivel }
 export const TRILHAS: Partial<Record<Faixa, string>> = {
   login: '/assets/audio/login-theme.mp3', // mesma trilha do menu, só com pads e drone (sem instrumentos)
   menu: '/assets/audio/menu-theme.mp3',
+  duelo: '/assets/audio/duelo-dartz.mp3', // trilha de duelo em loop (Duelo_Dartz)
   // shop: '/assets/audio/shop-theme.mp3',
   // online: '/assets/audio/online-theme.mp3',
   // demo: '/assets/audio/demo-theme.mp3',
@@ -22,12 +23,18 @@ export const TRILHAS: Partial<Record<Faixa, string>> = {
 };
 
 const VOLUME: Record<Nivel, number> = { normal: 0.55, fundo: 0.16 };
+/** Fade-out ao fim do duelo, quando a tela de resultado aparece. */
+export const SAIDA_DUELO_S = 2.2;
 const ENTRADA_S = 2.2;
 const TROCA_S = 0.9;
 
-/** Qual música cada tela pede. `null` = silêncio (duelo, aberturas e diálogos). */
-export function musicaDaTela(tela: string, emDuelo: boolean): AlvoMusica | null {
-  if (emDuelo) return null;
+/**
+ * Qual música cada tela pede. `null` = silêncio (aberturas e diálogos).
+ * Em duelo, a trilha toca enquanto o duelo está rolando (`duelando`) e some quando ele acaba
+ * ou durante a apresentação dos duelistas.
+ */
+export function musicaDaTela(tela: string, emDuelo: boolean, duelando = false): AlvoMusica | null {
+  if (emDuelo) return duelando ? { faixa: 'duelo', nivel: 'normal' } : null;
   switch (tela) {
     case 'auth':
       return { faixa: 'login', nivel: 'normal' };
@@ -167,7 +174,7 @@ async function aplicar(): Promise<void> {
 }
 
 /** Define a música do momento (ou `null` para silêncio). Pode ser chamada a cada troca de tela. */
-export function definirMusica(alvo: AlvoMusica | null): void {
+export function definirMusica(alvo: AlvoMusica | null, saidaS: number = TROCA_S): void {
   if (!alvo) {
     pedido = null;
     const ctx = contexto;
@@ -176,7 +183,7 @@ export function definirMusica(alvo: AlvoMusica | null): void {
     fonte = null;
     ganho = null;
     arquivoAtual = null;
-    if (ctx && f && g) sumir(f, g, ctx, TROCA_S);
+    if (ctx && f && g) sumir(f, g, ctx, saidaS);
     return;
   }
   pedido = resolverAlvo(alvo);

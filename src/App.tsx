@@ -1,5 +1,5 @@
 import { precarregarSomApresentacao } from './ui/duelEntrySound';
-import { definirMusica, musicaDaTela } from './ui/menuMusic';
+import { definirMusica, musicaDaTela, SAIDA_DUELO_S } from './ui/menuMusic';
 import { instalarSomVoltar } from './ui/menuSound';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Arena } from './components/Arena';
@@ -123,7 +123,14 @@ function AppScreens() {
   useEffect(() => instalarSomVoltar(), []);
   useEffect(() => { precarregarSomApresentacao(); }, []);
   const emDuelo = Boolean(game);
-  useEffect(() => { definirMusica(musicaDaTela(openingStep, emDuelo)); }, [openingStep, emDuelo]);
+  // apresentação dos duelistas (mesma condição que mostra o DuelEntry) e fim do duelo ficam sem trilha de duelo
+  const apresentandoDuelistas = entryPhase === 'duelists' || (online && entryPhase === 'idle' && presentedMatchSeq !== onlineMatchSeq && !game?.winner);
+  const duelando = emDuelo && !game?.winner && !apresentandoDuelistas;
+  useEffect(() => {
+    definirMusica(musicaDaTela(openingStep, emDuelo, duelando), emDuelo && game?.winner ? SAIDA_DUELO_S : undefined);
+    // `game?.winner` só decide a duração do fade; o efeito reage a `duelando`
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [openingStep, emDuelo, duelando]);
 
   const requestPlayerEntry = useCallback(() => setPlayerEntryRequested(true), []);
 
